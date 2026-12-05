@@ -1,5 +1,5 @@
 {
-  "version": "4.26.34",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.34.zip",
-  "notes": "Menu: tolti Giochi, Amarcord e Dizionario (restano nella barra in basso), aggiunta Home. Pulsante Com'era il… nella scheda dei brani. Motto in Home. Cassette della Home con nome e frase scritti sopra. Home più fluida."
+  "version": "4.26.35",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.35.zip",
+  "notes": "Home più fluida: animazioni in pausa mentre scorri, On Air senza luce che gira. Menu del telefono: tolto Cerca, tutte le voci in una schermata."
 }

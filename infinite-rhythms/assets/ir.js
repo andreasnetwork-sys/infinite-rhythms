@@ -243,6 +243,9 @@
   var lastY = 0, upT = 0;
   function onScroll() { tk = false; var y = window.scrollY, bar = $('irTopbar'), top = $('irTop'); if (bar) bar.classList.toggle('is-solid', y > 40); if (top) { var up = y < lastY - 6, dn = y > lastY + 6; if (up) { top.classList.add('is-up'); clearTimeout(upT); upT = setTimeout(function () { top.classList.remove('is-up'); }, 2200); } else if (dn) { top.classList.remove('is-up'); } lastY = y; top.classList.toggle('is-on', y > 700); top.classList.toggle('is-end', window.innerHeight + y > document.documentElement.scrollHeight - 140); } }
   window.addEventListener('scroll', function () { if (!tk) { tk = true; requestAnimationFrame(onScroll); } }, { passive: true });
+  // 4.26.35: mentre si scorre tutte le animazioni decorative si fermano (la pagina scende fluida), ripartono subito dopo
+  var scT = 0, root = document.documentElement;
+  window.addEventListener('scroll', function () { if (!scT) root.classList.add('ir-scrolling'); clearTimeout(scT); scT = setTimeout(function () { scT = 0; root.classList.remove('ir-scrolling'); }, 220); }, { passive: true });
   var topBtn = $('irTop'); if (topBtn) topBtn.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
 
   /* ================= equalizzatore a LED ================= */
@@ -262,7 +265,7 @@
       var visible = true;
       if ('IntersectionObserver' in window) new IntersectionObserver(function (en) { visible = en[0].isIntersecting; }).observe(eq);
       eqTimers.push(setInterval(function () {
-        if (!visible || document.hidden) return;
+        if (!visible || document.hidden || document.documentElement.classList.contains('ir-scrolling')) return;
         var lv = window.IR_LEVEL;
         C.forEach(function (c, i) {
           var shape = 1 - Math.abs(i / (cols - 1) - 0.35) * 0.9;
@@ -1106,7 +1109,7 @@
         var eqs = [].map.call(eqb, function (b, n) { return { s: b.children, l: 6 + n * 2, t: 10, p: 0, h: 0 }; });
         window.__irEqT = setInterval(function () {
           if (!dc.isConnected) { clearInterval(window.__irEqT); window.__irEqT = 0; return; }
-          if (document.hidden) return;
+          if (document.hidden || document.documentElement.classList.contains('ir-scrolling')) return;
           var r = dc.getBoundingClientRect(); if (r.bottom < 0 || r.top > (window.innerHeight || 800)) return;
           eqs.forEach(function (e) {
             if (Math.random() < .6) e.t = 2 + Math.floor(Math.random() * 18);

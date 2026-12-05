@@ -76,3 +76,35 @@
 /* scheda del brano: pulsante verso l'anno di Amarcord */
 .ir-year-btn[hidden] { display: none !important; }
 .ir-year-btn { text-decoration: none; }
+
+/* ===== 4.26.35 ===== */
+/* mentre si scorre, tutte le animazioni decorative sono in pausa (la pagina scende fluida) */
+html.ir-scrolling *, html.ir-scrolling *::before, html.ir-scrolling *::after { animation-play-state: paused !important; }
+
+/* On Air: la luce che girava ridisegnava il pulsante a ogni fotogramma; ora la cornice d'oro "respira" (solo opacità, leggerissima) */
+html body .ir.ir-club #irRadio::before { animation: irOnAirBreath 2.6s ease-in-out infinite alternate !important; --irA: 210deg; filter: none !important; will-change: opacity; }
+@keyframes irOnAirBreath { from { opacity: .35; } to { opacity: 1; } }
+
+/* menu del telefono: tutte le voci in una sola schermata */
+@media (max-width: 640px) {
+  .ir-menu .ir-menu-card { margin-top: 6px !important; margin-bottom: calc(var(--ir-bb-h, 92px) + 8px) !important; padding-bottom: 8px !important; }
+  .ir-menu .ir-menu-card::before { height: 6px !important; }
+  .ir-menu .ir-menu-head { padding: 6px 2px 5px !important; font-size: 11px !important; }
+  .ir-menu .ir-mnav { gap: 4px; padding-top: 6px; }
+  .ir-menu .ir-mlist { gap: 4px; }
+  .ir-menu .ir-msec { margin: 6px 2px 0; font-size: 10px; }
+  .ir-menu .ir-mlist-cs { margin-top: 6px; padding-top: 6px; }
+  .ir-menu .ir-mr { min-height: 0; height: clamp(44px, 6.4vh, 56px); grid-template-columns: 50px minmax(0, 1fr) 14px; gap: 10px; padding: 3px 10px 3px 6px; border-radius: 12px; }
+  .ir-menu .ir-mr[aria-current] { padding: 2px 9px 2px 5px; }
+  .ir-menu .ir-mr-c, .ir-menu .ir-mr-c .ir-cassette { width: 50px; }
+  .ir-menu .ir-mr-t { font-size: 14px; } .ir-menu .ir-mr-s { font-size: 11.5px; }
+  .ir-menu .ir-mr-go { font-size: 20px; }
+  .ir-menu .ir-menu-foot { margin-top: 8px !important; padding-top: 8px !important; }
+  .ir-menu .ir-menu-foot .ir-menu-yt { padding: 7px 12px !important; }
+  .ir-menu .ir-menu-eq { display: none !important; }
+}
+/* schermi bassi: senza la frase piccola */
+@media (max-width: 640px) and (max-height: 700px) {
+  .ir-menu .ir-mr-s { display: none; }
+  .ir-menu .ir-mr { height: 42px; }
+}

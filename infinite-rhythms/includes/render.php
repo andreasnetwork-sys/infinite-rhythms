@@ -151,7 +151,7 @@ function ir_topbar($active) {
     $here = untrailingslashit((string) wp_parse_url((string) ($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH));
     $isHere = function ($url) use ($here) { return $url !== '' && untrailingslashit((string) wp_parse_url($url, PHP_URL_PATH)) === $here; };
     // 4.26.34: Giochi, Amarcord e Dizionario restano solo nella barra in basso (scelta di Andrea)
-    $mnav = ($homeRow !== '' ? '<div class="ir-mlist">' . $homeRow . '</div>' : '') . '<button type="button" class="ir-mr ir-mr-sr" data-search data-snd="open"><span class="ir-mr-ic" aria-hidden="true">' . ir_icon('search') . '</span><span class="ir-mr-tx"><b class="ir-mr-t">' . ir_t('mn_sr_t') . '</b><small class="ir-mr-s">' . ir_t('mn_sr_s') . '</small></span><span class="ir-mr-go" aria-hidden="true">›</span></button>'
+    $mnav = ($homeRow !== '' ? '<div class="ir-mlist">' . $homeRow . '</div>' : '') . ''
         . ($mlinks !== '' ? '<p class="ir-msec">' . ir_t('mn_listen') . '</p><div class="ir-mlist">' . $mlinks . '</div>' : '')
         . ($csLink !== '' ? '<div class="ir-mlist ir-mlist-cs">' . ir_menu_row($s['cs_url'], $csCol, $active === 'chisono' || $isHere($s['cs_url']), ir_t('cs_menu'), '#ffffff', '90', ir_t('cs_menu'), ir_t('mn_cs_s')) . '</div>' : '');
     $home = ir_home_page();
