@@ -1,0 +1,516 @@
+/* =====================================================================
+   Infinite Rhythms — grafica "Cameretta" (4.24.32, rifinita nella 4.24.33)
+   Si carica DOPO ir.css solo se in Impostazioni → Colori è scelta la grafica nuova.
+   Idea: la cameretta anni '80. Fondo grafite caldo e tranquillo, un solo colore d'accento
+   (l'arancio-rosso delle etichette), niente neon né lampeggi. Il pezzo forte sono le cassette
+   disegnate come oggetti veri; il dettaglio di casa è il contatore del registratore (037).
+   Revisione fatta con il metodo "unslop" di Damir Sokolovsky (@heydamir), CC BY 4.0.
+   ===================================================================== */
+
+html:root {
+  --cam-bg: #161513;
+  --cam-deep: #12110f;
+  --cam-card: #1c1a18;
+  --cam-raised: #262421;
+  --cam-line: rgba(239, 233, 222, .09);
+  --cam-line2: rgba(239, 233, 222, .16);
+  --cam-text: #efe9de;
+  --cam-sec: #aaa398;
+  --cam-mut: #8a847a;
+  --cam-acc: #e2683c;
+  --cam-acc-ink: #161513;
+  --cam-ease: cubic-bezier(.22, 1, .36, 1);
+  /* 4.24.33: caratteri veri (ospitati sul sito, licenza SIL OFL). Se non sono ancora installati si usano quelli di sistema */
+  --cam-display: 'Fraunces', 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+  --cam-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas, 'DejaVu Sans Mono', monospace;
+  --cam-sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  /* le spie del registratore: display ambra (VFD) e led rosso */
+  --cam-vfd: #ffb454;
+  --cam-vfd-glow: 0 0 6px rgba(255, 180, 84, .55), 0 0 14px rgba(255, 140, 40, .22);
+  --cam-led: #ff5a36;
+  --cam-led-off: #4a2219;
+  --cam-press: #9a3a1a;
+
+  /* le variabili di ir.css puntano tutte alla tavolozza tranquilla */
+  --ir-accent: var(--cam-acc);
+  --ir-bg: var(--cam-bg);
+  --ir-cardc: var(--cam-card);
+  --ir-panel: var(--cam-card);
+  --ir-text: var(--cam-text);
+  --ir-muted: var(--cam-sec);
+  --ir-line: var(--cam-line);
+  --ir-pink: var(--cam-acc);
+  --ir-cyan: var(--cam-sec);
+  --ir-purple: var(--cam-sec);
+  --ir-yellow: var(--cam-text);
+  --ir-display: var(--cam-sans);
+  --ir-digit: var(--cam-sans);
+  --ir-neon: var(--cam-sans);
+  --ir-body: var(--cam-sans);
+}
+
+/* i colori "a pagina" (menu, cassette, barra in basso) diventano neutri: il colore lo portano le cassette */
+.ir [style*="--c:"], .ir-bottombar [style*="--c:"], .ir-menu [style*="--c:"] { --c: var(--cam-sec) !important; }
+
+body { background: var(--cam-bg) !important; }
+
+/* ---------- via neon, aloni, vetro, sfumature di colore ---------- */
+.ir *:not(svg):not(svg *), .ir-player *, .ir-bottombar *, .ir-fixed, .ir-fixed *, .ir-consent, .ir-consent * {
+  text-shadow: none !important;
+  -webkit-text-stroke: 0 !important;
+}
+.ir *:not(svg):not(svg *), .ir-player, .ir-player *:not(svg):not(svg *), .ir-bottombar, .ir-bottombar *, .ir-fixed, .ir-consent, .ir-consent * {
+  box-shadow: none !important;
+  filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+/* maiuscole spaziate → frasi normali (non le scritte disegnate dentro le cassette) */
+.ir *:not(svg):not(svg *), .ir-player *, .ir-bottombar *, .ir-consent * {
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+}
+
+.ir-bg { filter: grayscale(.6) brightness(.32) !important; }
+.ir-bg-shade { background: linear-gradient(180deg, rgba(22, 21, 19, .55) 0%, rgba(22, 21, 19, .9) 60%, var(--cam-bg) 100%) !important; }
+.ir-scan, .ir-sun, .ir-grid, .ir-menu-sun, .ir-menu-grid, .ir-btn::after, .ir-media::after, .ir-media-screen::after { display: none !important; }
+
+/* niente movimento che gira da solo */
+.ir-rec i, .ir-menu-rec i, .ir-marquee, .ir-card.is-playing, .ir-card.is-flash { animation: none !important; }
+.ir-marquee { transform: none !important; }
+
+/* ---------- caratteri e testo ---------- */
+.ir { font-family: var(--cam-sans); color: var(--cam-text); }
+.ir p, .ir li { color: var(--cam-sec); }
+.ir em, .ir i:not([class]) { font-style: normal; }
+
+/* ---------- barra in alto ---------- */
+.ir-topbar, .ir-topbar.is-solid { background: rgba(22, 21, 19, .96) !important; border-bottom: 1px solid var(--cam-line) !important; }
+.ir-topbar-in { height: 64px !important; }
+.ir-brand { font-family: var(--cam-sans) !important; font-weight: 600; font-size: 18px !important; color: var(--cam-text) !important; gap: 10px; }
+.ir-brand::before { content: ''; flex: none; width: 22px; height: 14px; border: 1.5px solid var(--cam-text); border-radius: 3px;
+  background: radial-gradient(circle at 30% 50%, var(--cam-text) 0 2px, transparent 2.5px), radial-gradient(circle at 70% 50%, var(--cam-text) 0 2px, transparent 2.5px); }
+.ir-nav a, .ir-topbar .ir-nav a { font-family: var(--cam-sans) !important; font-size: 14px !important; font-weight: 500 !important; color: var(--cam-sec) !important; padding: 8px 10px !important; border-radius: 8px; transition: color .15s var(--cam-ease), background-color .15s var(--cam-ease); }
+.ir-nav a::after, .ir-topbar .ir-nav a::after { display: none !important; }
+.ir-nav a:hover, .ir-topbar .ir-nav a:hover { color: var(--cam-text) !important; background: var(--cam-raised); }
+.ir-nav a[aria-current="page"] { color: var(--cam-text) !important; background: var(--cam-raised); }
+.ir-snd, .ir-boxlink, .ir-burger { height: 36px !important; border: 1px solid var(--cam-line2) !important; background: transparent !important; color: var(--cam-sec) !important;
+  font-family: var(--cam-sans) !important; font-size: 13px !important; font-weight: 500 !important; border-radius: 8px; padding: 0 12px !important; }
+.ir-snd:hover, .ir-boxlink:hover, .ir-burger:hover, .ir-burger.is-open { background: var(--cam-raised) !important; border-color: var(--cam-line2) !important; color: var(--cam-text) !important; }
+.ir-burger-i i { background: currentColor !important; }
+
+/* menu del telefono */
+.ir-menu { background: rgba(18, 17, 15, .98) !important; }
+.ir-menu-card { background: var(--cam-card) !important; border: 1px solid var(--cam-line) !important; border-radius: 16px; }
+.ir-menu-head { color: var(--cam-mut) !important; font-size: 13px !important; }
+.ir-menu-rec, .ir-menu-c90 { display: none !important; }
+.ir-menu .ir-menu-in a { border-radius: 10px; color: var(--cam-text) !important; background: transparent !important; border: 0 !important; }
+.ir-menu .ir-menu-in a:hover, .ir-menu .ir-menu-in a[aria-current] { background: var(--cam-raised) !important; }
+.ir-menu .ir-mt { font-family: var(--cam-sans) !important; font-size: 16px !important; font-weight: 500 !important; }
+
+/* ---------- prima schermata ---------- */
+.ir-hero { min-height: calc(100svh - 64px); padding: 64px 0 96px; }
+.ir-hero.ir-hero--plain { min-height: 0; padding-top: 64px; padding-bottom: 32px; }
+.ir-hero-in { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 64px; }
+.ir-eyebrow, .ir-kicker { display: none !important; }
+.ir-social { display: none !important; }
+.ir-h1, .ir-h1.is-long { font-family: var(--cam-sans) !important; font-weight: 500 !important; font-size: clamp(44px, 6.2vw, 80px) !important; line-height: 1.02 !important; letter-spacing: -.03em !important; color: var(--cam-text); }
+.ir-h1 span, .ir-h1-a, .ir-h1-b { display: inline !important; color: var(--cam-text) !important; }
+.ir-h1-b::before { content: ' '; }
+.ir-lede { max-width: 36rem; margin-top: 24px; font-size: clamp(17px, 1.5vw, 20px) !important; line-height: 1.5; color: var(--cam-sec) !important; }
+.ir-actions { gap: 12px; margin-top: 32px; }
+
+/* pulsanti */
+.ir-btn { height: 48px; padding: 0 20px; gap: 10px; border: 1px solid transparent !important; border-radius: 10px; background: var(--cam-acc) !important; color: var(--cam-acc-ink) !important;
+  font-family: var(--cam-sans) !important; font-size: 15px !important; font-weight: 600 !important; transition: background-color .15s var(--cam-ease), transform .12s var(--cam-ease) !important; }
+.ir-btn:hover { background: #ec7a50 !important; }
+.ir-btn:active { transform: scale(.98) !important; }
+.ir-btn svg { width: 16px; height: 16px; }
+.ir-btn-ghost, .ir-btn.ir-btn-ghost { background: var(--cam-raised) !important; border-color: var(--cam-line2) !important; color: var(--cam-text) !important; }
+.ir-btn-ghost:hover { background: #2e2b28 !important; color: var(--cam-text) !important; }
+.ir-btn.ir-btn-sm { height: 40px; padding: 0 16px; font-size: 14px !important; }
+.ir a:focus-visible, .ir button:focus-visible, .ir-player button:focus-visible, .ir-bottombar a:focus-visible { outline: 2px solid var(--cam-acc); outline-offset: 2px; }
+.ir-line { font-family: var(--cam-sans) !important; font-size: 15px !important; font-weight: 500 !important; color: var(--cam-sec) !important; }
+.ir-line:hover { color: var(--cam-text) !important; }
+.ir-line::before { background: currentColor !important; }
+
+/* la cassetta in prima pagina, al posto dell'analizzatore di spettro */
+.ir-hero-tape { position: relative; justify-self: center; width: min(100%, 520px); transform: rotate(-4deg); }
+.ir-hero-tape .ir-cassette { display: block; width: 100%; height: auto; filter: drop-shadow(0 24px 40px rgba(0, 0, 0, .5)) !important; }
+.ir-hero-tape .ir-hub { animation: none; }
+.ir-hero-tape-cap { margin: 20px 0 0; text-align: center; font-family: var(--cam-mono) !important; font-size: 13px !important; color: var(--cam-mut) !important; transform: rotate(4deg); }
+
+/* pannello con foto o video (pagine con il pannello scelto) */
+.ir-deck { background: var(--cam-card) !important; border: 1px solid var(--cam-line) !important; border-radius: 16px; padding: 12px !important; }
+.ir-deck::before, .ir-deck-top, .ir-deck-foot { display: none !important; }
+.ir-deck .ir-screen, .ir-media-screen { border-radius: 8px; overflow: hidden; }
+
+/* ---------- sezioni ---------- */
+.ir-section { padding-top: clamp(64px, 8vw, 96px); padding-bottom: clamp(32px, 4vw, 48px); }
+.ir-h2 { font-family: var(--cam-sans) !important; font-weight: 500 !important; font-size: clamp(30px, 3.6vw, 44px) !important; line-height: 1.1 !important; letter-spacing: -.02em !important; color: var(--cam-text) !important; }
+.ir-h2 em { color: var(--cam-text) !important; font-style: normal; }
+.ir-intro { max-width: 40rem; margin: 12px 0 32px; color: var(--cam-sec) !important; font-size: 16px; line-height: 1.55; }
+.ir-sec-head { margin-bottom: 24px; }
+
+/* le cassette dei generi: l'unico punto ricco di colore */
+.ir-tape-cap { margin-top: 12px; gap: 12px; align-items: center; }
+.ir .ir-tape-cap { background: transparent !important; border: 0 !important; padding: 0 !important; }
+.ir .ir-tape-cap::after { display: none !important; }
+.ir-tape-cap p, .ir .ir-tape-cap p { font-family: var(--cam-sans) !important; font-size: 15px !important; font-weight: 400 !important; line-height: 1.4; color: var(--cam-sec) !important; }
+.ir-tape-cap .ir-go { width: 40px; height: 40px; border: 1px solid var(--cam-line2) !important; border-radius: 10px; color: var(--cam-text) !important; background: transparent; transition: background-color .15s var(--cam-ease); }
+.ir-tape-cap .ir-go:hover { background: var(--cam-raised) !important; }
+.ir-tape-cap .ir-go svg { width: 16px; height: 16px; }
+.ir-tape-cap b, .ir-tape-cap small { font-family: var(--cam-sans) !important; font-weight: 500 !important; color: var(--cam-text) !important; font-size: 13px !important; }
+.ir a:hover .ir-cassette, .ir-tape:hover .ir-cassette { transform: translateY(-2px); }
+.ir-cassette { transition: transform .2s var(--cam-ease); }
+
+/* fila delle cassette dei decenni in alto */
+.ir-sibs { background: rgba(22, 21, 19, .96) !important; border-bottom: 1px solid var(--cam-line) !important; top: 64px; }
+.ir-sib-l { font-family: var(--cam-sans) !important; font-size: 13px !important; font-weight: 500 !important; color: var(--cam-sec) !important; }
+.ir-sib.is-on .ir-sib-l { color: var(--cam-text) !important; }
+.ir-sib.is-on { transform: none !important; }
+.ir-sib.is-on .ir-cassette { outline: 2px solid var(--cam-acc); outline-offset: 3px; border-radius: 6px; }
+.ir-sib-n { background: transparent !important; color: var(--cam-mut) !important; font-family: var(--cam-mono) !important; }
+
+/* ---------- schede dei brani ---------- */
+.ir-cards { gap: 20px; }
+.ir-card, .ir-sup, .ir-stat, .ir-feature { background: var(--cam-card) !important; border: 1px solid var(--cam-line) !important; border-radius: 14px; overflow: hidden; }
+.ir-card { transition: border-color .15s var(--cam-ease) !important; }
+.ir-card:hover { transform: none !important; border-color: var(--cam-line2) !important; }
+.ir-card.is-playing { border-color: var(--cam-acc) !important; }
+.ir-card:hover .ir-media img { transform: none !important; }
+.ir-media { background: #0f0e0d; }
+/* il contatore del registratore al posto di "TRACK 07" */
+.ir-num { left: 8px; top: 8px; padding: 2px 6px !important; border: 0 !important; border-radius: 4px; background: #0d0c0b !important; color: transparent !important; font-size: 0 !important; line-height: 1; }
+.ir-num b { display: inline-block; font-family: var(--cam-mono) !important; font-size: 13px !important; font-weight: 500 !important; color: var(--cam-text) !important;
+  font-variant-numeric: tabular-nums; letter-spacing: .08em !important; padding: 2px 0; }
+.ir-pbtn { background: rgba(22, 21, 19, .88) !important; color: var(--cam-text) !important; border: 0 !important; border-radius: 50% !important; }
+.ir-bars i { background: var(--cam-acc) !important; }
+.ir-body { padding: 16px; }
+.ir-artist { font-family: var(--cam-sans) !important; font-size: 13px !important; font-weight: 500 !important; color: var(--cam-sec) !important; }
+.ir-ttl { margin-top: 4px; font-family: var(--cam-sans) !important; font-size: 18px !important; font-weight: 600 !important; line-height: 1.25 !important; color: var(--cam-text) !important; }
+.ir-ver { color: var(--cam-mut) !important; font-size: 13px; }
+.ir-foot { padding-top: 16px; }
+.ir-year, .ir-foot .ir-year { padding: 0 !important; border: 0 !important; background: transparent !important; font-family: var(--cam-mono) !important; font-size: 13px !important; font-weight: 400 !important; color: var(--cam-mut) !important; font-variant-numeric: tabular-nums; }
+.ir-mini, .ir-mini.ir-like, .ir-mini.ir-mini-sh { height: 32px !important; border: 1px solid var(--cam-line2) !important; border-radius: 8px; background: transparent !important; color: var(--cam-sec) !important;
+  font-family: var(--cam-sans) !important; font-size: 13px !important; font-weight: 500 !important; transition: background-color .15s var(--cam-ease), color .15s var(--cam-ease) !important; }
+.ir-mini:hover, .ir-mini.ir-like:hover, .ir-mini.ir-mini-sh:hover { background: var(--cam-raised) !important; color: var(--cam-text) !important; }
+.ir-foot-r .ir-mini.ir-like, .ir-foot-r .ir-mini.ir-mini-sh { width: 32px; min-width: 32px; }
+.ir-mini.ir-like.is-on { background: transparent !important; color: var(--cam-acc) !important; border-color: rgba(226, 104, 60, .45) !important; }
+.ir-chipg { border-radius: 4px; }
+
+/* ---------- finestre, racconti, muro ---------- */
+.ir-win { background: var(--cam-card) !important; border: 1px solid var(--cam-line) !important; border-radius: 16px; overflow: hidden; }
+.ir-win-bar { background: var(--cam-raised) !important; color: var(--cam-sec) !important; font-family: var(--cam-mono) !important; font-size: 13px !important; border-bottom: 1px solid var(--cam-line); }
+.ir-win-dots i { background: var(--cam-mut) !important; opacity: .5; }
+.ir-win-x { border: 1px solid var(--cam-line2) !important; border-radius: 8px; color: var(--cam-sec) !important; }
+.ir-win-x:hover { background: var(--cam-bg) !important; color: var(--cam-text) !important; }
+.ir-story-fade { background: linear-gradient(180deg, transparent, var(--cam-card)) !important; }
+.ir-story h4, .ir-modal h4, .ir-m-body h4 { font-family: var(--cam-sans) !important; font-weight: 600 !important; font-size: 15px !important; color: var(--cam-text) !important; }
+.ir input[type=text], .ir input[type=email], .ir textarea, .ir select { background: var(--cam-deep) !important; border: 1px solid var(--cam-line2) !important; border-radius: 8px; color: var(--cam-text) !important; font-family: var(--cam-sans) !important; }
+.ir input:focus, .ir textarea:focus, .ir select:focus { border-color: var(--cam-acc) !important; outline: 0; }
+.ir label { color: var(--cam-sec); }
+.ir [class*="muro"] { border-color: var(--cam-line) !important; }
+
+/* radio per decennio: senza barre colorate */
+.ir-decs { background: var(--cam-card) !important; border: 1px solid var(--cam-line) !important; border-radius: 16px; }
+.ir-dec-bar i { background: var(--cam-raised) !important; }
+.ir-dec-bar i.on { background: var(--cam-sec) !important; }
+.ir-dec:hover .ir-dec-bar i.on { background: var(--cam-acc) !important; }
+.ir-dec b { font-family: var(--cam-sans) !important; font-weight: 500 !important; color: var(--cam-text) !important; }
+.ir-dec small { font-family: var(--cam-sans) !important; font-size: 12px !important; color: var(--cam-mut) !important; }
+.ir-dec:hover b { color: var(--cam-acc) !important; }
+
+/* sostegno e piè di pagina */
+.ir-sup { border-left: 1px solid var(--cam-line) !important; }
+.ir-sup:hover { transform: none !important; border-color: var(--cam-line2) !important; }
+.ir-sup-ic { border-radius: 10px; background: var(--cam-raised) !important; color: var(--cam-text) !important; }
+.ir-sup-ic.ir-sup-pp { background: #fff !important; }
+.ir-sup b { font-family: var(--cam-sans) !important; font-size: 17px !important; font-weight: 600 !important; color: var(--cam-text); }
+.ir-footer { background: var(--cam-deep) !important; border-top: 1px solid var(--cam-line) !important; }
+.ir-footer-links a { font-family: var(--cam-sans) !important; font-size: 13px !important; font-weight: 400 !important; color: var(--cam-mut) !important; }
+.ir-footer-links a:hover { color: var(--cam-text) !important; }
+.ir-footer p, .ir-footer small, .ir-footer span { color: var(--cam-mut) !important; font-family: var(--cam-sans) !important; }
+
+/* ---------- player, finestre delle curiosità, barra in basso ---------- */
+.ir-player { background: var(--cam-card) !important; border: 1px solid var(--cam-line2) !important; border-radius: 14px; overflow: hidden; box-shadow: 0 12px 32px rgba(0, 0, 0, .45) !important; }
+.ir-player .ir-ic { border-radius: 8px !important; color: var(--cam-sec) !important; background: transparent !important; border: 0 !important; }
+.ir-player .ir-ic:hover { color: var(--cam-text) !important; }
+.ir-player .ir-ctrls .ir-ic-main, .ir-player .ir-ctrls .ir-ic-main:hover { background: var(--cam-text) !important; color: var(--cam-bg) !important; border-radius: 50% !important; }
+.ir-ptitle { font-family: var(--cam-sans) !important; font-weight: 600 !important; color: var(--cam-text) !important; }
+.ir-plabel { font-family: var(--cam-sans) !important; font-size: 12px !important; color: var(--cam-mut) !important; }
+.ir-player.is-mini #irClose { background: var(--cam-raised) !important; border-radius: 8px; color: var(--cam-text) !important; }
+.ir-m-box, .ir-m-box-k { font-family: var(--cam-sans) !important; }
+.ir-m-box-k { font-size: 13px !important; font-weight: 600 !important; color: var(--cam-text) !important; }
+.ir-share-btn { border: 1px solid var(--cam-line2) !important; border-radius: 8px; background: transparent !important; color: var(--cam-sec) !important; font-family: var(--cam-sans) !important; font-weight: 500 !important; }
+.ir-share-btn:hover { background: var(--cam-raised) !important; color: var(--cam-text) !important; }
+.ir-arrow { border: 1px solid var(--cam-line2) !important; border-radius: 10px; background: transparent !important; color: var(--cam-sec) !important; }
+
+.ir-bottombar { background: rgba(18, 17, 15, .97) !important; border-top: 1px solid var(--cam-line) !important; gap: 4px; padding-top: 6px; }
+.ir-bb { min-height: 48px; border-radius: 10px; background: transparent !important; color: var(--cam-sec) !important; flex-direction: row; gap: 8px; }
+.ir-bb i { display: inline-flex; font-size: 0 !important; }
+.ir-bb i svg { width: 18px; height: 18px; }
+.ir-bb b { font-family: var(--cam-sans) !important; font-weight: 500 !important; font-size: 14px !important; }
+.ir-bb small { font-family: var(--cam-sans) !important; font-size: 12px !important; color: var(--cam-mut) !important; }
+.ir-bb:hover { background: var(--cam-raised) !important; color: var(--cam-text) !important; }
+.ir-bb.is-on { background: var(--cam-raised) !important; color: var(--cam-text) !important; }
+.ir-bb.is-on b { color: var(--cam-text) !important; }
+.ir-bb.is-soon { opacity: .5; }
+.ir-totop { border-radius: 10px !important; background: var(--cam-raised) !important; border: 1px solid var(--cam-line2) !important; color: var(--cam-text) !important; }
+.ir-toast { background: var(--cam-text) !important; color: var(--cam-bg) !important; border: 0 !important; border-radius: 10px; font-family: var(--cam-sans) !important; }
+
+/* avviso cookie */
+.ir-consent { color: var(--cam-text) !important; background: var(--cam-card) !important; border: 1px solid var(--cam-line2) !important; border-radius: 14px !important; box-shadow: 0 12px 32px rgba(0, 0, 0, .45) !important; }
+.ir-ck-t { font-family: var(--cam-sans) !important; font-size: 15px !important; font-weight: 600 !important; color: var(--cam-text) !important; }
+.ir-ck-ask { color: var(--cam-text) !important; font-weight: 500 !important; }
+.ir-ck-txt { color: var(--cam-sec) !important; }
+.ir-ck-txt a { color: var(--cam-text) !important; }
+.ir-ck-b { height: 40px; border: 1px solid var(--cam-line2) !important; border-radius: 10px; background: transparent !important; color: var(--cam-text) !important; font-family: var(--cam-sans) !important; font-size: 14px !important; font-weight: 500 !important; }
+.ir-ck-b:hover { background: var(--cam-raised) !important; }
+.ir-ck-b.is-ok { background: var(--cam-acc) !important; border-color: transparent !important; color: var(--cam-acc-ink) !important; font-weight: 600 !important; }
+.ir-ck-x { color: var(--cam-sec) !important; }
+
+/* ---------- Amarcord ---------- */
+.ir-ybig { font-family: var(--cam-sans) !important; font-weight: 500 !important; letter-spacing: -.04em !important; color: var(--cam-text) !important; }
+.ir-ysec-t { font-family: var(--cam-sans) !important; font-weight: 500 !important; color: var(--cam-text) !important; }
+.ir-ysec-t i { display: none !important; }
+.ir-years .ir-year { padding: 16px !important; border: 1px solid var(--cam-line) !important; border-radius: 12px; background: var(--cam-card) !important; }
+.ir-years .ir-year b { font-family: var(--cam-mono) !important; font-size: 28px !important; color: var(--cam-text) !important; }
+.ir-years .ir-year.is-on { border-color: var(--cam-line2) !important; }
+.ir-years .ir-year.is-on:hover { transform: none !important; background: var(--cam-raised) !important; }
+.ir-years .ir-year small { color: var(--cam-mut) !important; }
+.ir-hp-note { color: var(--cam-mut) !important; font-family: var(--cam-mono) !important; font-size: 12px !important; }
+.ir-yricordo { border-color: var(--cam-line2) !important; background: var(--cam-card) !important; }
+
+/* ---------- telefono ---------- */
+@media (max-width: 900px) {
+  .ir-hero { min-height: 0; padding: 40px 0 64px; }
+  .ir-hero-in { grid-template-columns: 1fr; gap: 40px; }
+  .ir-h1, .ir-h1.is-long { font-size: clamp(38px, 10vw, 44px) !important; }
+  .ir-hero-tape { width: min(86%, 400px); }
+  .ir-lede { font-size: 17px !important; }
+  .ir-ttl { font-size: 17px !important; }
+}
+@media (max-width: 600px) {
+  .ir-bb { flex-direction: column; gap: 2px; }
+  .ir-bb b { font-size: 13px !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ir *, .ir-player * { transition: none !important; animation: none !important; }
+}
+.ir-onair-sub { display: none !important; }
+
+/* didascalie sotto le cassette: testo semplice, niente "cartellino" al neon */
+.ir .ir-tape-cap { clip-path: none !important; padding: 0 !important; margin-top: 12px !important; align-items: flex-start !important; }
+.ir .ir-tape-cap::before { display: none !important; }
+.ir-cap-k { display: block; font-family: var(--cam-sans) !important; font-size: 15px !important; font-weight: 600 !important; color: var(--cam-text) !important; }
+.ir .ir-tape-cap .ir-cap-d { margin-top: 4px !important; font-family: var(--cam-sans) !important; font-size: 14px !important; line-height: 1.4 !important; color: var(--cam-sec) !important; }
+.ir-cap-n { font-family: var(--cam-mono) !important; font-size: 12px !important; color: var(--cam-mut) !important; }
+.ir-cap-n b { font-family: var(--cam-mono) !important; color: var(--cam-sec) !important; font-weight: 500 !important; }
+.ir-tape-wrap { text-decoration: none; }
+.ir-tape-wrap:hover .ir-go { background: var(--cam-raised) !important; }
+
+/* muro dei ricordi e racconti */
+.ir-muro-form { background: var(--cam-card) !important; border: 1px solid var(--cam-line) !important; border-radius: 14px; padding: 20px !important; }
+.ir-muro-msg { background: var(--cam-card) !important; border: 1px solid var(--cam-line) !important; border-radius: 12px; }
+.ir-muro-note, .ir-muro-side { color: var(--cam-mut) !important; }
+.ir-story-fade::before { background: linear-gradient(transparent, var(--cam-card)) !important; }
+
+/* link secondario: testo tranquillo, senza la lineetta */
+.ir-line { min-height: 48px; padding: 0 8px !important; gap: 0 !important; }
+.ir-line::before { display: none !important; }
+.ir-line:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+/* =====================================================================
+   4.24.33 — RIFINITURA "HI-FI"
+   Caratteri da rivista (Fraunces per i titoli, IBM Plex Sans per il testo,
+   IBM Plex Mono per le scritte tecniche), grana opaca come la plastica dello
+   stereo, cassette con bordo metallico e ombre vere, spie ambra e led rossi
+   che si accendono quando la radio è in onda, pulsante che si preme davvero.
+   Le classi html.ir-on-air (radio/brano in riproduzione) le mette ir.js.
+   ===================================================================== */
+
+/* ---------- grana: plastica opaca, non schermo piatto ---------- */
+#irRoot.ir-cam::after, .ir-menu::after {
+  content: ''; position: fixed; inset: 0; z-index: 3; pointer-events: none; opacity: .07;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+}
+.ir-menu::after { z-index: 0; }
+.ir-menu-card { z-index: 1; }
+
+/* ---------- caratteri ---------- */
+.ir.ir-cam { font-family: var(--cam-sans); font-feature-settings: 'ss02'; }
+.ir .ir-h1, .ir .ir-h1.is-long, .ir .ir-h2, .ir .ir-ybig {
+  font-family: var(--cam-display) !important; font-optical-sizing: auto; font-weight: 500 !important; color: var(--cam-text) !important; }
+.ir .ir-h1, .ir .ir-h1.is-long { font-size: clamp(56px, 7.4vw, 108px) !important; line-height: .94 !important; letter-spacing: -.025em !important; }
+.ir .ir-h2 { font-size: clamp(34px, 4.2vw, 56px) !important; line-height: 1.02 !important; letter-spacing: -.02em !important; }
+.ir .ir-brand { font-family: var(--cam-display) !important; font-weight: 600 !important; font-size: 21px !important; letter-spacing: -.01em !important; }
+
+/* scritte tecniche in monospazio, come sulle etichette dei registratori */
+.ir .ir-eyebrow, .ir .ir-kicker {
+  display: inline-flex !important; align-items: center; gap: 10px; margin: 0 0 24px !important;
+  font-family: var(--cam-mono) !important; font-size: 12px !important; font-weight: 500 !important;
+  text-transform: uppercase !important; letter-spacing: .14em !important; color: var(--cam-sec) !important; }
+.ir .ir-kicker { margin-bottom: 16px !important; }
+.ir .ir-eyebrow::before, .ir .ir-kicker::before { content: ''; flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--cam-led-off);
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, .6) !important; transition: background-color .3s var(--cam-ease), box-shadow .3s var(--cam-ease); }
+.ir-on-air .ir .ir-eyebrow::before { background: var(--cam-led); box-shadow: 0 0 6px var(--cam-led), 0 0 14px rgba(255, 90, 54, .45) !important; }
+
+/* ---------- barra in alto ---------- */
+.ir .ir-topbar, .ir .ir-topbar.is-solid { background: linear-gradient(180deg, #1b1a17, #161513) !important; box-shadow: inset 0 -1px 0 rgba(0, 0, 0, .5) !important; }
+.ir .ir-topbar .ir-nav a { position: relative; font-family: var(--cam-mono) !important; font-size: 13px !important; font-weight: 400 !important; letter-spacing: .01em !important;
+  transform: translate(calc(var(--mx, 0) * 3px), calc(var(--my, 0) * 2px)); transition: color .15s var(--cam-ease), background-color .15s var(--cam-ease), transform .25s var(--cam-ease); }
+.ir .ir-topbar .ir-nav a[aria-current="page"] { background: #0f0e0d !important; color: var(--cam-vfd) !important; text-shadow: var(--cam-vfd-glow) !important;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, .8), 0 1px 0 rgba(255, 255, 255, .05) !important; }
+
+/* ---------- prima schermata: spazi da rivista ---------- */
+.ir .ir-lede { max-width: 34rem; margin-top: 28px; font-size: clamp(17px, 1.35vw, 19px) !important; line-height: 1.6 !important; color: var(--cam-sec) !important; }
+.ir .ir-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 32px; margin-top: 40px; }
+.ir .ir-onair { gap: 0; }
+
+/* pulsante principale: un tasto vero che si abbassa */
+.ir .ir-btn { position: relative; height: 52px; padding: 0 22px 0 18px; gap: 12px; border: 0 !important; border-radius: 12px;
+  background: linear-gradient(180deg, #ef7d50 0%, #e2683c 48%, #d35a2f 100%) !important; color: #1d0f08 !important;
+  font-family: var(--cam-sans) !important; font-size: 15px !important; font-weight: 600 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 236, 214, .55), inset 0 -2px 0 rgba(0, 0, 0, .14), 0 4px 0 var(--cam-press), 0 12px 20px -8px rgba(0, 0, 0, .7) !important;
+  transform: translateY(0); transition: transform .09s ease-out, box-shadow .09s ease-out, background-color .15s !important; }
+.ir .ir-btn:hover { background: linear-gradient(180deg, #f38a5e 0%, #e8714a 48%, #d96236 100%) !important; }
+.ir .ir-btn:active, .ir-on-air .ir #irRadio {
+  transform: translateY(3px) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 236, 214, .35), inset 0 2px 6px rgba(0, 0, 0, .22), 0 1px 0 var(--cam-press), 0 4px 8px -4px rgba(0, 0, 0, .7) !important; }
+/* la spia sul tasto della radio: spenta, poi accesa quando la radio va in onda */
+.ir .ir-btn#irRadio::after { content: ''; display: block !important; position: static !important; inset: auto !important; flex: none; width: 8px; height: 8px; margin-left: 2px;
+  border-radius: 50%; background: #7a2a12 !important; opacity: 1 !important; transform: none !important; animation: none !important;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, .55), 0 1px 0 rgba(255, 220, 190, .35) !important; transition: background-color .25s, box-shadow .25s !important; }
+.ir-on-air .ir .ir-btn#irRadio::after { background: #fff3d6 !important; box-shadow: 0 0 4px #fff3d6, 0 0 10px var(--cam-vfd), 0 0 18px rgba(255, 180, 84, .6) !important; }
+.ir .ir-btn.ir-btn-ghost { background: linear-gradient(180deg, #2c2a26, #24221f) !important; color: var(--cam-text) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07), 0 3px 0 #0d0c0b, 0 10px 18px -8px rgba(0, 0, 0, .7) !important; }
+.ir .ir-btn.ir-btn-ghost:active { box-shadow: inset 0 2px 5px rgba(0, 0, 0, .5), 0 1px 0 #0d0c0b !important; }
+.ir .ir-btn.ir-btn-sm { height: 40px; padding: 0 16px; font-size: 14px !important; }
+
+/* "Scegli la cassetta": secondario discreto, in monospazio, con la freccia */
+.ir .ir-line { position: relative; height: 52px; min-height: 52px; padding: 0 2px !important; gap: 10px !important;
+  font-family: var(--cam-mono) !important; font-size: 13px !important; font-weight: 500 !important; letter-spacing: .02em !important; color: var(--cam-text) !important;
+  text-decoration: none !important; transform: translate(calc(var(--mx, 0) * 3px), calc(var(--my, 0) * 2px)); transition: color .15s, transform .25s var(--cam-ease); }
+.ir .ir-line::after { content: "↓"; display: inline-block; text-decoration: none !important; color: var(--cam-mut); transition: transform .25s var(--cam-ease), color .15s; }
+.ir .ir-line, .ir .ir-line:hover { text-decoration: underline !important; text-decoration-thickness: 1px !important; text-underline-offset: 7px !important; text-decoration-color: var(--cam-line2) !important; }
+.ir .ir-line:hover { color: var(--cam-vfd) !important; text-decoration-color: rgba(255, 180, 84, .5) !important; }
+.ir .ir-line:hover::after { transform: translateY(3px); color: var(--cam-vfd); }
+
+/* ---------- la cassetta grande ---------- */
+.ir .ir-hero-tape { transition: transform .5s var(--cam-ease); }
+.ir .ir-hero-tape:hover { transform: rotate(-2.5deg) translateY(-4px); }
+.ir .ir-hero-tape .ir-cassette {
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .7)) drop-shadow(0 18px 18px rgba(0, 0, 0, .45)) drop-shadow(0 40px 50px rgba(0, 0, 0, .5)) !important; }
+.ir-hub { transform-box: view-box; }
+.ir-on-air .ir .ir-hero-tape .ir-hub, .ir-cam .ir-tape-wrap:hover .ir-hub, .ir-menu .ir-menu-in a:hover .ir-hub, .ir-menu .ir-menu-in a[aria-current] .ir-hub {
+  animation: ir-spin 2.6s linear infinite !important; }
+
+/* didascalia come il display ambra del piastra */
+.ir .ir-hero-tape-cap { display: flex; align-items: center; gap: 10px; width: fit-content; margin: 28px auto 0; padding: 8px 14px 8px 12px; border-radius: 6px;
+  background: linear-gradient(180deg, #0b0a09, #110f0d) !important;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, .9), inset 0 0 0 1px rgba(255, 255, 255, .03), 0 1px 0 rgba(255, 255, 255, .06) !important;
+  font-family: var(--cam-mono) !important; font-size: 12px !important; font-weight: 500 !important; text-transform: uppercase !important; letter-spacing: .12em !important;
+  color: var(--cam-vfd) !important; text-shadow: var(--cam-vfd-glow) !important; }
+.ir .ir-hero-tape-cap::before { content: ''; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--cam-led-off); box-shadow: inset 0 1px 1px rgba(0, 0, 0, .7) !important; transition: background-color .3s, box-shadow .3s; }
+.ir-on-air .ir .ir-hero-tape-cap::before { background: var(--cam-led); box-shadow: 0 0 6px var(--cam-led), 0 0 14px rgba(255, 90, 54, .5) !important; }
+
+/* ---------- le cassette dei generi ---------- */
+.ir .ir-cassette { transition: transform .35s var(--cam-ease), filter .35s var(--cam-ease); }
+.ir .ir-tape-wrap .ir-cassette { filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .7)) drop-shadow(0 12px 16px rgba(0, 0, 0, .45)) !important; }
+.ir .ir-tape-wrap:hover .ir-cassette {
+  transform: translate(calc(var(--mx, 0) * 4px), calc(-6px + var(--my, 0) * 3px)) rotate(calc(var(--mx, 0) * -1.2deg));
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .7)) drop-shadow(0 22px 24px rgba(0, 0, 0, .5)) drop-shadow(0 0 26px rgba(255, 160, 70, .1)) !important; }
+.ir .ir-cap-k { font-family: var(--cam-display) !important; font-size: 19px !important; font-weight: 500 !important; letter-spacing: -.01em !important; }
+.ir .ir-cap-n, .ir .ir-cap-n b { font-family: var(--cam-mono) !important; letter-spacing: .02em !important; }
+.ir .ir-tape-cap .ir-go { background: linear-gradient(180deg, #24221f, #1c1a18) !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06), 0 2px 0 #0d0c0b !important; transition: transform .1s, box-shadow .1s, background-color .15s !important; }
+.ir .ir-tape-cap .ir-go:active { transform: translateY(2px); box-shadow: inset 0 2px 4px rgba(0, 0, 0, .5) !important; }
+
+/* contatore del registratore sulle schede dei brani: cifre ambra su vetro scuro */
+.ir .ir-num { background: #0b0a09 !important; border-radius: 5px; box-shadow: inset 0 1px 3px rgba(0, 0, 0, .9), 0 1px 0 rgba(255, 255, 255, .06) !important; }
+.ir .ir-num b { color: var(--cam-vfd) !important; text-shadow: var(--cam-vfd-glow) !important; letter-spacing: .1em !important; }
+.ir .ir-card { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .035) !important; }
+.ir .ir-card.is-playing { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .035), 0 0 0 1px rgba(255, 180, 84, .25), 0 0 30px -10px rgba(255, 160, 70, .35) !important; border-color: rgba(255, 180, 84, .5) !important; }
+
+/* ---------- menu del telefono: "Side A · Tracklist" come il retro della custodia ---------- */
+.ir-menu { background: #12110f !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+.ir-menu .ir-menu-card { max-width: 560px; margin: 16px auto 128px; padding: 0 16px 16px; border-radius: 18px; border: 1px solid var(--cam-line) !important;
+  background: linear-gradient(180deg, #1f1d1a, #191715) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06), 0 24px 48px -16px rgba(0, 0, 0, .8) !important; }
+.ir-menu .ir-menu-head { padding: 16px 4px 12px !important; border-bottom: 1px solid var(--cam-line) !important;
+  font-family: var(--cam-mono) !important; font-size: 11px !important; font-weight: 500 !important; letter-spacing: .16em !important; text-transform: uppercase !important;
+  color: var(--cam-sec) !important; text-shadow: none !important; }
+.ir-menu .ir-menu-rec { display: inline-flex !important; gap: 8px; color: var(--cam-mut) !important; text-shadow: none !important; }
+.ir-menu .ir-menu-rec i { width: 7px; height: 7px; background: var(--cam-led-off) !important; box-shadow: inset 0 1px 1px rgba(0, 0, 0, .7) !important; animation: none !important; }
+.ir-on-air .ir-menu .ir-menu-rec { color: var(--cam-text) !important; }
+.ir-on-air .ir-menu .ir-menu-rec i { background: var(--cam-led) !important; box-shadow: 0 0 6px var(--cam-led), 0 0 12px rgba(255, 90, 54, .5) !important; }
+.ir-menu .ir-menu-in { padding: 8px 0 0 !important; }
+.ir-menu .ir-menu-in a { grid-template-columns: 76px minmax(0, 1fr) auto !important; gap: 16px !important; min-height: 64px; padding: 8px 12px 8px 8px !important; margin: 2px 0;
+  border: 0 !important; border-radius: 12px; background: transparent !important; color: var(--cam-text) !important; text-shadow: none !important; animation: none !important;
+  transition: background-color .2s var(--cam-ease) !important; }
+.ir-menu .ir-menu-in a + a { box-shadow: inset 0 1px 0 var(--cam-line) !important; }
+.ir-menu .ir-menu-in a:hover, .ir-menu .ir-menu-in a:focus-visible { background: rgba(239, 233, 222, .04) !important; box-shadow: none !important; }
+.ir-menu .ir-menu-in a[aria-current] { background: #12110f !important; box-shadow: inset 0 1px 3px rgba(0, 0, 0, .8), 0 1px 0 rgba(255, 255, 255, .05) !important; }
+.ir-menu .ir-menu-in a[aria-current] + a { box-shadow: none !important; }
+.ir-menu .ir-menu-in .ir-mt { font-family: var(--cam-mono) !important; font-size: 15px !important; font-weight: 500 !important; letter-spacing: .01em !important; text-transform: none !important; color: inherit !important; }
+.ir-menu .ir-menu-in a[aria-current] .ir-mt { color: var(--cam-vfd) !important; text-shadow: var(--cam-vfd-glow) !important; }
+/* numero di traccia sul lato destro: A1, A2, A3… */
+.ir-menu .ir-menu-in a::after { content: 'A' counter(irtrk) !important; position: static !important; width: auto !important; height: auto !important; inset: auto !important;
+  background: none !important; box-shadow: none !important; transform: none !important; opacity: 1 !important;
+  font-family: var(--cam-mono) !important; font-size: 11px !important; letter-spacing: .08em !important; color: var(--cam-mut) !important; }
+.ir-menu .ir-menu-in a[aria-current]::after { color: var(--cam-vfd) !important; text-shadow: var(--cam-vfd-glow); }
+/* la cassetta esce un po' dalla custodia quando la tocchi o è la pagina in cui sei */
+.ir-menu .ir-menu-in .ir-mc { width: 72px !important; }
+.ir-menu .ir-menu-in .ir-mc .ir-cassette { opacity: .78 !important; transform: none;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .7)) drop-shadow(0 4px 6px rgba(0, 0, 0, .5)) !important; transition: transform .3s var(--cam-ease), opacity .2s, filter .3s !important; }
+.ir-menu .ir-menu-in a:hover .ir-mc .ir-cassette, .ir-menu .ir-menu-in a:focus-visible .ir-mc .ir-cassette {
+  opacity: 1 !important; transform: translate(calc(4px + var(--mx, 0) * 3px), calc(var(--my, 0) * 2px)) rotate(-2deg) !important; }
+.ir-menu .ir-menu-in a[aria-current] .ir-mc .ir-cassette { opacity: 1 !important; transform: translateX(6px) rotate(-3deg) !important;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .7)) drop-shadow(0 6px 10px rgba(0, 0, 0, .6)) drop-shadow(0 0 12px rgba(255, 170, 80, .18)) !important; }
+.ir-menu .ir-menu-in a:active .ir-mc .ir-cassette { transform: translateX(2px) scale(.97) !important; }
+.ir-menu .ir-menu-foot { margin-top: 16px !important; padding-top: 16px !important; border-top: 1px solid var(--cam-line) !important; }
+.ir-menu .ir-menu-foot .ir-menu-yt { padding: 10px 14px !important; border: 1px solid var(--cam-line2) !important; border-radius: 10px; background: linear-gradient(180deg, #24221f, #1c1a18) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06), 0 2px 0 #0d0c0b !important;
+  font-family: var(--cam-mono) !important; font-size: 12px !important; font-weight: 500 !important; letter-spacing: .02em !important; text-transform: none !important; color: var(--cam-text) !important; text-shadow: none !important; }
+.ir-menu .ir-menu-yt svg { color: var(--cam-sec) !important; width: 16px; height: 16px; }
+.ir-menu .ir-menu-c90 { display: inline !important; font-family: var(--cam-mono) !important; font-size: 11px !important; font-weight: 400 !important; letter-spacing: .12em !important; color: var(--cam-mut) !important; }
+
+/* ---------- barra in basso: tre tasti del frontale, ben distanziati ---------- */
+body .ir-bottombar { gap: 8px !important; padding: 8px max(12px, calc((100vw - 720px) / 2)) calc(10px + env(safe-area-inset-bottom, 0px)) !important;
+  background: linear-gradient(180deg, #1c1b18, #141311) !important; border-top: 1px solid rgba(0, 0, 0, .6) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06), 0 -12px 24px -12px rgba(0, 0, 0, .6) !important; }
+body .ir-bottombar .ir-bb { position: relative; flex-direction: column !important; gap: 4px !important; min-height: 56px; padding: 8px 4px !important; border-radius: 12px; border: 0 !important;
+  transition: background-color .15s var(--cam-ease), transform .1s ease-out !important; }
+body .ir-bottombar .ir-bb i svg { width: 20px; height: 20px; }
+body .ir-bottombar .ir-bb b { font-family: var(--cam-sans) !important; font-size: 13px !important; font-weight: 500 !important; line-height: 1.1; letter-spacing: 0 !important; }
+body .ir-bottombar .ir-bb small { font-family: var(--cam-mono) !important; font-size: 10px !important; letter-spacing: .1em !important; text-transform: uppercase !important; color: var(--cam-mut) !important; line-height: 1; }
+body .ir-bottombar a.ir-bb:active { transform: translateY(1px); background: #0f0e0d !important; box-shadow: inset 0 2px 4px rgba(0, 0, 0, .7) !important; }
+body .ir-bottombar .ir-bb.is-on { background: #0f0e0d !important; box-shadow: inset 0 1px 3px rgba(0, 0, 0, .8), 0 1px 0 rgba(255, 255, 255, .05) !important; }
+body .ir-bottombar .ir-bb.is-on::before { content: ''; position: absolute; top: 5px; left: 50%; width: 18px; height: 2px; margin-left: -9px; border-radius: 2px;
+  background: var(--cam-vfd); box-shadow: 0 0 6px var(--cam-vfd), 0 0 12px rgba(255, 160, 60, .5) !important; }
+body .ir-bottombar .ir-bb.is-on b { color: var(--cam-vfd) !important; }
+body .ir-bottombar .ir-bb.is-soon { opacity: .6; }
+@media (min-width: 601px) {
+  body .ir-bottombar .ir-bb { flex-direction: row !important; gap: 10px !important; min-height: 52px; }
+  body .ir-bottombar .ir-bb.is-on::before { top: auto; bottom: 5px; }
+}
+
+/* ---------- telefono ---------- */
+@media (max-width: 900px) {
+  .ir .ir-h1, .ir .ir-h1.is-long { font-size: clamp(46px, 12.5vw, 64px) !important; line-height: .95 !important; }
+  .ir .ir-h2 { font-size: clamp(32px, 8.6vw, 42px) !important; }
+  .ir .ir-actions { gap: 12px 24px; margin-top: 32px; }
+  .ir .ir-hero-tape:hover { transform: rotate(-4deg); }
+}
+@media (max-width: 420px) {
+  .ir .ir-actions { flex-direction: column; align-items: stretch; }
+  .ir .ir-onair, .ir .ir-btn#irRadio { width: 100%; }
+  .ir .ir-line { align-self: center; }
+}
+
+/* ---------- meno movimento se il telefono lo chiede ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .ir-hub, .ir-menu .ir-menu-in a .ir-mc .ir-cassette, .ir .ir-cassette, .ir .ir-hero-tape, .ir .ir-line, .ir .ir-topbar .ir-nav a { animation: none !important; transition: none !important; }
+  .ir .ir-hero-tape:hover, .ir .ir-tape-wrap:hover .ir-cassette { transform: none; }
+}

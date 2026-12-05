@@ -1,0 +1,900 @@
+<?php
+if (!defined('ABSPATH')) exit;
+
+function ir_px($id) { return 'https://images.pexels.com/photos/' . $id . '/pexels-photo-' . $id . '.jpeg?auto=compress&cs=tinysrgb&w=1920'; }
+
+/* =====================================================================
+   PAGINE (home, raccolte come "Dance", generi con i brani)
+   Tutto si modifica da Brani musicali → Impostazioni e guida.
+   ===================================================================== */
+
+/** Campi di ogni pagina. */
+function ir_page_fields() {
+    return ['key' => '', 'tipo' => 'genere', 'parent' => '', 'nome' => '', 'cassetta' => '', 'lato' => '', 'url' => '', 'a' => '', 'b' => '',
+        'eyebrow' => '', 'lede' => '', 'desc' => '', 'color' => '#ff2a8a', 'ink' => '#1d3fb8', 'num' => '90', 'bg' => '', 'bgop' => '', 'bg_m' => '', 'bgpos' => '', 'menu' => 1, 'home' => 1, 'pannello' => 'eq', 'pannello_url' => '', 'storia_t' => '', 'storia' => '', 'st_lbl' => '', 'spotify' => '', 'decenni' => '', 'dec_data' => []];
+}
+
+/* ---------- 4.22: il genere è la pagina, il decennio è un filtro (cassette in alto) ---------- */
+/** Decenni-filtro di una pagina con brani: ['60','70','80','90','2000'] (vuoto = nessun filtro). */
+function ir_page_decs($p) {
+    if (!is_array($p) || ($p['tipo'] ?? '') !== 'genere') return [];
+    $out = [];
+    foreach (preg_split('/[\s,;]+/', (string) ($p['decenni'] ?? '')) as $d) {
+        $d = preg_replace('/\D/', '', $d);
+        if (in_array($d, ['60', '70', '80', '90', '2000'], true)) $out[$d] = $d;
+    }
+    $out = array_values($out);
+    usort($out, function ($a, $b) { return (int) $a - (int) $b; });
+    return $out;
+}
+/** Decennio di un anno tra quelli della pagina ('' se manca l'anno). Prima del primo decennio → il primo; dopo l'ultimo → l'ultimo. */
+function ir_dec_of($y, $decs) {
+    $y = (int) $y;
+    if ($y < 1900 || !$decs) return '';
+    $want = $y < 1970 ? '60' : ($y < 1980 ? '70' : ($y < 1990 ? '80' : ($y < 2000 ? '90' : '2000')));
+    if (in_array($want, $decs, true)) return $want;
+    return (int) $want < (int) $decs[0] ? $decs[0] : end($decs);
+}
+/** Anni compresi in un decennio della pagina: [da, a]. */
+function ir_dec_range($dec, $decs) {
+    $lo = ['60' => 1960, '70' => 1970, '80' => 1980, '90' => 1990, '2000' => 2000]; $hi = ['60' => 1969, '70' => 1979, '80' => 1989, '90' => 1999, '2000' => 9999];
+    $i = array_search($dec, $decs, true);
+    return [$i === 0 ? 1900 : $lo[$dec], $i === count($decs) - 1 ? 9999 : $hi[$dec]];
+}
+/** Dati della "cassetta" di un decennio dentro la pagina (nome, colori, descrizione…): quelli di prima, se c'erano. */
+function ir_dec_page($page, $dec) {
+    $defs = ir_decade_defs(); $x = $defs[$dec]; $led = ir_decade_ledes(); $label = $page['nome'];
+    $v = array_merge($page, ['nome' => $label . ' ' . $x['b'], 'cassetta' => sprintf($x['cassetta'], $label), 'lato' => $x['lato'], 'a' => $label, 'b' => $x['b'],
+        'color' => $x['color'], 'ink' => $x['ink'], 'num' => '90', 'eyebrow' => 'The ' . $label . ' Timeline · ' . $x['side'], 'lede' => $led[$page['key']][$dec] ?? '', 'desc' => '']);
+    if ($page['key'] === 'rock' && $dec === '70' && !in_array('60', ir_page_decs($page), true)) $v = array_merge($v, ir_rock_alltime()); // "All Time" solo se non c'è la cassetta '60
+    $over = (is_array($page['dec_data'] ?? null) && isset($page['dec_data'][$dec]) && is_array($page['dec_data'][$dec])) ? $page['dec_data'][$dec] : [];
+    if (!empty($over['bg'])) { $v['bg_m'] = ''; $v['bgpos'] = ''; } // 4.26.13: un decennio con la sua foto non prende la foto per il telefono della pagina
+    foreach (['nome', 'cassetta', 'lato', 'a', 'b', 'eyebrow', 'lede', 'color', 'ink', 'bg', 'bgop', 'bg_m', 'bgpos', 'spotify', 'desc', 'num'] as $f) if (isset($over[$f]) && $over[$f] !== '') $v[$f] = $over[$f];
+    $v['url'] = add_query_arg('dec', $dec, $page['url']);
+    $v['dec'] = $dec;
+    return $v;
+}
+/** Le vecchie pagine dei decenni (es. dance-80) e di Electronic: dove portano adesso. */
+function ir_legacy_pages() { $l = get_option('ir_legacy_pages', []); return is_array($l) ? $l : []; }
+function ir_legacy_url($key) {
+    $l = ir_legacy_pages(); if (!isset($l[$key])) return '';
+    $to = $l[$key]['to'] ?? 'home';
+    if ($to === 'home') { $h = ir_home_page(); return $h ? $h['url'] : home_url('/'); }
+    $p = ir_page($to); if (!$p) return home_url('/');
+    return !empty($l[$key]['dec']) ? add_query_arg('dec', $l[$key]['dec'], $p['url']) : $p['url'];
+}
+/** Raccolte con 4 decenni (anche gli anni '70). */
+/** (le altre pagine possono avere anche il '60: si sceglie in Pagine e menu → Cassette dei decenni) */
+function ir_decades_for($hubKey) { return in_array($hubKey, ['rock', 'pop', 'italiana'], true) ? ['70', '80', '90', '2000'] : ['80', '90', '2000']; }
+
+/** Le tre cassette dei decenni ('80, '90, 2000) per una raccolta. */
+function ir_decade_defs() {
+    return [
+        '60'   => ['lato' => 'Prologo', 'cassetta' => '60s %s Mix',   'b' => "'60",  'color' => '#16ff5c', 'ink' => '#0b6e2e', 'side' => 'Prologo'],
+        '70'   => ['lato' => 'Intro',  'cassetta' => '70s %s Mix',   'b' => "'70",  'color' => '#ffb000', 'ink' => '#8a4b00', 'side' => 'Intro'],
+        '80'   => ['lato' => 'Side A', 'cassetta' => '80s %s Mix',   'b' => "'80",  'color' => '#ff2a8a', 'ink' => '#c8102e', 'side' => 'Side A'],
+        '90'   => ['lato' => 'Side B', 'cassetta' => '90s %s Mix',   'b' => "'90",  'color' => '#00e5ff', 'ink' => '#0b7285', 'side' => 'Side B'],
+        '2000' => ['lato' => 'Bonus',  'cassetta' => '2000s %s Mix', 'b' => '2000', 'color' => '#b026ff', 'ink' => '#5b21b6', 'side' => 'Bonus Track'],
+    ];
+}
+function ir_decade_ledes() {
+    return [
+        'house'    => ['80' => 'Chicago e New York, drum machine e garage: il punto in cui tutto è cominciato.', '90' => 'Il decennio d’oro: la house conquista l’Europa, i club e le classifiche.', '2000' => 'Ibiza, French touch e grandi DJ: la house diventa la musica del mondo.'],
+        'pop'      => ['60' => 'Motown, Merseybeat e le prime grandi voci: gli anni ’60 in cui nascono le hit di tutto il mondo.', '70' => 'Disco, glam e grandi voci: gli anni ’70 in cui il pop diventa una festa.', '80' => 'Videoclip, MTV e sintetizzatori: le hit che hanno inventato il pop moderno.', '90' => 'Boy band, dive e tormentoni: il pop che passava ogni ora in radio.', '2000' => 'Il pop del nuovo millennio, tra R&B, talent e ritornelli globali.'],
+        'rock'     => ['60' => 'Dove tutto comincia: surf, British Invasion, beat, psichedelia e le prime chitarre distorte degli anni ’60.', '70' => 'Gli anni ’70: hard rock, progressive e le prime leggende degli stadi.', '80' => 'Gli stadi degli anni ’80: chitarre, assoli e leggende.', '90' => 'Grunge, britpop e alternative: il decennio in cui il rock cambia faccia.', '2000' => 'Il rock del nuovo millennio, tra garage revival e grandi ritorni.'],
+        'cartoni'  => ['60' => 'Gli inizi: i primi cartoni e le prime sigle degli anni ’60, quando la TV dei ragazzi era ancora in bianco e nero.', '70' => 'Arrivano i robot e le eroine giapponesi: le sigle degli anni ’70, quelle che hanno aperto la strada.', '80' => 'Il decennio d’oro dei cartoni: robot, maghette e sigle cantate a squarciagola dopo la scuola.'],
+        'italiana' => ['60' => 'Gli anni del boom: urlatori, beat, Sanremo e i primi cantautori. La canzone italiana degli anni ’60.', '70' => 'Cantautori, rock progressivo e prime hit: gli anni ’70 della musica italiana.', '80' => 'Festival, cantautori e Italo pop: gli anni ’80 di casa nostra.', '90' => 'Le canzoni italiane degli anni ’90, da cantare a squarciagola.', '2000' => 'Il nuovo millennio della musica italiana, tra band, cantautori e tormentoni.'],
+    ];
+}
+/** Crea i dati delle tre pagine-decennio di una raccolta. $hub = dati della pagina madre. */
+function ir_decade_children($hub) {
+    $out = [];
+    $led = ir_decade_ledes();
+    $label = $hub['nome'];
+    $defs = ir_decade_defs();
+    foreach (ir_decades_for($hub['key']) as $d) {
+        $x = $defs[$d];
+        $out[] = array_merge(ir_page_fields(), [
+            'key' => $hub['key'] . '-' . $d, 'parent' => $hub['key'], 'nome' => $label . ' ' . $x['b'], 'cassetta' => sprintf($x['cassetta'], $label), 'lato' => $x['lato'],
+            'url' => home_url('/' . $hub['key'] . '-' . $d . '/'), 'a' => $label, 'b' => $x['b'], 'color' => $x['color'], 'ink' => $x['ink'], 'num' => '90', 'bg' => $hub['bg'],
+            'eyebrow' => 'The ' . $label . ' Timeline · ' . $x['side'], 'lede' => isset($led[$hub['key']][$d]) ? $led[$hub['key']][$d] : '', 'menu' => 0, 'home' => 0,
+        ]);
+        if ($hub['key'] === 'rock' && $d === '70') $out[count($out) - 1] = array_merge($out[count($out) - 1], ir_rock_alltime());
+    }
+    return $out;
+}
+
+/** Pagine di partenza (usate solo la prima volta). */
+function ir_default_pages() {
+    $p = function ($a) { return array_merge(ir_page_fields(), $a); };
+    $list = [
+        $p(['key' => 'home', 'tipo' => 'home', 'nome' => 'Home', 'url' => home_url('/'), 'a' => 'Infinite', 'b' => 'Rhythms', 'color' => '#ff2a8a', 'bg' => ir_px(1763067),
+            'eyebrow' => '100 Tracks · One Soul', 'lede' => 'Le canzoni che ci hanno fatto battere il cuore, raccontate a chi non c’era. Dito pronto sul tasto REC, nastri riavvolti con la biro e ritornelli urlati a squarciagola in macchina: la colonna sonora della mia generazione, tra batticuori, ricordi indelebili e le storie segrete dietro ogni singolo brano.', 'home' => 0]),
+        $p(ir_electronic_page()),
+        $p(['key' => 'house', 'tipo' => 'raccolta', 'parent' => 'electronic', 'menu' => 0, 'home' => 0, 'nome' => 'House', 'cassetta' => 'House Mix', 'url' => home_url('/house-music/'), 'a' => 'House', 'b' => 'Music', 'color' => '#00e5ff', 'ink' => '#1d3fb8', 'num' => '60', 'bg' => ir_px(426976),
+            'eyebrow' => '100 Tracks · One Soul', 'lede' => 'Dalle radici di Chicago e New York fino ai club europei del nuovo millennio: cento tracce da ascoltare una dopo l’altra.', 'desc' => 'Chicago, New York, Ibiza: il battito che non si ferma.']),
+        $p(['key' => 'dance', 'tipo' => 'raccolta', 'parent' => 'electronic', 'menu' => 0, 'home' => 0, 'nome' => 'Dance', 'cassetta' => 'Dance Mix', 'url' => home_url('/dance/'), 'a' => 'Dance', 'b' => 'Timeline', 'color' => '#ff7a1a', 'ink' => '#d4380d', 'num' => '90', 'bg' => ir_px(1190298),
+            'eyebrow' => 'The Dance Timeline · 1980 – 2010', 'lede' => 'Trent’anni di cassa dritta in tre cassette: scegli il tuo decennio e lascia partire la musica.', 'desc' => "Tre cassette: anni '80, '90 e 2000."]),
+        $p(['key' => 'dance-80', 'parent' => 'dance', 'nome' => "Dance '80", 'cassetta' => '80s Dance Mix', 'lato' => 'Side A', 'url' => home_url('/dance-80/'), 'a' => 'Dance', 'b' => "'80", 'color' => '#ff2a8a', 'ink' => '#c8102e', 'bg' => 'https://images.pexels.com/photos/849/people-festival-party-dancing.jpg?auto=compress&cs=tinysrgb&w=1920',
+            'eyebrow' => 'The Dance Timeline · Side A', 'lede' => 'Sintetizzatori, Italo Disco e ritornelli che non si dimenticano: la colonna sonora delle prime serate in pista.', 'menu' => 0, 'home' => 0]),
+        $p(['key' => 'dance-90', 'parent' => 'dance', 'nome' => "Dance '90", 'cassetta' => '90s Dance Mix', 'lato' => 'Side B', 'url' => home_url('/dance-90/'), 'a' => 'Dance', 'b' => "'90", 'color' => '#00e5ff', 'ink' => '#0b7285', 'bg' => ir_px(3379257),
+            'eyebrow' => 'The Dance Timeline · Side B', 'lede' => 'L’esplosione dell’Eurodance e delle cattedrali della notte: cento brani a cassa dritta.', 'menu' => 0, 'home' => 0]),
+        $p(['key' => 'dance-2000', 'parent' => 'dance', 'nome' => 'Dance 2000', 'cassetta' => '2000s Dance Mix', 'lato' => 'Bonus', 'url' => home_url('/dance-2000/'), 'a' => 'Dance', 'b' => '2000', 'color' => '#b026ff', 'ink' => '#5b21b6', 'bg' => ir_px(3052306),
+            'eyebrow' => 'The Dance Timeline · Bonus Track', 'lede' => 'Il nuovo millennio, quando il DJ è diventato una rockstar: cento brani da cantare con le mani al cielo.', 'menu' => 0, 'home' => 0]),
+        $p(['key' => 'pop', 'tipo' => 'raccolta', 'nome' => 'Hit', 'cassetta' => 'Hit Mix', 'url' => home_url('/pop/'), 'a' => 'Hit', 'b' => 'Music', 'color' => '#ff2a8a', 'ink' => '#c2187a', 'num' => '60', 'bg' => ir_px(1047442),
+            'eyebrow' => '100 Tracks · One Soul', 'lede' => 'Le canzoni che hanno attraversato radio, televisione e juke-box di intere generazioni.', 'desc' => 'Le hit che hanno segnato radio e televisione.']),
+        $p(['key' => 'rock', 'tipo' => 'raccolta', 'nome' => 'Rock', 'cassetta' => 'Rock Mix', 'url' => home_url('/rock/'), 'a' => 'Rock', 'b' => 'Legends', 'color' => '#ff2b2b', 'ink' => '#161616', 'num' => '60', 'bg' => ir_px(1763075),
+            'eyebrow' => '100 Tracks · One Soul', 'lede' => 'Chitarre, palchi e leggende: cento brani che hanno fatto la storia del rock.', 'desc' => 'Chitarre, palchi e leggende senza tempo.']),
+        $p(['key' => 'italiana', 'tipo' => 'raccolta', 'nome' => 'Italiana', 'cassetta' => 'Italiana Mix', 'url' => home_url('/italiana/'), 'a' => 'Musica', 'b' => 'Italiana', 'color' => '#3d8bff', 'ink' => '#1e7b34', 'num' => '60', 'bg' => ir_px(1763067),
+            'eyebrow' => '100 Tracks · One Soul', 'lede' => 'La musica di casa nostra: cento canzoni italiane da cantare a squarciagola.', 'desc' => 'La musica di casa nostra.']),
+        $p(['key' => 'cartoni', 'decenni' => '60,70,80', 'nome' => 'Cartoni', 'cassetta' => 'Cartoni Mix', 'url' => home_url('/cartoni-animati/'), 'a' => 'Cartoni', 'b' => 'Animati', 'color' => '#ffd600', 'ink' => '#7b2cbf', 'num' => '60', 'bg' => ir_px(1047442),
+            'eyebrow' => '100 Tracks · One Soul', 'lede' => 'Le sigle che ci hanno cresciuto, dai robot giapponesi ai cartoni del pomeriggio.', 'desc' => 'Le sigle che ci hanno cresciuto.']),
+    ];
+    // House, Pop, Rock e Italiana: tre cassette per decennio, come Dance
+    $out = [];
+    foreach ($list as $pg) {
+        if (in_array($pg['key'], ['house', 'pop', 'rock', 'italiana'], true)) $pg['eyebrow'] = 'The ' . $pg['nome'] . ' Timeline · 1980 – 2010';
+        $out[] = $pg;
+        if (in_array($pg['key'], ['house', 'pop', 'rock', 'italiana'], true)) foreach (ir_decade_children($pg) as $c) $out[] = $c;
+    }
+    return $out;
+}
+
+/** Tutte le pagine, nell'ordine scelto. Chiave => dati. */
+function ir_pages() {
+    static $memo = null;
+    if ($memo !== null && !is_admin() && empty($GLOBALS['ir_pages_dirty'])) return $memo;
+    $saved = get_option('ir_pages', null);
+    if (!is_array($saved) || !$saved) {
+        // prima volta: pagine predefinite + eventuali modifiche fatte con la versione precedente
+        $old = get_option('ir_settings', []);
+        $oldp = (is_array($old) && isset($old['pages']) && is_array($old['pages'])) ? $old['pages'] : [];
+        $saved = [];
+        foreach (ir_default_pages() as $p) {
+            if (isset($oldp[$p['key']]) && is_array($oldp[$p['key']])) {
+                foreach (['nome', 'url', 'a', 'b', 'eyebrow', 'lede', 'color', 'bg'] as $f) if (!empty($oldp[$p['key']][$f])) $p[$f] = $oldp[$p['key']][$f];
+            }
+            $saved[] = $p;
+        }
+    }
+    $out = [];
+    $hasHome = false;
+    foreach ($saved as $p) {
+        if (!is_array($p) || empty($p['key'])) continue;
+        $p = array_merge(ir_page_fields(), $p);
+        if ($p['tipo'] === 'home') { if ($hasHome) $p['tipo'] = 'genere'; $hasHome = true; }
+        if ($p['cassetta'] === '') $p['cassetta'] = $p['nome'] . ' Mix';
+        if ($p['a'] === '' && $p['b'] === '') $p['a'] = $p['nome'];
+        $out[$p['key']] = $p;
+    }
+    $memo = $out;
+    return $out;
+}
+
+function ir_page($key) { $p = ir_pages(); return isset($p[$key]) ? $p[$key] : null; }
+
+/** Pagine con i brani (generi): chiave => [label, color]. */
+function ir_genres() {
+    $g = [];
+    foreach (ir_pages() as $k => $p) if ($p['tipo'] === 'genere') $g[$k] = ['label' => $p['nome'], 'color' => $p['color'], 'url' => $p['url']];
+    return $g;
+}
+
+/** Generi contenuti in una raccolta (es. i tre decenni della Dance). */
+/** Rock '70 diventa "All Time": anni '60 e '70. */
+function ir_rock_alltime() {
+    return ['nome' => 'Rock All Time', 'b' => 'All Time', 'cassetta' => 'All Time Rock Mix', 'eyebrow' => "The Rock Timeline · Anni '60 e '70",
+        'lede' => "All Time: le radici del rock, dagli anni '60 della British Invasion agli anni '70 di hard rock, progressive e prime leggende degli stadi."];
+}
+/** Pagina "Electronic": raccoglie Dance e House. */
+function ir_electronic_page() {
+    return array_merge(ir_page_fields(), ['key' => 'electronic', 'tipo' => 'raccolta', 'nome' => 'Electronic', 'cassetta' => 'Electronic Mix', 'url' => home_url('/electronic/'),
+        'a' => 'Electronic', 'b' => 'Music', 'color' => '#2bff6e', 'ink' => '#0b6b3a', 'num' => '90', 'bg' => ir_px(1190298),
+        'eyebrow' => 'Dance · House · Club culture', 'lede' => 'Drum machine, sintetizzatori e casse dritte: dalla house di Chicago alla dance da classifica, la musica elettronica che ci ha fatto ballare.',
+        'desc' => 'Dance e House: due cassette per ballare.', 'menu' => 1, 'home' => 1]);
+}
+/** Raccolte dentro una raccolta (es. Electronic → Dance, House). */
+function ir_subhubs($key) {
+    $c = [];
+    foreach (ir_pages() as $k => $p) if ($p['tipo'] === 'raccolta' && $p['parent'] === $key && $k !== $key) $c[$k] = $p;
+    return $c;
+}
+/** Numero di brani di una pagina, contando anche le cassette e le raccolte interne. */
+function ir_count_tracks($key, $depth = 0) {
+    $p = ir_page($key); if (!$p || $depth > 3) return 0;
+    if ($p['tipo'] === 'genere') return count(ir_get_tracks($key));
+    $n = 0;
+    foreach (ir_children($key) as $k => $c) $n += count(ir_get_tracks($k));
+    foreach (ir_subhubs($key) as $k => $c) $n += ir_count_tracks($k, $depth + 1);
+    return $n;
+}
+function ir_children($key) {
+    $c = [];
+    foreach (ir_pages() as $k => $p) if ($p['tipo'] === 'genere' && $p['parent'] === $key) $c[$k] = $p;
+    return $c;
+}
+
+/* =====================================================================
+   SCRITTE DEL SITO
+   Nei titoli, *parola* diventa la parte "contornata" al neon.
+   ===================================================================== */
+function ir_text_defs() {
+    return [
+        'Generale' => [
+            'brand' => ['Nome del sito (in alto e in fondo)', 'Infinite Rhythms'],
+            'yt_btn' => ['Pulsante YouTube in alto', 'Il mio canale'],
+            'menu_btn' => ['Pulsante menu sul telefono', 'Menu'],
+            'mn_side' => ['Menu sul telefono: scritta in alto', 'Side A · Tracklist'],
+            'sp_btn' => ['Pulsante playlist Spotify', 'Ascolta in sottofondo su Spotify'],
+            'sp_btn' => ['Pulsante playlist Spotify', 'Ascolta in sottofondo su Spotify'],
+            'fx' => ['Pulsante suoni (FX)', 'FX'],
+            'deck_model' => ['Pannello equalizzatore: modello', 'IR-1980'],
+            'deck_label' => ['Pannello equalizzatore: scritta', 'Spectrum analyzer'],
+            'deck_live' => ['Pannello equalizzatore: spia', 'Live'],
+            'brand_tape' => ['Grafica nuova: scritta sulla cassetta della prima pagina', 'Infinite Rhythms'],
+            'sup_yt_t' => ['Riquadro YouTube: titolo', 'Canale YouTube'],
+            'sup_yt_s' => ['Riquadro YouTube: sottotitolo', 'Video e playlist su YouTube'],
+            'sup_pp_t' => ['Riquadro donazioni: titolo', 'Sostieni il progetto'],
+            'sup_pp_s' => ['Riquadro donazioni: sottotitolo', 'Una piccola donazione tramite PayPal'],
+            'cnt_tot' => ['Contatore: visitatori', 'Visitatori'],
+            'cnt_oggi' => ['Contatore: oggi', 'Oggi'],
+            'cnt_pag' => ['Contatore: pagine viste', 'Pagine viste'],
+            'copy' => ['Scritta in fondo ({anno} = anno corrente)', '© {anno} · Tutti i diritti riservati'],
+        ],
+        'Pagine dei brani' => [
+            'g_play' => ['Pulsante principale', 'Ascolta'],
+            'g_shuffle' => ['Pulsante casuale', 'Shuffle'],
+            'g_link' => ['Link all’elenco', 'I brani'],
+            'g_kicker' => ['Scritta sopra il titolo', 'Side A · Side B'],
+            'g_title' => ['Titolo ({n} = numero di brani)', 'I {n} *brani*'],
+            'g_intro' => ['Introduzione', 'Premi sulla copertina per ascoltare: i brani partono uno dopo l’altro. Con “Curiosità” scopri la storia dietro ogni canzone.'],
+            'g_empty' => ['Messaggio se non ci sono brani', 'Questa cassetta è ancora vuota: i brani arriveranno presto.'],
+            'g_all' => ['Cassette in alto: nome della cassetta con tutti i brani', 'Tutti i brani'],
+            'g_deck' => ['Pannello equalizzatore ({n} brani, {anni}, {artisti})', '{n} tracks · {anni} · {artisti} artisti'],
+            'track' => ['Numero brano (es. TRACK 01)', 'Track'],
+        ],
+        'Curiosità' => [
+            'c_btn' => ['Pulsante sulle schede', 'Curiosità'],
+            'c_win' => ['Titolo della finestra', 'Sapevi che…'],
+            'c_label' => ['Etichetta sopra il testo', '★ Curiosità'],
+            'c_play' => ['Pulsante ascolta', 'Ascolta'],
+            'c_loading' => ['Mentre si carica', 'Carico la curiosità…'],
+            'c_none' => ['Se manca la curiosità', 'Curiosità in arrivo…'],
+            'c_emo' => ['Riquadro “Cosa provavamo”: titolo', 'Cosa provavamo'],
+            'c_oggi' => ['Riquadro “Ieri e oggi”: titolo', 'Ieri e oggi'],
+            'sh_btn' => ['Pulsante condividi', 'Condividi'],
+            'ly_btn' => ['Pulsante leggi il testo (Musixmatch)', 'Leggi il testo'],
+            'sh_msg' => ['Messaggio per WhatsApp ({titolo}, {artista})', 'Te la ricordi questa? 🎶 «{titolo}» di {artista}. Ascoltala su Infinite Rhythms:'],
+            'sh_ok' => ['Avviso dopo la copia del link', 'Link copiato: incollalo dove vuoi!'],
+        ],
+        'Dedica e i più amati' => [
+            'dd_link' => ['Condividi: pulsante manda il link', 'Manda il link'],
+            'dd_or' => ['Condividi: scritta tra i due modi', 'oppure'],
+            'dd_k' => ['Dedica: titolo', '💌 Dedicala a qualcuno'],
+            'dd_i' => ['Dedica: spiegazione', 'Scrivi due righe: chi riceve il link vedrà la tua dedica e potrà ascoltare la canzone. La dedica non viene pubblicata sul sito.'],
+            'dd_per' => ['Dedica: campo per chi', 'Per chi è?'],
+            'dd_per_ph' => ['Dedica: esempio per chi', 'es. Laura'],
+            'dd_msg' => ['Dedica: campo messaggio', 'Il tuo messaggio'],
+            'dd_msg_ph' => ['Dedica: esempio messaggio', 'es. La nostra estate del ’92, te la ricordi?'],
+            'dd_da' => ['Dedica: campo da parte di', 'Da parte di'],
+            'dd_da_ph' => ['Dedica: esempio nome', 'il tuo nome'],
+            'dd_go' => ['Dedica: pulsante', 'Crea e manda la dedica'],
+            'dd_need' => ['Dedica: mancano i nomi', 'Scrivi per chi è e il tuo nome.'],
+            'dd_bad' => ['Dedica: parole non ammesse', 'Togli le parolacce e i link, poi riprova.'],
+            'dd_wa' => ['Dedica: messaggio per WhatsApp ({per}, {da}, {titolo}, {artista})', '💌 {per}, ho una canzone da dedicarti: «{titolo}» di {artista}. Aprila qui:'],
+            'dd_open_k' => ['Dedica ricevuta: scritta in alto', '💌 Una dedica per te'],
+            'dd_open_t' => ['Dedica ricevuta: titolo ({per})', 'Per {per}'],
+            'dd_from' => ['Dedica ricevuta: firma ({da})', 'con affetto, {da}'],
+            'dd_play' => ['Dedica ricevuta: pulsante ascolta', 'Ascolta la canzone'],
+            'dd_reply' => ['Dedica ricevuta: pulsante rispondi', 'Rispondi con una dedica'],
+            'dd_close' => ['Dedica ricevuta: pulsante chiudi', 'Scopri Infinite Rhythms'],
+            'dd_og_t' => ['Anteprima WhatsApp della dedica: titolo ({per})', '💌 Una canzone per {per}'],
+            'dd_og_d' => ['Anteprima WhatsApp della dedica: testo ({da}, {titolo}, {artista})', '{da} ti ha dedicato «{titolo}» di {artista}. Aprila su Infinite Rhythms.'],
+            'sh_og_d' => ['Anteprima WhatsApp di un brano: testo', 'Te la ricordi? Ascoltala su Infinite Rhythms, con la storia dietro la canzone.'],
+            'sr_btn' => ['Cerca: pulsante in alto (per chi usa il lettore di schermo)', 'Cerca una canzone'],
+            'sr_short' => ['Cerca: scritta del pulsante in alto', 'Cerca'],
+            'sr_t' => ['Cerca: titolo della finestra', 'Cerca una canzone'],
+            'sr_ph' => ['Cerca: esempio nella casella', 'Titolo, artista o anno…'],
+            'sr_i' => ['Cerca: spiegazione', 'Scrivi almeno 2 lettere: cerco in tutte le pagine del sito.'],
+            'sr_none' => ['Cerca: nessun risultato', 'Non l’ho trovata. Prova con un’altra parola, o scrivila nel Muro dei ricordi: magari la aggiungo!'],
+            'sr_wait' => ['Cerca: sto cercando', 'Cerco…'],
+            'sr_n' => ['Cerca: quante trovate ({n})', '{n} canzoni trovate'],
+            'lv_all' => ['I più amati: filtro tutti', 'Tutti'],
+            'lv_play' => ['I più amati: pulsante ascolta', 'Ascolta i più amati'],
+            'lv_rank' => ['I più amati: posizione ({n})', '{n}°'],
+        ],
+        'Web app' => [
+            'app_btn' => ['Pulsante per installare l’app', 'Installa l’app'],
+            'app_top' => ['Pulsante in alto (breve)', 'App'],
+            'app_ask_t' => ['Invito sul telefono: titolo', 'Porta Infinite Rhythms sul telefono'],
+            'app_ask' => ['Invito sul telefono: testo', 'Installala come un’app, gratis: un tocco e ritrovi le tue cassette, senza aprire il browser.'],
+            'app_later' => ['Invito sul telefono: pulsante “più tardi”', 'Non ora'],
+            'app_desc' => ['Descrizione dell’app', 'Le canzoni che ci hanno fatto battere il cuore, raccontate a chi non c’era.'],
+            'app_ios_t' => ['iPhone: titolo istruzioni', 'Installa Infinite Rhythms'],
+            'app_ios_i' => ['iPhone: istruzioni', 'Premi il pulsante Condividi (il quadrato con la freccia in su) in basso, poi scegli “Aggiungi alla schermata Home” e conferma con “Aggiungi”.'],
+            'app_ios_ok' => ['iPhone: pulsante chiudi', 'Ho capito'],
+            'app_done' => ['Messaggio dopo l’installazione', 'App installata! La trovi tra le tue app.'],
+            'app_off_t' => ['Senza connessione: titolo', 'Sei offline'],
+            'app_off_i' => ['Senza connessione: testo', 'La musica arriva da YouTube, quindi serve internet. Controlla la connessione e riprova.'],
+            'app_off_btn' => ['Senza connessione: pulsante', 'Riprova'],
+        ],
+        'Gli anni' => [
+            'an_menu' => ['Nome nel menu', 'Amarcord'],
+            'an_k' => ['Pagina degli anni: scritta sopra', 'Amarcord · pillole del passato'],
+            'an_t' => ['Pagina degli anni: titolo', 'Gli anni che *ci hanno cresciuti*'],
+            'an_hp' => ['Titolo della classifica', 'Hit Parade'],
+            'an_hp_src' => ['Nota sotto la classifica ({fonte})', 'Fonte: {fonte}'],
+            'an_hp_n' => ['Pulsante classifica: sottotitolo ({n})', '{n} brani · tocca per aprire'],
+            'an_hp_none' => ['Classifica: brano senza video', 'Il video di questo brano non è ancora disponibile.'],
+            'an_hp_yt' => ['Brano della classifica non presente nel sito: link', 'Cerca su YouTube'],
+            'an_i' => ['Pagina degli anni: introduzione', 'Cosa succedeva, cosa si guardava, cosa si giocava: scegli un anno e fai un salto indietro nel tempo, con la musica di quell’anno.'],
+            'an_n' => ['Riquadro anno: numero di pillole ({n}) — non più mostrato sul sito', '{n} pillole'],
+            'an_soon' => ['Riquadro anno senza contenuti', 'presto'],
+            'an_tuo' => ['Il tuo anno: domanda', 'Il tuo anno: in che anno sei nato, o quando avevi 18 anni?'],
+            'an_tuo_ph' => ['Il tuo anno: esempio nel campo', 'es. 1986'],
+            'an_tuo_btn' => ['Il tuo anno: pulsante', 'Vai'],
+            'an_tuo_no' => ['Il tuo anno: anno non ancora pronto', 'Questo anno non è ancora pronto: torna presto!'],
+            'an_all' => ['Link a tutti gli anni', 'Tutti gli anni'],
+            'an_ricordo' => ['Riquadro del tuo ricordo', 'Il ricordo di Andrea'],
+            'an_music' => ['Indice: musica', 'Musica'],
+            'an_music_t' => ['Titolo della musica dell’anno ({anno})', 'La colonna sonora del {anno}'],
+            'an_music_i' => ['Testo sotto la colonna sonora ({n} = brani)', 'I {n} brani di quell’anno presenti nelle cassette: premi Play e lascia andare la musica.'],
+            'an_video' => ['Link a un video', 'Guarda il video'],
+            'an_more' => ['Link di approfondimento', 'Approfondisci'],
+            'an_empty' => ['Anno senza contenuti', 'Le pillole di questo anno sono in preparazione.'],
+        ],
+        'Dizionario del passato' => [
+            'dz_menu' => ['Nome nel menu', 'Dizionario'],
+            'dz_k' => ['Scritta sopra il titolo', 'Per chi non c’era'],
+            'dz_t' => ['Titolo', 'Piccolo dizionario *del passato*'],
+            'dz_i' => ['Introduzione', 'Cassette, walkman, radio libere: le parole che chi è cresciuto negli anni ’80 e ’90 conosce a memoria, spiegate a chi è arrivato dopo. Per sorridere un po’ e capire meglio le canzoni di questo sito.'],
+            'dz_link' => ['Link dalla Home', 'Piccolo dizionario del passato'],
+        ],
+        'Giochi' => [
+            'gq_menu' => ['Nome nella barra in basso', 'Giochi'],
+            'gq_k' => ['Scritta sopra il titolo', 'Gioca con le canzoni'],
+            'gq_t' => ['Titolo', 'Il quiz *del juke-box*'],
+            'gq_i' => ['Introduzione', 'Scegli il livello, la musica e quante domande. Più sei veloce più punti fai, e dopo ogni risposta parte la canzone. Pronto a scalare la classifica?'],
+            'gq_rank_k' => ['Il tuo grado: scritta sopra', 'Il tuo grado'],
+            'gq_rank_next' => ['Grado: punti che mancano ({punti}, {grado})', 'Ancora {punti} punti per diventare {grado}'],
+            'gq_rank_top' => ['Grado massimo raggiunto', 'Hai raggiunto il grado più alto!'],
+            'gq_r1' => ['Grado 1 (da 0 punti)', 'Mangianastri'],
+            'gq_r2' => ['Grado 2 (da 2.000 punti)', 'Walkman'],
+            'gq_r3' => ['Grado 3 (da 6.000 punti)', 'Autoradio'],
+            'gq_r4' => ['Grado 4 (da 15.000 punti)', 'Juke-box'],
+            'gq_r5' => ['Grado 5 (da 30.000 punti)', 'Disc jockey'],
+            'gq_r6' => ['Grado 6 (da 60.000 punti)', 'Leggenda del vinile'],
+            'gq_how' => ['Riquadro: come si fanno i punti', 'Come si fanno i punti'],
+            'gq_how1' => ['Punti: riga 1', 'Risposta giusta: da 50 a 100 punti, più sei veloce più ne prendi.'],
+            'gq_how2' => ['Punti: riga 2', 'Il livello moltiplica: Facile ×1, Medio ×1,5, Difficile ×2.'],
+            'gq_how3' => ['Punti: riga 3', '🔥 Combo: dalla terza risposta giusta di fila i punti valgono doppio. Un errore la spegne.'],
+            'gq_how4' => ['Punti: riga 4', 'Hai tre aiuti per partita (50:50, +10 secondi, Salta). Ogni aiuto non usato vale un bonus finale.'],
+            'gq_how5' => ['Punti: riga 5', 'C’è una classifica per ogni livello. Il primo della settimana finisce in Home e sceglie il brano del campione.'],
+            'gq_col' => ['Collezione: titolo', 'Le tue cassette da collezione'],
+            'gq_lev' => ['Scelta del livello', 'Livello'],
+            'gq_lv_facile_d' => ['Livello Facile: descrizione', 'Chi canta?'],
+            'gq_lv_medio_d' => ['Livello Medio: descrizione', 'Chi canta e in che anno'],
+            'gq_lv_difficile_d' => ['Livello Difficile: descrizione', 'Tutto mischiato: numeri uno, biografie, curiosità…'],
+            'gq_genre' => ['Scelta del genere', 'Quale musica?'],
+            'gq_dec' => ['Scelta del decennio', 'Quali anni?'],
+            'gq_howmany' => ['Scelta del numero di domande', 'Quante domande?'],
+            'gq_audio' => ['Interruttore musica', 'Dopo ogni risposta fammi sentire la canzone'],
+            'gq_start' => ['Pulsante per iniziare', 'Gioca'],
+            'gq_coin' => ['Cabinato: scritta sullo sportello del gettone', 'Inserisci il gettone'],
+            'gq_token' => ['Cabinato: parola gettone (sotto la fessura)', 'gettone'],
+            'gq_press' => ['Cabinato: invito in fondo alla scelta', 'Premi START sul pannello'],
+            'gq_cab' => ['Cabinato: nome sull’insegna', 'Juke-box Quiz'],
+            'gq_lire' => ['Cabinato: prezzo sulle gettoniere', '200 LIRE'],
+            'gq_play1' => ['Cabinato: parola “partita” stampata sulla cornice', 'Partita'],
+            'gq_idle' => ['Cabinato: scritta sullo schermo in attesa', '200 lire = 1 partita · premi Gioca'],
+            'gq_over_down' => ['Cabinato: invito sotto il GAME OVER', 'Salva il tuo nome qui sotto'],
+            'gq_cont' => ['Cabinato: pulsante dopo il GAME OVER (chiude lo schermo grande e porta al nome)', 'Metti il tuo nome'],
+            'gq_card' => ['Cabinato: cartellino delle istruzioni (righe separate da |)', '1 gettone = 1 partita|A B C D: rispondi|Joystick: livello|START: gioca'],
+            'gq_stick' => ['Cabinato: joystick (per chi usa il lettore di schermo)', 'Joystick: cambia livello'],
+            'gq_hs' => ['Classifica: insegna', 'High score'],
+            'gq_go' => ['Conto alla rovescia: ultima parola', 'Via!'],
+            'gq_qnum' => ['Numero della domanda ({i} di {n})', '{i} / {n}'],
+            'gq_ty_artist' => ['Tipo: chi canta', '🎤 Chi canta'],
+            'gq_ty_year' => ['Tipo: anno', '📅 Che anno'],
+            'gq_ty_n1yn' => ['Tipo: numero uno sì/no', '🏆 Numero uno?'],
+            'gq_ty_n1year' => ['Tipo: numero uno di un anno', '🏆 Numero uno'],
+            'gq_ty_older' => ['Tipo: quale prima', '⏳ Quale prima'],
+            'gq_ty_bio' => ['Tipo: biografia', '📖 Biografia'],
+            'gq_ty_cur' => ['Tipo: curiosità', '💡 Curiosità'],
+            'gq_h50_t' => ['Aiuto 50:50: spiegazione', 'Toglie due risposte sbagliate'],
+            'gq_h10_t' => ['Aiuto +10: spiegazione', 'Dieci secondi in più per questa domanda'],
+            'gq_hskip' => ['Aiuto salta: nome', 'Salta'],
+            'gq_hskip_t' => ['Aiuto salta: spiegazione', 'Passa alla prossima senza perdere la combo'],
+            'gq_stop' => ['Pulsante interrompi', 'Interrompi'],
+            'gq_stop_q' => ['Interrompi: domanda', 'Vuoi davvero interrompere? La partita non andrà in classifica.'],
+            'gq_stop_yes' => ['Interrompi: sì', 'Sì, interrompi'],
+            'gq_stop_no' => ['Interrompi: no', 'No, continuo'],
+            'gq_right' => ['Risposta giusta', 'Giusto!'],
+            'gq_wrong' => ['Risposta sbagliata ({giusta})', 'No! Era: {giusta}'],
+            'gq_late' => ['Giusta ma fuori tempo ({giusta})', 'Giusto, ma il tempo era scaduto: {giusta}'],
+            'gq_timeout' => ['Tempo scaduto ({giusta})', 'Tempo scaduto! Era: {giusta}'],
+            'gq_skipped' => ['Domanda saltata ({giusta})', 'Saltata. Era: {giusta}'],
+            'gq_combo_on' => ['Combo accesa', '🔥 Combo! Punti doppi'],
+            'gq_listen' => ['Pulsante ascolta', 'Ascolta'],
+            'gq_next' => ['Pulsante avanti', 'Avanti'],
+            'gq_last' => ['Pulsante dopo l’ultima domanda', 'Vedi il punteggio'],
+            'gq_end_k' => ['Fine partita: scritta sopra', 'Partita finita'],
+            'gq_st_ok' => ['Statistica: giuste ({giuste}, {n})', '✅ {giuste} giuste su {n}'],
+            'gq_st_combo' => ['Statistica: combo migliore ({c})', '🔥 Combo migliore: {c} di fila'],
+            'gq_st_bonus' => ['Statistica: bonus aiuti ({punti})', '🎁 Bonus aiuti non usati: +{punti}'],
+            'gq_st_rec' => ['Statistica: nuovo record', '⭐ Nuovo record personale!'],
+            'gq_v100' => ['Voto: tutto giusto', 'Sei un juke-box vivente!'],
+            'gq_v80' => ['Voto: almeno 80%', 'Orecchio d’oro!'],
+            'gq_v60' => ['Voto: almeno 60%', 'Disc jockey in erba'],
+            'gq_v40' => ['Voto: almeno 40%', 'Radio accesa, volume da alzare'],
+            'gq_v20' => ['Voto: almeno 20%', 'Mangianastri un po’ inceppato'],
+            'gq_v0' => ['Voto: meno del 20%', 'Riavvolgi il nastro e riprova!'],
+            'gq_unlock' => ['Cassetta sbloccata', 'Nuova cassetta sbloccata!'],
+            'gq_rankup' => ['Nuovo grado ({grado})', 'Sei salito di grado: ora sei {grado}!'],
+            'gq_nick' => ['Classifica: domanda del nome', 'Entra in classifica con un nome'],
+            'gq_nick_pre' => ['Scelta: il tuo nome (prima di giocare)', 'Il tuo nome'],
+            'gq_nick_pre_i' => ['Scelta: spiegazione sotto il nome', 'Facoltativo: se lo scrivi, a fine partita entri in classifica da solo. Usa un soprannome.'],
+            'gq_auto_saved' => ['Classifica: salvata da sola ({nome}, {pos})', '{nome} è in classifica: {pos}° posto questa settimana!'],
+            'gq_nick_ph' => ['Classifica: esempio di nome', 'es. Walkman79'],
+            'gq_nick_note' => ['Classifica: avviso sul nome', 'Nome, regione e punteggi si vedono da tutti: usa un soprannome, non nome e cognome. Niente parolacce. Il nome resta tuo: nessun altro potrà usarlo.'],
+            'gq_reg' => ['Classifica: domanda della regione', 'Da dove giochi? (facoltativo)'],
+            'gq_reg_no' => ['Classifica: regione non detta', 'Preferisco non dirlo'],
+            'gq_have' => ['Classifica: ho già un nome', 'Ho già un nome su un altro telefono'],
+            'gq_kept' => ['Classifica: record della settimana resta ({punti})', 'In questo livello resta il tuo record della settimana: {punti} punti.'],
+            'gq_me_as' => ['Giocatore riconosciuto ({nome})', 'Giochi come {nome}'],
+            'gq_rc_t' => ['Codice di recupero: titolo', 'Il tuo codice di recupero'],
+            'gq_rc_i' => ['Codice di recupero: spiegazione', 'Serve per riavere nome, grado e cassette su un altro telefono o browser. Conservalo (fai uno screenshot): non lo vedrai più.'],
+            'gq_rc_copy' => ['Codice di recupero: pulsante copia', 'Copia il codice'],
+            'gq_rec_t' => ['Recupero: titolo', 'Hai già un nome? Recuperalo'],
+            'gq_rec_i' => ['Recupero: spiegazione', 'Scrivi il tuo nome e il codice di recupero che ti abbiamo dato la prima volta: ritrovi grado, record e cassette.'],
+            'gq_rec_code' => ['Recupero: campo codice', 'Codice (8 lettere)'],
+            'gq_rec_btn' => ['Recupero: pulsante', 'Recupera'],
+            'gq_rec_ok' => ['Recupero riuscito ({nome})', 'Bentornato, {nome}! Nome, grado e cassette sono di nuovo qui.'],
+            'gq_save' => ['Classifica: pulsante salva', 'Salva'],
+            'gq_saved' => ['Classifica: salvato ({pos})', 'Sei in classifica: questa settimana sei al {pos}° posto!'],
+            'gq_pick_t' => ['Campione: titolo', '🏆 Sei il primo della settimana!'],
+            'gq_pick_i' => ['Campione: scegli il brano', 'Scegli il brano del campione: resterà in Home con il tuo nome finché qualcuno non ti supera.'],
+            'gq_picked' => ['Campione: brano scelto', 'Fatto! Il tuo brano è in Home.'],
+            'gq_cert_save' => ['Attestato: pulsante salva', 'Salva l’attestato'],
+            'gq_cert_t' => ['Attestato: titolo', 'Attestato del juke-box'],
+            'gq_cert_anon' => ['Attestato: nome se non scritto', 'Ascoltatore misterioso'],
+            'gq_share' => ['Pulsante condividi', 'Sfida un amico'],
+            'gq_sh_msg' => ['Messaggio da condividere ({punti}, {livello})', 'Ho fatto {punti} punti al quiz del juke-box di Infinite Rhythms (livello {livello}). Ci provi?'],
+            'gq_again' => ['Pulsante rigioca', 'Gioca ancora'],
+            'gq_b_k' => ['Classifica: scritta sopra', 'I più bravi'],
+            'gq_b_t' => ['Classifica: titolo', 'La *classifica*'],
+            'gq_b_week' => ['Classifica: pulsante settimana', 'Questa settimana'],
+            'gq_b_all' => ['Classifica: pulsante di sempre', 'Di sempre'],
+            'gq_b_empty' => ['Classifica vuota', 'Ancora nessuno: il primo posto è libero!'],
+            'gq_b_prev' => ['Vincitore della settimana scorsa ({nome}, {punti})', '🏆 Settimana scorsa ha vinto {nome} con {punti} punti'],
+            'gq_err' => ['Errore di rete', 'Connessione persa: riprova tra un attimo.'],
+            'gq_a_prima' => ['Cassetta: prima partita (nome|come si sblocca)', 'Lato A|Finisci la prima partita'],
+            'gq_a_tutto' => ['Cassetta: tutto giusto', 'Nastro perfetto|Tutto giusto in una partita da almeno 10 domande'],
+            'gq_a_combo5' => ['Cassetta: combo 5', 'Fuoco sul piatto|Combo di 5 risposte di fila'],
+            'gq_a_combo10' => ['Cassetta: combo 10', 'Inarrestabile|Combo di 10 risposte di fila'],
+            'gq_a_diff' => ['Cassetta: livello difficile', 'Esperto|Finisci una partita al livello Difficile'],
+            'gq_a_lampo' => ['Cassetta: risposta lampo', 'Riflessi da DJ|Una risposta giusta in meno di 2 secondi'],
+            'gq_a_noaiuti' => ['Cassetta: senza aiuti', 'Senza rete|Partita da almeno 10 domande senza aiuti'],
+            'gq_a_maratona' => ['Cassetta: 20 domande', 'Maratona|Finisci una partita da 20 domande'],
+            'gq_a_fedele' => ['Cassetta: 10 partite', 'Fedele alla radio|Gioca 10 partite'],
+            'gq_a_podio' => ['Cassetta: podio', 'Sul podio|Entra tra i primi 3 della settimana'],
+            'gq_a_d60' => ['Cassetta: anni 60', 'Beat ’60|Almeno l’80% giusto negli anni ’60 (10+ domande)'],
+            'gq_a_d70' => ['Cassetta: anni 70', 'Disco ’70|Almeno l’80% giusto negli anni ’70 (10+ domande)'],
+            'gq_a_d80' => ['Cassetta: anni 80', 'Synth ’80|Almeno l’80% giusto negli anni ’80 (10+ domande)'],
+            'gq_a_d90' => ['Cassetta: anni 90', 'Eurodance ’90|Almeno l’80% giusto negli anni ’90 (10+ domande)'],
+            'gq_a_d2000' => ['Cassetta: anni 2000', 'Millennium|Almeno l’80% giusto negli anni 2000 (10+ domande)'],
+            'gq_a_cartoni' => ['Cassetta: cartoni', 'Re delle sigle|Almeno l’80% giusto con i Cartoni (10+ domande)'],
+            'h_camp_k' => ['Home: campioni, scritta sopra', 'Il quiz del juke-box'],
+            'h_camp_t' => ['Home: campioni, titolo', 'I campioni *della settimana*'],
+            'h_camp_i' => ['Home: campioni, frase', 'Il primo di ogni livello sceglie una canzone. Pensi di batterli?'],
+            'h_camp_old' => ['Home: campione della settimana scorsa', 'settimana scorsa'],
+            'h_camp_song' => ['Home: brano del campione', 'Il brano del campione'],
+            'h_camp_go' => ['Home: pulsante sfida', 'Sfida i campioni'],
+        ],
+        'Player' => [
+            'p_now' => ['Scritta “in ascolto”', 'In ascolto'],
+            'p_stop' => ['Pulsante stop in alto', 'Ferma'],
+            'p_end' => ['Messaggio a fine elenco', 'Fine della cassetta. Grazie per l’ascolto!'],
+            'p_err' => ['Video non disponibile ({titolo})', '“{titolo}” non è riproducibile qui: passo al successivo'],
+            'p_shuf_on' => ['Shuffle acceso', 'Shuffle attivo'],
+            'p_shuf_off' => ['Shuffle spento', 'Riproduzione in ordine'],
+        ],
+        'Home' => [
+            'h_radio' => ['Pulsante radio', 'Accendi la radio'],
+            'h_tapes_link' => ['Link alle cassette', 'Scegli la cassetta'],
+            'h_deck' => ['Pannello equalizzatore ({n} brani, {artisti})', '{n} brani · {artisti} artisti'],
+            'h_feat_k' => ['Brano del giorno: scritta sopra', 'Ogni giorno una canzone diversa'],
+            'h_feat_t' => ['Brano del giorno: titolo', 'Il brano *del giorno*'],
+            'h_feat_i' => ['Brano del giorno: introduzione', 'Oggi la puntina cade su questo disco. Domani ce ne sarà un altro.'],
+            'h_feat_today' => ['Brano del giorno: etichetta data', 'Oggi'],
+            'h_feat_more' => ['Brano del giorno: link curiosità', 'Scopri la storia'],
+            'h_tapes_k' => ['Cassette: scritta sopra', 'Scegli il genere'],
+            'h_tapes_t' => ['Cassette: titolo', 'Le mie *cassette*'],
+            'h_tapes_i' => ['Cassette: introduzione', 'Ogni cassetta contiene cento brani da ascoltare uno dopo l’altro, con la storia dietro ogni canzone.'],
+            'h_tapes_n' => ['Cassette: numero brani ({n})', '{n} brani'],
+            'h_res_k' => ['Riprendi: scritta sopra', 'Bentornato'],
+            'h_res_t' => ['Riprendi: testo', 'Riprendi da dove eri'],
+            'h_res_btn' => ['Riprendi: pulsante', 'Riprendi'],
+            'h_radio_sub' => ['Scritta accanto al pulsante della radio', 'Ascolta la radio'],
+            'cs_menu' => ['Chi sono: nome nel menu', 'Chi sono'],
+            'cs_k' => ['Chi sono: scritta sopra', 'Chi c’è dietro Infinite Rhythms'],
+            'cs_t' => ['Chi sono: titolo', 'Chi *sono*'],
+            'cs_gen_t' => ['Chi sono: titolo del riquadro sulla generazione', 'La mia generazione: la X'],
+            'cs_idx' => ['Chi sono: sopra l’elenco delle tracce ({n} tracce, {m} minuti)', 'La mia storia in {n} tracce · {m} minuti di lettura'],
+            'cs_side_a' => ['Chi sono: nome del Lato A', 'Lato A · Da dove vengo'],
+            'cs_side_b' => ['Chi sono: nome del Lato B', 'Lato B · A voi'],
+            'cs_chain_t' => ['Chi sono: titolo del nastro delle generazioni', 'Il nastro non si spezza'],
+            'cs_g1' => ['Chi sono: nastro, prima bobina', 'I nostri genitori'],
+            'cs_g2' => ['Chi sono: nastro, seconda tappa', 'Noi, la Generazione X'],
+            'cs_g3' => ['Chi sono: nastro, terza tappa', 'Voi, ragazzi di oggi'],
+            'cs_g4' => ['Chi sono: nastro, ultima bobina', 'Chi verrà'],
+            'cs_top' => ['Chi sono: torna all’elenco delle tracce', 'Torna alle tracce'],
+            'cs_more' => ['Home: pulsante verso la pagina Chi sono', 'Scopri chi sono'],
+            'ad_open' => ['Artista del giorno: pulsante biografia', 'Leggi la biografia'],
+            'ad_close' => ['Artista del giorno: chiudi la finestra', 'Chiudi'],
+            'h_love_k' => ['I più amati: scritta sopra', 'Scelti da voi'],
+            'h_love_t' => ['I più amati: titolo', 'I più *amati*'],
+            'h_love_i' => ['I più amati: introduzione', 'I brani che hanno ricevuto più cuori ❤️ dagli ascoltatori. Tocca il cuore sotto le canzoni che ami.'],
+            'lk_btn' => ['Cuore: descrizione per chi usa lettori vocali', 'Mi piace'],
+            'h_muro_k' => ['Muro dei ricordi: scritta sopra', 'Lasciate un segno'],
+            'h_muro_t' => ['Muro dei ricordi: titolo', 'Il muro *dei ricordi*'],
+            'h_muro_i' => ['Muro dei ricordi: domanda', 'Che ricordo ti lega a una di queste canzoni? Dov’eri, con chi eri, cosa provavi? Raccontalo in poche righe.'],
+            'mu_nome' => ['Muro: campo nome', 'Il tuo nome (o soprannome)'],
+            'mu_testo' => ['Muro: campo messaggio', 'Il tuo ricordo'],
+            'mu_ph' => ['Muro: esempio nel messaggio', 'Estate 1996, la radio in spiaggia e…'],
+            'mu_consenso' => ['Muro: casella privacy', 'Accetto che nome e messaggio vengano pubblicati sul sito dopo l’approvazione.'],
+            'mu_invia' => ['Muro: pulsante', 'Appendi il ricordo'],
+            'mu_mod' => ['Muro: nota sotto il modulo', 'I messaggi vengono letti e approvati prima di comparire. Niente link, niente pubblicità.'],
+            'mu_ok' => ['Muro: messaggio inviato', 'Grazie! Il tuo ricordo comparirà dopo l’approvazione.'],
+            'mu_empty' => ['Muro: ancora nessun messaggio', 'Il muro è ancora vuoto: lascia tu il primo ricordo!'],
+            'mu_err_ok' => ['Muro: manca la casella privacy', 'Per inviare devi accettare la pubblicazione.'],
+            'mu_err_nome' => ['Muro: nome non valido', 'Scrivi un nome (massimo 40 caratteri).'],
+            'mu_err_testo' => ['Muro: messaggio non valido', 'Il messaggio deve avere tra 10 e 600 caratteri.'],
+            'mu_err_link' => ['Muro: link non ammessi', 'Per favore niente link o indirizzi di siti.'],
+            'mu_arch' => ['Muro: pulsante archivio', 'Apri l’archivio dei ricordi'],
+            'mu_arch_t' => ['Muro: titolo dell’archivio', 'L’archivio dei ricordi'],
+            'ar_more' => ['Archivi: carica altri', 'Carica altri'],
+            'ar_end' => ['Archivi: fine elenco', 'Questi sono tutti.'],
+            'h_voti_k' => ['Voto al sito: scritta sopra', 'Il tuo parere'],
+            'h_voti_t' => ['Voto al sito: titolo', 'Che voto *dai al sito?*'],
+            'h_voti_i' => ['Voto al sito: frase che invita a scrivere', 'Bastano cinque secondi: scegli le stelle. Ma se hai due righe da dedicarmi, un parere o un consiglio vale più di mille stelle: dimmi cosa ti è piaciuto e cosa cambieresti.'],
+            'v_btn' => ['Voto: pulsante per votare', 'Dai il tuo voto'],
+            'v_all' => ['Voto: pulsante per leggere i pareri', 'Leggi tutti i pareri'],
+            'v_modal' => ['Voto: titolo della finestra', 'Il tuo voto'],
+            'v_modal_i' => ['Voto: frase nella finestra', 'Quante stelle merita Infinite Rhythms? Se vuoi, aggiungi un parere o un consiglio: lo leggo davvero.'],
+            'v_nome' => ['Voto: campo nome', 'Il tuo nome (serve solo se scrivi un parere)'],
+            'v_testo' => ['Voto: campo parere', 'Il tuo parere o consiglio (facoltativo)'],
+            'v_ph' => ['Voto: esempio nel parere', 'Mi è piaciuto… Mi piacerebbe trovare…'],
+            'v_consenso' => ['Voto: casella privacy', 'Accetto che il voto e l’eventuale parere vengano pubblicati dopo l’approvazione.'],
+            'v_invia' => ['Voto: pulsante invia', 'Invia il voto'],
+            'v_mod' => ['Voto: nota', 'Ogni voto viene letto e approvato prima di comparire. Niente link, niente pubblicità.'],
+            'v_ok' => ['Voto: inviato', 'Grazie! Il tuo voto comparirà dopo l’approvazione.'],
+            'v_empty' => ['Voto: ancora nessun voto', 'Ancora nessun voto: sii il primo a dire cosa pensi del sito!'],
+            'v_err_stelle' => ['Voto: mancano le stelle', 'Scegli da 1 a 5 stelle.'],
+            'v_err_nome' => ['Voto: manca il nome', 'Se scrivi un parere, indica anche un nome (massimo 40 caratteri).'],
+            'v_err_testo' => ['Voto: parere non valido', 'Il parere deve avere tra 10 e 600 caratteri.'],
+            'v_votes' => ['Voto: parola voti', 'voti'],
+            'v_none_text' => ['Voto: nessun parere scritto', 'Ancora nessun parere scritto: scrivi tu il primo!'],
+            'mu_err_wait' => ['Muro: troppi messaggi', 'Hai appena scritto: aspetta un minuto prima di inviarne un altro.'],
+            'h_art_k' => ['Artista del giorno: scritta sopra', 'Ogni giorno un nuovo volto'],
+            'h_art_t' => ['Artista del giorno: titolo', 'L’artista *del giorno*'],
+            'ad_today' => ['Artista del giorno: etichetta', 'Oggi ti racconto'],
+            'ad_play' => ['Artista del giorno: pulsante ({n} = brani)', 'Ascolta i suoi brani ({n})'],
+            'ad_win' => ['Artista del giorno: nome finestra', 'biografia.txt'],
+            'ad_more' => ['Artista del giorno: leggi tutto', 'Leggi la biografia completa'],
+            'ad_less' => ['Artista del giorno: chiudi', 'Chiudi'],
+            'ad_cur' => ['Artista del giorno: titolo curiosità', 'Curiosità'],
+            'ad_src' => ['Artista del giorno: fonte del testo', 'Testo tratto da'],
+            'h_dec_k' => ['Radio per decennio: scritta sopra', 'Macchina del tempo'],
+            'h_dec_t' => ['Radio per decennio: titolo', 'Radio *per decennio*'],
+            'h_dec_i' => ['Radio per decennio: introduzione', 'Scegli gli anni: la radio pesca a sorpresa tra tutte le cassette di quel decennio.'],
+            'h_dec_n' => ['Radio per decennio: numero brani ({n})', '{n} brani'],
+            'h_dec_80' => ['Radio per decennio: nome del pulsante anni ’80', 'Anni ’80'],
+            'h_dec_70' => ['Radio per decennio: nome del pulsante anni ’70', 'Anni ’70 e prima'],
+            'h_ann_k' => ['Compiono gli anni: scritta sopra', 'Buon compleanno'],
+            'h_ann_t' => ['Compiono gli anni: titolo', 'Compiono *gli anni*'],
+            'h_ann_i' => ['Compiono gli anni: introduzione', 'Canzoni che quest’anno spengono le candeline: sembra ieri, vero?'],
+            'h_ann_age' => ['Compiono gli anni: etichetta ({n} = anni)', '{n} anni'],
+            'h_ann_all' => ['Compiono gli anni: pulsante', 'Ascoltale tutte'],
+            'h_pick_k' => ['Le scelte di Andrea: scritta sopra', 'Consigliati'],
+            'h_pick_t' => ['Le scelte di Andrea: titolo', 'Le scelte *di Andrea*'],
+            'h_pick_i' => ['Le scelte di Andrea: introduzione', 'Non è una classifica: sono i brani che sto ascoltando di più in questo periodo.'],
+            'h_mem_k' => ['Racconto: scritta sopra', 'Chi c’è dietro'],
+            'h_mem_t' => ['Racconto: titolo', 'Infinite *Rhythms*'],
+            'h_mem_k2' => ['Racconto: titolo della parte “ricordo” (dopo Continua a leggere)', 'Un semplice ricordo'],
+            'h_mem_win' => ['Racconto: nome finestra', 'chi-sono.txt'],
+            'h_mem_more' => ['Racconto: pulsante apri', 'Continua a leggere'],
+            'h_mem_less' => ['Racconto: pulsante chiudi', 'Chiudi il racconto'],
+        ],
+        'Pagine raccolta (es. Dance)' => [
+            'r_btn' => ['Pulsante principale', 'Scegli il decennio'],
+            'r_story_link' => ['Link alla storia', 'La storia della dance'],
+            'st_link' => ['Pagine dei generi: link alla storia ({nome})', 'La storia'],
+            'st_k' => ['Pagine dei generi: scritta sopra la storia', 'Come è nato tutto'],
+            'st_title' => ['Pagine dei generi: titolo della storia se non lo scrivi ({nome})', 'La storia della musica {nome}'],
+            'st_soon' => ['Pagine dei generi: storia non ancora scritta ({nome})', 'La storia della musica {nome} è in arrivo: la racconterò presto qui, tra date, dischi e ricordi.'],
+            'r_k' => ['Cassette: scritta sopra', 'Side A · Side B · Bonus'],
+            'r_t' => ['Cassette: titolo', 'Scegli la *cassetta*'],
+            'r_i' => ['Cassette: introduzione', 'Infila la cassetta: i brani di ogni decennio, con le curiosità dietro ogni canzone.'],
+            'rs_k' => ['Electronic: scritta sopra le cassette', 'Side A · Side B'],
+            'rs_btn' => ['Electronic: pulsante principale (brani a caso)', 'In the mix'],
+            'rs_story' => ['Electronic: link alla storia di ogni genere ({nome})', 'Storia della {nome}'],
+            'rs_t' => ['Electronic: titolo', 'Scegli la *cassetta*'],
+            'rs_i' => ['Electronic: introduzione', 'Due cassette, due anime della pista: scegli tra Dance e House.'],
+            'r_n' => ['Numero brani sotto la cassetta ({n})', '{n} brani'],
+            'r_deck' => ['Pannello equalizzatore ({c} cassette, {n} brani)', '{c} cassette · {n} brani'],
+            'r_story_k' => ['Storia: scritta sopra', 'Dance 80’s – 2010’s'],
+            'r_story_win' => ['Storia: nome finestra', 'storia_della_dance.txt'],
+            'r_more' => ['Storia: pulsante apri', 'Leggi tutta la storia'],
+            'r_less' => ['Storia: pulsante chiudi', 'Chiudi la storia'],
+        ],
+        'Privacy e cookie' => [
+            'ck_title' => ['Banner: titolo', 'Musica da YouTube'],
+            'ck_txt' => ['Banner: testo', 'Per farti ascoltare i brani questo sito usa i video di YouTube (Google). Quando avvii la musica, YouTube può installare cookie e raccogliere dati sul tuo dispositivo. Puoi accettare o rifiutare: se rifiuti, il sito funziona lo stesso ma la musica non parte.'],
+            'ck_ok' => ['Banner: pulsante accetta', 'Accetta e ascolta'],
+            'ck_no' => ['Banner: pulsante rifiuta', 'Rifiuta'],
+            'ck_link' => ['Banner: link all\'informativa', 'Privacy e cookie policy'],
+            'ck_manage' => ['Link in fondo alla pagina per cambiare scelta', 'Gestisci cookie'],
+            'ck_ask' => ['Messaggio quando si preme Play senza consenso', 'Per ascoltare la musica serve il permesso di caricare YouTube.'],
+            'ck_video' => ['Pannello con video YouTube senza consenso', 'Video da YouTube: accetta i cookie di YouTube per vederlo'],
+            'ck_show' => ['Pannello: pulsante per mostrare il video', 'Mostra il video'],
+        ],
+    ];
+}
+
+function ir_texts() {
+    static $memo = null;
+    if ($memo !== null && !is_admin() && empty($GLOBALS['ir_pages_dirty'])) return $memo;
+    $saved = get_option('ir_texts', []);
+    $saved = is_array($saved) ? $saved : [];
+    $out = [];
+    foreach (ir_text_defs() as $group) foreach ($group as $k => $d) $out[$k] = (isset($saved[$k]) && trim($saved[$k]) !== '') ? $saved[$k] : $d[1];
+    // 4.24: sul sito il numero dei brani non si mostra da nessuna parte (neanche se il vecchio testo salvato lo conteneva)
+    $out['g_title'] = 'I *brani*'; $out['g_deck'] = '{anni} · {artisti} artisti'; $out['h_deck'] = '{artisti} artisti'; $out['r_deck'] = '{c} cassette';
+    $out['h_tapes_n'] = ''; $out['h_dec_n'] = ''; $out['r_n'] = ''; $out['an_hp_n'] = 'tocca per aprire'; $out['ad_play'] = 'Ascolta i suoi brani';
+    $out['an_music_i'] = 'I brani di quell’anno presenti nelle cassette: premi Ascolta e lascia andare la musica.';
+    $memo = $out;
+    return $out;
+}
+
+/** Scritta semplice (già sicura per l'HTML). */
+function ir_t($k, $repl = []) {
+    $t = ir_texts();
+    $s = isset($t[$k]) ? $t[$k] : $k;
+    foreach ($repl as $a => $b) $s = str_replace('{' . $a . '}', $b, $s);
+    return esc_html(str_replace('*', '', $s));
+}
+
+/** Titolo: *parola* diventa la parte al neon contornata. */
+function ir_title($k, $repl = []) {
+    $t = ir_texts();
+    $s = isset($t[$k]) ? $t[$k] : $k;
+    foreach ($repl as $a => $b) $s = str_replace('{' . $a . '}', $b, $s);
+    return preg_replace('~\*(.+?)\*~u', '<em>$1</em>', esc_html($s));
+}
+
+/* =====================================================================
+   COLORI
+   ===================================================================== */
+function ir_color_defs() {
+    return [
+        'bg' => ['Sfondo del sito', '#07050d'],
+        'card' => ['Pannelli e schede dei brani', '#0e0a1a'],
+        'text' => ['Testo principale', '#f6f3ff'],
+        'muted' => ['Testo secondario', '#b9b2cf'],
+        'cur' => ['Pulsante “Curiosità”', '#ffd600'],
+        'stop' => ['Tasto chiudi (X)', '#ff3b3b'],
+        'eq1' => ['Equalizzatore: LED bassi', '#2bff6e'],
+        'eq2' => ['Equalizzatore: LED medi', '#ffe600'],
+        'eq3' => ['Equalizzatore: LED alti', '#ff3b3b'],
+        'cnt' => ['Contatore visite: cifre', '#16ff5c'],
+        'shell' => ['Cassette: plastica', '#2b2b2e'],
+        'label' => ['Cassette: etichetta', '#f2e9d4'],
+        'band1' => ['Cassette: banda 1', '#e63946'],
+        'band2' => ['Cassette: banda 2', '#f08a24'],
+        'band3' => ['Cassette: banda 3', '#f6c443'],
+    ];
+}
+function ir_colors() {
+    static $memo = null;
+    if ($memo !== null && !is_admin() && empty($GLOBALS['ir_pages_dirty'])) return $memo;
+    $saved = get_option('ir_colors', []);
+    $out = [];
+    foreach (ir_color_defs() as $k => $d) $out[$k] = (is_array($saved) && !empty($saved[$k])) ? $saved[$k] : $d[1];
+    $memo = $out;
+    return $out;
+}
+
+/* =====================================================================
+   SEZIONI DELLA HOME (ordine e visibilità)
+   ===================================================================== */
+function ir_home_defs() {
+    return ['resume' => 'Riprendi da dove eri (solo per chi torna)', 'cassette' => 'Le cassette', 'feature' => 'Il brano del giorno', 'artist' => 'L’artista del giorno', 'decades' => 'Radio per decennio',
+        'anniv' => 'Compiono gli anni', 'picks' => 'Le scelte di Andrea', 'loved' => 'I più amati dagli ascoltatori (cuori ❤️)', 'muro' => 'Il muro dei ricordi (commenti)', 'voti' => 'Il voto al sito (stelline e pareri)', 'campioni' => 'I campioni del quiz (Giochi)', 'ricordo' => 'Chi c’è dietro Infinite Rhythms (racconto)'];
+}
+function ir_home_sections() {
+    $saved = (int) get_option('ir_home_ver', 1) >= 2 ? get_option('ir_home', []) : []; // Home 2026: nuovo ordine
+    $defs = ir_home_defs();
+    $out = [];
+    if (is_array($saved)) foreach ($saved as $row) if (isset($row['k'], $defs[$row['k']]) && !isset($out[$row['k']])) $out[$row['k']] = !empty($row['on']);
+    // sezioni nuove: inserite subito dopo quella che le precede nell'elenco predefinito
+    $prev = null;
+    foreach ($defs as $k => $l) {
+        if (!isset($out[$k])) {
+            $new = [];
+            if ($prev === null) $new[$k] = true;
+            foreach ($out as $kk => $v) { $new[$kk] = $v; if ($kk === $prev) $new[$k] = true; }
+            if (!isset($new[$k])) $new[$k] = true;
+            $out = $new;
+        }
+        $prev = $k;
+    }
+    return $out;
+}
+
+/* =====================================================================
+   ALTRE IMPOSTAZIONI (link, contatore, racconti, radio)
+   ===================================================================== */
+/** 4.24.32: grafica del sito: 'cam' = Cameretta (predefinita), 'neon' = quella di prima, 'noir' = Neon Noir (4.24.34). */
+function ir_stile() {
+    static $v = null;
+    if ($v === null || is_admin()) { $o = get_option('ir_stile', 'cam'); $v = in_array($o, ['neon', 'noir', 'club'], true) ? $o : 'cam'; }
+    return $v;
+}
+/** 4.25.0: Neon Noir e Club condividono lo stesso impianto (ir-noir.css); Club ci aggiunge sopra ir-club.css. */
+function ir_stile_noir() { return in_array(ir_stile(), ['noir', 'club'], true); }
+/** true per le grafiche costruite sulla Cameretta (Cameretta e Neon Noir): stessi numeri a 3 cifre e stessi comandi. */
+function ir_stile_cam() { return in_array(ir_stile(), ['cam', 'noir', 'club'], true); }
+
+function ir_settings() {
+    static $memo = null;
+    if ($memo !== null && !is_admin() && empty($GLOBALS['ir_pages_dirty'])) return $memo;
+    $s = get_option('ir_settings', []);
+    $s = is_array($s) ? $s : [];
+    $out = ['counter_start' => isset($s['counter_start']) ? (int) $s['counter_start'] : 0,
+        'youtube' => !empty($s['youtube']) ? $s['youtube'] : 'https://www.youtube.com/@andreasnetwork',
+        'paypal' => !empty($s['paypal']) ? $s['paypal'] : 'https://www.paypal.com/donate/?hosted_button_id=PVNS5SWB5YAMG'];
+    foreach (['ricordo', 'storia', 'storia_titolo', 'galleria'] as $t) $out[$t] = isset($s[$t]) ? trim((string) $s[$t]) : '';
+    $out['jingle_file'] = isset($s['jingle_file']) ? (string) $s['jingle_file'] : '';
+    $out['jingle_every'] = isset($s['jingle_every']) && $s['jingle_every'] !== '' ? (int) $s['jingle_every'] : 5;
+    $out['jingle_on'] = !empty($s['jingle_text']) ? $s['jingle_text'] : 'Radio Andreasnetwork, benvenuti e buon ascolto!';
+    $out['jingle_dec'] = !empty($s['jingle_dec']) ? $s['jingle_dec'] : 'Radio Andreasnetwork: viaggio negli anni {decennio}. Buon ascolto!';
+    $out['privacy_on'] = !isset($s['privacy_on']) || !empty($s['privacy_on']);
+    $out['cnt_show'] = !empty($s['cnt_show']); // contatore visite visibile sul sito (di base no: conta lo stesso)
+    $out['titolare'] = isset($s['titolare']) && $s['titolare'] !== '' ? (string) $s['titolare'] : 'Andrea Iovino';
+    $out['email'] = isset($s['email']) ? (string) $s['email'] : '';
+    $out['privacy_url'] = isset($s['privacy_url']) ? (string) $s['privacy_url'] : '';
+    $out['privacy_extra'] = isset($s['privacy_extra']) ? (string) $s['privacy_extra'] : '';
+    $out['chi_sono'] = isset($s['chi_sono']) && trim((string) $s['chi_sono']) !== '' ? (string) $s['chi_sono'] : (string) @file_get_contents(IR_DIR . 'includes/chi-sono.html');
+    $out['dizionario'] = isset($s['dizionario']) && trim((string) $s['dizionario']) !== '' ? (string) $s['dizionario'] : (string) @file_get_contents(IR_DIR . 'includes/dizionario.txt');
+    $out['ricordo_on'] = !isset($s['ricordo_on']) || !empty($s['ricordo_on']);
+    $out['paypal_logo'] = isset($s['paypal_logo']) && strpos((string) $s['paypal_logo'], 'upload.wikimedia.org') === false ? (string) $s['paypal_logo'] : '';
+    $out['app_on'] = !isset($s['app_on']) || !empty($s['app_on']);
+    $out['app_name'] = !empty($s['app_name']) ? (string) $s['app_name'] : 'Infinite Rhythms';
+    $out['app_short'] = !empty($s['app_short']) ? (string) $s['app_short'] : 'IR Rhythms';
+    $out['app_icon'] = isset($s['app_icon']) ? (string) $s['app_icon'] : '';
+    $out['cs_url'] = isset($s['cs_url']) ? (string) $s['cs_url'] : '';
+    $out['cs_menu'] = !isset($s['cs_menu']) || !empty($s['cs_menu']);
+    $out['velo_on'] = !isset($s['velo_on']) || !empty($s['velo_on']); // 4.26.14: velatura scura sulle foto di sfondo (stile "club": colori vivi, scritte bianche leggibili)
+    $out['velo_k'] = isset($s['velo_k']) && $s['velo_k'] !== '' ? max(0, min(95, (int) $s['velo_k'])) : 62;
+    $out['velo_c'] = isset($s['velo_c']) && preg_match('~^#[0-9a-fA-F]{6}$~', (string) $s['velo_c']) ? (string) $s['velo_c'] : '#140a2e';
+    $out['cs_storia'] = isset($s['cs_storia']) && trim((string) $s['cs_storia']) !== '' ? (string) $s['cs_storia'] : (string) @file_get_contents(IR_DIR . 'includes/chi-sono-storia.html'); // 4.26.7: pagina Chi sono a cassetta
+    $out['generazione'] = isset($s['generazione']) && trim((string) $s['generazione']) !== '' ? (string) $s['generazione'] : (string) @file_get_contents(IR_DIR . 'includes/generazione.html');
+    $out['anni_url'] = isset($s['anni_url']) ? (string) $s['anni_url'] : '';
+    $out['anni_menu'] = !isset($s['anni_menu']) || !empty($s['anni_menu']);
+    $out['anni_da'] = isset($s['anni_da']) ? max(1900, (int) $s['anni_da']) : 1965;
+    $out['anni_a'] = isset($s['anni_a']) ? min(2100, max($out['anni_da'], (int) $s['anni_a'])) : 1984;
+    $out['yt_key'] = isset($s['yt_key']) ? (string) $s['yt_key'] : '';
+    $out['theme_reset_off'] = isset($s['theme_reset_off']) ? (int) $s['theme_reset_off'] : 1;
+    $out['gemini_key'] = isset($s['gemini_key']) ? (string) $s['gemini_key'] : '';
+    $out['discogs_token'] = isset($s['discogs_token']) ? (string) $s['discogs_token'] : '';
+    $out['lyr_on'] = !isset($s['lyr_on']) || !empty($s['lyr_on']);
+    foreach (['bg_anni', 'bg_diz', 'bg_cs', 'bg_privacy', 'bg_anni_m', 'bg_diz_m', 'bg_cs_m', 'bg_privacy_m', 'bg_anni_pos', 'bg_diz_pos', 'bg_cs_pos', 'bg_privacy_pos'] as $bk) $out[$bk] = isset($s[$bk]) ? (string) $s[$bk] : ''; // 4.26.13: foto per il telefono e punto da tenere
+    $out['bg_op'] = isset($s['bg_op']) && $s['bg_op'] !== '' ? max(10, min(100, (int) $s['bg_op'])) : 100; // 4.25.16: visibilità della foto di sfondo (%)
+    $out['anni_info'] = isset($s['anni_info']) && is_array($s['anni_info']) ? $s['anni_info'] : [];
+    $out['diz_url'] = isset($s['diz_url']) ? (string) $s['diz_url'] : '';
+    $out['giochi_url'] = isset($s['giochi_url']) ? (string) $s['giochi_url'] : ''; // 4.26.15: pagina Giochi
+    $out['gq_board'] = !isset($s['gq_board']) || !empty($s['gq_board']);
+    $out['gq_n'] = isset($s['gq_n']) && in_array((int) $s['gq_n'], [5, 10, 15, 20], true) ? (int) $s['gq_n'] : 10;
+    foreach (['gq_sec1' => 20, 'gq_sec2' => 15, 'gq_sec3' => 10] as $sk => $sd) $out[$sk] = isset($s[$sk]) && (int) $s[$sk] ? max(5, min(60, (int) $s[$sk])) : $sd;
+    $out['gq_bad'] = isset($s['gq_bad']) ? (string) $s['gq_bad'] : '';
+    foreach (['bg_gq', 'bg_gq_m', 'bg_gq_pos'] as $bk) $out[$bk] = isset($s[$bk]) ? (string) $s[$bk] : '';
+    $out['diz_menu'] = !isset($s['diz_menu']) || !empty($s['diz_menu']);
+    $out['jingle_mid'] = !empty($s['jingle_mid']) ? $s['jingle_mid'] : 'State ascoltando Radio Andreasnetwork. Restate con noi!';
+    if ($out['ricordo'] === '') $out['ricordo'] = (string) @file_get_contents(IR_DIR . 'includes/ricordo.html');
+    if ($out['storia'] === '') $out['storia'] = (string) @file_get_contents(IR_DIR . 'includes/storia.html');
+    if ($out['storia_titolo'] === '') $out['storia_titolo'] = trim((string) @file_get_contents(IR_DIR . 'includes/storia-titolo.txt'));
+    if ($out['galleria'] === '') { $g = json_decode((string) @file_get_contents(IR_DIR . 'includes/galleria.json'), true); $out['galleria'] = is_array($g) ? implode("\n", $g) : ''; }
+    $memo = $out;
+    return $out;
+}
+
+/* =====================================================================
+   BRANI
+   ===================================================================== */
+function ir_get_tracks($genre = null) {
+    $key = 'ir_tr_' . get_option('ir_cache_ver', 1) . '_' . ($genre ? (is_array($genre) ? md5(implode(',', $genre)) : $genre) : 'all');
+    $cached = get_transient($key);
+    if (is_array($cached)) return $cached;
+    $args = ['post_type' => 'ir_brano', 'post_status' => 'publish', 'posts_per_page' => -1, 'no_found_rows' => true,
+        'orderby' => ['menu_order' => 'ASC', 'date' => 'ASC']];
+    if ($genre) $args['meta_query'] = [['key' => '_ir_genere', 'value' => $genre, 'compare' => is_array($genre) ? 'IN' : '=']];
+    $valid = ir_genres();
+    $out = [];
+    foreach (get_posts($args) as $p) {
+        $id = get_post_meta($p->ID, '_ir_youtube', true);
+        $g = (string) get_post_meta($p->ID, '_ir_genere', true);
+        if (!$id || !isset($valid[$g])) continue;
+        $out[] = [
+            'id' => $id,
+            'a'  => (string) get_post_meta($p->ID, '_ir_artista', true),
+            't'  => html_entity_decode(get_the_title($p), ENT_QUOTES, 'UTF-8'),
+            'v'  => (string) get_post_meta($p->ID, '_ir_versione', true),
+            'y'  => (string) get_post_meta($p->ID, '_ir_anno', true),
+            'c'  => (string) get_post_meta($p->ID, '_ir_curiosita', true),
+            'g'  => $g,
+            'd'  => $p->post_date,
+            'p'  => $p->ID,
+            'k'  => (int) get_post_meta($p->ID, '_ir_scelta', true),
+            'o'  => (string) get_post_meta($p->ID, '_ir_oggi', true),
+            'e'  => (string) get_post_meta($p->ID, '_ir_emozione', true),
+        ];
+    }
+    set_transient($key, $out, DAY_IN_SECONDS);
+    return $out;
+}
+
+/** Ricava l'ID di 11 caratteri da un link YouTube qualsiasi. */
+function ir_youtube_id($s) {
+    $s = trim((string) $s);
+    if (preg_match('~(?:v=|youtu\.be/|embed/|shorts/|live/)([A-Za-z0-9_-]{11})~', $s, $m)) return $m[1];
+    if (preg_match('~^[A-Za-z0-9_-]{11}$~', $s)) return $s;
+    return '';
+}
+
+
+/* =====================================================================
+   4.24.36 — CARATTERI SCELTI DAL PANNELLO (Impostazioni → Tutto il sito → Caratteri del sito)
+   Ogni coppia: titoli (display), testi (body), scritte tecniche (mono). Tutti con licenza libera
+   e ospitati sul sito (vedi fonts.php). Senza i caratteri installati si usano quelli di sistema.
+   ===================================================================== */
+function ir_font_presets() {
+    $sys = "system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif";
+    $mono = "ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas, monospace";
+    return [
+        'inter'     => ['nome' => 'Inter Tight + JetBrains Mono (quella di prima)', 'desc' => 'Titoli sottili e puliti, testi tecnici a macchina da scrivere.',
+                        'display' => "'Inter Tight', $sys", 'body' => "'JetBrains Mono', $mono", 'mono' => "'JetBrains Mono', $mono"],
+        'syne'      => ['nome' => 'Syne + Inter', 'desc' => 'Titoli larghi e artistici, da locandina di un club. Testi molto leggibili.',
+                        'display' => "'Syne', $sys", 'body' => "'Inter', $sys", 'mono' => "'Space Mono', $mono"],
+        'unbounded' => ['nome' => 'Unbounded + Manrope', 'desc' => 'Titoli tondi e moderni, molto musicali. Testi morbidi.',
+                        'display' => "'Unbounded', $sys", 'body' => "'Manrope', $sys", 'mono' => "'JetBrains Mono', $mono"],
+        'space'     => ['nome' => 'Space Grotesk + Space Mono', 'desc' => 'Stile tecnico e retro-futuro, come l\'elettronica anni \'80.',
+                        'display' => "'Space Grotesk', $sys", 'body' => "'Space Grotesk', $sys", 'mono' => "'Space Mono', $mono"],
+        'bebas'     => ['nome' => 'Bebas Neue + Inter', 'desc' => 'Titoli alti e stretti, tutti maiuscoli, come i manifesti dei concerti.',
+                        'display' => "'Bebas Neue', Impact, $sys", 'body' => "'Inter', $sys", 'mono' => "'JetBrains Mono', $mono"],
+    ];
+}
+function ir_font_pair() {
+    $o = get_option('ir_font_pair', ir_stile() === 'club' ? 'unbounded' : 'inter'); // 4.25.0: con Club i titoli tondi (Unbounded) sono la scelta di partenza
+    return isset(ir_font_presets()[$o]) ? $o : 'inter';
+}
+/** Foglio con le tre variabili dei caratteri (vale per la grafica Neon Noir). */
+function ir_font_css() {
+    $p = ir_font_presets()[ir_font_pair()];
+    $big = ir_font_pair() === 'bebas' ? '.ir .ir-h1,.ir .ir-h2,.ir .ir-ttl,.ir .ir-cap-k,.ir .ir-ybig{text-transform:uppercase!important;letter-spacing:.01em!important;font-weight:400!important}.ir .ir-h1{line-height:.95!important}' : '';
+    $mono = ir_stile() === 'club' ? $p['display'] : $p['mono']; // 4.25.1: con Club due soli caratteri (titoli e testi), niente monospazio
+    return 'html:root{--cam-display:' . $p['display'] . ';--cam-sans:' . $p['body'] . ';--cam-body:' . $p['body'] . ';--cam-mono:' . $mono . '}' . $big;
+}
+
+/* 4.26.13 — foto per il telefono e "punto da tenere" quando la foto viene tagliata */
+function ir_bgpos_list() { return ['' => 'Centro', 'left' => 'Sinistra', 'right' => 'Destra', 'top' => 'In alto', 'bottom' => 'In basso', 'left top' => 'In alto a sinistra', 'right top' => 'In alto a destra', 'left bottom' => 'In basso a sinistra', 'right bottom' => 'In basso a destra']; }
+function ir_bgpos_clean($v) { $v = (string) $v; return array_key_exists($v, ir_bgpos_list()) ? $v : ''; }
+function ir_bgpos_css($v) { $m = ['left' => '0% 50%', 'right' => '100% 50%', 'top' => '50% 0%', 'bottom' => '50% 100%', 'left top' => '0% 0%', 'right top' => '100% 0%', 'left bottom' => '0% 100%', 'right bottom' => '100% 100%']; return $m[$v] ?? '50% 50%'; }
+
+/** 4.26.14: i due colori della velatura (centro un po' più chiaro, bordi più scuri) da colore e intensità del pannello. */
+function ir_velo_vars() {
+    $s = ir_settings(); $c = ltrim((string) $s['velo_c'], '#'); $k = (int) $s['velo_k'] / 100;
+    $r = hexdec(substr($c, 0, 2)); $g = hexdec(substr($c, 2, 2)); $b = hexdec(substr($c, 4, 2));
+    $a = round($k * 0.85, 3); $z = round(min(0.97, $k * 1.18), 3);
+    return '--velo-a:rgba(' . $r . ',' . $g . ',' . $b . ',' . $a . ');--velo-b:rgba(' . $r . ',' . $g . ',' . $b . ',' . $z . ')';
+}

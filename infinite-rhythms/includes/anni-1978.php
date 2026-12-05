@@ -1,0 +1,15 @@
+<?php
+if (!defined('ABSPATH')) exit;
+/* Pillole di partenza per l'anno 1978: [argomento, titolo, testo, fonte]. Fatti controllati su fonti pubbliche, ma da rileggere dal pannello. Politica esclusa. */
+return [
+    ['mondo', 'Louise Brown, la prima bimba in provetta', 'Il 25 luglio nacque in Inghilterra Louise Brown, la prima bambina al mondo concepita in provetta: una notizia che fece il giro del pianeta e aprì una strada nuova a tante coppie.', 'Wikipedia: 1978'],
+    ['italia', 'L’anno dei tre papi', 'Il 6 agosto morì Paolo VI. Il 26 agosto fu eletto Albino Luciani, Giovanni Paolo I, che morì il 28 settembre dopo soli 33 giorni. Il 16 ottobre fu eletto il polacco Karol Wojtyła, Giovanni Paolo II, il primo papa non italiano da più di quattro secoli.', 'Wikipedia: 1978'],
+    ['italia', 'Sanremo 1978', 'Il Festival fu vinto dai Matia Bazar con “…e dirsi ciao”. Seconda una sedicenne dal look punk, Anna Oxa, con “Un’emozione da poco”; terzo Rino Gaetano, sul palco con cilindro e ukulele, con “Gianna”.', 'Wikipedia: Festival di Sanremo 1978'],
+    ['cinema', 'Grease, brillantina e rock’n’roll', 'Il musical con John Travolta e Olivia Newton-John uscì negli Stati Uniti il 16 giugno e fu il film che incassò di più in America in quell’anno; il suo disco fu secondo solo a quello de “La febbre del sabato sera”.', 'Wikipedia: Grease (film)'],
+    ['cinema', 'L’albero degli zoccoli, Palma d’oro', 'Il film di Ermanno Olmi sulla vita dei contadini bergamaschi di fine Ottocento, recitato in dialetto, vinse all’unanimità la Palma d’oro al Festival di Cannes.', 'festival-cannes.com'],
+    ['tv', 'Arriva Goldrake', 'Il 4 aprile, su Rete 2, dentro il programma per ragazzi “Buonasera con…”, andò in onda la prima puntata di “Atlas Ufo Robot”: Goldrake fu il primo robot giapponese della TV italiana e la sigla “Ufo Robot” superò il milione di copie.', 'Sky TG24 / Il Post / AnimeClick'],
+    ['calcio', 'L’Italia di Bearzot ai Mondiali d’Argentina', 'Ai Mondiali in Argentina l’Italia di Enzo Bearzot giocò un grande torneo, con un giovane Paolo Rossi in attacco, e fu l’unica squadra a battere i padroni di casa (1-0, gol di Bettega). Finì quarta; il 25 giugno l’Argentina vinse il titolo battendo l’Olanda 3-1 ai supplementari.', 'Wikipedia: 1978 / Datencenter DFB'],
+    ['sport', 'Messner sull’Everest senza ossigeno', 'L’8 maggio l’altoatesino Reinhold Messner e l’austriaco Peter Habeler furono i primi a raggiungere la cima dell’Everest senza bombole di ossigeno.', 'Wikipedia: 1978'],
+    ['giochi', 'Space Invaders', 'A luglio uscì in Giappone “Space Invaders” di Taito, ideato da Tomohiro Nishikado. Gli alieni accelerano man mano che li colpisci: il computer disegnava più in fretta quando ne restavano pochi, e l’autore tenne quell’effetto come parte del gioco.', 'Wikipedia: Space Invaders'],
+    ['moda', 'Nasce Versace', 'Il 28 marzo, al Palazzo della Permanente di Milano, Gianni Versace presentò la prima collezione donna con il suo nome: Milano stava diventando una capitale mondiale della moda.', 'FashionUnited / Camera Nazionale della Moda'],
+];

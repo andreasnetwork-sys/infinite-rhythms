@@ -1,0 +1,20 @@
+<?php
+if (!defined('ABSPATH')) exit;
+/* Pillole di partenza per l'anno 1976: [argomento, titolo, testo, fonte]. Fatti controllati su fonti pubbliche, ma da rileggere dal pannello. Politica esclusa. */
+return [
+    ['mondo', 'Nasce Apple', 'Il 1° aprile, in California, Steve Jobs e Steve Wozniak fondarono Apple: la piccola società che avrebbe portato il computer nelle case di tutti.', 'Wikipedia: 1976'],
+    ['mondo', 'Viking 1 si posa su Marte', 'Il 20 luglio la sonda americana Viking 1 atterrò su Marte e cominciò a mandare sulla Terra fotografie scattate dalla superficie del pianeta rosso.', 'Wikipedia: 1976'],
+    ['mondo', 'Il Concorde vola con i passeggeri', 'Il 21 gennaio il Concorde, l’aereo supersonico franco-inglese, fece i suoi primi voli commerciali: si poteva attraversare l’oceano più veloce del suono.', 'Wikipedia: 1976'],
+    ['italia', 'Il terremoto del Friuli', 'La sera del 6 maggio, poco dopo le 21, una forte scossa colpì il Friuli, distruggendo paesi interi e causando molte vittime.', 'Wikipedia: 1976'],
+    ['italia', 'Sanremo 1976', 'Il Festival, l’ultimo al Casinò, fu vinto a sorpresa da Peppino di Capri con “Non lo faccio più”: era la sua seconda vittoria dopo quella del 1973.', 'Wikipedia: Festival di Sanremo 1976 / Sorrisi e Canzoni'],
+    ['cinema', 'Taxi Driver, Palma d’oro', 'A Cannes la Palma d’oro andò a “Taxi Driver” di Martin Scorsese, con Robert De Niro e una giovanissima Jodie Foster. Il premio per la regia lo vinse l’italiano Ettore Scola con “Brutti, sporchi e cattivi”.', 'Wikipedia: Festival di Cannes 1976'],
+    ['cinema', 'Febbre da cavallo', 'Il 29 ottobre uscì la commedia di Steno con Gigi Proietti ed Enrico Montesano. All’inizio ebbe poco successo; diventò un film di culto anni dopo, grazie alle tante repliche in TV.', 'Il Post / Wikipedia: Febbre da cavallo'],
+    ['tv', 'Sandokan, la Tigre della Malesia', 'Lo sceneggiato Rai diretto da Sergio Sollima, tratto dai romanzi di Emilio Salgari, con l’attore indiano Kabir Bedi, tenne incollati alla TV milioni di italiani. La sigla degli Oliver Onions arrivò in cima alla classifica.', 'Rolling Stone Italia / Wikipedia: Sandokan (miniserie)'],
+    ['tv', 'Arrivano le TV e le radio private', 'Con una sentenza depositata il 28 luglio, la Corte costituzionale stabilì che le radio e le televisioni private potevano trasmettere via etere in ambito locale. Da lì nacquero centinaia di “radio libere” e TV locali.', 'Corte costituzionale: sentenza n. 202/1976'],
+    ['calcio', 'Lo scudetto del Toro', 'Il 16 maggio il Torino di Gigi Radice vinse il campionato, rimontando la Juventus, 27 anni dopo la tragedia di Superga. In attacco c’erano i “gemelli del gol” Pulici, capocannoniere con 21 reti, e Graziani.', 'Il Post / Wikipedia: Torino 1975-1976'],
+    ['sport', 'L’anno d’oro di Panatta', 'Adriano Panatta vinse a maggio gli Internazionali di Roma, a giugno il Roland Garros (fu l’unico a battere Borg a Parigi) e a dicembre, in Cile, guidò l’Italia alla prima vittoria in Coppa Davis.', 'Il Post / Sky Sport'],
+    ['sport', 'Dibiasi, tre ori di fila', 'Ai Giochi di Montréal Klaus Dibiasi vinse per la terza volta consecutiva l’oro nei tuffi dalla piattaforma, davanti al sedicenne Greg Louganis: nessuno ci era mai riuscito prima.', 'Olympics.com / Britannica'],
+    ['sport', 'Il primo 10 di Nadia', 'Il 18 luglio, a Montréal, la quattordicenne romena Nadia Comăneci ottenne il primo 10 della storia della ginnastica alle Olimpiadi. Il tabellone non era fatto per il 10 e mostrò “1.00”.', 'Olympics.com'],
+    ['giochi', 'Breakout', 'Il 13 maggio Atari lanciò nelle sale giochi “Breakout”, il gioco dei mattoncini da abbattere con la pallina. Il prototipo lo costruirono Steve Wozniak e Steve Jobs, poco prima di fondare Apple.', 'Wikipedia: Breakout (videogioco)'],
+    ['moda', 'Il punk di Vivienne Westwood', 'A Londra il negozio di Vivienne Westwood e Malcolm McLaren al 430 di King’s Road vestiva i Sex Pistols: borchie, spille da balia e magliette provocatorie. A novembre uscì il loro primo singolo, “Anarchy in the UK”, e a dicembre il negozio diventò “Seditionaries”.', 'Museum of London / Wikipedia: SEX (negozio)'],
+];
