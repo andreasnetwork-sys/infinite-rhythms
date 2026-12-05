@@ -1,5 +1,5 @@
 {
-  "version": "4.26.33",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.33.zip",
-  "notes": "Menu del telefono nuovo: Cerca in cima, sezioni Ascolta e Gioca e ricorda, Chi sono a parte, righe con cassettina, titolo, frase e freccia, pagina attuale con bordo oro. Ora giusta nella pagina Aggiornamenti."
+  "version": "4.26.34",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.34.zip",
+  "notes": "Menu: tolti Giochi, Amarcord e Dizionario (restano nella barra in basso), aggiunta Home. Pulsante Com'era il… nella scheda dei brani. Motto in Home. Cassette della Home con nome e frase scritti sopra. Home più fluida."
 }

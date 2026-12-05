@@ -127,7 +127,7 @@ function ir_topbar($active) {
     $s = ir_settings();
     $pages = ir_pages();
     $act = isset($pages[$active]) ? $pages[$active] : null;
-    $links = ''; $mlinks = '';
+    $links = ''; $mlinks = ''; $homeRow = '';
     // ogni voce del menu ha un colore suo: se due pagine hanno lo stesso colore, la seconda ne prende uno libero
     $used = []; $spare = ['#b388ff', '#ff7a1a', '#76ffd1', '#c6ff00', '#40c4ff', '#e040fb', '#ff5252', '#2bff6e', '#00e5ff', '#ffd600', '#ff7ad9', '#3d8bff', '#ff2b2b', '#ff2a8a'];
     $col = function ($c) use (&$used, $spare) {
@@ -141,7 +141,8 @@ function ir_topbar($active) {
         $cur = ($k === $active || ($act && ($act['parent'] === $k || $gp === $k))) ? ' aria-current="page"' : '';
         $cc = $col($p['color']);
         $links .= '<a href="' . esc_url($p['url']) . '" style="--c:' . esc_attr($cc) . '"' . $cur . '>' . esc_html($p['nome']) . '</a>';
-        if ($p['tipo'] !== 'home') $mlinks .= ir_menu_row($p['url'], $cc, $cur !== '', $p['cassetta'] !== '' ? $p['cassetta'] : $p['nome'], $p['ink'], $p['num'], esc_html($p['nome']), esc_html(ir_menu_sub($k, $p)));
+        if ($p['tipo'] === 'home') { $homeRow = ir_menu_row($p['url'], $cc, $cur !== '', $p['cassetta'] !== '' ? $p['cassetta'] : 'Home', $p['ink'], $p['num'], esc_html($p['nome']), ir_t('mn_home_s')); continue; }
+        $mlinks .= ir_menu_row($p['url'], $cc, $cur !== '', $p['cassetta'] !== '' ? $p['cassetta'] : $p['nome'], $p['ink'], $p['num'], esc_html($p['nome']), esc_html(ir_menu_sub($k, $p)));
     }
     $csCol = ($s['cs_menu'] && $s['cs_url']) ? $col('#ff7ad9') : '';
     if ($s['cs_menu'] && $s['cs_url']) $csLink = '<a href="' . esc_url($s['cs_url']) . '" style="--c:' . $csCol . '"' . ($active === 'chisono' ? ' aria-current="page"' : '') . '>' . ir_t('cs_menu') . '</a>'; else $csLink = '';
@@ -149,14 +150,9 @@ function ir_topbar($active) {
     // 4.26.33: menu del telefono a righe, in sezioni: Cerca · Ascolta · Gioca e ricorda · Chi sono
     $here = untrailingslashit((string) wp_parse_url((string) ($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH));
     $isHere = function ($url) use ($here) { return $url !== '' && untrailingslashit((string) wp_parse_url($url, PHP_URL_PATH)) === $here; };
-    $play = '';
-    foreach ([['giochi_url', 'gq_menu', 'mn_gq_s', '#ff2a8a'], ['anni_url', 'an_menu', 'mn_an_s', '#00e5ff'], ['diz_url', 'dz_menu', 'mn_dz_s', '#ffd600']] as $g) {
-        $u = (string) ($s[$g[0]] ?? ''); if ($u === '') continue;
-        $play .= ir_menu_row($u, $g[3], $isHere($u), ir_t($g[1]), '#1d3fb8', '90', ir_t($g[1]), ir_t($g[2]));
-    }
-    $mnav = '<button type="button" class="ir-mr ir-mr-sr" data-search data-snd="open"><span class="ir-mr-ic" aria-hidden="true">' . ir_icon('search') . '</span><span class="ir-mr-tx"><b class="ir-mr-t">' . ir_t('mn_sr_t') . '</b><small class="ir-mr-s">' . ir_t('mn_sr_s') . '</small></span><span class="ir-mr-go" aria-hidden="true">›</span></button>'
+    // 4.26.34: Giochi, Amarcord e Dizionario restano solo nella barra in basso (scelta di Andrea)
+    $mnav = ($homeRow !== '' ? '<div class="ir-mlist">' . $homeRow . '</div>' : '') . '<button type="button" class="ir-mr ir-mr-sr" data-search data-snd="open"><span class="ir-mr-ic" aria-hidden="true">' . ir_icon('search') . '</span><span class="ir-mr-tx"><b class="ir-mr-t">' . ir_t('mn_sr_t') . '</b><small class="ir-mr-s">' . ir_t('mn_sr_s') . '</small></span><span class="ir-mr-go" aria-hidden="true">›</span></button>'
         . ($mlinks !== '' ? '<p class="ir-msec">' . ir_t('mn_listen') . '</p><div class="ir-mlist">' . $mlinks . '</div>' : '')
-        . ($play !== '' ? '<p class="ir-msec">' . ir_t('mn_play') . '</p><div class="ir-mlist">' . $play . '</div>' : '')
         . ($csLink !== '' ? '<div class="ir-mlist ir-mlist-cs">' . ir_menu_row($s['cs_url'], $csCol, $active === 'chisono' || $isHere($s['cs_url']), ir_t('cs_menu'), '#ffffff', '90', ir_t('cs_menu'), ir_t('mn_cs_s')) . '</div>' : '');
     $home = ir_home_page();
     return '<div class="ir-topbar" id="irTopbar"><div class="ir-wrap ir-topbar-in">'
@@ -199,6 +195,14 @@ function ir_home_page() { foreach (ir_pages() as $p) if ($p['tipo'] === 'home') 
 
 /** 4.25.6: in Home la prima frase è il motto, staccato e più grande; il resto è il paragrafo. */
 function ir_lede_html($page) {
+    $o = ir_lede_html0($page);
+    if ($page['tipo'] === 'home' && !in_array($m = ir_t('h_motto'), ['', '-'], true)) { // 4.26.34: il motto in Home (si cambia in Testi → Home; un trattino = niente)
+        $m = preg_replace('~([.!?])\s+~u', '$1<br>', $m, 1);
+        $o .= '<p class="ir-motto">' . $m . '</p>';
+    }
+    return $o;
+}
+function ir_lede_html0($page) {
     $l = (string) $page['lede'];
     if ($page['tipo'] === 'home' && strpos($l, 'Le canzoni che ci hanno fatto battere il cuore') === 0) {
         list($a, $b) = ir_split_first($l);
@@ -299,10 +303,15 @@ function ir_close($data) {
     $data['bio'] = [];
     foreach ((array) ($data['tracks'] ?? []) as $t) if (!empty($t['id']) && !empty($t['a']) && ($bid = ir_bio_id($t['a']))) $data['bio'][$t['id']] = $bid;
     if (!$data['bio']) $data['bio'] = new stdClass();
+    if (function_exists('ir_anni_counts')) { // 4.26.34: anni pronti di Amarcord (per il pulsante "Com'era il…" nella scheda del brano)
+        $yy = get_transient('ir_anni_ready');
+        if (!is_array($yy)) { $yy = array_keys(array_filter(ir_anni_counts())); sort($yy); set_transient('ir_anni_ready', $yy, HOUR_IN_SECONDS); }
+        $data['anni'] = ['u' => ir_anni_url(), 'y' => array_map('intval', $yy)];
+    }
     $data['consent'] = ['on' => $s['privacy_on'] ? 1 : 0, 'url' => $s['privacy_url']];
     $data['app'] = $s['app_on'] ? ['icon' => ir_app_icons()['192'], 'sw' => add_query_arg(['ir_app' => 'sw', 'v' => IR_VER], home_url('/')), 'scope' => wp_parse_url(home_url('/'), PHP_URL_PATH) ?: '/'] : ['off' => 1, 'sw' => add_query_arg('ir_app', 'sw', home_url('/'))];
     $t = ir_texts(); $js = [];
-    foreach (['track', 'fx', 'c_btn', 'c_play', 'c_loading', 'c_none', 'p_end', 'p_err', 'p_shuf_on', 'p_shuf_off', 'h_deck', 'h_feat_today', 'h_feat_more', 'h_dec_n', 'h_dec_80', 'h_dec_70', 'h_res_k', 'h_res_t', 'h_res_btn', 'h_ann_age', 'c_emo', 'c_oggi', 'sh_btn', 'sh_msg', 'sh_ok', 'app_ios_t', 'app_ios_i', 'app_ios_ok', 'app_done', 'app_ask', 'app_ask_t', 'app_btn', 'app_later', 'menu_btn', 'an_tuo_no', 'an_hp_none', 'lk_btn', 'ck_title', 'ck_txt', 'ck_ok', 'ck_no', 'ck_link', 'ck_ask'] as $k) $js[$k] = str_replace('*', '', $t[$k]);
+    foreach (['track', 'fx', 'an_from_track', 'c_btn', 'c_play', 'c_loading', 'c_none', 'p_end', 'p_err', 'p_shuf_on', 'p_shuf_off', 'h_deck', 'h_feat_today', 'h_feat_more', 'h_dec_n', 'h_dec_80', 'h_dec_70', 'h_res_k', 'h_res_t', 'h_res_btn', 'h_ann_age', 'c_emo', 'c_oggi', 'sh_btn', 'sh_msg', 'sh_ok', 'app_ios_t', 'app_ios_i', 'app_ios_ok', 'app_done', 'app_ask', 'app_ask_t', 'app_btn', 'app_later', 'menu_btn', 'an_tuo_no', 'an_hp_none', 'lk_btn', 'ck_title', 'ck_txt', 'ck_ok', 'ck_no', 'ck_link', 'ck_ask'] as $k) $js[$k] = str_replace('*', '', $t[$k]);
     foreach ($t as $k => $v) if (strpos($k, 'dd_') === 0 || strpos($k, 'lv_') === 0 || strpos($k, 'sr_') === 0) $js[$k] = str_replace('*', '', $v); // 4.26.26
     if (function_exists('ir_gq_bad_words')) $data['ddbad'] = ir_gq_bad_words()['s'];
     $data['t'] = $js;
@@ -358,6 +367,7 @@ function ir_player_html() {
         . '<button class="ir-btn" id="irMPlay" type="button" data-snd="play">' . ir_icon('play') . ir_t('c_play') . '</button>'
         . '<button class="ir-arrow" id="irMNext" type="button" aria-label="Successiva">' . ir_icon('right') . '</button></div>'
         . '<div class="ir-m-share"><button class="ir-share-btn" id="irMShare" type="button" data-snd="click">' . ir_icon('share') . ir_t('sh_btn') . '</button>'
+        . '<a class="ir-share-btn ir-year-btn" id="irMYear" href="#" hidden data-snd="play">' . ir_icon('tape') . '<span></span></a>' // 4.26.34: dal brano all'anno di Amarcord
         . (ir_settings()['lyr_on'] ? '<a class="ir-share-btn ir-lyr-btn" id="irMLyr" href="https://www.musixmatch.com/" target="_blank" rel="noopener noreferrer nofollow" data-snd="click" title="Il testo su Musixmatch o Genius, siti con le licenze degli editori">' . ir_icon('text') . ir_t('ly_btn') . '</a>' : '') . '</div></div></div></div>'
         . '<div class="ir-fixed ir-toast" id="irToast" role="status" aria-live="polite"></div>';
 }
@@ -444,7 +454,10 @@ function ir_render_chart($key) {
 }
 
 /** Cassetta-link verso una pagina, con il numero di brani. */
-function ir_page_tape($k, $p, $label, $desc = '', $count = '') {
+function ir_page_tape($k, $p, $label, $desc = '', $count = '', $onTape = false) {
+    if ($onTape) // 4.26.34 (Home): niente scritte sotto, nome e frase sono scritti direttamente sulla cassetta
+        return '<a class="ir-tape-wrap ir-tape-only" href="' . esc_url($p['url']) . '" style="--c:' . esc_attr($p['color']) . '" aria-label="' . esc_attr($label . ($desc !== '' ? ' – ' . $desc : '')) . '">'
+            . ir_cassette($p['cassetta'], $p['ink'], $p['num'], $desc) . '</a>';
     $cap = '<div class="ir-cap-txt"><span class="ir-cap-k">' . esc_html($label) . '</span>' . ($desc !== '' ? '<p class="ir-cap-d">' . esc_html($desc) . '</p>' : '') . '</div>'
         . '<div class="ir-cap-side">' . ($count !== '' ? '<span class="ir-cap-n">' . $count . '</span>' : '') . '<span class="ir-go">' . ir_icon('play') . '</span></div>';
     return '<a class="ir-tape-wrap" href="' . esc_url($p['url']) . '" style="--c:' . esc_attr($p['color']) . '">' . ir_cassette($p['cassetta'], $p['ink'], $p['num'])
@@ -487,7 +500,7 @@ function ir_render_home($page = null) {
                     $n = 0;
                     if ($p['tipo'] === 'raccolta') $n = ir_count_tracks($k);
                     else $n = isset($counts[$k]) ? $counts[$k] : 0;
-                    $tapes .= ir_page_tape($k, $p, $p['cassetta'] !== '' ? $p['cassetta'] : $p['nome'], $p['desc'], $n ? ir_count_html('h_tapes_n', $n) : '');
+                    $tapes .= ir_page_tape($k, $p, $p['cassetta'] !== '' ? $p['cassetta'] : $p['nome'], $p['desc'], $n ? ir_count_html('h_tapes_n', $n) : '', true);
                 }
                 $o .= $sec('cassette', 'h_tapes', '<div class="ir-tapes">' . $tapes . '</div>', '<p class="ir-intro">' . ir_t('h_tapes_i') . '</p>');
                 break;
@@ -685,7 +698,7 @@ function ir_story_window($file, $first, $more, $lblMore, $lblLess, $id = 'irStor
 }
 
 /** Cassetta realistica (stile "classica nera") disegnata in SVG. */
-function ir_cassette($title, $ink, $num = '90') {
+function ir_cassette($title, $ink, $num = '90', $sub = '') {
     /* 4.26.32: cassetta "consumata" come la foto "Guess the song" (richiesta di Andrea del 05/12/2026): plastica nera opaca
        con grana e graffi, bordi consumati, etichetta un po' ingiallita con macchie, righe orizzontali tutte uguali, scritta
        a pennarello appoggiata sulla riga con l'inchiostro irregolare, nastro pieno solo sulla bobina di sinistra.
@@ -794,7 +807,15 @@ function ir_cassette($title, $ink, $num = '90') {
         . '<g stroke="#9b948a" stroke-width="1.3" opacity=".85">' . $lines . '</g>'
         // scritta a pennarello: bordo più scuro, interno con inchiostro che scarica
         . '<g opacity=".96">' . $txt . ' fill="none" stroke="#0d0d0d" stroke-width="1.6" stroke-linejoin="round" opacity=".55">' . $t . '</text>'
-        . $txt . ' fill="#161616" mask="url(#' . $u . 'm)">' . $t . '</text></g>'
+        . $txt . ' fill="#161616" mask="url(#' . $u . 'm)">' . $t . '</text>'
+        . ($sub !== '' ? (function () use ($sub, $f, $rnd) { // 4.26.34: frase scritta sulla cassetta (Home), più piccola, sulla riga di sotto
+            $s = esc_html($sub); $l = mb_strlen($sub);
+            $fs = $l > 44 ? 19 : ($l > 32 ? 21 : 24);
+            $fit = $l > 40 ? ' textLength="500" lengthAdjust="spacingAndGlyphs"' : '';
+            return '<text x="320" y="151" text-anchor="middle" font-family="\'Permanent Marker\',\'Comic Sans MS\',cursive" font-size="' . $fs . '"' . $fit
+                . ' fill="#2a2622" opacity=".82" transform="rotate(' . $f(($rnd() - .5) * 1.4) . ' 320 146)">' . $s . '</text>';
+        })() : '')
+        . '</g>'
         // finestrella: plastica rigata, nastro pieno solo a sinistra
         . '<rect x="148" y="178" width="344" height="90" rx="15" fill="#2a2a2c"/>'
         . '<rect x="148" y="178" width="344" height="90" rx="15" fill="url(#' . $u . 'g)" opacity=".8"/>'

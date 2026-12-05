@@ -646,6 +646,7 @@
       $('irMNum').textContent = t.n ? T('track') + ' ' + pad(t.n) : gen(t).label;
       $('irMImg').src = thumb(t, true); $('irMArtist').textContent = t.a; $('irMTitle').textContent = t.t;
       $('irMVer').textContent = (t.v ? t.v + ' · ' : '') + (t.y || '');
+      var yb = $('irMYear'); if (yb) { var yr = parseInt(t.y, 10), A = D.anni || {}; var ok = yr && A.u && (A.y || []).indexOf(yr) > -1; yb.hidden = !ok; if (ok) { yb.href = A.u + (A.u.indexOf('?') < 0 ? '?' : '&') + 'anno=' + yr; yb.querySelector('span').textContent = T('an_from_track', { anno: yr }); } } // 4.26.34
       var ly = $('irMLyr'); if (ly) ly.href = 'https://www.google.com/search?q=' + encodeURIComponent((t.a + ' ' + String(t.t || '').replace(/[\(\[].*?[\)\]]/g, '')).replace(/\s+/g, ' ').trim() + ' testo site:musixmatch.com OR site:genius.com'); // testo su siti con licenza (Musixmatch blocca i link diretti alla sua ricerca)
       // curiosità ed emozioni: già scritte nella pagina (pagine dei brani) oppure chieste al sito al primo clic
       if (!t._x && t.p) { var src = $('irCur-' + t.p); if (src) { ['c', 'e', 'o'].forEach(function (k) { var q = src.querySelector('[data-k="' + k + '"]'); if (q) t[k] = q.textContent; }); t._x = 1; } }
@@ -674,6 +675,7 @@
       $('irMNext').addEventListener('click', function () { step(1); });
       $('irMPlay').addEventListener('click', function () { close(); P.setQueue(list, false); P.play(cur); });
       var shb = $('irMShare'); if (shb) shb.addEventListener('click', function () { share(cur); });
+      var ybt = $('irMYear'); if (ybt) ybt.addEventListener('click', function (e) { if (ybt.hidden) return; e.preventDefault(); var u = ybt.href; close(); if ($('irRoot')) go(u, true); else location.href = u; }); // 4.26.34: la musica non si ferma
       document.addEventListener('keydown', function (e) {
         if (modal.hidden) return;
         if (e.key === 'Escape') { IRS.play('close'); close(); }
@@ -1214,11 +1216,11 @@
           if (!en.isIntersecting) return;
           var el = en.target; io.unobserve(el);
           el.classList.add('is-in');
-          if (el._rvMs && el.matches('.ir-h2')) { el.classList.add('ir-typing'); setTimeout(function () { el.classList.remove('ir-typing'); }, el._rvMs + 700); }
+          if (false && el._rvMs && el.matches('.ir-h2')) { el.classList.add('ir-typing'); setTimeout(function () { el.classList.remove('ir-typing'); }, el._rvMs + 700); }
         });
       }, { threshold: 0.35, rootMargin: '0px 0px -6% 0px' });
-      each('.ir-club .ir-h2, .ir-club .ir-sib-l, .ir-club .ir-cap-k', function (el) { if (el.getAttribute('data-rv')) return; el.setAttribute('data-rv', 'l'); split(el); io.observe(el); });
-      each('.ir-club .ir-kicker, .ir-club .ir-intro, .ir-club .ir-cap-d, .ir-club .ir-footer .ir-brand', function (el) { if (el.getAttribute('data-rv')) return; el.setAttribute('data-rv', 'f'); el.classList.add('ir-rv'); io.observe(el); });
+      // 4.26.34: niente più lettere una per una (centinaia di animazioni a ogni scorrimento rendevano la Home scattosa): i titoli compaiono interi
+      each('.ir-club .ir-kicker, .ir-club .ir-h2, .ir-club .ir-sib-l, .ir-club .ir-cap-k, .ir-club .ir-intro, .ir-club .ir-cap-d, .ir-club .ir-footer .ir-brand', function (el) { if (el.getAttribute('data-rv')) return; el.setAttribute('data-rv', 'f'); el.classList.add('ir-rv'); io.observe(el); });
     }
     return { init: init };
   })();

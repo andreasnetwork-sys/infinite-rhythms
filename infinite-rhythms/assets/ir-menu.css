@@ -60,3 +60,19 @@
   .ir-menu .ir-mr-c, .ir-menu .ir-mr-c .ir-cassette, .ir-menu .ir-mr-ic { width: 48px; }
   .ir-menu .ir-mr-t { font-size: 14px; } .ir-menu .ir-mr-s { font-size: 12px; }
 }
+
+/* ===== 4.26.34 — altre rifiniture (questo foglio si carica per ultimo) ===== */
+/* motto in Home sotto il titolo */
+.ir .ir-motto { margin: 16px auto 16px; max-width: 34em; font-family: var(--cam-display, var(--ir-display, sans-serif)); font-size: clamp(15px, 4vw, 19px); font-weight: 600;
+  font-style: italic; line-height: 1.45; letter-spacing: .02em; color: var(--cl-gold-t, #f1e3b5); }
+.ir .ir-motto::before { content: '♪'; display: block; margin: 0 auto 4px; font-style: normal; font-size: .9em; color: var(--cl-gold, #c9a84f); }
+.ir-club .ir-motto { justify-content: center; text-align: center; }
+
+/* Home: cassette senza scritte sotto (nome e frase sono sulla cassetta) */
+.ir .ir-tape-wrap.ir-tape-only { display: block !important; padding: 0 !important; background: none !important; border: 0 !important; box-shadow: none !important; }
+.ir .ir-tape-wrap.ir-tape-only > .ir-cassette { display: block; width: 100%; height: auto; }
+.ir .ir-tapes:has(.ir-tape-only) { gap: 18px; }
+
+/* scheda del brano: pulsante verso l'anno di Amarcord */
+.ir-year-btn[hidden] { display: none !important; }
+.ir-year-btn { text-decoration: none; }

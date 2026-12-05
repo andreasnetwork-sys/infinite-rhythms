@@ -821,7 +821,7 @@ function ir_admin_page_card($i, $p, $raccolte, $open = false) {
           <tr class="ir-only-nohome"><th>Cassetta: nome scritto</th><td><input class="regular-text" name="<?php echo $n; ?>[cassetta]" value="<?php echo $f('cassetta'); ?>" placeholder="es. House Mix"></td></tr>
           <tr class="ir-only-nohome"><th>Cassetta: colore inchiostro</th><td><input type="text" class="ir-color" name="<?php echo $n; ?>[ink]" value="<?php echo $f('ink') ?: '#1d3fb8'; ?>"></td></tr>
           <tr class="ir-only-nohome"><th>Cassetta: numero (C60, C90…)</th><td><input style="width:80px" name="<?php echo $n; ?>[num]" value="<?php echo $f('num') ?: '90'; ?>"></td></tr>
-          <tr class="ir-only-nohome"><th>Cassetta: frase sotto (Home)</th><td><input class="large-text" name="<?php echo $n; ?>[desc]" value="<?php echo $f('desc'); ?>"></td></tr>
+          <tr class="ir-only-nohome"><th>Cassetta: frase scritta sulla cassetta (Home)</th><td><input class="large-text" name="<?php echo $n; ?>[desc]" value="<?php echo $f('desc'); ?>"></td></tr>
           <tr class="ir-only-nohome"><th>Menu: frase sotto il nome</th><td><input class="large-text" name="<?php echo $n; ?>[msub]" value="<?php echo $f('msub'); ?>" placeholder="<?php echo esc_attr(function_exists('ir_menu_sub') ? ir_menu_sub((string) ($p['key'] ?? ''), ['msub' => '', 'desc' => '']) : ''); ?>">
             <p class="description">La riga piccola sotto il nome nel menu del telefono. Se la lasci vuota vale quella grigia.</p></td></tr>
           <tr class="ir-only-genere"><th>Cassetta: lato (nelle raccolte)</th><td><input class="regular-text" name="<?php echo $n; ?>[lato]" value="<?php echo $f('lato'); ?>" placeholder="es. Side A"></td></tr>
