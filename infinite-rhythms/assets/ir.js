@@ -241,7 +241,9 @@
   }
   window.addEventListener('resize', stickStrip);
   var lastY = 0, upT = 0;
-  function onScroll() { tk = false; var y = window.scrollY, bar = $('irTopbar'), top = $('irTop'); if (bar) bar.classList.toggle('is-solid', y > 40); if (top) { var up = y < lastY - 6, dn = y > lastY + 6; if (up) { top.classList.add('is-up'); clearTimeout(upT); upT = setTimeout(function () { top.classList.remove('is-up'); }, 2200); } else if (dn) { top.classList.remove('is-up'); } lastY = y; top.classList.toggle('is-on', y > 700); top.classList.toggle('is-end', window.innerHeight + y > document.documentElement.scrollHeight - 140); } }
+  function onScroll() { tk = false; var y = window.scrollY, bar = $('irTopbar'), top = $('irTop'); if (bar) bar.classList.toggle('is-solid', y > 40); if (top) { var up = y < lastY - 6, dn = y > lastY + 6; if (up) { top.classList.add('is-up'); clearTimeout(upT); upT = setTimeout(function () { top.classList.remove('is-up'); }, 2200); } else if (dn) { top.classList.remove('is-up'); } lastY = y; top.classList.toggle('is-on', y > 700); var now = Date.now(); if (now - docHt > 1500) { docHt = now; docH = document.documentElement.scrollHeight; winH = window.innerHeight; } top.classList.toggle('is-end', winH + y > docH - 140); } }
+  var docH = 1e9, winH = 800, docHt = 0; // 4.26.37: l'altezza della pagina si legge al massimo ogni 1,5 s (leggerla a ogni fotogramma rallentava lo scorrimento)
+  window.addEventListener('resize', function () { docHt = 0; }, { passive: true });
   window.addEventListener('scroll', function () { if (!tk) { tk = true; requestAnimationFrame(onScroll); } }, { passive: true });
   // 4.26.35: mentre si scorre tutte le animazioni decorative si fermano (la pagina scende fluida), ripartono subito dopo
   var scT = 0, root = document.documentElement;

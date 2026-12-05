@@ -108,3 +108,18 @@ html body .ir.ir-club #irRadio::before { animation: irOnAirBreath 2.6s ease-in-o
   .ir-menu .ir-mr-s { display: none; }
   .ir-menu .ir-mr { height: 42px; }
 }
+
+/* ===== 4.26.37 ===== */
+/* telefoni e tablet: niente animazioni decorative continue (logo che si scioglie, insegna del fondo che lampeggia, cornice di On Air):
+   anche quando non si vedono costringono il telefono a ricalcolare la pagina a ogni fotogramma e lo scorrimento scatta */
+@media (hover: none), (max-width: 900px) {
+  .ir.ir-club .ir-topbar .ir-brand i, .ir.ir-club .ir-footer .ir-brand { animation: none !important; }
+  html body .ir.ir-club #irRadio::before { animation: none !important; opacity: .85; will-change: auto; }
+  .ir.ir-club #irRadio::after { animation: none !important; opacity: .5; }
+  /* cassette senza ombra sfocata (il disegno della cassetta è già pesante; l'ombra ne raddoppiava il costo) */
+  .ir .ir-tape-wrap .ir-cassette, .ir .ir-sib .ir-cassette { filter: none !important; }
+  /* titoli e scritte compaiono subito, senza dissolvenza mentre scorri */
+  .ir.ir-club .ir-rv, .ir.ir-club .ir-rv.is-in, .ir.ir-club .ir-rc { opacity: 1 !important; transform: none !important; transition: none !important; }
+}
+/* computer: la pausa durante lo scorrimento vale anche per la cornice di On Air */
+html.ir-scrolling body .ir.ir-club #irRadio::before, html.ir-scrolling body .ir.ir-club #irRadio::after { animation-play-state: paused !important; }

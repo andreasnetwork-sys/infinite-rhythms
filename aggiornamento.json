@@ -1,5 +1,5 @@
 {
-  "version": "4.26.36",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.36.zip",
-  "notes": "Le pagine ora possono stare nella cache di Aruba (si aprono più in fretta). Interruttore in Impostazioni."
+  "version": "4.26.37",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.37.zip",
+  "notes": "Scorrimento più fluido sul telefono: niente animazioni continue, niente dissolvenze mentre scorri, altezza della pagina non più letta a ogni fotogramma."
 }
