@@ -796,6 +796,7 @@ function ir_settings() {
     $out['gemini_key'] = isset($s['gemini_key']) ? (string) $s['gemini_key'] : '';
     $out['discogs_token'] = isset($s['discogs_token']) ? (string) $s['discogs_token'] : '';
     $out['lyr_on'] = !isset($s['lyr_on']) || !empty($s['lyr_on']);
+    $out['cache_ok'] = !isset($s['cache_ok']) || !empty($s['cache_ok']); // 4.26.36: le pagine si possono tenere nella cache del server (Aruba HiSpeed Cache)
     foreach (['bg_anni', 'bg_diz', 'bg_cs', 'bg_privacy', 'bg_anni_m', 'bg_diz_m', 'bg_cs_m', 'bg_privacy_m', 'bg_anni_pos', 'bg_diz_pos', 'bg_cs_pos', 'bg_privacy_pos'] as $bk) $out[$bk] = isset($s[$bk]) ? (string) $s[$bk] : ''; // 4.26.13: foto per il telefono e punto da tenere
     $out['bg_op'] = isset($s['bg_op']) && $s['bg_op'] !== '' ? max(10, min(100, (int) $s['bg_op'])) : 100; // 4.25.16: visibilità della foto di sfondo (%)
     $out['anni_info'] = isset($s['anni_info']) && is_array($s['anni_info']) ? $s['anni_info'] : [];

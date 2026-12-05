@@ -1,5 +1,5 @@
 {
-  "version": "4.26.35",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.35.zip",
-  "notes": "Home più fluida: animazioni in pausa mentre scorri, On Air senza luce che gira. Menu del telefono: tolto Cerca, tutte le voci in una schermata."
+  "version": "4.26.36",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.36.zip",
+  "notes": "Le pagine ora possono stare nella cache di Aruba (si aprono più in fretta). Interruttore in Impostazioni."
 }

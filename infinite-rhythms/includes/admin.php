@@ -644,6 +644,7 @@ function ir_sanitize_settings($in) {
     $out['gemini_key'] = preg_replace('~\s+~', '', (string) ($in['gemini_key'] ?? '')); // solo spazi e a capo tolti
     $out['discogs_token'] = preg_replace('~[^A-Za-z0-9]~', '', (string) ($in['discogs_token'] ?? ''));
     $out['lyr_on'] = !empty($in['lyr_on']) ? 1 : 0;
+    $out['cache_ok'] = !empty($in['cache_ok']) ? 1 : 0;
     $out['anni_info'] = [];
     foreach ((array) ($in['anni_info'] ?? []) as $y => $v) {
         $f = sanitize_text_field($v['frase'] ?? ''); $r = wp_kses_post($v['ricordo'] ?? '');
@@ -1310,6 +1311,9 @@ function ir_settings_page() {
 <div class="card">
 <h2>📝 Pulsante “Leggi il testo”</h2>
             <p><label><input type="checkbox" name="ir_settings[lyr_on]" value="1" <?php checked($s['lyr_on']); ?>> Nella finestra delle curiosità mostra <strong>“📝 Leggi il testo”</strong>: cerca il testo della canzone su Musixmatch e Genius, i siti che hanno le licenze degli editori musicali. Così il visitatore legge il testo vero e il sito resta in regola (i testi non vengono copiati qui).</label></p>
+<h2>⚡ Cache delle pagine</h2>
+            <p><label><input type="checkbox" name="ir_settings[cache_ok]" value="1" <?php checked($s['cache_ok']); ?>> Permetti alla cache del server (Aruba HiSpeed Cache) di tenere in memoria le pagine del sito: si aprono molto più in fretta. <em>Consigliato.</em></label></p>
+            <p class="description">Le pagine in memoria si rinnovano da sole ogni ora e a mezzanotte (per il brano e l’artista del giorno). Dopo un aggiornamento del plugin o una modifica qui nel pannello premi <strong>Cancella cache</strong> in Impostazioni → Aruba HiSpeed Cache. Chi è collegato al pannello vede sempre la pagina fresca.</p>
 <h2>Tema WordPress</h2>
             <p><label><input type="checkbox" name="ir_settings[theme_reset_off]" value="1" <?php checked($s['theme_reset_off']); ?>> Nelle pagine del sito non usare lo stile di base del tema (Hello): evita pulsanti rosa, scritte troncate e X fuori posto. <em>Consigliato.</em></label></p>
 </div>

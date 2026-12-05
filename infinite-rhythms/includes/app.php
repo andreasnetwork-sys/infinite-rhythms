@@ -160,6 +160,14 @@ add_action('template_redirect', function () {
     $has = is_front_page() || ($p instanceof WP_Post && has_shortcode((string) $p->post_content, 'infinite_rhythms'))
         || ($p instanceof WP_Post && (has_shortcode((string) $p->post_content, 'infinite_rhythms_privacy') || has_shortcode((string) $p->post_content, 'infinite_rhythms_dizionario') || has_shortcode((string) $p->post_content, 'infinite_rhythms_anni') || has_shortcode((string) $p->post_content, 'infinite_rhythms_chisono')));
     if (!$has) return;
+    // 4.26.36: per i visitatori le pagine possono stare nella cache del server, al massimo un'ora e mai oltre la mezzanotte
+    if (!empty(ir_settings()['cache_ok']) && !is_user_logged_in() && empty($_GET['brano']) && empty($_GET['nc'])) {
+        $now = current_time('timestamp'); $midnight = strtotime('tomorrow', $now);
+        $ttl = max(60, min(HOUR_IN_SECONDS, $midnight - $now));
+        header('Cache-Control: public, max-age=0, s-maxage=' . $ttl);
+        header_remove('Pragma');
+        return;
+    }
     if (!defined('DONOTCACHEPAGE')) define('DONOTCACHEPAGE', true);
     header('Cache-Control: no-cache, must-revalidate, max-age=0');
     header('Pragma: no-cache');
