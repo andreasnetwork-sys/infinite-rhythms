@@ -686,7 +686,7 @@ function ir_sanitize_pages($in) {
             'key' => $key, 'tipo' => $tipo, 'parent' => in_array($tipo, ['genere', 'raccolta'], true) && sanitize_title($p['parent'] ?? '') !== $key ? sanitize_title($p['parent'] ?? '') : '',
             'nome' => $nome !== '' ? $nome : $key, 'cassetta' => sanitize_text_field($p['cassetta'] ?? ''), 'lato' => sanitize_text_field($p['lato'] ?? ''),
             'url' => esc_url_raw($p['url'] ?? ''), 'a' => sanitize_text_field($p['a'] ?? ''), 'b' => sanitize_text_field($p['b'] ?? ''),
-            'eyebrow' => sanitize_text_field($p['eyebrow'] ?? ''), 'lede' => sanitize_textarea_field($p['lede'] ?? ''), 'desc' => sanitize_text_field($p['desc'] ?? ''),
+            'eyebrow' => sanitize_text_field($p['eyebrow'] ?? ''), 'lede' => sanitize_textarea_field($p['lede'] ?? ''), 'desc' => sanitize_text_field($p['desc'] ?? ''), 'msub' => sanitize_text_field($p['msub'] ?? ''),
             'color' => sanitize_hex_color($p['color'] ?? '') ?: '#ff2a8a', 'ink' => sanitize_hex_color($p['ink'] ?? '') ?: '#1d3fb8',
             'num' => preg_replace('~[^0-9A-Za-z]~', '', (string) ($p['num'] ?? '90')), 'bg' => esc_url_raw($p['bg'] ?? ''), 'bg_m' => esc_url_raw($p['bg_m'] ?? ''), 'bgpos' => ir_bgpos_clean($p['bgpos'] ?? ''), 'bgop' => (isset($p['bgop']) && $p['bgop'] !== '') ? max(10, min(100, (int) $p['bgop'])) : '',
             'menu' => !empty($p['menu']) ? 1 : 0, 'home' => !empty($p['home']) ? 1 : 0,
@@ -822,6 +822,8 @@ function ir_admin_page_card($i, $p, $raccolte, $open = false) {
           <tr class="ir-only-nohome"><th>Cassetta: colore inchiostro</th><td><input type="text" class="ir-color" name="<?php echo $n; ?>[ink]" value="<?php echo $f('ink') ?: '#1d3fb8'; ?>"></td></tr>
           <tr class="ir-only-nohome"><th>Cassetta: numero (C60, C90…)</th><td><input style="width:80px" name="<?php echo $n; ?>[num]" value="<?php echo $f('num') ?: '90'; ?>"></td></tr>
           <tr class="ir-only-nohome"><th>Cassetta: frase sotto (Home)</th><td><input class="large-text" name="<?php echo $n; ?>[desc]" value="<?php echo $f('desc'); ?>"></td></tr>
+          <tr class="ir-only-nohome"><th>Menu: frase sotto il nome</th><td><input class="large-text" name="<?php echo $n; ?>[msub]" value="<?php echo $f('msub'); ?>" placeholder="<?php echo esc_attr(function_exists('ir_menu_sub') ? ir_menu_sub((string) ($p['key'] ?? ''), ['msub' => '', 'desc' => '']) : ''); ?>">
+            <p class="description">La riga piccola sotto il nome nel menu del telefono. Se la lasci vuota vale quella grigia.</p></td></tr>
           <tr class="ir-only-genere"><th>Cassetta: lato (nelle raccolte)</th><td><input class="regular-text" name="<?php echo $n; ?>[lato]" value="<?php echo $f('lato'); ?>" placeholder="es. Side A"></td></tr>
         </table>
         <p><button type="button" class="button button-link-delete ir-pg-del">Elimina questa pagina</button>

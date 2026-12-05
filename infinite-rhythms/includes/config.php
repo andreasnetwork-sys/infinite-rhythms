@@ -11,7 +11,7 @@ function ir_px($id) { return 'https://images.pexels.com/photos/' . $id . '/pexel
 /** Campi di ogni pagina. */
 function ir_page_fields() {
     return ['key' => '', 'tipo' => 'genere', 'parent' => '', 'nome' => '', 'cassetta' => '', 'lato' => '', 'url' => '', 'a' => '', 'b' => '',
-        'eyebrow' => '', 'lede' => '', 'desc' => '', 'color' => '#ff2a8a', 'ink' => '#1d3fb8', 'num' => '90', 'bg' => '', 'bgop' => '', 'bg_m' => '', 'bgpos' => '', 'menu' => 1, 'home' => 1, 'pannello' => 'eq', 'pannello_url' => '', 'storia_t' => '', 'storia' => '', 'st_lbl' => '', 'spotify' => '', 'decenni' => '', 'dec_data' => []];
+        'eyebrow' => '', 'lede' => '', 'desc' => '', 'msub' => '', 'color' => '#ff2a8a', 'ink' => '#1d3fb8', 'num' => '90', 'bg' => '', 'bgop' => '', 'bg_m' => '', 'bgpos' => '', 'menu' => 1, 'home' => 1, 'pannello' => 'eq', 'pannello_url' => '', 'storia_t' => '', 'storia' => '', 'st_lbl' => '', 'spotify' => '', 'decenni' => '', 'dec_data' => []];
 }
 
 /* ---------- 4.22: il genere è la pagina, il decennio è un filtro (cassette in alto) ---------- */
@@ -225,6 +225,14 @@ function ir_text_defs() {
             'yt_btn' => ['Pulsante YouTube in alto', 'Il mio canale'],
             'menu_btn' => ['Pulsante menu sul telefono', 'Menu'],
             'mn_side' => ['Menu sul telefono: scritta in alto', 'Side A · Tracklist'],
+            'mn_listen' => ['Menu: titolo della sezione dei generi', 'Ascolta'],
+            'mn_play' => ['Menu: titolo della sezione Giochi, Amarcord, Dizionario', 'Gioca e ricorda'],
+            'mn_sr_t' => ['Menu: riga Cerca, titolo', 'Cerca'],
+            'mn_sr_s' => ['Menu: riga Cerca, frase sotto', 'Una canzone, un artista, un anno'],
+            'mn_gq_s' => ['Menu: frase sotto Giochi', 'Il quiz del juke-box'],
+            'mn_an_s' => ['Menu: frase sotto Amarcord', 'Com’eravamo, anno per anno'],
+            'mn_dz_s' => ['Menu: frase sotto Dizionario', 'Le parole di chi c’era'],
+            'mn_cs_s' => ['Menu: frase sotto Chi sono', 'La mia storia e la Generazione X'],
             'sp_btn' => ['Pulsante playlist Spotify', 'Ascolta in sottofondo su Spotify'],
             'sp_btn' => ['Pulsante playlist Spotify', 'Ascolta in sottofondo su Spotify'],
             'fx' => ['Pulsante suoni (FX)', 'FX'],

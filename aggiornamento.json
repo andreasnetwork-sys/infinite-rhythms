@@ -1,5 +1,5 @@
 {
-  "version": "4.26.32",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.32.zip",
-  "notes": "Cassetta consumata stile 'Guess the song', trame leggere, tolto il tasto sopra la finestrella della Home, aggiornamenti dal pannello senza zip."
+  "version": "4.26.33",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.33.zip",
+  "notes": "Menu del telefono nuovo: Cerca in cima, sezioni Ascolta e Gioca e ricorda, Chi sono a parte, righe con cassettina, titolo, frase e freccia, pagina attuale con bordo oro. Ora giusta nella pagina Aggiornamenti."
 }

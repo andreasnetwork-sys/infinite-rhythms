@@ -998,7 +998,7 @@
   }
   document.addEventListener('click', function (e) {
     if (e.target.closest('[data-menu-toggle]')) { e.preventDefault(); menuOpen($('irMenu') && $('irMenu').hidden); return; }
-    if (e.target.closest('#irMenu a') || (e.target.id === 'irMenu')) menuOpen(false);
+    if (e.target.closest('#irMenu a, #irMenu [data-search]') || (e.target.id === 'irMenu')) menuOpen(false);
   });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && $('irMenu') && !$('irMenu').hidden) menuOpen(false); });
   function initTopbar() {

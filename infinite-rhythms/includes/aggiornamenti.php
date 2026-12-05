@@ -118,7 +118,7 @@ function ir_upd_page() {
     elseif ($info) echo '✅ Hai già l’ultima versione.';
     else echo '⚠ Non riesco a leggere il file degli aggiornamenti' . (!empty($last['err']) ? ' (risposta: ' . esc_html($last['err']) . ')' : '') . '.';
     echo '</p>';
-    if (!empty($last['t'])) echo '<p style="color:#646970">Ultimo controllo: ' . esc_html(date_i18n('j F Y, H:i', $last['t'] + (int) (get_option('gmt_offset') * HOUR_IN_SECONDS))) . '</p>';
+    if (!empty($last['t'])) echo '<p style="color:#646970">Ultimo controllo: ' . esc_html(wp_date('j F Y, H:i', (int) $last['t'])) /* 4.26.33: ora col fuso del sito */ . '</p>';
     echo '<form method="post" style="max-width:720px">';
     wp_nonce_field('ir_upd');
     echo '<p><label><strong>Indirizzo del file degli aggiornamenti</strong><br><input type="url" name="ir_upd_url" value="' . esc_attr($url) . '" style="width:100%;font-size:15px;padding:8px" placeholder="https://raw.githubusercontent.com/…/aggiornamento.json"></label></p>';

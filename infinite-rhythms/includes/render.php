@@ -79,6 +79,8 @@ function ir_open($key, $page) {
     // 4.24.32: grafica "Cameretta" (si sceglie in Impostazioni → Tutto il sito); il foglio va dopo i colori, così vince
     if (!$cam && ir_stile_cam()) { $cam = true; $o .= '<link rel="stylesheet" href="' . esc_url(IR_URL . 'assets/' . (ir_stile_noir() ? 'ir-noir.css' : 'ir-cam.css') . '?ver=' . IR_VER) . '">'
         . (ir_stile() === 'club' ? '<link rel="stylesheet" href="' . esc_url(IR_URL . 'assets/ir-club.css?ver=' . IR_VER) . '">' : ''); } // 4.25.0: Club = Neon Noir + ir-club.css sopra
+    static $mcss = false;
+    if (!$mcss) { $mcss = true; $o .= '<link rel="stylesheet" href="' . esc_url(IR_URL . 'assets/ir-menu.css?ver=' . IR_VER) . '">'; } // 4.26.33: menu a righe (dopo gli altri fogli, così vince)
     if (ir_stile_noir() && function_exists('ir_font_css')) $o .= '<style id="irFontPair">' . wp_strip_all_tags(ir_font_css()) . '</style>'; // 4.24.36: caratteri scelti nel pannello
     $fallback = content_url('uploads/2026/02/cassettabanner.jpg');
     $bg = $page['bg'] ? $page['bg'] : $fallback;
@@ -104,6 +106,23 @@ function ir_menu_eq() {
     return $o . '</div>';
 }
 
+/** 4.26.33: frase piccola sotto il nome nel menu del telefono (si cambia nel pannello, scheda della pagina). */
+function ir_menu_sub($key, $p) {
+    if (trim((string) ($p['msub'] ?? '')) !== '') return trim($p['msub']);
+    $def = ['pop' => 'I successi che cantavamo tutti', 'rock' => 'Chitarre, stadi e leggende', 'italiana' => 'Le canzoni di casa nostra',
+        'dance' => 'Da ballare, dagli anni ’80 al 2000', 'house' => 'Da Chicago alle nostre discoteche', 'electronic' => 'Dance e House',
+        'cartoni' => 'Le sigle della nostra infanzia'];
+    if (isset($def[$key])) return $def[$key];
+    return trim((string) ($p['desc'] ?? ''));
+}
+/** 4.26.33: una riga del menu del telefono: cassettina colorata + titolo + frase + freccia ($t e $sub già sicuri per l'HTML). */
+function ir_menu_row($url, $col, $cur, $cas, $ink, $num, $t, $sub) {
+    return '<a class="ir-mr" href="' . esc_url($url) . '" style="--c:' . esc_attr($col) . '"' . ($cur ? ' aria-current="page"' : '') . ' data-snd="play">'
+        . '<span class="ir-mr-c" aria-hidden="true">' . ir_cassette($cas, $ink, $num) . '</span>'
+        . '<span class="ir-mr-tx"><b class="ir-mr-t">' . $t . '</b>' . ($sub !== '' ? '<small class="ir-mr-s">' . $sub . '</small>' : '') . '</span>'
+        . '<span class="ir-mr-go" aria-hidden="true">›</span></a>';
+}
+
 function ir_topbar($active) {
     $s = ir_settings();
     $pages = ir_pages();
@@ -122,19 +141,30 @@ function ir_topbar($active) {
         $cur = ($k === $active || ($act && ($act['parent'] === $k || $gp === $k))) ? ' aria-current="page"' : '';
         $cc = $col($p['color']);
         $links .= '<a href="' . esc_url($p['url']) . '" style="--c:' . esc_attr($cc) . '"' . $cur . '>' . esc_html($p['nome']) . '</a>';
-        $mlinks .= '<a href="' . esc_url($p['url']) . '" style="--c:' . esc_attr($cc) . '"' . $cur . '><span class="ir-mc" aria-hidden="true">' . ir_cassette($p['cassetta'] !== '' ? $p['cassetta'] : $p['nome'], $p['ink'], $p['num']) . '</span><span class="ir-mt">' . esc_html($p['nome']) . '</span></a>';
+        if ($p['tipo'] !== 'home') $mlinks .= ir_menu_row($p['url'], $cc, $cur !== '', $p['cassetta'] !== '' ? $p['cassetta'] : $p['nome'], $p['ink'], $p['num'], esc_html($p['nome']), esc_html(ir_menu_sub($k, $p)));
     }
     $csCol = ($s['cs_menu'] && $s['cs_url']) ? $col('#ff7ad9') : '';
     if ($s['cs_menu'] && $s['cs_url']) $csLink = '<a href="' . esc_url($s['cs_url']) . '" style="--c:' . $csCol . '"' . ($active === 'chisono' ? ' aria-current="page"' : '') . '>' . ir_t('cs_menu') . '</a>'; else $csLink = '';
     $links .= $csLink;
-    if ($csLink !== '') $mlinks .= '<a href="' . esc_url($s['cs_url']) . '" style="--c:' . $csCol . '"' . ($active === 'chisono' ? ' aria-current="page"' : '') . '><span class="ir-mc" aria-hidden="true">' . ir_cassette(ir_t('cs_menu'), '#ffffff', '90') . '</span><span class="ir-mt">' . ir_t('cs_menu') . '</span></a>';
+    // 4.26.33: menu del telefono a righe, in sezioni: Cerca · Ascolta · Gioca e ricorda · Chi sono
+    $here = untrailingslashit((string) wp_parse_url((string) ($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH));
+    $isHere = function ($url) use ($here) { return $url !== '' && untrailingslashit((string) wp_parse_url($url, PHP_URL_PATH)) === $here; };
+    $play = '';
+    foreach ([['giochi_url', 'gq_menu', 'mn_gq_s', '#ff2a8a'], ['anni_url', 'an_menu', 'mn_an_s', '#00e5ff'], ['diz_url', 'dz_menu', 'mn_dz_s', '#ffd600']] as $g) {
+        $u = (string) ($s[$g[0]] ?? ''); if ($u === '') continue;
+        $play .= ir_menu_row($u, $g[3], $isHere($u), ir_t($g[1]), '#1d3fb8', '90', ir_t($g[1]), ir_t($g[2]));
+    }
+    $mnav = '<button type="button" class="ir-mr ir-mr-sr" data-search data-snd="open"><span class="ir-mr-ic" aria-hidden="true">' . ir_icon('search') . '</span><span class="ir-mr-tx"><b class="ir-mr-t">' . ir_t('mn_sr_t') . '</b><small class="ir-mr-s">' . ir_t('mn_sr_s') . '</small></span><span class="ir-mr-go" aria-hidden="true">›</span></button>'
+        . ($mlinks !== '' ? '<p class="ir-msec">' . ir_t('mn_listen') . '</p><div class="ir-mlist">' . $mlinks . '</div>' : '')
+        . ($play !== '' ? '<p class="ir-msec">' . ir_t('mn_play') . '</p><div class="ir-mlist">' . $play . '</div>' : '')
+        . ($csLink !== '' ? '<div class="ir-mlist ir-mlist-cs">' . ir_menu_row($s['cs_url'], $csCol, $active === 'chisono' || $isHere($s['cs_url']), ir_t('cs_menu'), '#ffffff', '90', ir_t('cs_menu'), ir_t('mn_cs_s')) . '</div>' : '');
     $home = ir_home_page();
     return '<div class="ir-topbar" id="irTopbar"><div class="ir-wrap ir-topbar-in">'
         . '<a class="ir-brand" href="' . esc_url($home ? $home['url'] : home_url('/')) . '">' . ir_brand_txt() . '</a>'
         . '<nav class="ir-nav" aria-label="Menu">' . $links . '</nav>'
         . '<div class="ir-menu" id="irMenu" hidden><div class="ir-menu-sun" aria-hidden="true"></div><div class="ir-menu-grid" aria-hidden="true"></div>'
         . '<div class="ir-menu-card"><div class="ir-menu-head"><span>' . ir_t('mn_side') . '</span><span class="ir-menu-rec"><i></i>REC</span></div>'
-        . '<nav class="ir-menu-in" aria-label="Menu">' . $mlinks . '</nav>'
+        . '<nav class="ir-mnav" aria-label="Menu">' . $mnav . '</nav>'
         . '<div class="ir-menu-foot"><a class="ir-menu-yt" href="' . esc_url($s['youtube']) . '" target="_blank" rel="noopener">' . ir_icon('yt') . '<span>' . ir_t('yt_btn') . '</span></a><span class="ir-menu-c90">C90 · Hi-Fi Stereo</span></div></div>' . ir_menu_eq() . '</div>'
         . '<div class="ir-tools">' . ($s['app_on'] ? '<button type="button" class="ir-app-top" data-app-install hidden title="' . ir_t('app_btn') . '">' . ir_icon('phone') . '<span>' . ir_t('app_top') . '</span></button>' : '') . '<span class="ir-np" id="irNp" hidden><button type="button" data-np="toggle" data-snd="none" aria-label="Pausa o riprendi"></button><button type="button" data-np="toggle" data-snd="none"><span class="ir-np-eq" aria-hidden="true"><i></i><i></i><i></i></span><span class="ir-np-title"></span></button><button type="button" class="ir-np-stop" data-np="stop" data-snd="close" aria-label="' . ir_t('p_stop') . '" title="' . ir_t('p_stop') . '">' . ir_icon('close') . '<span class="ir-np-txt">' . ir_t('p_stop') . '</span></button></span>'
         . '<button class="ir-snd" id="irSnd" type="button" aria-pressed="true" data-snd="none" title="Suoni dei pulsanti">' . ir_icon('sound') . '<span>' . ir_t('fx') . '</span></button>'

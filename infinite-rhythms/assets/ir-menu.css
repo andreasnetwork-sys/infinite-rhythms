@@ -1,0 +1,62 @@
+/* Infinite Rhythms 4.26.33 — menu del telefono a righe, in sezioni (deciso da Andrea il 05/12/2026):
+   Cerca in cima · "Ascolta" (generi) · "Gioca e ricorda" (Giochi, Amarcord, Dizionario) · Chi sono a parte.
+   Ogni riga: cassettina del colore della voce + titolo + frase piccola + freccia. Pagina attuale con bordo oro.
+   Questo foglio si carica dopo tutti gli altri, così vale per ogni grafica (Club, Neon Noir, Cameretta, Neon). */
+
+.ir-menu .ir-mnav { display: flex; flex-direction: column; gap: 6px; padding: 10px 0 2px; }
+
+/* titoletti delle sezioni */
+.ir-menu .ir-msec { margin: 14px 2px 2px; padding: 0; font-family: var(--cam-display, var(--ir-display, sans-serif)); font-size: 11px; font-weight: 700;
+  letter-spacing: .18em; text-transform: uppercase; color: var(--cl-gold, #e0b84a); display: flex; align-items: center; gap: 10px; }
+.ir-menu .ir-msec::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, color-mix(in srgb, var(--cl-gold, #e0b84a) 55%, transparent), transparent); }
+
+.ir-menu .ir-mlist { display: flex; flex-direction: column; gap: 6px; }
+.ir-menu .ir-mlist-cs { margin-top: 12px; padding-top: 12px; border-top: 1px dashed rgba(255, 255, 255, .16); }
+
+/* una riga */
+.ir-menu .ir-mr { all: unset; box-sizing: border-box; position: relative; display: grid; grid-template-columns: 58px minmax(0, 1fr) 18px; align-items: center; gap: 12px;
+  min-height: 60px; padding: 7px 10px 7px 8px; border-radius: 14px; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .10);
+  box-shadow: inset 3px 0 0 var(--c, #ff2a8a); transition: background .15s, border-color .15s, transform .1s; }
+.ir-menu .ir-mr:hover, .ir-menu .ir-mr:focus-visible { background: color-mix(in srgb, var(--c, #ff2a8a) 12%, rgba(255, 255, 255, .04)); outline: none; }
+.ir-menu .ir-mr:focus-visible { border-color: #fff; }
+.ir-menu .ir-mr:active { transform: scale(.985); }
+
+/* pagina attuale: bordo oro */
+.ir-menu .ir-mr[aria-current] { border: 2px solid var(--cl-gold, #e0b84a); padding: 6px 9px 6px 7px; background: rgba(201, 168, 79, .12);
+  box-shadow: inset 3px 0 0 var(--c, #ff2a8a), 0 0 14px rgba(201, 168, 79, .25); }
+.ir-menu .ir-mr[aria-current] .ir-mr-t { color: var(--cl-gold-t, #f6e7b8); }
+.ir-menu .ir-mr[aria-current] .ir-mr-go { color: var(--cl-gold, #e0b84a); }
+
+/* cassettina */
+.ir-menu .ir-mr-c { display: block; width: 58px; line-height: 0; }
+.ir-menu .ir-mr-c .ir-cassette { display: block; width: 58px; height: auto; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .6)); transition: transform .2s; }
+.ir-menu .ir-mr:hover .ir-mr-c .ir-cassette, .ir-menu .ir-mr[aria-current] .ir-mr-c .ir-cassette { transform: rotate(-3deg); }
+
+/* riga Cerca: icona tonda al posto della cassetta */
+.ir-menu .ir-mr-sr { box-shadow: inset 3px 0 0 var(--cl-gold, #e0b84a); background: rgba(255, 255, 255, .08); }
+.ir-menu .ir-mr-ic { width: 58px; height: 38px; display: grid; place-items: center; border-radius: 10px; background: rgba(0, 0, 0, .35); color: var(--cl-gold, #e0b84a); }
+.ir-menu .ir-mr-ic svg { width: 22px; height: 22px; }
+
+/* testi */
+.ir-menu .ir-mr-tx { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.ir-menu .ir-mr-t { font-family: var(--cam-display, var(--ir-display, sans-serif)); font-size: 15px; font-weight: 700; line-height: 1.15; letter-spacing: .01em;
+  color: #fff; text-transform: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ir-menu .ir-mr-s { font-family: var(--cam-sans, system-ui, sans-serif); font-size: 12.5px; font-weight: 400; line-height: 1.25; color: #b9b2cf;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ir-menu .ir-mr-go { font-size: 24px; line-height: 1; color: rgba(255, 255, 255, .45); text-align: center; }
+
+/* animazione d'ingresso leggera */
+.ir-menu:not([hidden]) .ir-mr { animation: irMrIn .28s ease-out both; }
+.ir-menu .ir-mlist .ir-mr:nth-child(2) { animation-delay: .03s; } .ir-menu .ir-mlist .ir-mr:nth-child(3) { animation-delay: .06s; }
+.ir-menu .ir-mlist .ir-mr:nth-child(4) { animation-delay: .09s; } .ir-menu .ir-mlist .ir-mr:nth-child(5) { animation-delay: .12s; }
+.ir-menu .ir-mlist .ir-mr:nth-child(n+6) { animation-delay: .15s; }
+@keyframes irMrIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .ir-menu .ir-mr, .ir-menu .ir-mr-c .ir-cassette { animation: none !important; transition: none !important; } }
+
+/* telefoni molto stretti */
+@media (max-width: 360px) {
+  .ir-menu .ir-mr { grid-template-columns: 48px minmax(0, 1fr) 14px; gap: 10px; min-height: 54px; }
+  .ir-menu .ir-mr-c, .ir-menu .ir-mr-c .ir-cassette, .ir-menu .ir-mr-ic { width: 48px; }
+  .ir-menu .ir-mr-t { font-size: 14px; } .ir-menu .ir-mr-s { font-size: 12px; }
+}
