@@ -1,7 +1,7 @@
 <?php
 if (!defined('ABSPATH')) exit;
 /* Settimane al n. 1 dei numeri uno di Amarcord: [anno => ['Titolo - Artista' => nota]].
-   Contate sulle pagine settimanali di Hit Parade Italia, ricontrollate settimana per settimana (1965–1984).
+   Contate sulle pagine settimanali di Hit Parade Italia, ricontrollate settimana per settimana (1965–1984; 1985–1989 dalle liste di Hit Parade Italia su Wikipedia, da ricontrollare).
    Il totale comprende anche le settimane dell'anno prima o dopo ("tra 1972 e 1973"). Si aggiungono solo alle righe senza una nota tua. */
 return [
     1971 => [
@@ -265,5 +265,72 @@ return [
         'People from Ibiza - Sandy Marton' => '1 settimana al n. 1',
         'Sounds Like a Melody - Alphaville' => '2 settimane al n. 1',
         'I Just Called to Say I Love You - Stevie Wonder' => '8 settimane al n. 1',
+    ],
+    1985 => [
+        'Careless Whisper - George Michael' => '3 settimane al n. 1',
+        'Do They Know It\'s Christmas? - Band Aid' => '3 settimane al n. 1',
+        'The Wild Boys - Duran Duran' => '1 settimana al n. 1',
+        'Noi, ragazzi di oggi - Luis Miguel' => '3 settimane al n. 1',
+        'Una storia importante - Eros Ramazzotti' => '4 settimane al n. 1',
+        'We Are the World - USA for Africa' => '11 settimane al n. 1',
+        'A View to a Kill - Duran Duran' => '6 settimane al n. 1',
+        '19 - Paul Hardcastle' => '1 settimana al n. 1',
+        'L\'estate sta finendo - Righeira' => '2 settimane al n. 1',
+        'Into the Groove - Madonna' => '11 settimane al n. 1',
+        'Alive and Kicking - Simple Minds' => '1 settimana al n. 1',
+        'Election Day - Arcadia' => '7 settimane al n. 1, tra 1985 e 1986',
+    ],
+    1986 => [
+        'Election Day - Arcadia' => '7 settimane al n. 1, tra 1985 e 1986',
+        'Take On Me - A-ha' => '4 settimane al n. 1',
+        'Diamond - Via Verdi' => '1 settimana al n. 1',
+        'Ti sento - Matia Bazar' => '1 settimana al n. 1',
+        'Adesso tu - Eros Ramazzotti' => '7 settimane al n. 1',
+        'You Can Leave Your Hat On - Joe Cocker' => '5 settimane al n. 1',
+        'Live to Tell - Madonna' => '7 settimane al n. 1',
+        'Run to Me - Tracy Spencer' => '1 settimana al n. 1',
+        'Papa Don\'t Preach - Madonna' => '7 settimane al n. 1',
+        'Easy Lady - Spagna' => '8 settimane al n. 1',
+        'Holiday Rap - MC Miker G & DJ Sven' => '3 settimane al n. 1',
+        'Notorious - Duran Duran' => '4 settimane al n. 1',
+        'The Final Countdown - Europe' => '9 settimane al n. 1, tra 1986 e 1987',
+    ],
+    1987 => [
+        'The Final Countdown - Europe' => '9 settimane al n. 1, tra 1986 e 1987',
+        'Si può dare di più - Gianni Morandi, Enrico Ruggeri e Umberto Tozzi' => '8 settimane al n. 1',
+        'Electrica Salsa - OFF' => '2 settimane al n. 1',
+        'Loving You Is Sweeter Than Ever - Nick Kamen' => '2 settimane al n. 1',
+        'C\'est la ouate - Caroline Loeb' => '2 settimane al n. 1',
+        'Let It Be - Ferry Aid' => '7 settimane al n. 1, in due periodi',
+        'I Wanna Dance with Somebody (Who Loves Me) - Whitney Houston' => '1 settimana al n. 1',
+        'Who\'s That Girl - Madonna' => '12 settimane al n. 1',
+        'Bad - Michael Jackson' => '5 settimane al n. 1',
+        'Faith - George Michael' => '2 settimane al n. 1',
+        'La Bamba - Los Lobos' => '10 settimane al n. 1, tra 1987 e 1988',
+    ],
+    1988 => [
+        'La Bamba - Los Lobos' => '10 settimane al n. 1, tra 1987 e 1988',
+        'Pump Up the Volume - MARRS' => '1 settimana al n. 1',
+        'Sì, la vita è tutta un quiz - Renzo Arbore' => '4 settimane al n. 1',
+        'Perdere l\'amore - Massimo Ranieri' => '5 settimane al n. 1',
+        'L\'amore rubato - Luca Barbarossa' => '4 settimane al n. 1',
+        'I\'m Not Scared - Eighth Wonder' => '3 settimane al n. 1',
+        'Gimme Five - Jovanotti' => '4 settimane al n. 1',
+        'Tell Me - Nick Kamen' => '9 settimane al n. 1',
+        'Gimme Five 2 - Jovanotti' => '5 settimane al n. 1',
+        'I Don\'t Want Your Love - Duran Duran' => '6 settimane al n. 1, in due periodi',
+        'Desire - U2' => '2 settimane al n. 1',
+        'È qui la festa? - Jovanotti' => '2 settimane al n. 1',
+        'C\'è da spostare una macchina - Francesco Salvi' => '8 settimane al n. 1, tra 1988 e 1989',
+    ],
+    1989 => [
+        'C\'è da spostare una macchina - Francesco Salvi' => '8 settimane al n. 1, tra 1988 e 1989',
+        '051/222525 - Fabio Concato' => '3 settimane al n. 1',
+        'Esatto! - Francesco Salvi' => '6 settimane al n. 1',
+        'Like a Prayer - Madonna' => '9 settimane al n. 1',
+        'When the Night Comes - Joe Cocker' => '2 settimane al n. 1, in due periodi',
+        'Express Yourself - Madonna' => '2 settimane al n. 1, in due periodi',
+        'Viva la mamma - Edoardo Bennato' => '11 settimane al n. 1',
+        'Lambada - Kaoma' => '14 settimane al n. 1 nel 1989',
     ],
 ];

@@ -304,7 +304,7 @@ add_action('pre_get_posts', function ($q) {
 add_action('admin_notices', function () {
     $sc = get_current_screen();
     if (!$sc || $sc->id !== 'edit-ir_pillola') return;
-    echo '<div class="notice notice-info"><p><strong>Pillole del passato (dal 1965 al 1984):</strong> ogni anno ha la stessa scaletta: mondo, Italia, cinema, TV, sport, giochi e giocattoli, moda e il tuo ricordo. Le pillole create da me hanno la fonte e la scritta <strong>“da controllare”</strong>: rileggi date e nomi, correggi con parole tue e spunta “Ho controllato io”. Politica esclusa. Pronti: ' . implode(' · ', array_map(function ($y) { return '<a href="' . esc_url(ir_anni_url($y)) . '" target="_blank">' . $y . ' ↗</a>'; }, range(1965, 1984))) . '</p></div>';
+    echo '<div class="notice notice-info"><p><strong>Pillole del passato (dal 1965 al 1989):</strong> ogni anno ha la stessa scaletta: mondo, Italia, cinema, TV, sport, giochi e giocattoli, moda e il tuo ricordo. Le pillole create da me hanno la fonte e la scritta <strong>“da controllare”</strong>: rileggi date e nomi, correggi con parole tue e spunta “Ho controllato io”. Politica esclusa. Pronti: ' . implode(' · ', array_map(function ($y) { return '<a href="' . esc_url(ir_anni_url($y)) . '" target="_blank">' . $y . ' ↗</a>'; }, range(1965, 1989))) . '</p></div>';
 });
 
 /* ---------------- primo avvio: pagina /anni/ e pillole del 2000 ---------------- */
@@ -743,3 +743,30 @@ add_action('init', function () {
     delete_transient('ir_like_ids');
     if (function_exists('ir_flush_cache')) ir_flush_cache();
 }, 58);
+
+/* Aggiornamento 4.26.44: anni dal 1985 al 1989 (stesso metodo; numeri uno e settimane dalle liste di Hit Parade Italia, da ricontrollare).
+   Gli anni mostrati arrivano al 1989 se prima finivano al 1984. Il ricordo resta tuo. */
+add_action('init', function () {
+    if (get_option('ir_v42644_done')) return;
+    update_option('ir_v42644_done', 1, true);
+    $s = get_option('ir_settings'); if (!is_array($s)) $s = [];
+    if (!isset($s['anni_a']) || (int) $s['anni_a'] === 1984) { $s['anni_a'] = 1989; update_option('ir_settings', $s); }
+    ir_anni_seed_year(1985, 'Live Aid, lo scudetto del Verona, Quelli della notte e Into the Groove per tutto l’autunno.', [
+        'Careless Whisper - George Michael', 'Do They Know It\'s Christmas? - Band Aid', 'The Wild Boys - Duran Duran', 'Noi, ragazzi di oggi - Luis Miguel', 'Una storia importante - Eros Ramazzotti', 'We Are the World - USA for Africa', 'A View to a Kill - Duran Duran', '19 - Paul Hardcastle', 'L\'estate sta finendo - Righeira', 'Into the Groove - Madonna', 'Alive and Kicking - Simple Minds', 'Election Day - Arcadia',
+    ]);
+    ir_anni_seed_year(1986, 'La cometa di Halley, la mano de Dios di Maradona, Top Gun e Adesso tu di Eros.', [
+        'Election Day - Arcadia', 'Take On Me - A-ha', 'Diamond - Via Verdi', 'Ti sento - Matia Bazar', 'Adesso tu - Eros Ramazzotti', 'You Can Leave Your Hat On - Joe Cocker', 'Live to Tell - Madonna', 'Run to Me - Tracy Spencer', 'Papa Don\'t Preach - Madonna', 'Easy Lady - Spagna', 'Holiday Rap - MC Miker G & DJ Sven', 'Notorious - Duran Duran', 'The Final Countdown - Europe',
+    ]);
+    ir_anni_seed_year(1987, 'Il primo scudetto del Napoli, Si può dare di più, L’ultimo imperatore e Indietro tutta!', [
+        'The Final Countdown - Europe', 'Si può dare di più - Gianni Morandi, Enrico Ruggeri e Umberto Tozzi', 'Electrica Salsa - OFF', 'Loving You Is Sweeter Than Ever - Nick Kamen', 'C\'est la ouate - Caroline Loeb', 'Let It Be - Ferry Aid', 'I Wanna Dance with Somebody (Who Loves Me) - Whitney Houston', 'Who\'s That Girl - Madonna', 'Bad - Michael Jackson', 'Faith - George Michael', 'La Bamba - Los Lobos',
+    ]);
+    ir_anni_seed_year(1988, 'Tomba la bomba a Calgary, Nuovo Cinema Paradiso, Striscia la notizia e Gimme Five.', [
+        'La Bamba - Los Lobos', 'Pump Up the Volume - MARRS', 'Sì, la vita è tutta un quiz - Renzo Arbore', 'Perdere l\'amore - Massimo Ranieri', 'L\'amore rubato - Luca Barbarossa', 'I\'m Not Scared - Eighth Wonder', 'Gimme Five - Jovanotti', 'Tell Me - Nick Kamen', 'Gimme Five 2 - Jovanotti', 'I Don\'t Want Your Love - Duran Duran', 'Desire - U2', 'È qui la festa? - Jovanotti', 'C\'è da spostare una macchina - Francesco Salvi',
+    ]);
+    ir_anni_seed_year(1989, 'Cade il Muro di Berlino, il Milan campione d’Europa, il Game Boy e la Lambada.', [
+        'C\'è da spostare una macchina - Francesco Salvi', '051/222525 - Fabio Concato', 'Esatto! - Francesco Salvi', 'Like a Prayer - Madonna', 'When the Night Comes - Joe Cocker', 'Express Yourself - Madonna', 'Viva la mamma - Edoardo Bennato', 'Lambada - Kaoma',
+    ]);
+    ir_anni_add_weeks();
+    delete_transient('ir_like_ids'); delete_transient('ir_anni_ready');
+    if (function_exists('ir_flush_cache')) ir_flush_cache();
+}, 60);

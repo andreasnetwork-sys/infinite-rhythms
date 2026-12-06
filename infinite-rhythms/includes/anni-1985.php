@@ -1,0 +1,14 @@
+<?php
+if (!defined('ABSPATH')) exit;
+/* Pillole di partenza per l'anno 1985: [argomento, titolo, testo, fonte]. Fatti controllati su fonti pubbliche, ma da rileggere dal pannello. Politica esclusa. */
+return [
+    ['mondo', 'Il Live Aid', 'Il 13 luglio, in contemporanea dallo stadio di Wembley a Londra e dal JFK Stadium di Filadelfia, si tenne il Live Aid, il grande concerto organizzato da Bob Geldof e Midge Ure per aiutare le popolazioni colpite dalla carestia in Etiopia. Lo videro in TV in tutto il mondo; tra i momenti più ricordati c’è l’esibizione dei Queen.', 'Wikipedia: Live Aid'],
+    ['mondo', 'Ritrovato il Titanic', 'Il 1° settembre una spedizione franco-americana guidata da Robert Ballard ritrovò il relitto del Titanic sul fondo dell’Atlantico, a quasi 4.000 metri di profondità, 73 anni dopo il naufragio.', 'Wikipedia: Titanic / Robert Ballard'],
+    ['italia', 'La nevicata del ’85', 'A metà gennaio una nevicata eccezionale imbiancò il Nord Italia: Milano restò sepolta sotto la neve per giorni e se ne parla ancora come della “nevicata del secolo”.', 'Wikipedia: Nevicata del 1985'],
+    ['cinema', 'Ritorno al futuro', 'Uscì “Ritorno al futuro” di Robert Zemeckis: Marty McFly (Michael J. Fox) torna al 1955 con la DeLorean del dottor Emmett Brown e deve far innamorare i suoi genitori. Fu il film di maggior incasso dell’anno negli Stati Uniti.', 'Wikipedia: Ritorno al futuro'],
+    ['tv', 'Quelli della notte', 'Da fine aprile a giugno, in seconda serata su Rai 2, Renzo Arbore portò in TV “Quelli della notte”, un salotto finto e improvvisato con Nino Frassica, Riccardo Pazzaglia, Maurizio Ferrini, Marisa Laurito e Massimo Catalano. La sigla “Ma la notte no” diventò un tormentone.', 'Wikipedia: Quelli della notte'],
+    ['calcio', 'Lo scudetto del Verona', 'Il 12 maggio, con il pareggio a Bergamo contro l’Atalanta, l’Hellas Verona di Osvaldo Bagnoli vinse il suo primo e unico scudetto, con giocatori come Briegel, Elkjær, Galderisi e Di Gennaro.', 'Wikipedia: Serie A 1984-1985'],
+    ['sport', 'Alboreto e la Ferrari', 'Michele Alboreto, milanese, guidò la Ferrari per tutta la stagione di Formula 1 e chiuse al secondo posto nel mondiale, dietro Alain Prost: per buona parte dell’anno fu in testa alla classifica.', 'Wikipedia: Campionato mondiale di Formula 1 1985'],
+    ['giochi', 'Super Mario Bros.', 'Il 13 settembre in Giappone uscì “Super Mario Bros.” per la console Nintendo: l’idraulico Mario corre e salta tra tubi, funghi e tartarughe per salvare la principessa. Diventò uno dei videogiochi più venduti di sempre.', 'Wikipedia: Super Mario Bros.'],
+    ['moda', 'Il look di Madonna', 'Con il film “Cercasi Susan disperatamente” e i primi video, Madonna lanciò una moda copiata da tantissime ragazze: fiocchi e pizzi nei capelli, guanti a rete, braccialetti di gomma a decine, crocifissi e canottiere.', 'Wikipedia: Cercasi Susan disperatamente / Madonna'],
+];
