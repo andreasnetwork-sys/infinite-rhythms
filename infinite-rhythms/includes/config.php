@@ -898,6 +898,29 @@ function ir_font_presets() {
                         'display' => "'Anton', Impact, $sys", 'body' => "'Inter', $sys", 'mono' => "'JetBrains Mono', $mono"],
         'monoton'   => ['nome' => 'Monoton + Manrope', 'desc' => 'Titoli a righe come le insegne al neon di una sala da ballo.',
                         'display' => "'Monoton', $sys", 'body' => "'Manrope', $sys", 'mono' => "'Space Mono', $mono"],
+        // 4.26.46: coppie "con firma": titolo d'impatto + parola in corsivo (script) sopra i titoli, come i font da poster
+        'galaxy'    => ['nome' => 'Grunge + firma in corsivo', 'desc' => 'Titoli grunge consumati e una firma sottile in corsivo che ci passa sopra (stile “Mad Galaxy”).',
+                        'display' => "'Rubik Dirt', Impact, $sys", 'body' => "'Manrope', $sys", 'mono' => "'Space Mono', $mono", 'script' => "'Sacramento', cursive"],
+        'pennello'  => ['nome' => 'Pennellata + corsivo a pennello', 'desc' => 'Titoli dipinti con il pennello e firma in corsivo spesso, da copertina di mixtape.',
+                        'display' => "'Knewave', Impact, $sys", 'body' => "'Inter', $sys", 'mono' => "'JetBrains Mono', $mono", 'script' => "'Mr Dafoe', cursive"],
+        'graffiti'  => ['nome' => 'Graffiti + corsivo retrò', 'desc' => 'Titoli a bomboletta come i muri dei quartieri hip hop, firma in corsivo anni ’50.',
+                        'display' => "'Sedgwick Ave Display', $sys", 'body' => "'Space Grotesk', $sys", 'mono' => "'Space Mono', $mono", 'script' => "'Yellowtail', cursive"],
+        'retro70'   => ['nome' => 'Anni ’70 da discoteca', 'desc' => 'Titoli grassi e tondi da copertina disco anni ’70, firma in corsivo.',
+                        'display' => "'Shrikhand', $sys", 'body' => "'Manrope', $sys", 'mono' => "'Space Mono', $mono", 'script' => "'Kaushan Script', cursive"],
+        'neonsign'  => ['nome' => 'Insegna al neon', 'desc' => 'Titoli fatti come tubi al neon e firma in corsivo luminoso.',
+                        'display' => "'Tilt Neon', $sys", 'body' => "'Manrope', $sys", 'mono' => "'Space Mono', $mono", 'script' => "'Yellowtail', cursive"],
+        'rockposter'=> ['nome' => 'Manifesto rock', 'desc' => 'Titoli squadrati da cartellone dei concerti e firma in corsivo.',
+                        'display' => "'Bungee', Impact, $sys", 'body' => "'Inter', $sys", 'mono' => "'JetBrains Mono', $mono", 'script' => "'Kaushan Script', cursive"],
+        'eleganza'  => ['nome' => 'Rivista di moda', 'desc' => 'Titoli con le grazie sottili, eleganti come una copertina patinata, firma in corsivo fine.',
+                        'display' => "'Bodoni Moda', Didot, Georgia, serif", 'body' => "'Inter', $sys", 'mono' => "'IBM Plex Mono', $mono", 'script' => "'Sacramento', cursive"],
+        'stencil'   => ['nome' => 'Stencil da flight case', 'desc' => 'Titoli a stampino come le casse degli strumenti in tour.',
+                        'display' => "'Saira Stencil One', Impact, $sys", 'body' => "'Inter', $sys", 'mono' => "'JetBrains Mono', $mono"],
+        'wet'       => ['nome' => 'Vernice che cola', 'desc' => 'Titoli che colano come vernice fresca, in tema con il logo che “si scioglie”.',
+                        'display' => "'Rubik Wet Paint', Impact, $sys", 'body' => "'Manrope', $sys", 'mono' => "'Space Mono', $mono", 'script' => "'Mr Dafoe', cursive"],
+        'cartoon'   => ['nome' => 'Fumetto', 'desc' => 'Titoli da fumetto, allegri come i cartoni del sabato mattina.',
+                        'display' => "'Bangers', Impact, $sys", 'body' => "'Manrope', $sys", 'mono' => "'Space Mono', $mono"],
+        'pixel'     => ['nome' => 'Sala giochi 8-bit', 'desc' => 'Titoli a quadretti come i videogiochi degli anni ’80.',
+                        'display' => "'Press Start 2P', monospace", 'body' => "'Space Grotesk', $sys", 'mono' => "'VT323', $mono"],
     ];
 }
 function ir_font_pair() {
@@ -911,6 +934,14 @@ function ir_font_css() {
     $mono = ir_stile() === 'club' ? $p['display'] : $p['mono']; // 4.25.1: con Club due soli caratteri (titoli e testi), niente monospazio
     if (ir_font_pair() === 'monoton') $big .= '.ir .ir-h1,.ir .ir-h2{font-weight:400!important;letter-spacing:.02em!important}';
     if (ir_font_pair() === 'marker') $big .= '.ir .ir-h1,.ir .ir-h2{font-weight:400!important;letter-spacing:0!important}';
+    if (in_array(ir_font_pair(), ['galaxy', 'pennello', 'graffiti', 'retro70', 'neonsign', 'rockposter', 'stencil', 'wet', 'cartoon'], true)) $big .= '.ir .ir-h1,.ir .ir-h2{font-weight:400!important;letter-spacing:.01em!important}';
+    if (in_array(ir_font_pair(), ['bungee', 'rockposter', 'stencil', 'cartoon', 'galaxy'], true)) $big .= '.ir .ir-h1,.ir .ir-h2{text-transform:uppercase!important}';
+    if (ir_font_pair() === 'pixel') $big .= '.ir .ir-h1,.ir .ir-h2{font-weight:400!important;letter-spacing:0!important;line-height:1.35!important;font-size:clamp(18px,4.6vw,30px)!important}';
+    if (!empty($p['script'])) { // 4.26.46: la "firma" in corsivo al posto della riga piccola sopra i titoli
+        $K = 'html body #irRoot.ir-club.ir-club .ir-kicker';
+        $big .= $K . '{font-family:' . $p['script'] . '!important;font-size:clamp(26px,7vw,38px)!important;font-weight:400!important;letter-spacing:0!important;text-transform:none!important;line-height:1.05!important;transform:rotate(-5deg);margin-bottom:-8px!important;position:relative;z-index:2;color:var(--pm-gold)!important;text-shadow:0 2px 14px rgba(0,0,0,.7),0 0 22px color-mix(in srgb,var(--pm-gold) 35%,transparent)}'
+              . $K . '::before{display:none!important}';
+    }
     return 'html:root{--cam-display:' . $p['display'] . ';--cam-sans:' . $p['body'] . ';--cam-body:' . $p['body'] . ';--cam-mono:' . $mono . '}' . $big;
 }
 
@@ -922,6 +953,18 @@ function ir_font_css() {
    ===================================================================== */
 function ir_temi() {
     return [
+        // 4.26.46: dieci temi nuovi, in cima. bg = nero colorato dello sfondo (facoltativo)
+        'galaxy'  => ['nuovo' => 1, 'nome' => 'Mad Galaxy', 'desc' => 'Nero carbone, titoli grunge bianco gesso e firma in corsivo rosso lampone che sfuma nel viola.', 'a' => '#e0245e', 'a2' => '#f4f1ea', 'ad' => '#5b2a86', 'g1' => '#ff7aa8', 'on' => '#ffffff', 'bg' => '#0a0709', 'font' => 'galaxy', 'sez' => false, 'fx' => 'pellicola'],
+        'sunset'  => ['nuovo' => 1, 'nome' => 'Tramonto VHS', 'desc' => 'Sfumatura corallo, pesca e viola come le copertine delle videocassette. Insegne al neon e righe VHS.', 'a' => '#ff5f6d', 'a2' => '#ffc371', 'ad' => '#7b2ff7', 'g1' => '#ffd19a', 'on' => '#1a0610', 'bg' => '#0b0612', 'font' => 'neonsign', 'sez' => true, 'fx' => 'vhs'],
+        'jukebox' => ['nuovo' => 1, 'nome' => 'Juke-box', 'desc' => 'Ambra, rosso e verde acqua delle luci di un juke-box anni ’50, titoli da manifesto rock.', 'a' => '#ffb000', 'a2' => '#2ec4b6', 'ad' => '#c1121f', 'g1' => '#ffe08a', 'on' => '#1a1000', 'bg' => '#0b0806', 'font' => 'rockposter', 'sez' => true, 'fx' => 'faretto'],
+        'polaroid'=> ['nuovo' => 1, 'nome' => 'Polaroid', 'desc' => 'Crema, rosso e blu petrolio come una foto istantanea anni ’70, titoli da discoteca e grana da pellicola.', 'a' => '#e63946', 'a2' => '#f1e9d2', 'ad' => '#1d6f8a', 'g1' => '#f6c453', 'on' => '#ffffff', 'bg' => '#0d0b09', 'font' => 'retro70', 'sez' => true, 'fx' => 'pellicola'],
+        'walkman' => ['nuovo' => 1, 'nome' => 'Walkman', 'desc' => 'Arancio dei tasti, blu metallizzato e argento del primo walkman; titoli a stampino e riflesso sul metallo.', 'a' => '#f28c28', 'a2' => '#c7d0d8', 'ad' => '#2f5d8a', 'g1' => '#ffd08a', 'on' => '#160b02', 'bg' => '#08090c', 'font' => 'stencil', 'sez' => false, 'fx' => 'riflesso'],
+        'tokyo'   => ['nuovo' => 1, 'nome' => 'Neon Tokyo', 'desc' => 'Azzurro elettrico e fucsia come le insegne di Tokyo di notte, con luci che si muovono sullo sfondo.', 'a' => '#00e5ff', 'a2' => '#ff2bd6', 'ad' => '#3a0ca3', 'g1' => '#b5fbff', 'on' => '#001418', 'bg' => '#05060d', 'font' => 'neonsign', 'sez' => true, 'fx' => 'aurora'],
+        'platino' => ['nuovo' => 1, 'nome' => 'Disco di platino', 'desc' => 'Platino e oro rosa, titoli eleganti da rivista: il più raffinato.', 'a' => '#d9d6cf', 'a2' => '#e8b4a0', 'ad' => '#6b6660', 'g1' => '#ffffff', 'on' => '#111111', 'bg' => '#0a0a0b', 'font' => 'eleganza', 'sez' => false, 'fx' => 'riflesso'],
+        'graffiti'=> ['nuovo' => 1, 'nome' => 'Graffiti sul muro', 'desc' => 'Arancio, giallo e blu da bomboletta su muro scuro, titoli graffiti e firma in corsivo.', 'a' => '#ff4f00', 'a2' => '#ffe600', 'ad' => '#0050ff', 'g1' => '#ffd27a', 'on' => '#0d0700', 'bg' => '#0c0c0c', 'font' => 'graffiti', 'sez' => true, 'fx' => 'pellicola'],
+        'cola'    => ['nuovo' => 1, 'nome' => 'Vernice che cola', 'desc' => 'Rosso vernice fresca con titoli che colano, come il nome in alto che “si scioglie”.', 'a' => '#e8173a', 'a2' => '#ffd6dd', 'ad' => '#6a0012', 'g1' => '#ff8a9c', 'on' => '#ffffff', 'bg' => '#0a0506', 'font' => 'wet', 'sez' => false, 'fx' => 'faretto'],
+        'sabato'  => ['nuovo' => 1, 'nome' => 'Cartoni del sabato', 'desc' => 'Giallo, verde acqua e rosa come le sigle dei cartoni, titoli da fumetto. Allegro e colorato.', 'a' => '#ffd23f', 'a2' => '#3bceac', 'ad' => '#ee4266', 'g1' => '#fff3b0', 'on' => '#1a1400', 'bg' => '#0b0a08', 'font' => 'cartoon', 'sez' => true, 'fx' => 'no'],
+        'arcade8' => ['nuovo' => 1, 'nome' => 'Game Over 8-bit', 'desc' => 'Verde fosforo e magenta su nero, titoli a quadretti da videogioco anni ’80 e righe VHS.', 'a' => '#39ff14', 'a2' => '#ff3ea5', 'ad' => '#0b6e4f', 'g1' => '#c9ffbf', 'on' => '#021200', 'bg' => '#040705', 'font' => 'pixel', 'sez' => true, 'fx' => 'vhs'],
         'rame'    => ['nome' => 'Rame vintage', 'desc' => 'Nero, bianco e rame come il logo. Finestre della Home con colori diversi.', 'a' => '#c27a45', 'a2' => '#e9b48a', 'ad' => '#8c4f26', 'g1' => '#f3c9a2', 'on' => '#17130a', 'font' => 'unbounded', 'sez' => true],
         'rames'   => ['nome' => 'Rame sobrio', 'desc' => 'Come Rame vintage ma tutte le finestre dello stesso colore: più elegante e ordinato.', 'a' => '#c27a45', 'a2' => '#e9b48a', 'ad' => '#8c4f26', 'g1' => '#f3c9a2', 'on' => '#17130a', 'font' => 'inter', 'sez' => false],
         'oro'     => ['nome' => 'Nero e oro', 'desc' => 'Oro caldo da disco d\'oro, titoli larghi da locandina.', 'a' => '#d4a64a', 'a2' => '#f0d38a', 'ad' => '#8f6a1f', 'g1' => '#fbe6a8', 'on' => '#17130a', 'font' => 'syne', 'sez' => false],
@@ -957,6 +1000,7 @@ function ir_tema_css() {
     $t = ir_temi()[ir_tema()];
     $v = '--pm-gold:' . $t['a'] . '!important;--pm-gold2:' . $t['a2'] . '!important;--pm-gold-d:' . $t['ad'] . '!important;--pm-on:' . $t['on'] . '!important;--pm-hi:' . $t['g1'] . '!important;'
        . '--pm-grad:linear-gradient(180deg,' . $t['g1'] . ' 0%,' . $t['a'] . ' 55%,' . $t['ad'] . ' 100%)!important;--ir-accent:' . $t['a'] . '!important;--ir-pink:' . $t['a'] . '!important;--cl-gold:' . $t['a'] . '!important;--cl-gold-t:' . $t['a2'] . '!important';
+    if (!empty($t['bg'])) $v .= ';--pm-bg:' . $t['bg'] . '!important;--pm-bg2:color-mix(in srgb,' . $t['bg'] . ',#fff 4%)!important;--pm-card:color-mix(in srgb,' . $t['bg'] . ',#fff 7%)!important;--pm-card2:color-mix(in srgb,' . $t['bg'] . ',#fff 10%)!important';
     $o = 'html:root:root:root:root{' . $v . '}';
     if (empty($t['sez'])) $o .= 'html body #irRoot.ir-club .ir-section,html body #irRoot.ir-club [id]{--sec:' . $t['a'] . '!important}';
     $R = 'html body #irRoot.ir-club ';

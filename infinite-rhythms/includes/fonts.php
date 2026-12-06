@@ -12,9 +12,9 @@ if (!defined('ABSPATH')) exit;
 define('IR_FONTS_SRC', 'https://fonts.googleapis.com/css2?family=Anton&family=Monoton&family=Permanent+Marker&family=Orbitron:wght@700;900'
     . '&family=Fraunces:opsz,wght,SOFT@9..144,400..700,50&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500'
     . '&family=Inter+Tight:wght@300;400;500;600&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400'
-    . '&family=Syne:wght@500..800&family=Inter:wght@400..700&family=Unbounded:wght@400..700&family=Manrope:wght@400..700&family=Space+Grotesk:wght@400..700&family=Space+Mono:wght@400;700&family=Bebas+Neue&family=Press+Start+2P&family=VT323&family=Pixelify+Sans:wght@400..700&display=swap');
+    . '&family=Syne:wght@500..800&family=Inter:wght@400..700&family=Unbounded:wght@400..700&family=Manrope:wght@400..700&family=Space+Grotesk:wght@400..700&family=Space+Mono:wght@400;700&family=Bebas+Neue&family=Press+Start+2P&family=VT323&family=Rubik+Dirt&family=Sacramento&family=Knewave&family=Mr+Dafoe&family=Sedgwick+Ave+Display&family=Yellowtail&family=Shrikhand&family=Tilt+Neon&family=Bungee&family=Kaushan+Script&family=Bodoni+Moda:ital,wght@0,400..900;1,400..900&family=Saira+Stencil+One&family=Rubik+Wet+Paint&family=Bangers&family=Pixelify+Sans:wght@400..700&display=swap');
 /* sale di 1 ogni volta che cambia l'elenco qui sopra: i siti con i caratteri vecchi li riscaricano */
-define('IR_FONTS_V', 7);
+define('IR_FONTS_V', 8); // 4.26.46: 14 caratteri nuovi (grunge, pennello, corsivi, neon, stencil…)
 
 /** true se i caratteri sul sito sono di una versione vecchia (mancano quelli nuovi). */
 function ir_fonts_stale() {

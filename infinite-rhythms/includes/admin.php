@@ -1265,8 +1265,9 @@ function ir_settings_page() {
             <?php foreach (ir_temi() as $tk => $tv) : $f = $fps[$tv['font']] ?? reset($fps); ?>
               <label style="display:block;padding:12px;border-radius:10px;background:#0b0b0d;color:#f4f1ea;cursor:pointer;border:2px solid <?php echo $tm === $tk ? esc_attr($tv['a']) : '#2a2a2e'; ?>">
                 <input type="radio" name="ir_tema" value="<?php echo esc_attr($tk); ?>" <?php checked($tm, $tk); ?>>
-                <strong style="color:#fff"><?php echo esc_html($tv['nome']); ?></strong>
+                <strong style="color:#fff"><?php echo esc_html($tv['nome']); ?></strong><?php if (!empty($tv['nuovo'])) echo ' <span style="font-size:10px;padding:2px 6px;border-radius:6px;background:' . esc_attr($tv['a']) . ';color:' . esc_attr($tv['on']) . '">NUOVO</span>'; ?>
                 <span style="display:flex;gap:6px;margin:10px 0 8px"><?php foreach (['g1', 'a', 'ad', 'a2'] as $ck) echo '<i style="width:26px;height:26px;border-radius:50%;display:block;background:' . esc_attr($tv[$ck]) . ';box-shadow:0 0 0 1px rgba(255,255,255,.15)"></i>'; ?></span>
+                <?php if (!empty($f['script'])) echo '<span style="display:block;font-family:' . esc_attr($f['script']) . ';font-size:24px;line-height:1;color:' . esc_attr($tv['a']) . ';transform:rotate(-5deg);margin:2px 0 -6px">Infinite</span>'; ?>
                 <span style="display:block;font-family:<?php echo esc_attr($f['display']); ?>;font-size:20px;line-height:1.1;<?php echo $tv['font'] === 'bebas' ? 'text-transform:uppercase;' : ''; ?>color:<?php echo esc_attr($tv['a2']); ?>">Infinite Rhythms</span>
                 <span style="display:inline-block;margin-top:8px;padding:5px 12px;border-radius:999px;font-size:12px;font-weight:700;color:<?php echo esc_attr($tv['on']); ?>;background:linear-gradient(180deg,<?php echo esc_attr($tv['g1'] . ',' . $tv['a'] . ' 55%,' . $tv['ad']); ?>)">Ascolta</span>
                 <span style="display:block;margin-top:8px;font-size:12px;color:#a8a398"><?php echo esc_html($tv['desc']); ?></span>
