@@ -595,6 +595,7 @@ add_action('admin_init', function () {
         $temi = ir_temi(); if (!isset($temi[$v])) $v = 'rame';
         if ($v !== get_option('ir_tema', 'rame')) update_option('ir_font_pair', $temi[$v]['font']); // cambiando tema cambiano anche i caratteri
         if (function_exists('ir_flush_cache')) ir_flush_cache(); return $v; }]);
+    register_setting('ir_settings_group', 'ir_effetto', ['sanitize_callback' => function ($v) { if (function_exists('ir_flush_cache')) ir_flush_cache(); return isset(ir_effetti()[$v]) ? $v : 'tema'; }]); // 4.26.43
     register_setting('ir_settings_group', 'ir_stile', ['sanitize_callback' => function ($v) { if (function_exists('ir_flush_cache')) ir_flush_cache(); return in_array($v, ['neon', 'noir', 'club'], true) ? $v : 'cam'; }]);
     register_setting('ir_settings_group', 'ir_home', ['sanitize_callback' => 'ir_sanitize_home']);
 });
@@ -1269,9 +1270,15 @@ function ir_settings_page() {
                 <span style="display:block;font-family:<?php echo esc_attr($f['display']); ?>;font-size:20px;line-height:1.1;<?php echo $tv['font'] === 'bebas' ? 'text-transform:uppercase;' : ''; ?>color:<?php echo esc_attr($tv['a2']); ?>">Infinite Rhythms</span>
                 <span style="display:inline-block;margin-top:8px;padding:5px 12px;border-radius:999px;font-size:12px;font-weight:700;color:<?php echo esc_attr($tv['on']); ?>;background:linear-gradient(180deg,<?php echo esc_attr($tv['g1'] . ',' . $tv['a'] . ' 55%,' . $tv['ad']); ?>)">Ascolta</span>
                 <span style="display:block;margin-top:8px;font-size:12px;color:#a8a398"><?php echo esc_html($tv['desc']); ?></span>
+                <span style="display:block;margin-top:6px;font-size:11px;color:<?php echo esc_attr($tv['a2']); ?>">Caratteri: <?php echo esc_html($f['nome']); ?> · Effetto: <?php echo esc_html(ir_effetti()[$tv['fx'] ?? 'no'][0]); ?></span>
               </label>
             <?php endforeach; ?>
             </div>
+            <h3 style="margin-top:22px">✨ Effetto speciale</h3>
+            <p class="description">Ogni tema ha il suo effetto, ma puoi sceglierne un altro. Sono leggeri e si fermano mentre scorri, così il sito resta fluido.</p>
+            <?php $ef = get_option('ir_effetto', 'tema'); foreach (ir_effetti() as $ek => $ev) : ?>
+              <label style="display:block;margin:6px 0"><input type="radio" name="ir_effetto" value="<?php echo esc_attr($ek); ?>" <?php checked($ef, $ek); ?>> <strong><?php echo esc_html($ev[0]); ?></strong> — <?php echo esc_html($ev[1]); ?></label>
+            <?php endforeach; ?>
           </div>
           <div class="card">
             <h2>Grafica del sito</h2>

@@ -95,7 +95,7 @@ function ir_open($key, $page) {
     if ($bgm !== '') { $ms = ir_bg_srcset($bgm); $o .= '<source media="(orientation: portrait) and (max-width: 1024px)" ' . ($ms !== '' ? trim(str_replace(' srcset=', 'srcset=', $ms)) : 'srcset="' . esc_url($bgm) . '"') . ' sizes="100vw">'; }
     $o .= '<img class="ir-bg' . (!empty(ir_settings()['velo_on']) ? ' ir-bg-velo' : '') . '" src="' . esc_url(ir_bg_src($bg, 1280)) . '"' . ir_bg_srcset($bg) . ' sizes="100vw" alt="" fetchpriority="high" decoding="async"' . ($bpos !== '' ? ' style="object-position:' . esc_attr(ir_bgpos_css($bpos)) . '"' : '') . ' onerror="this.onerror=null;this.src=\'' . esc_url($fallback) . '\'"></picture>';
     $velo = !empty(ir_settings()['velo_on']); // 4.26.14: velatura scura uniforme (scritte bianche sempre leggibili)
-    $o .= '<div class="ir-bg-shade' . ($velo ? ' ir-velo' : '') . '"' . ($velo ? ' style="' . esc_attr(ir_velo_vars()) . '"' : '') . ' aria-hidden="true"></div><div class="ir-scan" aria-hidden="true"></div>';
+    $o .= '<div class="ir-bg-shade' . ($velo ? ' ir-velo' : '') . '"' . ($velo ? ' style="' . esc_attr(ir_velo_vars()) . '"' : '') . ' aria-hidden="true"></div><div class="ir-scan" aria-hidden="true"></div>' . (ir_stile() === 'club' ? '<div class="ir-fx ir-fx-b" aria-hidden="true"></div><div class="ir-fx ir-fx-t" aria-hidden="true"></div>' : '');
     $o .= '<div class="ir' . (ir_stile_cam() ? ' ir-cam' : '') . (ir_stile_noir() ? ' ir-noir' : '') . (ir_stile() === 'club' ? ' ir-club' : '') . '" id="irRoot">' . ir_topbar($key);
     return $o;
 }

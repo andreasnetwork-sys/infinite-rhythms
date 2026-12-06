@@ -887,6 +887,17 @@ function ir_font_presets() {
                         'display' => "'Space Grotesk', $sys", 'body' => "'Space Grotesk', $sys", 'mono' => "'Space Mono', $mono"],
         'bebas'     => ['nome' => 'Bebas Neue + Inter', 'desc' => 'Titoli alti e stretti, tutti maiuscoli, come i manifesti dei concerti.',
                         'display' => "'Bebas Neue', Impact, $sys", 'body' => "'Inter', $sys", 'mono' => "'JetBrains Mono', $mono"],
+        // 4.26.43: coppie nuove (caratteri già ospitati sul sito)
+        'fraunces'  => ['nome' => 'Fraunces + Inter', 'desc' => 'Titoli con le grazie morbide, da rivista musicale di classe.',
+                        'display' => "'Fraunces', Georgia, serif", 'body' => "'Inter', $sys", 'mono' => "'IBM Plex Mono', $mono"],
+        'marker'    => ['nome' => 'Pennarello + Manrope', 'desc' => 'Titoli scritti a pennarello come il ∞ del logo e le etichette delle cassette.',
+                        'display' => "'Permanent Marker', 'Comic Sans MS', cursive", 'body' => "'Manrope', $sys", 'mono' => "'Space Mono', $mono"],
+        'orbitron'  => ['nome' => 'Orbitron + Manrope', 'desc' => 'Titoli da astronave anni \'80, effetto sintetizzatore.',
+                        'display' => "'Orbitron', $sys", 'body' => "'Manrope', $sys", 'mono' => "'Space Mono', $mono"],
+        'anton'     => ['nome' => 'Anton + Inter', 'desc' => 'Titoli enormi e compatti da poster di un rave.',
+                        'display' => "'Anton', Impact, $sys", 'body' => "'Inter', $sys", 'mono' => "'JetBrains Mono', $mono"],
+        'monoton'   => ['nome' => 'Monoton + Manrope', 'desc' => 'Titoli a righe come le insegne al neon di una sala da ballo.',
+                        'display' => "'Monoton', $sys", 'body' => "'Manrope', $sys", 'mono' => "'Space Mono', $mono"],
     ];
 }
 function ir_font_pair() {
@@ -896,8 +907,10 @@ function ir_font_pair() {
 /** Foglio con le tre variabili dei caratteri (vale per la grafica Neon Noir). */
 function ir_font_css() {
     $p = ir_font_presets()[ir_font_pair()];
-    $big = ir_font_pair() === 'bebas' ? '.ir .ir-h1,.ir .ir-h2,.ir .ir-ttl,.ir .ir-cap-k,.ir .ir-ybig{text-transform:uppercase!important;letter-spacing:.01em!important;font-weight:400!important}.ir .ir-h1{line-height:.95!important}' : '';
+    $big = in_array(ir_font_pair(), ['bebas', 'anton'], true) ? '.ir .ir-h1,.ir .ir-h2,.ir .ir-ttl,.ir .ir-cap-k,.ir .ir-ybig{text-transform:uppercase!important;letter-spacing:.01em!important;font-weight:400!important}.ir .ir-h1{line-height:.95!important}' : '';
     $mono = ir_stile() === 'club' ? $p['display'] : $p['mono']; // 4.25.1: con Club due soli caratteri (titoli e testi), niente monospazio
+    if (ir_font_pair() === 'monoton') $big .= '.ir .ir-h1,.ir .ir-h2{font-weight:400!important;letter-spacing:.02em!important}';
+    if (ir_font_pair() === 'marker') $big .= '.ir .ir-h1,.ir .ir-h2{font-weight:400!important;letter-spacing:0!important}';
     return 'html:root{--cam-display:' . $p['display'] . ';--cam-sans:' . $p['body'] . ';--cam-body:' . $p['body'] . ';--cam-mono:' . $mono . '}' . $big;
 }
 
@@ -916,9 +929,28 @@ function ir_temi() {
         'cromo'   => ['nome' => 'Cromo e ghiaccio', 'desc' => 'Argento freddo e bianco, molto pulito e moderno.', 'a' => '#a9b8c8', 'a2' => '#e6eef6', 'ad' => '#5d6b7a', 'g1' => '#ffffff', 'on' => '#0c1117', 'font' => 'inter', 'sez' => false],
         'vinile'  => ['nome' => 'Vinile rosso', 'desc' => 'Rosso etichetta di vinile e titoli alti da manifesto rock.', 'a' => '#e2453c', 'a2' => '#ff9a8c', 'ad' => '#8e1d17', 'g1' => '#ffc2b8', 'on' => '#ffffff', 'font' => 'bebas', 'sez' => false],
         'menta'   => ['nome' => 'Menta anni \'60', 'desc' => 'Verde acqua da juke-box, fresco e allegro.', 'a' => '#3fc9a8', 'a2' => '#a6f0dc', 'ad' => '#1d7a64', 'g1' => '#d6fff2', 'on' => '#05201a', 'font' => 'syne', 'sez' => true],
-        'viola'   => ['nome' => 'Viola synthwave', 'desc' => 'Viola e lilla come le copertine synthwave, titoli tondi.', 'a' => '#a46bff', 'a2' => '#d9c2ff', 'ad' => '#5b2fb0', 'g1' => '#efe3ff', 'on' => '#ffffff', 'font' => 'unbounded', 'sez' => false],
+        'viola'   => ['nome' => 'Viola synthwave', 'desc' => 'Viola e lilla come le copertine synthwave, titoli tondi.', 'a' => '#a46bff', 'a2' => '#d9c2ff', 'ad' => '#5b2fb0', 'g1' => '#efe3ff', 'on' => '#ffffff', 'font' => 'unbounded', 'sez' => false, 'fx' => 'aurora'],
+        // 4.26.43: sei mix nuovi + temi "firma" con effetto speciale
+        'moka'    => ['nome' => 'Moka e crema', 'desc' => 'Marrone caffè e crema come le copertine in cartone dei vinili anni \'70. Titoli con le grazie.', 'a' => '#b07a52', 'a2' => '#f1e4cf', 'ad' => '#5e3a22', 'g1' => '#fbefdc', 'on' => '#1d120a', 'font' => 'fraunces', 'sez' => false, 'fx' => 'pellicola'],
+        'ciliegia'=> ['nome' => 'Rosso ciliegia e cromo', 'desc' => 'Rosso scuro e argento come i juke-box e le autoradio anni \'50–\'60. Riflesso che passa sui pulsanti.', 'a' => '#c8323b', 'a2' => '#cfd6dd', 'ad' => '#6e1218', 'g1' => '#ff9aa0', 'on' => '#ffffff', 'font' => 'bebas', 'sez' => false, 'fx' => 'riflesso'],
+        'studio'  => ['nome' => 'Studio di registrazione', 'desc' => 'Verde bottiglia e ottone, come un vecchio studio o un locale jazz. Un faretto illumina la cassetta.', 'a' => '#c9a24a', 'a2' => '#e8d39a', 'ad' => '#1f5a45', 'g1' => '#fff0c2', 'on' => '#10170f', 'font' => 'fraunces', 'sez' => false, 'fx' => 'faretto'],
+        'miami'   => ['nome' => 'Tramonto Miami', 'desc' => 'Arancio e magenta in sfumatura, l\'anima Dance e House anni \'80–\'90. Luci che si muovono piano sullo sfondo.', 'a' => '#ff6a4d', 'a2' => '#ffb36b', 'ad' => '#c2185b', 'g1' => '#ffd59e', 'on' => '#24060f', 'font' => 'monoton', 'sez' => true, 'fx' => 'aurora'],
+        'notte'   => ['nome' => 'Blu notte e ambra', 'desc' => 'Blu profondo con la luce ambra delle manopole di un amplificatore. Perfetto per la sera.', 'a' => '#f2a93b', 'a2' => '#ffd58a', 'ad' => '#1c3f7a', 'g1' => '#fff0c8', 'on' => '#0d1526', 'font' => 'space', 'sez' => false, 'fx' => 'faretto'],
+        'rave'    => ['nome' => 'Rave \'95', 'desc' => 'Verde lime acido su grafite, titoli giganti. Righe da videocassetta VHS.', 'a' => '#c6f04a', 'a2' => '#eaffb0', 'ad' => '#5f7a12', 'g1' => '#f6ffd6', 'on' => '#111a00', 'font' => 'anton', 'sez' => false, 'fx' => 'vhs'],
+        'mixtape' => ['nome' => 'Mixtape a pennarello', 'desc' => 'Il più "nostro": rame, titoli scritti a pennarello come il ∞ del logo e grana da pellicola.', 'a' => '#c27a45', 'a2' => '#f2ece2', 'ad' => '#8c4f26', 'g1' => '#f3c9a2', 'on' => '#17130a', 'font' => 'marker', 'sez' => true, 'fx' => 'pellicola'],
+        'arcade'  => ['nome' => 'Sala giochi \'84', 'desc' => 'Azzurro e fucsia elettrici, titoli da astronave e righe VHS. Il più sbalorditivo.', 'a' => '#22d3ee', 'a2' => '#f472d0', 'ad' => '#0e5f8a', 'g1' => '#c9f6ff', 'on' => '#03141c', 'font' => 'orbitron', 'sez' => true, 'fx' => 'vhs'],
     ];
 }
+/** 4.26.43: effetti speciali (si sceglie "quello del tema" oppure uno a piacere). Tutti leggeri: fermi mentre si scorre. */
+function ir_effetti() {
+    return ['tema' => ['Quello del tema', 'Ogni tema ha già il suo effetto consigliato.'], 'no' => ['Nessuno', 'Pulito, il più veloce.'],
+        'pellicola' => ['Grana da pellicola', 'Una grana leggera su tutto lo schermo, come una foto stampata o un film anni \'70.'],
+        'vhs' => ['Videocassetta VHS', 'Righe sottili e titoli con il bordo rosso e azzurro, come una VHS.'],
+        'riflesso' => ['Riflesso sul metallo', 'Ogni tanto una luce passa sopra i pulsanti, come sul cromo.'],
+        'faretto' => ['Faretto sul palco', 'Un cono di luce del colore del tema dietro la cassetta centrale e i titoli che brillano.'],
+        'aurora' => ['Luci in movimento', 'Due macchie di luce colorata si muovono piano sullo sfondo.']];
+}
+function ir_effetto() { $e = get_option('ir_effetto', 'tema'); if (!isset(ir_effetti()[$e])) $e = 'tema'; if ($e === 'tema') $e = ir_temi()[ir_tema()]['fx'] ?? 'no'; return $e; }
 function ir_tema() { $t = get_option('ir_tema', 'rame'); return isset(ir_temi()[$t]) ? $t : 'rame'; }
 /** Foglio del tema: si stampa dopo ir-premium.css, così vince. */
 function ir_tema_css() {
@@ -927,6 +959,26 @@ function ir_tema_css() {
        . '--pm-grad:linear-gradient(180deg,' . $t['g1'] . ' 0%,' . $t['a'] . ' 55%,' . $t['ad'] . ' 100%)!important;--ir-accent:' . $t['a'] . '!important;--ir-pink:' . $t['a'] . '!important;--cl-gold:' . $t['a'] . '!important;--cl-gold-t:' . $t['a2'] . '!important';
     $o = 'html:root:root:root:root{' . $v . '}';
     if (empty($t['sez'])) $o .= 'html body #irRoot.ir-club .ir-section,html body #irRoot.ir-club [id]{--sec:' . $t['a'] . '!important}';
+    $R = 'html body #irRoot.ir-club ';
+    switch (ir_effetto()) {
+        case 'pellicola':
+            $o .= '.ir-fx-t{background:url(' . IR_URL . 'assets/img/cas-grain.png) 0 0/160px repeat,radial-gradient(120% 90% at 50% 45%,transparent 55%,rgba(20,10,0,.45));opacity:.16}'; break;
+        case 'vhs':
+            $o .= '.ir-fx-t{background:repeating-linear-gradient(180deg,rgba(255,255,255,.05) 0 1px,transparent 1px 3px);opacity:.9}'
+                . $R . '.ir-h1,' . $R . '.ir-h2{text-shadow:-2px 0 rgba(255,40,110,.55),2px 0 rgba(40,220,255,.5)!important}'; break;
+        case 'riflesso':
+            $o .= $R . '.ir-btn,' . $R . '.ir-oggi-art .ir-art-read{background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%) -150% 0/60% 100% no-repeat,var(--pm-grad)!important;animation:irSheen 4.5s ease-in-out infinite}'
+                . '@keyframes irSheen{0%,55%{background-position:-150% 0,0 0}100%{background-position:250% 0,0 0}}'
+                . '@media (prefers-reduced-motion:reduce){' . $R . '.ir-btn{animation:none}}'; break;
+        case 'faretto':
+            $o .= $R . '.ir-tapes.ir-tapes-rail{background:radial-gradient(38% 60% at 50% 52%,color-mix(in srgb,' . $t['a'] . ' 30%,transparent),transparent 72%)!important}'
+                . $R . '.ir-h2{text-shadow:0 0 26px color-mix(in srgb,' . $t['a'] . ' 45%,transparent)!important}'
+                . '.ir-fx-b{background:radial-gradient(60% 40% at 50% -5%,color-mix(in srgb,' . $t['a'] . ' 22%,transparent),transparent 70%)}'; break;
+        case 'aurora':
+            $o .= '.ir-fx-b{inset:-30%!important;background:radial-gradient(28% 24% at 30% 35%,color-mix(in srgb,' . $t['a'] . ' 28%,transparent),transparent 70%),radial-gradient(30% 26% at 72% 62%,color-mix(in srgb,' . $t['ad'] . ' 34%,transparent),transparent 70%),radial-gradient(22% 20% at 55% 20%,color-mix(in srgb,' . $t['a2'] . ' 16%,transparent),transparent 70%);animation:irAurora 26s ease-in-out infinite alternate;will-change:transform}'
+                . '@keyframes irAurora{from{transform:translate3d(-6%,-4%,0) rotate(0)}to{transform:translate3d(6%,5%,0) rotate(25deg)}}'
+                . '@media (prefers-reduced-motion:reduce){.ir-fx-b{animation:none}}'; break;
+    }
     return $o;
 }
 

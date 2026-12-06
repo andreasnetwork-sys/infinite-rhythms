@@ -298,14 +298,14 @@ html body #irRoot.ir-club .ir-hero--home ~ .ir-section + .ir-section::before { c
 html body #irRoot.ir-club .ir-section .ir-tapes.ir-tapes-rail, html body #irRoot.ir-club .ir-section .ir-muro-v2 .ir-notes { margin-left: -18px !important; margin-right: -18px !important; }
 
 /* ---------- carosello: cassetta al centro grande e illuminata, ai lati le altre ---------- */
-html body #irRoot.ir-club .ir-tapes.ir-tapes-rail { scroll-snap-type: x mandatory; padding: 18px 15% 22px !important; gap: 0 !important; scroll-padding: 0 !important; }
-html body #irRoot.ir-club .ir-tapes.ir-tapes-rail > .ir-tape-wrap { flex: 0 0 70% !important; max-width: 380px; scroll-snap-align: center !important; padding: 0 6px !important;
-  transform: scale(.82) !important; opacity: .45; filter: none !important; transition: transform .35s cubic-bezier(.2, .7, .2, 1), opacity .35s; will-change: transform; }
-html body #irRoot.ir-club .ir-tapes.ir-tapes-rail > .ir-tape-wrap.is-center { transform: scale(1) !important; opacity: 1; }
+html body #irRoot.ir-club .ir-tapes.ir-tapes-rail { scroll-snap-type: x mandatory; padding: 26px 9% 30px !important; gap: 0 !important; scroll-padding: 0 !important; }
+html body #irRoot.ir-club .ir-tapes.ir-tapes-rail > .ir-tape-wrap { flex: 0 0 82% !important; max-width: 470px; scroll-snap-align: center !important; padding: 0 4px !important;
+  transform: scale(.74) !important; opacity: .4; filter: none !important; transition: transform .35s cubic-bezier(.2, .7, .2, 1), opacity .35s; will-change: transform; }
+html body #irRoot.ir-club .ir-tapes.ir-tapes-rail > .ir-tape-wrap.is-center { transform: scale(1.04) !important; opacity: 1; position: relative; z-index: 2; }
 html body #irRoot.ir-club .ir-tapes.ir-tapes-rail > .ir-tape-wrap.is-center .ir-cassette { filter: drop-shadow(0 0 18px color-mix(in srgb, var(--c) 55%, transparent)) !important; }
 html body #irRoot.ir-club .ir-tapes.ir-tapes-rail > .ir-tape-wrap.is-center .ir-hub { animation: ir-spin 2.4s linear infinite !important; }
 html body #irRoot.ir-club .ir-tapes.ir-tapes-rail > .ir-tape-wrap:not(.is-center) .ir-hub { animation: none !important; }
-@media (min-width: 900px) { html body #irRoot.ir-club .ir-tapes.ir-tapes-rail { padding-left: 35% !important; padding-right: 35% !important; } html body #irRoot.ir-club .ir-tapes.ir-tapes-rail > .ir-tape-wrap { flex-basis: 30% !important; } }
+@media (min-width: 900px) { html body #irRoot.ir-club .ir-tapes.ir-tapes-rail { padding-left: 31% !important; padding-right: 31% !important; } html body #irRoot.ir-club .ir-tapes.ir-tapes-rail > .ir-tape-wrap { flex-basis: 38% !important; } }
 
 /* ---------- radio per decennio: ogni decennio il suo colore ---------- */
 html body #irRoot.ir-club .ir-dec[data-dec="60"] { --eq: #5fd3b8; }
@@ -345,3 +345,9 @@ html body #irRoot.ir-club .ir-tick-t { display: inline-block; white-space: nowra
   html body #irRoot.ir-club .ir-topbar-in { gap: 8px; }
 }
 html body #irRoot.ir-club .ir-topbar, html body #irRoot.ir-club .ir-topbar-in { overflow: visible !important; }
+
+/* ---------- 4.26.43: livelli per gli effetti speciali del Tema rapido ---------- */
+html body .ir-fx { position: fixed; inset: 0; pointer-events: none; }
+html body .ir-fx-b { z-index: 0; }
+html body .ir-fx-t { z-index: 9990; }
+html.ir-scrolling body .ir-fx-b { animation-play-state: paused !important; }
