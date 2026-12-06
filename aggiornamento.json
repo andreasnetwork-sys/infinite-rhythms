@@ -1,5 +1,5 @@
 {
-  "version": "4.26.41",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.41.zip",
-  "notes": "Nuovo logo: la cassetta con Infinite Rhythms scritto a pennarello nella barra in alto; nuove icone dell'app e del browser; i dettagli del sito passano dall'oro al rame."
+  "version": "4.26.42",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.42.zip",
+  "notes": "Icona dell'app con il Logo vero (cassetta, INFINITE RHYTHMS, nastro di rame); tolta la cassetta dalla barra in alto; colori uniformi; nuovo Tema rapido nel pannello (8 varianti di colori e caratteri)."
 }

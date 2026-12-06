@@ -81,7 +81,7 @@ add_action('init', function () {
         $m = [
             'name' => $s['app_name'], 'short_name' => $s['app_short'], 'description' => ir_t('app_desc'),
             'lang' => 'it', 'dir' => 'ltr', 'start_url' => $home ? $home['url'] : home_url('/'), 'scope' => home_url('/'), 'id' => home_url('/'),
-            'display' => 'standalone', 'orientation' => 'any', 'background_color' => $c['bg'], 'theme_color' => $c['bg'],
+            'display' => 'standalone', 'orientation' => 'any', 'background_color' => (ir_stile() === 'club' ? '#070708' : $c['bg']), 'theme_color' => (ir_stile() === 'club' ? '#070708' : $c['bg']),
             'categories' => ['music', 'entertainment'],
             'icons' => [
                 ['src' => $ic['192'], 'sizes' => '192x192', 'type' => 'image/png', 'purpose' => 'any'],
@@ -142,7 +142,7 @@ add_action('wp_head', function () {
     if (!ir_app_on()) return;
     $s = ir_settings(); $c = ir_colors(); $ic = ir_app_icons();
     echo "\n" . '<link rel="manifest" href="' . esc_url(add_query_arg(['ir_app' => 'manifest', 'i' => substr(md5(wp_json_encode(ir_app_icons())), 0, 6)], home_url('/'))) . '">'
-        . '<meta name="theme-color" content="' . esc_attr($c['bg']) . '">'
+        . '<meta name="theme-color" content="' . esc_attr(ir_stile() === 'club' ? '#070708' : $c['bg']) . '">'
         . '<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">'
         . '<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">'
         . '<meta name="apple-mobile-web-app-title" content="' . esc_attr($s['app_short']) . '">'

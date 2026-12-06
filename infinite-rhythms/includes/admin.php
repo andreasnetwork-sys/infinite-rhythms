@@ -591,6 +591,10 @@ add_action('admin_init', function () {
     register_setting('ir_settings_group', 'ir_texts', ['sanitize_callback' => 'ir_sanitize_texts']);
     register_setting('ir_settings_group', 'ir_colors', ['sanitize_callback' => 'ir_sanitize_colors']);
     register_setting('ir_settings_group', 'ir_font_pair', ['sanitize_callback' => function ($v) { if (function_exists('ir_flush_cache')) ir_flush_cache(); return isset(ir_font_presets()[$v]) ? $v : 'inter'; }]);
+    register_setting('ir_settings_group', 'ir_tema', ['sanitize_callback' => function ($v) { // 4.26.42: tema rapido = colori + caratteri insieme
+        $temi = ir_temi(); if (!isset($temi[$v])) $v = 'rame';
+        if ($v !== get_option('ir_tema', 'rame')) update_option('ir_font_pair', $temi[$v]['font']); // cambiando tema cambiano anche i caratteri
+        if (function_exists('ir_flush_cache')) ir_flush_cache(); return $v; }]);
     register_setting('ir_settings_group', 'ir_stile', ['sanitize_callback' => function ($v) { if (function_exists('ir_flush_cache')) ir_flush_cache(); return in_array($v, ['neon', 'noir', 'club'], true) ? $v : 'cam'; }]);
     register_setting('ir_settings_group', 'ir_home', ['sanitize_callback' => 'ir_sanitize_home']);
 });
@@ -1252,6 +1256,23 @@ function ir_settings_page() {
 
         <div class="ir-tab-panel" id="tab-sito">
           <p class="ir-tab-intro">Qui c’è quello che vale per <strong>tutto il sito</strong>: grafica, caratteri, colori, ordine delle pagine nel menu, testi comuni e chiavi dei servizi.</p>
+          <div class="card" id="irTemaCard">
+            <h2>🎨 Tema rapido (colori + caratteri)</h2>
+            <p class="description">Un tocco e cambi colori e caratteri di tutto il sito (grafica <strong>Club</strong>). Scegli, premi <strong>Salva</strong> in fondo e ricarica il sito. Se poi vuoi cambiare solo i caratteri, lo fai più sotto in <em>Caratteri del sito</em>.</p>
+            <?php $tm = ir_tema(); $fps = ir_font_presets(); ?>
+            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px">
+            <?php foreach (ir_temi() as $tk => $tv) : $f = $fps[$tv['font']] ?? reset($fps); ?>
+              <label style="display:block;padding:12px;border-radius:10px;background:#0b0b0d;color:#f4f1ea;cursor:pointer;border:2px solid <?php echo $tm === $tk ? esc_attr($tv['a']) : '#2a2a2e'; ?>">
+                <input type="radio" name="ir_tema" value="<?php echo esc_attr($tk); ?>" <?php checked($tm, $tk); ?>>
+                <strong style="color:#fff"><?php echo esc_html($tv['nome']); ?></strong>
+                <span style="display:flex;gap:6px;margin:10px 0 8px"><?php foreach (['g1', 'a', 'ad', 'a2'] as $ck) echo '<i style="width:26px;height:26px;border-radius:50%;display:block;background:' . esc_attr($tv[$ck]) . ';box-shadow:0 0 0 1px rgba(255,255,255,.15)"></i>'; ?></span>
+                <span style="display:block;font-family:<?php echo esc_attr($f['display']); ?>;font-size:20px;line-height:1.1;<?php echo $tv['font'] === 'bebas' ? 'text-transform:uppercase;' : ''; ?>color:<?php echo esc_attr($tv['a2']); ?>">Infinite Rhythms</span>
+                <span style="display:inline-block;margin-top:8px;padding:5px 12px;border-radius:999px;font-size:12px;font-weight:700;color:<?php echo esc_attr($tv['on']); ?>;background:linear-gradient(180deg,<?php echo esc_attr($tv['g1'] . ',' . $tv['a'] . ' 55%,' . $tv['ad']); ?>)">Ascolta</span>
+                <span style="display:block;margin-top:8px;font-size:12px;color:#a8a398"><?php echo esc_html($tv['desc']); ?></span>
+              </label>
+            <?php endforeach; ?>
+            </div>
+          </div>
           <div class="card">
             <h2>Grafica del sito</h2>
             <?php $stile = ir_stile(); ?>

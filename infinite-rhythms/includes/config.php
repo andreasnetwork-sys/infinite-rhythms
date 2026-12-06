@@ -901,6 +901,35 @@ function ir_font_css() {
     return 'html:root{--cam-display:' . $p['display'] . ';--cam-sans:' . $p['body'] . ';--cam-body:' . $p['body'] . ';--cam-mono:' . $mono . '}' . $big;
 }
 
+/* =====================================================================
+   4.26.42 — TEMA RAPIDO: un solo pulsante nel pannello cambia colori + caratteri insieme
+   (Impostazioni → Tutto il sito → Tema rapido). Vale per la grafica Club (premium).
+   a = colore principale, a2 = chiaro, ad = scuro, g1 = punto più chiaro della sfumatura,
+   on = colore delle scritte sopra i pulsanti, font = coppia di caratteri, sez = finestre della Home colorate (true) o tono su tono (false)
+   ===================================================================== */
+function ir_temi() {
+    return [
+        'rame'    => ['nome' => 'Rame vintage', 'desc' => 'Nero, bianco e rame come il logo. Finestre della Home con colori diversi.', 'a' => '#c27a45', 'a2' => '#e9b48a', 'ad' => '#8c4f26', 'g1' => '#f3c9a2', 'on' => '#17130a', 'font' => 'unbounded', 'sez' => true],
+        'rames'   => ['nome' => 'Rame sobrio', 'desc' => 'Come Rame vintage ma tutte le finestre dello stesso colore: più elegante e ordinato.', 'a' => '#c27a45', 'a2' => '#e9b48a', 'ad' => '#8c4f26', 'g1' => '#f3c9a2', 'on' => '#17130a', 'font' => 'inter', 'sez' => false],
+        'oro'     => ['nome' => 'Nero e oro', 'desc' => 'Oro caldo da disco d\'oro, titoli larghi da locandina.', 'a' => '#d4a64a', 'a2' => '#f0d38a', 'ad' => '#8f6a1f', 'g1' => '#fbe6a8', 'on' => '#17130a', 'font' => 'syne', 'sez' => false],
+        'neon80'  => ['nome' => 'Neon anni \'80', 'desc' => 'Rosa shocking e azzurro, come le insegne e le sale giochi degli anni \'80.', 'a' => '#ff3d9a', 'a2' => '#5fe6ff', 'ad' => '#a3135c', 'g1' => '#ff9ccb', 'on' => '#1a0610', 'font' => 'space', 'sez' => true],
+        'cromo'   => ['nome' => 'Cromo e ghiaccio', 'desc' => 'Argento freddo e bianco, molto pulito e moderno.', 'a' => '#a9b8c8', 'a2' => '#e6eef6', 'ad' => '#5d6b7a', 'g1' => '#ffffff', 'on' => '#0c1117', 'font' => 'inter', 'sez' => false],
+        'vinile'  => ['nome' => 'Vinile rosso', 'desc' => 'Rosso etichetta di vinile e titoli alti da manifesto rock.', 'a' => '#e2453c', 'a2' => '#ff9a8c', 'ad' => '#8e1d17', 'g1' => '#ffc2b8', 'on' => '#ffffff', 'font' => 'bebas', 'sez' => false],
+        'menta'   => ['nome' => 'Menta anni \'60', 'desc' => 'Verde acqua da juke-box, fresco e allegro.', 'a' => '#3fc9a8', 'a2' => '#a6f0dc', 'ad' => '#1d7a64', 'g1' => '#d6fff2', 'on' => '#05201a', 'font' => 'syne', 'sez' => true],
+        'viola'   => ['nome' => 'Viola synthwave', 'desc' => 'Viola e lilla come le copertine synthwave, titoli tondi.', 'a' => '#a46bff', 'a2' => '#d9c2ff', 'ad' => '#5b2fb0', 'g1' => '#efe3ff', 'on' => '#ffffff', 'font' => 'unbounded', 'sez' => false],
+    ];
+}
+function ir_tema() { $t = get_option('ir_tema', 'rame'); return isset(ir_temi()[$t]) ? $t : 'rame'; }
+/** Foglio del tema: si stampa dopo ir-premium.css, così vince. */
+function ir_tema_css() {
+    $t = ir_temi()[ir_tema()];
+    $v = '--pm-gold:' . $t['a'] . '!important;--pm-gold2:' . $t['a2'] . '!important;--pm-gold-d:' . $t['ad'] . '!important;--pm-on:' . $t['on'] . '!important;--pm-hi:' . $t['g1'] . '!important;'
+       . '--pm-grad:linear-gradient(180deg,' . $t['g1'] . ' 0%,' . $t['a'] . ' 55%,' . $t['ad'] . ' 100%)!important;--ir-accent:' . $t['a'] . '!important;--ir-pink:' . $t['a'] . '!important;--cl-gold:' . $t['a'] . '!important;--cl-gold-t:' . $t['a2'] . '!important';
+    $o = 'html:root:root:root:root{' . $v . '}';
+    if (empty($t['sez'])) $o .= 'html body #irRoot.ir-club .ir-section,html body #irRoot.ir-club [id]{--sec:' . $t['a'] . '!important}';
+    return $o;
+}
+
 /* 4.26.13 — foto per il telefono e "punto da tenere" quando la foto viene tagliata */
 function ir_bgpos_list() { return ['' => 'Centro', 'left' => 'Sinistra', 'right' => 'Destra', 'top' => 'In alto', 'bottom' => 'In basso', 'left top' => 'In alto a sinistra', 'right top' => 'In alto a destra', 'left bottom' => 'In basso a sinistra', 'right bottom' => 'In basso a destra']; }
 function ir_bgpos_clean($v) { $v = (string) $v; return array_key_exists($v, ir_bgpos_list()) ? $v : ''; }

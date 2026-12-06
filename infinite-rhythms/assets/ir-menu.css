@@ -23,8 +23,8 @@
 .ir-menu .ir-mr:active { transform: scale(.985); }
 
 /* pagina attuale: bordo oro */
-.ir-menu .ir-mr[aria-current] { border: 2px solid var(--cl-gold, #c27a45); padding: 6px 9px 6px 7px; background: rgba(194, 122, 69, .12);
-  box-shadow: inset 3px 0 0 var(--c, #ff2a8a), 0 0 14px rgba(194, 122, 69, .25); }
+.ir-menu .ir-mr[aria-current] { border: 2px solid var(--cl-gold, #c27a45); padding: 6px 9px 6px 7px; background: color-mix(in srgb, var(--cl-gold, #c27a45) 12%, transparent);
+  box-shadow: inset 3px 0 0 var(--c, #ff2a8a), 0 0 14px color-mix(in srgb, var(--cl-gold, #c27a45) 25%, transparent); }
 .ir-menu .ir-mr[aria-current] .ir-mr-t { color: var(--cl-gold-t, #f3cfae); }
 .ir-menu .ir-mr[aria-current] .ir-mr-go { color: var(--cl-gold, #c27a45); }
 

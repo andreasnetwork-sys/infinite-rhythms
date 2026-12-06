@@ -82,6 +82,7 @@ function ir_open($key, $page) {
     static $mcss = false;
     if (!$mcss) { $mcss = true; $o .= '<link rel="stylesheet" href="' . esc_url(IR_URL . 'assets/ir-menu.css?ver=' . IR_VER) . '">' . (ir_stile_noir() ? '<link rel="stylesheet" href="' . esc_url(IR_URL . 'assets/ir-premium.css?ver=' . IR_VER) . '">' : ''); } // 4.26.38: nero e oro // 4.26.33: menu a righe (dopo gli altri fogli, così vince)
     if (ir_stile_noir() && function_exists('ir_font_css')) $o .= '<style id="irFontPair">' . wp_strip_all_tags(ir_font_css()) . '</style>'; // 4.24.36: caratteri scelti nel pannello
+    if (ir_stile() === 'club' && function_exists('ir_tema_css')) $o .= '<style id="irTema">' . wp_strip_all_tags(ir_tema_css()) . '</style>'; // 4.26.42: tema rapido (colori)
     $fallback = content_url('uploads/2026/02/cassettabanner.jpg');
     $bg = $page['bg'] ? $page['bg'] : $fallback;
     if (ir_stile() === 'club' && strpos((string) ($page['key'] ?? ''), 'rock') === 0 && (!$page['bg'] || $page['bg'] === ir_px(1763075))) $bg = IR_URL . 'assets/img/rock-concerto.jpg'; // 4.25.3: sotto Rock la foto del concerto con i coriandoli
@@ -123,17 +124,6 @@ function ir_menu_row($url, $col, $cur, $cas, $ink, $num, $t, $sub) {
         . '<span class="ir-mr-go" aria-hidden="true">›</span></a>';
 }
 
-/** 4.26.41: il logo del sito = la cassetta con "Infinite Rhythms" scritto a pennarello, bianco e nero con fili di rame, senza PLAY. */
-function ir_logo_svg($name = true) {
-    $s = ir_cassette($name ? 'Infinite Rhythms' : ' ', '#000', '90');
-    $s = preg_replace('~<g class="ir-cas-play".*?</g>~s', '', $s);
-    $s = str_replace('style="fill:#f2a516;fill:color-mix(in srgb,var(--c,#f2a516) 74%,#a8834e)"', '', $s);
-    $s = str_replace('<rect x="46" y="170" width="548" height="136" fill="#f2a516"', '<rect x="46" y="170" width="548" height="136" fill="#141414"', $s);
-    $s = strtr($s, ['#efe8d4' => '#f7f6f2', '#ece3c9' => '#f2f0eb', '#e2d6b6' => '#e6e3dc', '#efe19a' => '#ffffff', '#b08a4a' => '#a19c93', '#8a6a30' => '#8a8680', '#7a5a24' => '#77736c']);
-    $s = str_replace('class="ir-cassette ', 'class="ir-logo ir-cassette ', $s);
-    $s = preg_replace('~</svg>\s*$~', '<path d="M46 170.5H594" stroke="#c27a45" stroke-width="3"/><path d="M46 305.5H594" stroke="#c27a45" stroke-width="1.5" opacity=".7"/></svg>', $s);
-    return $s;
-}
 
 function ir_topbar($active) {
     $s = ir_settings();
@@ -168,7 +158,6 @@ function ir_topbar($active) {
         . ($csLink !== '' ? '<div class="ir-mlist ir-mlist-cs">' . ir_menu_row($s['cs_url'], $csCol, $active === 'chisono' || $isHere($s['cs_url']), ir_t('cs_menu'), '#ffffff', '90', ir_t('cs_menu'), ir_t('mn_cs_s')) . '</div>' : '');
     $home = ir_home_page();
     return '<div class="ir-topbar" id="irTopbar"><div class="ir-wrap ir-topbar-in">'
-        . '<a class="ir-hdr-cas" href="' . esc_url($home ? $home['url'] : home_url('/')) . '" aria-label="Infinite Rhythms – Home">' . ir_logo_svg() . '</a>'
         . '<a class="ir-brand" href="' . esc_url($home ? $home['url'] : home_url('/')) . '">' . ir_brand_txt() . '</a>'
         . '<span class="ir-hdr-neon" aria-hidden="true"></span>'
         . '<button type="button" class="ir-hdr-tick" id="irTick" hidden aria-label="' . esc_attr(ir_t('p_now')) . '"><span class="ir-np-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="ir-tick-win"><span class="ir-tick-t"></span></span></button>'
