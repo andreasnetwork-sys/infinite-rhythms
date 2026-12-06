@@ -797,7 +797,7 @@ function ir_settings() {
     $out['anni_url'] = isset($s['anni_url']) ? (string) $s['anni_url'] : '';
     $out['anni_menu'] = !isset($s['anni_menu']) || !empty($s['anni_menu']);
     $out['anni_da'] = isset($s['anni_da']) ? max(1900, (int) $s['anni_da']) : 1965;
-    $out['anni_a'] = isset($s['anni_a']) ? min(2100, max($out['anni_da'], (int) $s['anni_a'])) : 1989;
+    $out['anni_a'] = isset($s['anni_a']) ? min(2100, max($out['anni_da'], (int) $s['anni_a'])) : 2009;
     $out['yt_key'] = isset($s['yt_key']) ? (string) $s['yt_key'] : '';
     $out['theme_reset_off'] = isset($s['theme_reset_off']) ? (int) $s['theme_reset_off'] : 1;
     $out['gemini_key'] = isset($s['gemini_key']) ? (string) $s['gemini_key'] : '';

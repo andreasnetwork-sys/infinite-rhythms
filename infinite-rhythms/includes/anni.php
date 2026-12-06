@@ -304,7 +304,7 @@ add_action('pre_get_posts', function ($q) {
 add_action('admin_notices', function () {
     $sc = get_current_screen();
     if (!$sc || $sc->id !== 'edit-ir_pillola') return;
-    echo '<div class="notice notice-info"><p><strong>Pillole del passato (dal 1965 al 1989):</strong> ogni anno ha la stessa scaletta: mondo, Italia, cinema, TV, sport, giochi e giocattoli, moda e il tuo ricordo. Le pillole create da me hanno la fonte e la scritta <strong>“da controllare”</strong>: rileggi date e nomi, correggi con parole tue e spunta “Ho controllato io”. Politica esclusa. Pronti: ' . implode(' · ', array_map(function ($y) { return '<a href="' . esc_url(ir_anni_url($y)) . '" target="_blank">' . $y . ' ↗</a>'; }, range(1965, 1989))) . '</p></div>';
+    echo '<div class="notice notice-info"><p><strong>Pillole del passato (dal 1965 al 2009):</strong> ogni anno ha la stessa scaletta: mondo, Italia, cinema, TV, sport, giochi e giocattoli, moda e il tuo ricordo. Le pillole create da me hanno la fonte e la scritta <strong>“da controllare”</strong>: rileggi date e nomi, correggi con parole tue e spunta “Ho controllato io”. Politica esclusa. Pronti: ' . implode(' · ', array_map(function ($y) { return '<a href="' . esc_url(ir_anni_url($y)) . '" target="_blank">' . $y . ' ↗</a>'; }, range(1965, 2009))) . '</p></div>';
 });
 
 /* ---------------- primo avvio: pagina /anni/ e pillole del 2000 ---------------- */
@@ -770,3 +770,73 @@ add_action('init', function () {
     delete_transient('ir_like_ids'); delete_transient('ir_anni_ready');
     if (function_exists('ir_flush_cache')) ir_flush_cache();
 }, 60);
+
+/* Aggiornamento 4.26.45: anni dal 1990 al 2009 (il 2000 c'era già e non si tocca). Numeri uno dalle liste di Wikipedia
+   (Hit Parade Italia fino al 1996, Musica e dischi / FIMI dopo), settimane solo dove la lista è chiara: tutto da ricontrollare.
+   Gli anni mostrati arrivano al 2009 se prima finivano al 1989 (o al 1984). Il ricordo resta tuo. */
+add_action('init', function () {
+    if (get_option('ir_v42645_done')) return;
+    update_option('ir_v42645_done', 1, true);
+    $s = get_option('ir_settings'); if (!is_array($s)) $s = [];
+    if (!isset($s['anni_a']) || in_array((int) $s['anni_a'], [1984, 1989], true)) { $s['anni_a'] = 2009; update_option('ir_settings', $s); }
+    ir_anni_seed_year(1990, 'Le notti magiche di Italia ’90, i gol di Schillaci, Pretty Woman al cinema e Un’estate italiana ovunque.', [
+        'Lambada - Kaoma', 'Un\'estate italiana - Edoardo Bennato e Gianna Nannini', 'Nothing Compares 2 U - Sinéad O\'Connor', 'Vattene amore - Amedeo Minghi e Mietta', 'Vogue - Madonna', 'Sotto questo sole - Francesco Baccini e Ladri di Biciclette', 'Scandalo - Gianna Nannini', 'I\'m Your Baby Tonight - Whitney Houston', 'I\'ve Been Thinking About You - Londonbeat', 'Attenti al lupo - Lucio Dalla',
+    ]);
+    ir_anni_seed_year(1991, 'La Sampdoria campione, Johnny Stecchino, i Simpson in TV, Sonic e Black or White di Michael Jackson.', [
+        'I\'ve Been Thinking About You - Londonbeat', 'Attenti al lupo - Lucio Dalla', 'Sadeness (Part I) - Enigma', 'Se stiamo insieme - Riccardo Cocciante', 'Gypsy Woman (She\'s Homeless) - Crystal Waters', 'Rapput (senza fiato) - Claudio Bisio e Rocco Tanica', 'The Fly - U2', 'Black or White - Michael Jackson',
+    ]);
+    ir_anni_seed_year(1992, 'Il Milan imbattibile, Mediterraneo da Oscar, il Karaoke di Fiorello e Rhythm Is a Dancer tutta l’estate.', [
+        'Black or White - Michael Jackson', 'Mysterious Ways - U2', 'Don\'t Let the Sun Go Down on Me - George Michael e Elton John', 'Human Touch - Bruce Springsteen', 'Why - Annie Lennox', 'Rhythm Is a Dancer - Snap!', 'Hanno ucciso l\'Uomo Ragno - 883', 'This Used to Be My Playground - Madonna', 'Erotica - Madonna', 'Deeper and Deeper - Madonna',
+    ]);
+    ir_anni_seed_year(1993, 'Il Web libero per tutti, Jurassic Park, il Pallone d’oro a Baggio, Doom e La solitudine di Laura Pausini.', [
+        'Deeper and Deeper - Madonna', 'Dur dur d\'être bébé! - Jordy', 'Gli spari sopra - Vasco Rossi', 'Mistero - Enrico Ruggeri', 'La solitudine - Laura Pausini', 'Sei un mito - 883', 'All That She Wants - Ace of Base', 'What Is Love - Haddaway', 'Mr. Vain - Culture Beat', 'Living on My Own - Freddie Mercury', 'Penso positivo - Jovanotti',
+    ]);
+    ir_anni_seed_year(1994, 'Il tunnel della Manica, il rigore di Baggio a Pasadena, Il postino e The Rhythm of the Night.', [
+        'Penso positivo - Jovanotti', 'All for Love - Bryan Adams, Rod Stewart e Sting', 'The Rhythm of the Night - Corona', 'Serenata rap - Jovanotti', 'Streets of Philadelphia - Bruce Springsteen', 'Eins, Zwei, Polizei - Mo-Do', 'Change - Molella', 'Sweet Dreams - La Bouche', '7 Seconds - Youssou N\'Dour e Neneh Cherry', 'The Mountain of King - Digital Boy', 'Strange Love - Kina',
+    ]);
+    ir_anni_seed_year(1995, 'Windows 95, Carramba!, lo scudetto della Juve di Lippi, Tomba campione e Boombastic.', [
+        'Strange Love - Kina', 'Believe - Elton John', 'Baby Baby - Corona', 'Missing - Everything but the Girl', 'Scream - Michael Jackson e Janet Jackson', 'The Colour Inside - Ti.Pi.Cal.', 'Hideaway - De\'Lacy', 'Me and You - Alexia e Double You', 'Boombastic - Shaggy', 'Gangsta\'s Paradise - Coolio',
+    ]);
+    ir_anni_seed_year(1996, 'La Juve campione d’Europa, Il ciclone al cinema, il Tamagotchi in tasca e Children di Robert Miles.', [
+        'Gangsta\'s Paradise - Coolio', 'Children - Robert Miles', 'La terra dei cachi - Elio e le Storie Tese', 'Più bella cosa - Eros Ramazzotti', 'Fastlove - George Michael', 'Don\'t Stop Movin\' - Livin\' Joy', 'Fable - Robert Miles', 'Killing Me Softly - Fugees', 'Born Slippy - Underworld', 'One and One - Robert Miles',
+    ]);
+    ir_anni_seed_year(1997, 'Addio a Lady Diana, La vita è bella, Ronaldo all’Inter, il Superenalotto e Candle in the Wind.', [
+        'One and One - Robert Miles', 'Discothèque - U2', 'Laura non c\'è - Nek', 'Blood on the Dance Floor - Michael Jackson', 'Un giorno così - 883', 'Around the World - Daft Punk', 'I\'ll Be Missing You - Puff Daddy e Faith Evans', 'Bitter Sweet Symphony - The Verve', 'Candle in the Wind 1997 - Elton John', 'Breathe - Midge Ure',
+    ]);
+    ir_anni_seed_year(1998, 'Titanic al cinema, Pantani in giallo e in rosa, Google appena nato e Ciao Darwin in TV.', [
+        'Candle in the Wind 1997 - Elton John', 'My Heart Will Go On - Celine Dion', 'Frozen - Madonna', 'La copa de la vida - Ricky Martin', 'Da me a te - Claudio Baglioni', 'Life - Des\'ree', 'I Don\'t Want to Miss a Thing - Aerosmith', 'Iris - Goo Goo Dolls', 'Believe - Cher',
+    ]);
+    ir_anni_seed_year(1999, 'L’euro in banca, l’eclissi di agosto, Matrix al cinema, Passaparola e Il mio nome è mai più.', [
+        'Believe - Cher', 'Pretty Fly (For a White Guy) - The Offspring', 'Oggi sono io - Alex Britti', '...Baby One More Time - Britney Spears', 'I Want It That Way - Backstreet Boys', 'Flat Beat - Mr. Oizo', 'Il mio nome è mai più - Ligabue, Jovanotti e Piero Pelù', '50 Special - Lùnapop', 'La fine del millennio - Vasco Rossi',
+    ]);
+    ir_anni_seed_year(2001, 'Lo scudetto della Roma, Wikipedia e l’iPod appena nati, Valentino in 500 e Tre parole tutta l’estate.', [
+        'Goodnight Moon - Shivaree', 'Stan - Eminem', 'Luce (tramonti a nord est) - Elisa', 'Down Down Down - Lollipop', 'It\'s Raining Men - Geri Halliwell', 'Tre parole - Valeria Rossi', 'Xdono - Tiziano Ferro', 'Can\'t Get You Out of My Head - Kylie Minogue', 'Somethin\' Stupid - Robbie Williams e Nicole Kidman',
+    ]);
+    ir_anni_seed_year(2002, 'L’euro in tasca, il 5 maggio dell’Inter, la Corea ai Mondiali, Spider-Man e The Ketchup Song.', [
+        'Somethin\' Stupid - Robbie Williams e Nicole Kidman', 'Whenever, Wherever - Shakira', 'Questa è la mia vita - Ligabue', 'Domani smetto - Articolo 31', 'Moi... Lolita - Alizée', 'By the Way - Red Hot Chili Peppers', 'The Ketchup Song - Las Ketchup', 'All the Things She Said - t.A.T.u.', 'Die Another Day - Madonna', 'Lose Yourself - Eminem', 'Feel - Robbie Williams',
+    ]);
+    ir_anni_seed_year(2003, 'Il derby di Manchester, il blackout di settembre, l’ultimo volo del Concorde e Obsesión di Aventura.', [
+        'Feel - Robbie Williams', 'Mundian To Bach Ke - Panjabi MC', 'Almeno tu nell\'universo - Elisa', 'Gocce di memoria - Giorgia', 'Un\'emozione per sempre - Eros Ramazzotti', 'Bring Me to Life - Evanescence', 'Get Busy - Sean Paul', 'Obsesión - Aventura',
+    ]);
+    ir_anni_seed_year(2004, 'Facebook appena nato, l’oro di Baldini ad Atene, la Grecia campione d’Europa e Dragostea din tei.', [
+        'Obsesión - Aventura', 'Dragostea din tei - Haiducii', 'Left Outside Alone - Anastacia', 'A chi mi dice - Blue', 'Universal Prayer - Tiziano Ferro e Jamelia', 'Calma e sangue freddo - Luca Dirisio', 'Resta in ascolto - Laura Pausini', 'Vertigo - U2', 'Do They Know It\'s Christmas? - Band Aid 20',
+    ]);
+    ir_anni_seed_year(2005, 'YouTube appena nato, Ballando con le stelle, la notte di Istanbul e La camisa negra.', [
+        'Do They Know It\'s Christmas? - Band Aid 20', 'Cleptomania - Sugarfree', 'Angelo - Francesco Renga', 'I bambini fanno "ooh..." - Povia', 'Army of Lovers - Lee Ryan', 'La camisa negra - Juanes', 'Big City Life - Mattafix', 'Hung Up - Madonna',
+    ]);
+    ir_anni_seed_year(2006, 'Campioni del mondo a Berlino, le Olimpiadi di Torino, Plutone declassato e Svegliarsi la mattina.', [
+        'Hung Up - Madonna', 'Sorry - Madonna', 'I Belong to You - Eros Ramazzotti e Anastacia', 'Svegliarsi la mattina - Zero Assoluto', 'Sei nell\'anima - Gianna Nannini', 'Hips Don\'t Lie - Shakira', 'Stop! Dimentica - Tiziano Ferro', 'Siamo una squadra fortissimi - Checco Zalone', 'Io canto - Laura Pausini', 'The Saints Are Coming - U2 e Green Day',
+    ]);
+    ir_anni_seed_year(2007, 'L’iPhone, il Milan campione d’Europa ad Atene, Ratatouille e Relax, Take It Easy di Mika.', [
+        'Io canto - Laura Pausini', 'Grace Kelly - Mika', 'Ti regalerò una rosa - Simone Cristicchi', 'Pensa - Fabrizio Moro', 'Beautiful Liar - Beyoncé e Shakira', 'Relax, Take It Easy - Mika', 'Domo mia - Tazenda e Eros Ramazzotti', 'Non siamo soli - Eros Ramazzotti e Ricky Martin', 'Niente paura - Ligabue',
+    ]);
+    ir_anni_seed_year(2008, 'Le Olimpiadi di Pechino, l’oro della Pellegrini, X Factor, Gomorra e Non ti scordar mai di me.', [
+        'Apologize - Timbaland e OneRepublic', 'Colpo di fulmine - Giò Di Tonno e Lola Ponce', 'Il mondo che vorrei - Vasco Rossi', '4 Minutes - Madonna', 'A te - Jovanotti', 'Non ti scordar mai di me - Giusy Ferreri', 'I Kissed a Girl - Katy Perry', 'Alla mia età - Tiziano Ferro', 'Novembre - Giusy Ferreri',
+    ]);
+    ir_anni_seed_year(2009, 'Il terremoto dell’Aquila e la canzone Domani, l’addio a Michael Jackson, Avatar e Sincerità di Arisa.', [
+        'Novembre - Giusy Ferreri', 'Immobile - Alessandra Amoroso', 'Meraviglioso - Negramaro', 'Sincerità - Arisa', 'Domani 21/04.09 - Artisti Uniti per l\'Abruzzo', 'I Gotta Feeling - Black Eyed Peas', 'L\'amore si odia - Noemi e Fiorella Mannoia', 'Ad ogni costo - Vasco Rossi', 'Ti vorrei sollevare - Elisa e Giuliano Sangiorgi', 'Salvami - Gianna Nannini e Giorgia', 'Bad Romance - Lady Gaga',
+    ]);
+    ir_anni_add_weeks();
+    delete_transient('ir_like_ids'); delete_transient('ir_anni_ready');
+    if (function_exists('ir_flush_cache')) ir_flush_cache();
+}, 61);
