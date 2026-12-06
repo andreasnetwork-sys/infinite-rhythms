@@ -5,21 +5,21 @@
    ===================================================================== */
 
 :root:root:root {
-  --ir-accent: #c9a84f !important;          /* l'accento di tutto il sito diventa oro */
-  --ir-pink: #c9a84f !important;
+  --ir-accent: #c27a45 !important;          /* l'accento di tutto il sito diventa oro */
+  --ir-pink: #c27a45 !important;
   --pm-bg: #070708; --pm-bg2: #0d0d10; --pm-card: #121215; --pm-card2: #17171b;
-  --pm-line: rgba(255, 255, 255, .08); --pm-line2: rgba(201, 168, 79, .35);
-  --pm-gold: #c9a84f; --pm-gold2: #e9d49a; --pm-gold-d: #8a6f2e;
+  --pm-line: rgba(255, 255, 255, .08); --pm-line2: rgba(194, 122, 69, .38);
+  --pm-gold: #c27a45; --pm-gold2: #e9b48a; --pm-gold-d: #8c4f26;
   --pm-ink: #f4f1ea; --pm-mute: #a8a398; --pm-dim: #6f6b63;
   --pm-r: 18px; --pm-r-sm: 12px;
   --pm-gap: clamp(56px, 12vw, 96px);
-  --pm-grad: linear-gradient(180deg, #ecd9a0 0%, #c9a84f 55%, #a8863a 100%);
+  --pm-grad: linear-gradient(180deg, #f3c9a2 0%, #c98450 55%, #9a5a2e 100%);
   --cl-acc: var(--pm-gold) !important; --cl-acc2: var(--pm-gold2) !important;
   --cl-grad: var(--pm-grad) !important; --cl-gold: var(--pm-gold); --cl-gold-t: var(--pm-gold2);
 }
 
 /* ---------- fondo ---------- */
-html body { background: radial-gradient(1100px 520px at 50% -8%, rgba(201, 168, 79, .10), transparent 70%), var(--pm-bg) !important; }
+html body { background: radial-gradient(1100px 520px at 50% -8%, rgba(194, 122, 69, .10), transparent 70%), var(--pm-bg) !important; }
 html body .ir.ir-club, html body .ir-menu { background: transparent !important; }
 html body .ir-menu { background: var(--pm-bg) !important; }
 html body .ir.ir-club .ir-scan, html body .ir.ir-club .ir-sun { display: none !important; }
@@ -42,7 +42,7 @@ html body .ir.ir-club div[id$="Wrap"] > .ir-section::before { content: ''; posit
 /* ---------- pulsanti ---------- */
 html body .ir.ir-club .ir-btn, html body .ir-menu .ir-btn {
   background: var(--pm-grad) !important; color: #17130a !important; border: 0 !important; border-radius: 999px !important;
-  box-shadow: 0 6px 22px rgba(201, 168, 79, .18), inset 0 1px 0 rgba(255, 255, 255, .5) !important; text-shadow: none !important;
+  box-shadow: 0 6px 22px rgba(194, 122, 69, .18), inset 0 1px 0 rgba(255, 255, 255, .5) !important; text-shadow: none !important;
   font-weight: 700 !important; letter-spacing: .02em !important; padding: 13px 22px !important; min-height: 46px; }
 html body .ir.ir-club .ir-btn svg { fill: currentColor !important; color: #17130a !important; }
 html body .ir.ir-club .ir-btn::before, html body .ir.ir-club .ir-btn::after { display: none !important; animation: none !important; }
@@ -154,8 +154,8 @@ html body .ir.ir-club .ir-kicker::after, html body .ir.ir-club .ir-footer::befor
 html body .ir.ir-club .ir-sup { display: grid !important; grid-template-columns: 1fr !important; justify-items: start; }
 html body .ir.ir-club .ir-sup-ic img, html body .ir.ir-club .ir-sup-pp { max-width: 72px; height: 40px !important; width: auto !important; object-fit: contain; }
 /* equalizzatore dei decenni: oro, senza verde/giallo/rosso */
-html body .ir.ir-club .ir-dec-bar i.on, html body .ir.ir-club .ir-dec-bar i.on:nth-child(n) { background: linear-gradient(90deg, #a8863a, #e9d49a) !important; box-shadow: none !important; }
-html body .ir.ir-club .ir-dec-bar i.pk { background: #fff7e0 !important; }
+html body .ir.ir-club .ir-dec-bar i.on, html body .ir.ir-club .ir-dec-bar i.on:nth-child(n) { background: linear-gradient(90deg, #9a5a2e, #e9b48a) !important; box-shadow: none !important; }
+html body .ir.ir-club .ir-dec-bar i.pk { background: #fff1e4 !important; }
 html body .ir.ir-club .ir-dec span, html body .ir.ir-club .ir-dec b { color: var(--pm-ink) !important; text-shadow: none !important; }
 /* compleanni, campioni, ricordi: niente colori accesi */
 html body .ir.ir-club .ir-ann-item { border: 1px solid var(--pm-line) !important; border-top: 1px solid var(--pm-line) !important; background: var(--pm-card) !important; border-radius: var(--pm-r) !important; overflow: hidden; box-shadow: none !important; }
@@ -199,7 +199,7 @@ html body #irRoot.ir-club .ir-footer .ir-wrap, html body #irRoot.ir-club .ir-foo
 html body #irRoot.ir-club .ir-copy { border-top: 0 !important; padding-top: 0 !important; }
 html body #irRoot.ir-club .ir-counter { border-bottom: 0 !important; }
 /* pulsanti piccoli = secondari (bordo d'oro), grandi = principali (oro pieno) */
-html body #irRoot.ir-club .ir-btn.ir-btn-sm, html body #irRoot.ir-club a.ir-btn.ir-btn-sm { background: rgba(201, 168, 79, .06) !important; color: var(--pm-gold2) !important; border: 1px solid var(--pm-line2) !important; box-shadow: none !important; }
+html body #irRoot.ir-club .ir-btn.ir-btn-sm, html body #irRoot.ir-club a.ir-btn.ir-btn-sm { background: rgba(194, 122, 69, .06) !important; color: var(--pm-gold2) !important; border: 1px solid var(--pm-line2) !important; box-shadow: none !important; }
 html body #irRoot.ir-club .ir-btn.ir-btn-sm svg { color: var(--pm-gold2) !important; fill: currentColor !important; }
 html body #irRoot.ir-club .ir-oggi-art .ir-art-read { background: var(--pm-grad) !important; color: #17130a !important; border: 0 !important; }
 html body #irRoot.ir-club .ir-kicker { letter-spacing: .16em !important; }
@@ -247,10 +247,10 @@ html body #irRoot.ir-club .ir-footer .ir-wrap > *, html body #irRoot.ir-club .ir
   justify-content: center !important; text-align: center !important; margin-left: auto !important; margin-right: auto !important; }
 
 /* On Air: luce d'oro che gira intorno al pulsante — ora gira solo un disegno già pronto (rotazione), leggerissimo; si ferma mentre si scorre */
-html body #irRoot.ir-club #irRadio { position: relative !important; isolation: isolate; z-index: 0; overflow: hidden !important; background: transparent !important; border: 0 !important; box-shadow: 0 0 22px rgba(201, 168, 79, .35) !important; }
+html body #irRoot.ir-club #irRadio { position: relative !important; isolation: isolate; z-index: 0; overflow: hidden !important; background: transparent !important; border: 0 !important; box-shadow: 0 0 22px rgba(194, 122, 69, .35) !important; }
 html body #irRoot.ir-club #irRadio::before { content: '' !important; display: block !important; position: absolute !important; inset: auto !important; right: auto !important; bottom: auto !important; left: 50% !important; top: 50% !important;
   width: 115% !important; height: auto !important; aspect-ratio: 1 / 1; padding: 0 !important; margin: 0 !important; border: 0 !important; border-radius: 0 !important;
-  background: conic-gradient(from 0deg, transparent 0 58%, rgba(233, 212, 154, .2) 66%, #e9d49a 80%, #fffbe8 87%, #c9a84f 93%, transparent 100%) !important;
+  background: conic-gradient(from 0deg, transparent 0 58%, rgba(233, 180, 138, .2) 66%, #e9b48a 80%, #fff1e4 87%, #c27a45 93%, transparent 100%) !important;
   -webkit-mask: none !important; mask: none !important; filter: none !important; opacity: 1 !important; z-index: -2 !important;
   transform: translate(-50%, -50%) rotate(0deg); animation: irOnAirSpin 2.8s linear infinite !important; will-change: transform; }
 html body #irRoot.ir-club #irRadio::after { content: '' !important; display: block !important; position: absolute !important; inset: 2px !important;  width: auto !important; height: auto !important; margin: 0 !important; transform: none !important; border-radius: inherit !important; border: 0 !important;
@@ -270,11 +270,11 @@ html body #irRoot.ir-club #irAnnWrap .ir-section { --sec: #e0559b; }
 html body #irRoot.ir-club #ricordi { --sec: #8fbf8a; }
 html body #irRoot.ir-club #voti { --sec: #6f8fe8; }
 html body #irRoot.ir-club #campioni { --sec: #e2453c; }
-html body #irRoot.ir-club #chi-sono { --sec: #c9a84f; }
+html body #irRoot.ir-club #chi-sono { --sec: #c27a45; }
 
 /* ogni sezione della Home è una finestra: tutto dentro (titoletto, titolo, testo, contenuto) */
 html body #irRoot.ir-club .ir-hero--home ~ .ir-section, html body #irRoot.ir-club .ir-hero--home ~ div > .ir-section {
-  --sec: #c9a84f;
+  --sec: #c27a45;
   position: relative; overflow: hidden; max-width: 1100px; margin: 26px 12px 0 !important; padding: 30px 18px 26px !important;
   background: radial-gradient(120% 70% at 100% 0%, color-mix(in srgb, var(--sec) 16%, transparent), transparent 60%),
               radial-gradient(90% 60% at 0% 100%, color-mix(in srgb, var(--sec) 8%, transparent), transparent 70%), #101013 !important;
@@ -313,39 +313,40 @@ html body #irRoot.ir-club .ir-dec[data-dec="70"] { --eq: #ff9a3c; }
 html body #irRoot.ir-club .ir-dec[data-dec="80"] { --eq: #c45cff; }
 html body #irRoot.ir-club .ir-dec[data-dec="90"] { --eq: #3d8bff; }
 html body #irRoot.ir-club .ir-dec[data-dec="00"], html body #irRoot.ir-club .ir-dec[data-dec="2000"], html body #irRoot.ir-club .ir-dec[data-dec="0"] { --eq: #b8e04a; }
-html body #irRoot.ir-club .ir-dec .ir-dec-bar i.on, html body #irRoot.ir-club .ir-dec .ir-dec-bar i.on:nth-child(n) { background: linear-gradient(90deg, color-mix(in srgb, var(--eq, #c9a84f) 70%, #000), var(--eq, #c9a84f)) !important; box-shadow: 0 0 6px color-mix(in srgb, var(--eq, #c9a84f) 60%, transparent) !important; }
+html body #irRoot.ir-club .ir-dec .ir-dec-bar i.on, html body #irRoot.ir-club .ir-dec .ir-dec-bar i.on:nth-child(n) { background: linear-gradient(90deg, color-mix(in srgb, var(--eq, #c27a45) 70%, #000), var(--eq, #c27a45)) !important; box-shadow: 0 0 6px color-mix(in srgb, var(--eq, #c27a45) 60%, transparent) !important; }
 html body #irRoot.ir-club .ir-dec .ir-dec-bar i.pk { background: #fff !important; }
 html body #irRoot.ir-club .ir-dec > span:last-child, html body #irRoot.ir-club .ir-dec b { color: var(--eq, #fff) !important; }
 
 /* ---------- barra in alto ---------- */
 html body #irRoot.ir-club .ir-topbar-in { position: relative; display: flex; align-items: center; gap: 10px; }
-html body #irRoot.ir-club .ir-hdr-cas { flex: none; width: 34px; height: 22px; display: block; filter: drop-shadow(0 0 6px rgba(201, 168, 79, .35)); }
-html body #irRoot.ir-club .ir-hdr-cas svg { width: 100%; height: 100%; display: block; }
-html.ir-on-air body #irRoot.ir-club .ir-hdr-reel { animation: ir-spin 1.8s linear infinite; }
+html body #irRoot.ir-club .ir-hdr-cas { flex: none; width: 66px; display: block; line-height: 0; filter: drop-shadow(0 2px 6px rgba(0, 0, 0, .6)); }
+html body #irRoot.ir-club .ir-hdr-cas .ir-logo { width: 100%; height: auto; display: block; filter: none !important; transform: none !important; }
+html body #irRoot.ir-club .ir-hdr-cas .ir-hub { animation: none !important; }
+html.ir-on-air body #irRoot.ir-club .ir-hdr-cas .ir-hub { animation: ir-spin 2.2s linear infinite !important; }
 html body #irRoot.ir-club .ir-topbar .ir-brand { margin-right: auto; }
 /* tubo al neon sotto la barra, del colore della pagina */
 html body #irRoot.ir-club .ir-hdr-neon { position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; pointer-events: none;
-  background: linear-gradient(90deg, transparent, var(--pc, #c9a84f) 20%, var(--pc, #c9a84f) 80%, transparent); box-shadow: 0 0 10px var(--pc, #c9a84f), 0 0 22px color-mix(in srgb, var(--pc, #c9a84f) 50%, transparent); opacity: .85; }
+  background: linear-gradient(90deg, transparent, var(--pc, #c27a45) 20%, var(--pc, #c27a45) 80%, transparent); box-shadow: 0 0 10px var(--pc, #c27a45), 0 0 22px color-mix(in srgb, var(--pc, #c27a45) 50%, transparent); opacity: .85; }
 /* pulsanti: lente tonda, Esplora a pillola, bordo d'oro */
-html body #irRoot.ir-club .ir-search-btn { width: 42px !important; height: 42px !important; border-radius: 50% !important; border: 1px solid var(--pm-line2) !important; background: rgba(201, 168, 79, .06) !important; color: var(--pm-gold2) !important; }
-html body #irRoot.ir-club .ir-burger { height: 42px !important; border-radius: 999px !important; border: 1px solid var(--pm-line2) !important; background: rgba(201, 168, 79, .06) !important; color: var(--pm-gold2) !important; }
+html body #irRoot.ir-club .ir-search-btn { width: 42px !important; height: 42px !important; border-radius: 50% !important; border: 1px solid var(--pm-line2) !important; background: rgba(194, 122, 69, .06) !important; color: var(--pm-gold2) !important; }
+html body #irRoot.ir-club .ir-burger { height: 42px !important; border-radius: 999px !important; border: 1px solid var(--pm-line2) !important; background: rgba(194, 122, 69, .06) !important; color: var(--pm-gold2) !important; }
 /* striscia "in onda": equalizzatore e titolo che scorre, sotto la barra; si tocca per aprire il player */
 html body #irRoot.ir-club .ir-hdr-tick { all: unset; position: absolute; left: 12px; right: 12px; top: calc(100% + 6px); height: 28px; display: flex; align-items: center; gap: 10px; padding: 0 12px;
-  border-radius: 999px; background: rgba(10, 10, 12, .92); border: 1px solid color-mix(in srgb, var(--pc, #c9a84f) 45%, transparent); box-shadow: 0 6px 18px rgba(0, 0, 0, .5); cursor: pointer; box-sizing: border-box; z-index: 2; }
+  border-radius: 999px; background: rgba(10, 10, 12, .92); border: 1px solid color-mix(in srgb, var(--pc, #c27a45) 45%, transparent); box-shadow: 0 6px 18px rgba(0, 0, 0, .5); cursor: pointer; box-sizing: border-box; z-index: 2; }
 html body #irRoot.ir-club .ir-hdr-tick[hidden] { display: none; }
 html body #irRoot.ir-club .ir-hdr-tick .ir-np-eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 12px; flex: none; }
-html body #irRoot.ir-club .ir-hdr-tick .ir-np-eq i { width: 3px; height: 100%; background: var(--pc, #c9a84f); border-radius: 1px; transform-origin: bottom; animation: irTickEq .9s ease-in-out infinite alternate; }
+html body #irRoot.ir-club .ir-hdr-tick .ir-np-eq i { width: 3px; height: 100%; background: var(--pc, #c27a45); border-radius: 1px; transform-origin: bottom; animation: irTickEq .9s ease-in-out infinite alternate; }
 html body #irRoot.ir-club .ir-hdr-tick .ir-np-eq i:nth-child(2) { animation-delay: -.3s; } html body #irRoot.ir-club .ir-hdr-tick .ir-np-eq i:nth-child(3) { animation-delay: -.6s; } html body #irRoot.ir-club .ir-hdr-tick .ir-np-eq i:nth-child(4) { animation-delay: -.15s; }
 html body #irRoot.ir-club .ir-hdr-tick.is-paused .ir-np-eq i, html body #irRoot.ir-club .ir-hdr-tick.is-paused .ir-tick-t { animation-play-state: paused; }
 @keyframes irTickEq { from { transform: scaleY(.25); } to { transform: scaleY(1); } }
 html body #irRoot.ir-club .ir-tick-win { flex: 1; min-width: 0; overflow: hidden; -webkit-mask: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
 html body #irRoot.ir-club .ir-tick-t { display: inline-block; white-space: nowrap; padding-left: 100%; font-size: 12.5px; font-weight: 600; color: var(--pm-ink); animation: irTick 14s linear infinite; }
 @keyframes irTick { to { transform: translateX(-100%); } }
-@media (prefers-reduced-motion: reduce) { html body #irRoot.ir-club .ir-tick-t { animation: none; padding-left: 0; } html body #irRoot.ir-club .ir-hdr-tick .ir-np-eq i, html.ir-on-air body #irRoot.ir-club .ir-hdr-reel { animation: none; } }
+@media (prefers-reduced-motion: reduce) { html body #irRoot.ir-club .ir-tick-t { animation: none; padding-left: 0; } html body #irRoot.ir-club .ir-hdr-tick .ir-np-eq i, html.ir-on-air body #irRoot.ir-club .ir-hdr-cas .ir-hub { animation: none !important; } }
 /* barra in alto sul telefono: il nome non deve toccare la lente */
 @media (max-width: 480px) {
   html body #irRoot.ir-club .ir-topbar .ir-brand { font-size: clamp(14px, 4.1vw, 17px) !important; letter-spacing: 0 !important; flex: 1 1 auto; white-space: nowrap; overflow: hidden; min-width: 0; }
   html body #irRoot.ir-club .ir-topbar-in { gap: 8px; }
-  html body #irRoot.ir-club .ir-hdr-cas { width: 30px; height: 19px; }
+  html body #irRoot.ir-club .ir-hdr-cas { width: 56px; }
 }
 html body #irRoot.ir-club .ir-topbar, html body #irRoot.ir-club .ir-topbar-in { overflow: visible !important; }

@@ -7,8 +7,8 @@
 
 /* titoletti delle sezioni */
 .ir-menu .ir-msec { margin: 14px 2px 2px; padding: 0; font-family: var(--cam-display, var(--ir-display, sans-serif)); font-size: 11px; font-weight: 700;
-  letter-spacing: .18em; text-transform: uppercase; color: var(--cl-gold, #e0b84a); display: flex; align-items: center; gap: 10px; }
-.ir-menu .ir-msec::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, color-mix(in srgb, var(--cl-gold, #e0b84a) 55%, transparent), transparent); }
+  letter-spacing: .18em; text-transform: uppercase; color: var(--cl-gold, #c27a45); display: flex; align-items: center; gap: 10px; }
+.ir-menu .ir-msec::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, color-mix(in srgb, var(--cl-gold, #c27a45) 55%, transparent), transparent); }
 
 .ir-menu .ir-mlist { display: flex; flex-direction: column; gap: 6px; }
 .ir-menu .ir-mlist-cs { margin-top: 12px; padding-top: 12px; border-top: 1px dashed rgba(255, 255, 255, .16); }
@@ -23,10 +23,10 @@
 .ir-menu .ir-mr:active { transform: scale(.985); }
 
 /* pagina attuale: bordo oro */
-.ir-menu .ir-mr[aria-current] { border: 2px solid var(--cl-gold, #e0b84a); padding: 6px 9px 6px 7px; background: rgba(201, 168, 79, .12);
-  box-shadow: inset 3px 0 0 var(--c, #ff2a8a), 0 0 14px rgba(201, 168, 79, .25); }
-.ir-menu .ir-mr[aria-current] .ir-mr-t { color: var(--cl-gold-t, #f6e7b8); }
-.ir-menu .ir-mr[aria-current] .ir-mr-go { color: var(--cl-gold, #e0b84a); }
+.ir-menu .ir-mr[aria-current] { border: 2px solid var(--cl-gold, #c27a45); padding: 6px 9px 6px 7px; background: rgba(194, 122, 69, .12);
+  box-shadow: inset 3px 0 0 var(--c, #ff2a8a), 0 0 14px rgba(194, 122, 69, .25); }
+.ir-menu .ir-mr[aria-current] .ir-mr-t { color: var(--cl-gold-t, #f3cfae); }
+.ir-menu .ir-mr[aria-current] .ir-mr-go { color: var(--cl-gold, #c27a45); }
 
 /* cassettina */
 .ir-menu .ir-mr-c { display: block; width: 58px; line-height: 0; }
@@ -34,8 +34,8 @@
 .ir-menu .ir-mr:hover .ir-mr-c .ir-cassette, .ir-menu .ir-mr[aria-current] .ir-mr-c .ir-cassette { transform: rotate(-3deg); }
 
 /* riga Cerca: icona tonda al posto della cassetta */
-.ir-menu .ir-mr-sr { box-shadow: inset 3px 0 0 var(--cl-gold, #e0b84a); background: rgba(255, 255, 255, .08); }
-.ir-menu .ir-mr-ic { width: 58px; height: 38px; display: grid; place-items: center; border-radius: 10px; background: rgba(0, 0, 0, .35); color: var(--cl-gold, #e0b84a); }
+.ir-menu .ir-mr-sr { box-shadow: inset 3px 0 0 var(--cl-gold, #c27a45); background: rgba(255, 255, 255, .08); }
+.ir-menu .ir-mr-ic { width: 58px; height: 38px; display: grid; place-items: center; border-radius: 10px; background: rgba(0, 0, 0, .35); color: var(--cl-gold, #c27a45); }
 .ir-menu .ir-mr-ic svg { width: 22px; height: 22px; }
 
 /* testi */
