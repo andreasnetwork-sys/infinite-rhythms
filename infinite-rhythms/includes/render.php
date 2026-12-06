@@ -156,7 +156,10 @@ function ir_topbar($active) {
         . ($csLink !== '' ? '<div class="ir-mlist ir-mlist-cs">' . ir_menu_row($s['cs_url'], $csCol, $active === 'chisono' || $isHere($s['cs_url']), ir_t('cs_menu'), '#ffffff', '90', ir_t('cs_menu'), ir_t('mn_cs_s')) . '</div>' : '');
     $home = ir_home_page();
     return '<div class="ir-topbar" id="irTopbar"><div class="ir-wrap ir-topbar-in">'
+        . '<span class="ir-hdr-cas" aria-hidden="true"><svg viewBox="0 0 64 40"><rect x="1" y="1" width="62" height="38" rx="5" fill="#141414" stroke="#c9a84f" stroke-width="1.5"/><rect x="8" y="6" width="48" height="16" rx="2" fill="#e8dcbc"/><rect x="8" y="16" width="48" height="6" fill="var(--pc,#c9a84f)"/><rect x="16" y="24" width="32" height="10" rx="3" fill="#0a0a0a" stroke="#555"/><g class="ir-hdr-reel" style="transform-origin:24px 29px"><circle cx="24" cy="29" r="4" fill="#ddd"/><path d="M24 25.5v7M20.5 29h7" stroke="#222" stroke-width="1.4"/></g><g class="ir-hdr-reel" style="transform-origin:40px 29px"><circle cx="40" cy="29" r="4" fill="#ddd"/><path d="M40 25.5v7M36.5 29h7" stroke="#222" stroke-width="1.4"/></g></svg></span>'
         . '<a class="ir-brand" href="' . esc_url($home ? $home['url'] : home_url('/')) . '">' . ir_brand_txt() . '</a>'
+        . '<span class="ir-hdr-neon" aria-hidden="true"></span>'
+        . '<button type="button" class="ir-hdr-tick" id="irTick" hidden aria-label="' . esc_attr(ir_t('p_now')) . '"><span class="ir-np-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="ir-tick-win"><span class="ir-tick-t"></span></span></button>'
         . '<nav class="ir-nav" aria-label="Menu">' . $links . '</nav>'
         . '<div class="ir-menu" id="irMenu" hidden><div class="ir-menu-sun" aria-hidden="true"></div><div class="ir-menu-grid" aria-hidden="true"></div>'
         . '<div class="ir-menu-card"><div class="ir-menu-head"><span>' . ir_t('mn_side') . '</span><span class="ir-menu-rec"><i></i>REC</span></div>'

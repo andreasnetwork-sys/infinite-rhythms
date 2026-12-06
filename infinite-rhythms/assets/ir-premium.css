@@ -258,3 +258,94 @@ html body #irRoot.ir-club #irRadio::after { content: '' !important; display: blo
 @keyframes irOnAirSpin { to { transform: translate(-50%, -50%) rotate(360deg); } }
 html.ir-scrolling body #irRoot.ir-club #irRadio::before { animation-play-state: paused !important; }
 @media (prefers-reduced-motion: reduce) { html body #irRoot.ir-club #irRadio::before { animation: none !important; } }
+
+/* =====================================================================
+   4.26.40 — finestre colorate per ogni sezione, carosello al centro, equalizzatori colorati, barra in alto nuova
+   ===================================================================== */
+/* colori vintage delle sezioni */
+html body #irRoot.ir-club #cassette { --sec: #e0a040; }
+html body #irRoot.ir-club #oggi { --sec: #ff7a5c; }
+html body #irRoot.ir-club #decenni { --sec: #3fd0c9; }
+html body #irRoot.ir-club #irAnnWrap .ir-section { --sec: #e0559b; }
+html body #irRoot.ir-club #ricordi { --sec: #8fbf8a; }
+html body #irRoot.ir-club #voti { --sec: #6f8fe8; }
+html body #irRoot.ir-club #campioni { --sec: #e2453c; }
+html body #irRoot.ir-club #chi-sono { --sec: #c9a84f; }
+
+/* ogni sezione della Home è una finestra: tutto dentro (titoletto, titolo, testo, contenuto) */
+html body #irRoot.ir-club .ir-hero--home ~ .ir-section, html body #irRoot.ir-club .ir-hero--home ~ div > .ir-section {
+  --sec: #c9a84f;
+  position: relative; overflow: hidden; max-width: 1100px; margin: 26px 12px 0 !important; padding: 30px 18px 26px !important;
+  background: radial-gradient(120% 70% at 100% 0%, color-mix(in srgb, var(--sec) 16%, transparent), transparent 60%),
+              radial-gradient(90% 60% at 0% 100%, color-mix(in srgb, var(--sec) 8%, transparent), transparent 70%), #101013 !important;
+  border: 1px solid color-mix(in srgb, var(--sec) 28%, rgba(255, 255, 255, .06)) !important; border-radius: 22px !important;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .04) !important; }
+@media (min-width: 1124px) { html body #irRoot.ir-club .ir-hero--home ~ .ir-section, html body #irRoot.ir-club .ir-hero--home ~ div > .ir-section { margin: 34px auto 0 !important; padding: 40px 36px 34px !important; } }
+/* luce del colore della sezione sul bordo in alto */
+html body #irRoot.ir-club .ir-hero--home ~ .ir-section::before, html body #irRoot.ir-club .ir-hero--home ~ div > .ir-section::before {
+  content: '' !important; position: absolute !important; left: 10% !important; right: 10% !important; top: 0 !important; height: 2px !important;
+  background: linear-gradient(90deg, transparent, var(--sec), transparent) !important; box-shadow: 0 0 14px var(--sec) !important; border-radius: 2px; }
+html body #irRoot.ir-club .ir-hero--home ~ .ir-section .ir-kicker, html body #irRoot.ir-club .ir-hero--home ~ div > .ir-section .ir-kicker { color: var(--sec) !important; }
+html body #irRoot.ir-club .ir-hero--home ~ .ir-section .ir-kicker::before, html body #irRoot.ir-club .ir-hero--home ~ .ir-section .ir-kicker::after,
+html body #irRoot.ir-club .ir-hero--home ~ div > .ir-section .ir-kicker::before, html body #irRoot.ir-club .ir-hero--home ~ div > .ir-section .ir-kicker::after { background: var(--sec) !important; }
+html body #irRoot.ir-club .ir-hero--home ~ .ir-section .ir-h2 em, html body #irRoot.ir-club .ir-hero--home ~ div > .ir-section .ir-h2 em { color: color-mix(in srgb, var(--sec) 70%, #fff) !important; }
+/* niente "scatola dentro la scatola": i riquadri interni diventano leggeri */
+html body #irRoot.ir-club .ir-section .ir-feature, html body #irRoot.ir-club .ir-section .ir-decs, html body #irRoot.ir-club .ir-section .ir-voti,
+html body #irRoot.ir-club .ir-section .ir-oggi-art .ir-art, html body #irRoot.ir-club .ir-section .ir-champ, html body #irRoot.ir-club .ir-section .ir-ann-item {
+  background: rgba(255, 255, 255, .035) !important; border: 1px solid rgba(255, 255, 255, .06) !important; box-shadow: none !important; }
+html body #irRoot.ir-club .ir-hero--home ~ .ir-section + .ir-section::before { content: '' !important; }
+/* le file che scorrono arrivano fino ai bordi della finestra */
+html body #irRoot.ir-club .ir-section .ir-tapes.ir-tapes-rail, html body #irRoot.ir-club .ir-section .ir-muro-v2 .ir-notes { margin-left: -18px !important; margin-right: -18px !important; }
+
+/* ---------- carosello: cassetta al centro grande e illuminata, ai lati le altre ---------- */
+html body #irRoot.ir-club .ir-tapes.ir-tapes-rail { scroll-snap-type: x mandatory; padding: 18px 15% 22px !important; gap: 0 !important; scroll-padding: 0 !important; }
+html body #irRoot.ir-club .ir-tapes.ir-tapes-rail > .ir-tape-wrap { flex: 0 0 70% !important; max-width: 380px; scroll-snap-align: center !important; padding: 0 6px !important;
+  transform: scale(.82) !important; opacity: .45; filter: none !important; transition: transform .35s cubic-bezier(.2, .7, .2, 1), opacity .35s; will-change: transform; }
+html body #irRoot.ir-club .ir-tapes.ir-tapes-rail > .ir-tape-wrap.is-center { transform: scale(1) !important; opacity: 1; }
+html body #irRoot.ir-club .ir-tapes.ir-tapes-rail > .ir-tape-wrap.is-center .ir-cassette { filter: drop-shadow(0 0 18px color-mix(in srgb, var(--c) 55%, transparent)) !important; }
+html body #irRoot.ir-club .ir-tapes.ir-tapes-rail > .ir-tape-wrap.is-center .ir-hub { animation: ir-spin 2.4s linear infinite !important; }
+html body #irRoot.ir-club .ir-tapes.ir-tapes-rail > .ir-tape-wrap:not(.is-center) .ir-hub { animation: none !important; }
+@media (min-width: 900px) { html body #irRoot.ir-club .ir-tapes.ir-tapes-rail { padding-left: 35% !important; padding-right: 35% !important; } html body #irRoot.ir-club .ir-tapes.ir-tapes-rail > .ir-tape-wrap { flex-basis: 30% !important; } }
+
+/* ---------- radio per decennio: ogni decennio il suo colore ---------- */
+html body #irRoot.ir-club .ir-dec[data-dec="60"] { --eq: #5fd3b8; }
+html body #irRoot.ir-club .ir-dec[data-dec="70"] { --eq: #ff9a3c; }
+html body #irRoot.ir-club .ir-dec[data-dec="80"] { --eq: #c45cff; }
+html body #irRoot.ir-club .ir-dec[data-dec="90"] { --eq: #3d8bff; }
+html body #irRoot.ir-club .ir-dec[data-dec="00"], html body #irRoot.ir-club .ir-dec[data-dec="2000"], html body #irRoot.ir-club .ir-dec[data-dec="0"] { --eq: #b8e04a; }
+html body #irRoot.ir-club .ir-dec .ir-dec-bar i.on, html body #irRoot.ir-club .ir-dec .ir-dec-bar i.on:nth-child(n) { background: linear-gradient(90deg, color-mix(in srgb, var(--eq, #c9a84f) 70%, #000), var(--eq, #c9a84f)) !important; box-shadow: 0 0 6px color-mix(in srgb, var(--eq, #c9a84f) 60%, transparent) !important; }
+html body #irRoot.ir-club .ir-dec .ir-dec-bar i.pk { background: #fff !important; }
+html body #irRoot.ir-club .ir-dec > span:last-child, html body #irRoot.ir-club .ir-dec b { color: var(--eq, #fff) !important; }
+
+/* ---------- barra in alto ---------- */
+html body #irRoot.ir-club .ir-topbar-in { position: relative; display: flex; align-items: center; gap: 10px; }
+html body #irRoot.ir-club .ir-hdr-cas { flex: none; width: 34px; height: 22px; display: block; filter: drop-shadow(0 0 6px rgba(201, 168, 79, .35)); }
+html body #irRoot.ir-club .ir-hdr-cas svg { width: 100%; height: 100%; display: block; }
+html.ir-on-air body #irRoot.ir-club .ir-hdr-reel { animation: ir-spin 1.8s linear infinite; }
+html body #irRoot.ir-club .ir-topbar .ir-brand { margin-right: auto; }
+/* tubo al neon sotto la barra, del colore della pagina */
+html body #irRoot.ir-club .ir-hdr-neon { position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, var(--pc, #c9a84f) 20%, var(--pc, #c9a84f) 80%, transparent); box-shadow: 0 0 10px var(--pc, #c9a84f), 0 0 22px color-mix(in srgb, var(--pc, #c9a84f) 50%, transparent); opacity: .85; }
+/* pulsanti: lente tonda, Esplora a pillola, bordo d'oro */
+html body #irRoot.ir-club .ir-search-btn { width: 42px !important; height: 42px !important; border-radius: 50% !important; border: 1px solid var(--pm-line2) !important; background: rgba(201, 168, 79, .06) !important; color: var(--pm-gold2) !important; }
+html body #irRoot.ir-club .ir-burger { height: 42px !important; border-radius: 999px !important; border: 1px solid var(--pm-line2) !important; background: rgba(201, 168, 79, .06) !important; color: var(--pm-gold2) !important; }
+/* striscia "in onda": equalizzatore e titolo che scorre, sotto la barra; si tocca per aprire il player */
+html body #irRoot.ir-club .ir-hdr-tick { all: unset; position: absolute; left: 12px; right: 12px; top: calc(100% + 6px); height: 28px; display: flex; align-items: center; gap: 10px; padding: 0 12px;
+  border-radius: 999px; background: rgba(10, 10, 12, .92); border: 1px solid color-mix(in srgb, var(--pc, #c9a84f) 45%, transparent); box-shadow: 0 6px 18px rgba(0, 0, 0, .5); cursor: pointer; box-sizing: border-box; z-index: 2; }
+html body #irRoot.ir-club .ir-hdr-tick[hidden] { display: none; }
+html body #irRoot.ir-club .ir-hdr-tick .ir-np-eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 12px; flex: none; }
+html body #irRoot.ir-club .ir-hdr-tick .ir-np-eq i { width: 3px; height: 100%; background: var(--pc, #c9a84f); border-radius: 1px; transform-origin: bottom; animation: irTickEq .9s ease-in-out infinite alternate; }
+html body #irRoot.ir-club .ir-hdr-tick .ir-np-eq i:nth-child(2) { animation-delay: -.3s; } html body #irRoot.ir-club .ir-hdr-tick .ir-np-eq i:nth-child(3) { animation-delay: -.6s; } html body #irRoot.ir-club .ir-hdr-tick .ir-np-eq i:nth-child(4) { animation-delay: -.15s; }
+html body #irRoot.ir-club .ir-hdr-tick.is-paused .ir-np-eq i, html body #irRoot.ir-club .ir-hdr-tick.is-paused .ir-tick-t { animation-play-state: paused; }
+@keyframes irTickEq { from { transform: scaleY(.25); } to { transform: scaleY(1); } }
+html body #irRoot.ir-club .ir-tick-win { flex: 1; min-width: 0; overflow: hidden; -webkit-mask: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+html body #irRoot.ir-club .ir-tick-t { display: inline-block; white-space: nowrap; padding-left: 100%; font-size: 12.5px; font-weight: 600; color: var(--pm-ink); animation: irTick 14s linear infinite; }
+@keyframes irTick { to { transform: translateX(-100%); } }
+@media (prefers-reduced-motion: reduce) { html body #irRoot.ir-club .ir-tick-t { animation: none; padding-left: 0; } html body #irRoot.ir-club .ir-hdr-tick .ir-np-eq i, html.ir-on-air body #irRoot.ir-club .ir-hdr-reel { animation: none; } }
+/* barra in alto sul telefono: il nome non deve toccare la lente */
+@media (max-width: 480px) {
+  html body #irRoot.ir-club .ir-topbar .ir-brand { font-size: clamp(14px, 4.1vw, 17px) !important; letter-spacing: 0 !important; flex: 1 1 auto; white-space: nowrap; overflow: hidden; min-width: 0; }
+  html body #irRoot.ir-club .ir-topbar-in { gap: 8px; }
+  html body #irRoot.ir-club .ir-hdr-cas { width: 30px; height: 19px; }
+}
+html body #irRoot.ir-club .ir-topbar, html body #irRoot.ir-club .ir-topbar-in { overflow: visible !important; }

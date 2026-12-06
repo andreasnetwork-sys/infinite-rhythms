@@ -800,7 +800,8 @@
     function mark() {
       each('.is-playing', function (c) { c.classList.remove('is-playing', 'is-paused'); });
       document.documentElement.classList.toggle('ir-on-air', !!cur && playing); // grafica Cameretta: le bobine girano, la spia si accende
-      var np = $('irNp');
+      var np = $('irNp'), tk = $('irTick'); // 4.26.40: striscia "in onda" sotto la barra in alto
+      if (tk) { tk.hidden = !cur; tk.classList.toggle('is-paused', !playing); if (cur) { var tt = tk.querySelector('.ir-tick-t'), lbl = (cur.a ? cur.a + ' – ' : '') + cur.t; if (tt.textContent !== lbl) tt.textContent = lbl; } }
       if (!cur) { if (np) np.hidden = true; return; }
       each('[data-vid="' + cur.id + '"]', function (c) { c.classList.add('is-playing'); c.classList.toggle('is-paused', !playing); });
       if (np) {
@@ -1813,6 +1814,36 @@
     }
     return { init: init };
   })();
+  /* 4.26.40: carosello delle cassette in Home — giro infinito, la cassetta al centro è grande, illuminata e con il nastro che gira */
+  var TapeRail = (function () {
+    var rail = null, items = [], n = 0, cur = -1, idle = 0, tk = false;
+    function centerIdx() { var mid = rail.scrollLeft + rail.clientWidth / 2, best = 0, bd = 1e9; for (var i = 0; i < items.length; i++) { var it = items[i], c = it.offsetLeft + it.offsetWidth / 2, d = Math.abs(c - mid); if (d < bd) { bd = d; best = i; } } return best; }
+    function paint() { tk = false; if (!rail) return; var i = centerIdx(); if (i === cur) return; if (items[cur]) items[cur].classList.remove('is-center'); cur = i; items[i].classList.add('is-center'); }
+    function jumpTo(i) { var it = items[i]; rail.style.scrollSnapType = 'none'; rail.scrollLeft = it.offsetLeft + it.offsetWidth / 2 - rail.clientWidth / 2; void rail.offsetWidth; rail.style.scrollSnapType = ''; if (items[cur]) items[cur].classList.remove('is-center'); cur = -1; paint(); }
+    function settle() { var i = centerIdx(); if (i < n) jumpTo(i + n); else if (i >= 2 * n) jumpTo(i - n); }
+    function init() {
+      rail = document.querySelector('#irRoot .ir-tapes-rail'); items = []; cur = -1; if (!rail || rail.getAttribute('data-loop')) { if (rail) { items = [].slice.call(rail.children); n = items.length / 3; paint(); } return; }
+      var orig = [].slice.call(rail.children); n = orig.length; if (n < 3) { rail = null; return; }
+      rail.setAttribute('data-loop', '1');
+      var mk = function (el) { var c = el.cloneNode(true); c.setAttribute('aria-hidden', 'true'); c.setAttribute('tabindex', '-1'); c.classList.add('is-clone'); return c; };
+      var first = document.createDocumentFragment(), last = document.createDocumentFragment();
+      orig.forEach(function (el) { first.appendChild(mk(el)); last.appendChild(mk(el)); });
+      rail.insertBefore(first, rail.firstChild); rail.appendChild(last);
+      items = [].slice.call(rail.children);
+      jumpTo(n);
+      rail.addEventListener('scroll', function () { if (!tk) { tk = true; requestAnimationFrame(paint); } clearTimeout(idle); idle = setTimeout(settle, 140); }, { passive: true });
+      window.addEventListener('resize', function () { if (rail && items[cur]) jumpTo(cur); }, { passive: true });
+    }
+    return { init: init };
+  })();
+  /* 4.26.40: colore della pagina per il tubo al neon sotto la barra in alto (Home = oro) */
+  function pageColor() {
+    var bar = $('irTopbar'); if (!bar) return;
+    var a = bar.querySelector('.ir-nav a[aria-current]'), c = '';
+    if (a && D.mode !== 'home') { var m = /--c:\s*([^;"]+)/.exec(a.getAttribute('style') || ''); if (m) c = m[1].trim(); }
+    bar.style.setProperty('--pc', c || '#c9a84f');
+  }
+  document.addEventListener('click', function (e) { var t = e.target.closest && e.target.closest('#irTick'); if (!t) return; var nt = $('irNowTitle'); if (nt) nt.click(); var pl = document.querySelector('.ir-player'); if (pl && pl.classList.contains('is-mini')) { var b = pl.querySelector('[data-mini], .ir-p-mini'); if (b) b.click(); } });
   function initPage() {
     fitRoot();
     each('body > .ir-artmodal', function (x) { x.remove(); }); openModal = null; document.documentElement.classList.remove('ir-menu-open'); // finestre della pagina precedente
@@ -1831,6 +1862,8 @@
     CsStory.init();
     Game.stop(); if (D.mode === 'giochi') Game.init();
     if (D.mode === 'home') Champs.init();
+    if (D.mode === 'home') TapeRail.init();
+    pageColor();
   }
   /* se la pagina arriva da una vecchia memoria (cache), la ricarica una volta con la versione nuova */
   function freshCheck() {
