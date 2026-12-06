@@ -144,7 +144,12 @@ function ir_voti_section() {
         . '<button class="ir-btn" type="submit">' . ir_t('v_invia') . '</button><p class="ir-muro-msg" id="irVotoMsg" role="status"></p><p class="ir-muro-note">' . ir_t('v_mod') . '</p></form>';
     $modal = '<div class="ir-fixed ir-artmodal" id="irVotoModal" role="dialog" aria-modal="true" hidden><div class="ir-artmodal-bg" data-art-close></div><div class="ir-win ir-artmodal-win"><div class="ir-win-bar"><span class="ir-win-dots"><i></i><i></i><i></i></span><span>voto.txt</span>'
         . '<button type="button" class="ir-artmodal-x" data-art-close aria-label="Chiudi">' . ir_icon('close') . '</button></div><div class="ir-win-body ir-artmodal-body"><h3 class="ir-voto-h">' . ir_t('v_modal') . '</h3><p class="ir-voto-i">' . ir_t('v_modal_i') . '</p>' . $form . '</div></div></div>';
-    return '<div class="ir-voti">' . $sum . $act . ($lh !== '' ? '<div class="ir-voti-last">' . $lh . '</div>' : ($st['tot'] ? '<p class="ir-muro-note">' . ir_t('v_none_text') . '</p>' : '')) . $modal . '</div>';
+    // 4.26.38: compatto — media e stelle in una riga; barre e pareri si aprono a richiesta
+    $line = $st['tot'] ? '<div class="ir-voti-line"><b>' . esc_html(number_format_i18n($st['avg'], 1)) . '</b>' . ir_stars_html($st['avg'], true) . '<small>' . (int) $st['tot'] . ' ' . ir_t('v_votes') . '</small></div>' : '<p class="ir-voti-empty">' . ir_t('v_empty') . '</p>';
+    $foldIn = ($st['tot'] ? $sum : '') . ($lh !== '' ? '<div class="ir-voti-last">' . $lh . '</div>' : '') . ($ntext > 6 ? '<p><button type="button" class="ir-btn ir-btn-sm ir-btn-ghost" data-ark="voti">' . ir_t('v_all') . ' (' . $ntext . ')</button></p>' : '');
+    $act2 = '<div class="ir-voti-act"><button type="button" class="ir-btn" data-modal="irVotoModal">' . ir_t('v_btn') . '</button>'
+        . ($foldIn !== '' ? '<button type="button" class="ir-btn ir-btn-sm ir-btn-ghost" data-fold="irVotiFold" aria-expanded="false" aria-controls="irVotiFold">' . ir_t('v_read') . ($ntext ? ' (' . $ntext . ')' : '') . '</button>' : '') . '</div>';
+    return '<div class="ir-voti ir-voti-v2">' . $line . $act2 . ($foldIn !== '' ? '<div class="ir-fold" id="irVotiFold" style="display:none">' . $foldIn . '</div>' : '') . $modal . '</div>';
 }
 
 /* archivi (Muro e pareri): 20 alla volta */
@@ -184,8 +189,11 @@ function ir_muro_section() {
         . '<input type="hidden" name="t" value="' . time() . '">'
         . '<label class="ir-muro-ok" style="display:flex!important;flex-direction:row;gap:8px;align-items:flex-start;margin:0 0 14px;font-size:13px;font-weight:400;color:#cfd2dc!important;"><input type="checkbox" name="ok" value="1" required style="width:20px;height:20px;flex:none;margin-top:2px;"> <span>' . ir_t('mu_consenso') . ($s['privacy_url'] ? ' <a href="' . esc_url($s['privacy_url']) . '" target="_blank">' . ir_t('ck_link') . '</a>' : '') . '</span></label>'
         . '<button type="submit" style="display:block!important;width:100%;padding:15px 18px;border:1px solid #c9a84f!important;border-radius:999px;background:linear-gradient(#f1e3b5,#c9a84f)!important;color:#1a1408!important;font-weight:800;font-size:14px;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;">' . ir_t('mu_invia') . '</button><p class="ir-muro-msg" id="irMuroMsg" role="status" style="margin:10px 0 0;text-align:center;"></p></form></div>';
-    return '<div class="ir-muro"><div class="ir-muro-side">' . (function () use ($form) { list($ma, $mb) = ir_split_first(ir_t('mu_mod')); return ($ma !== '' ? '<p class="ir-muro-note ir-muro-note-a">' . $ma . '</p>' : '') . $form . ($mb !== '' ? '<p class="ir-muro-note ir-muro-note-b">' . $mb . '</p>' : ''); })() . '</div>'
-        . '<div class="ir-notes">' . ($notes !== '' ? $notes : '<p class="ir-intro">' . ir_t('mu_empty') . '</p>') . '</div></div>';
+    // 4.26.38: prima i ricordi, poi il pulsante "Scrivi il tuo ricordo" che apre il modulo
+    list($ma, $mb) = ir_split_first(ir_t('mu_mod'));
+    return '<div class="ir-muro ir-muro-v2"><div class="ir-notes">' . ($notes !== '' ? $notes : '<p class="ir-intro">' . ir_t('mu_empty') . '</p>') . '</div>'
+        . '<div class="ir-muro-side"><p class="ir-fold-go"><button type="button" class="ir-btn" data-fold="irMuroFold" aria-expanded="false" aria-controls="irMuroFold" data-snd="open">✍ ' . ir_t('mu_write') . '</button></p>'
+        . '<div class="ir-fold" id="irMuroFold" style="display:none">' . ($ma !== '' ? '<p class="ir-muro-note ir-muro-note-a">' . $ma . '</p>' : '') . $form . ($mb !== '' ? '<p class="ir-muro-note ir-muro-note-b">' . $mb . '</p>' : '') . '</div></div></div>';
 }
 
 /* ---------------- cuori ❤️ ---------------- */

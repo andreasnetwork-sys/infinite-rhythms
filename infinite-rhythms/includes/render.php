@@ -80,7 +80,7 @@ function ir_open($key, $page) {
     if (!$cam && ir_stile_cam()) { $cam = true; $o .= '<link rel="stylesheet" href="' . esc_url(IR_URL . 'assets/' . (ir_stile_noir() ? 'ir-noir.css' : 'ir-cam.css') . '?ver=' . IR_VER) . '">'
         . (ir_stile() === 'club' ? '<link rel="stylesheet" href="' . esc_url(IR_URL . 'assets/ir-club.css?ver=' . IR_VER) . '">' : ''); } // 4.25.0: Club = Neon Noir + ir-club.css sopra
     static $mcss = false;
-    if (!$mcss) { $mcss = true; $o .= '<link rel="stylesheet" href="' . esc_url(IR_URL . 'assets/ir-menu.css?ver=' . IR_VER) . '">'; } // 4.26.33: menu a righe (dopo gli altri fogli, così vince)
+    if (!$mcss) { $mcss = true; $o .= '<link rel="stylesheet" href="' . esc_url(IR_URL . 'assets/ir-menu.css?ver=' . IR_VER) . '">' . (ir_stile_noir() ? '<link rel="stylesheet" href="' . esc_url(IR_URL . 'assets/ir-premium.css?ver=' . IR_VER) . '">' : ''); } // 4.26.38: nero e oro // 4.26.33: menu a righe (dopo gli altri fogli, così vince)
     if (ir_stile_noir() && function_exists('ir_font_css')) $o .= '<style id="irFontPair">' . wp_strip_all_tags(ir_font_css()) . '</style>'; // 4.24.36: caratteri scelti nel pannello
     $fallback = content_url('uploads/2026/02/cassettabanner.jpg');
     $bg = $page['bg'] ? $page['bg'] : $fallback;
@@ -502,12 +502,24 @@ function ir_render_home($page = null) {
                     else $n = isset($counts[$k]) ? $counts[$k] : 0;
                     $tapes .= ir_page_tape($k, $p, $p['cassetta'] !== '' ? $p['cassetta'] : $p['nome'], $p['desc'], $n ? ir_count_html('h_tapes_n', $n) : '', true);
                 }
-                $o .= $sec('cassette', 'h_tapes', '<div class="ir-tapes">' . $tapes . '</div>', '<p class="ir-intro">' . ir_t('h_tapes_i') . '</p>');
+                $o .= $sec('cassette', 'h_tapes', '<div class="ir-tapes ir-tapes-rail">' . $tapes . '</div>', '<p class="ir-intro">' . ir_t('h_tapes_i') . '</p>');
                 break;
             case 'feature':
+                // 4.26.38: "Oggi" = brano del giorno + artista del giorno nello stesso riquadro
+                $hs = ir_home_sections();
+                $art = (!empty($hs['artist']) && empty($artShown) && function_exists('ir_art_home_section')) ? ir_art_home_section($tracks) : '';
+                if ($feature !== null || $art !== '') {
+                    $artDone = true;
+                    $o .= $sec('oggi', 'h_oggi', '<div class="ir-oggi">' . ($feature !== null ? '<div class="ir-oggi-song"><p class="ir-oggi-lbl">' . ir_t('h_oggi_song') . '</p><div class="ir-feature" id="irFeature"></div></div>' : '')
+                        . ($art !== '' ? '<div class="ir-oggi-art"><p class="ir-oggi-lbl">' . ir_t('h_oggi_art') . '</p>' . $art . '</div>' : '') . '</div>', '<p class="ir-intro">' . ir_t('h_oggi_i') . '</p>');
+                }
+                break;
+            case 'feature_old':
                 if ($feature !== null) { list($fa, $fb) = ir_split_first(ir_t('h_feat_i')); $o .= $sec('', 'h_feat', '<div class="ir-feature" id="irFeature"></div>' . ($fb !== '' ? '<p class="ir-intro ir-intro-after">' . $fb . '</p>' : ''), '<p class="ir-intro">' . $fa . '</p>'); }
                 break;
             case 'artist':
+                if (!empty($artDone)) break;
+                $artShown = true;
                 $art = function_exists('ir_art_home_section') ? ir_art_home_section($tracks) : '';
                 if ($art !== '') $o .= $sec('artista', 'h_art', $art);
                 break;

@@ -1,0 +1,212 @@
+/* =====================================================================
+   Infinite Rhythms 4.26.38 — "Premium" nero e oro (scelto da Andrea il 06/12/2026)
+   Si carica per ultimo (dopo ir-menu.css). Fondo nero profondo, oro per i dettagli,
+   il colore dei generi resta solo sulle cassette (--c). Spazi e raggi regolari, titoli più sobri.
+   ===================================================================== */
+
+:root:root:root {
+  --ir-accent: #c9a84f !important;          /* l'accento di tutto il sito diventa oro */
+  --ir-pink: #c9a84f !important;
+  --pm-bg: #070708; --pm-bg2: #0d0d10; --pm-card: #121215; --pm-card2: #17171b;
+  --pm-line: rgba(255, 255, 255, .08); --pm-line2: rgba(201, 168, 79, .35);
+  --pm-gold: #c9a84f; --pm-gold2: #e9d49a; --pm-gold-d: #8a6f2e;
+  --pm-ink: #f4f1ea; --pm-mute: #a8a398; --pm-dim: #6f6b63;
+  --pm-r: 18px; --pm-r-sm: 12px;
+  --pm-gap: clamp(56px, 12vw, 96px);
+  --pm-grad: linear-gradient(180deg, #ecd9a0 0%, #c9a84f 55%, #a8863a 100%);
+  --cl-acc: var(--pm-gold) !important; --cl-acc2: var(--pm-gold2) !important;
+  --cl-grad: var(--pm-grad) !important; --cl-gold: var(--pm-gold); --cl-gold-t: var(--pm-gold2);
+}
+
+/* ---------- fondo ---------- */
+html body { background: radial-gradient(1100px 520px at 50% -8%, rgba(201, 168, 79, .10), transparent 70%), var(--pm-bg) !important; }
+html body .ir.ir-club, html body .ir-menu { background: transparent !important; }
+html body .ir-menu { background: var(--pm-bg) !important; }
+html body .ir.ir-club .ir-scan, html body .ir.ir-club .ir-sun { display: none !important; }
+html body .ir.ir-club .ir-bg { opacity: .22 !important; filter: grayscale(.6) brightness(.6) !important; }
+
+/* ---------- caratteri ---------- */
+html body .ir.ir-club { color: var(--pm-ink); }
+html body .ir.ir-club .ir-kicker { color: var(--pm-gold) !important; font-size: 11px !important; font-weight: 700 !important; letter-spacing: .24em !important; text-transform: uppercase !important; margin: 0 0 10px !important; display: flex !important; align-items: center; gap: 12px; }
+html body .ir.ir-club .ir-kicker::before { content: '' !important; display: block !important; width: 22px; height: 1px; background: var(--pm-gold) !important; border-radius: 0 !important; box-shadow: none !important; animation: none !important; }
+html body .ir.ir-club .ir-h2 { font-size: clamp(28px, 7vw, 46px) !important; font-weight: 700 !important; letter-spacing: -.025em !important; line-height: 1.08 !important; margin: 0 0 12px !important; color: var(--pm-ink) !important; }
+html body .ir.ir-club .ir-h2::before, html body .ir.ir-club .ir-lede::before { content: none !important; display: none !important; }
+html body .ir.ir-club .ir-h2 em { font-style: normal !important; color: var(--pm-gold2) !important; background: none !important; -webkit-text-fill-color: currentColor !important; }
+html body .ir.ir-club .ir-intro { color: var(--pm-mute) !important; font-size: 15.5px !important; line-height: 1.6 !important; max-width: 46ch; margin: 0 0 22px !important; }
+
+/* ---------- sezioni: spazio regolare, una linea sottile d'oro le separa ---------- */
+html body .ir.ir-club .ir-section { padding-top: var(--pm-gap) !important; padding-bottom: 0 !important; margin: 0 auto !important; position: relative; }
+html body .ir.ir-club .ir-section + .ir-section::before,
+html body .ir.ir-club div[id$="Wrap"] > .ir-section::before { content: ''; position: absolute; top: calc(var(--pm-gap) / 2); left: 20px; right: 20px; height: 1px; background: linear-gradient(90deg, transparent, var(--pm-line), transparent); }
+
+/* ---------- pulsanti ---------- */
+html body .ir.ir-club .ir-btn, html body .ir-menu .ir-btn {
+  background: var(--pm-grad) !important; color: #17130a !important; border: 0 !important; border-radius: 999px !important;
+  box-shadow: 0 6px 22px rgba(201, 168, 79, .18), inset 0 1px 0 rgba(255, 255, 255, .5) !important; text-shadow: none !important;
+  font-weight: 700 !important; letter-spacing: .02em !important; padding: 13px 22px !important; min-height: 46px; }
+html body .ir.ir-club .ir-btn svg { fill: currentColor !important; color: #17130a !important; }
+html body .ir.ir-club .ir-btn::before, html body .ir.ir-club .ir-btn::after { display: none !important; animation: none !important; }
+html body .ir.ir-club .ir-btn.ir-btn-ghost, html body .ir.ir-club .ir-btn.ir-btn-sm.ir-btn-ghost, html body .ir.ir-club .ir-feature-actions .ir-fa-row + .ir-fa-row .ir-btn {
+  background: transparent !important; color: var(--pm-gold2) !important; border: 1px solid var(--pm-line2) !important; box-shadow: none !important; }
+html body .ir.ir-club .ir-btn.ir-btn-sm { padding: 10px 18px !important; min-height: 40px; font-size: 14px !important; }
+
+/* ---------- hero ---------- */
+html body .ir.ir-club .ir-hero--home { padding-top: 28px !important; padding-bottom: 12px !important; }
+html body .ir.ir-club .ir-hero--home .ir-h1 { font-size: clamp(44px, 13vw, 92px) !important; letter-spacing: -.035em !important; }
+html body .ir.ir-club .ir-hero--home .ir-h1-b { background: var(--pm-grad) !important; -webkit-background-clip: text !important; background-clip: text !important; -webkit-text-fill-color: transparent !important; }
+html body .ir.ir-club .ir-lede-pay { font-size: clamp(19px, 5.2vw, 26px) !important; font-weight: 600 !important; color: var(--pm-ink) !important; margin: 14px 0 10px !important; text-align: left !important; margin-left: 0 !important; }
+html body .ir.ir-club .ir-lede-rest { color: var(--pm-mute) !important; font-size: 15px !important; max-width: 44ch; }
+html body .ir.ir-club .ir-motto { justify-content: flex-start !important; text-align: left !important; margin: 18px 0 24px !important; font-size: 16px !important; color: var(--pm-gold2) !important; font-weight: 500 !important; padding-left: 14px; border-left: 2px solid var(--pm-gold); }
+html body .ir.ir-club .ir-motto::before { content: none !important; }
+html body .ir.ir-club #irRadio { padding: 15px 26px !important; font-size: 16px !important; }
+html body .ir.ir-club .ir-onair-sub { color: var(--pm-dim) !important; }
+
+/* ---------- cassette: carosello orizzontale ---------- */
+html body .ir.ir-club .ir-tapes.ir-tapes-rail {
+  display: flex !important; flex-wrap: nowrap !important; gap: 14px !important; overflow-x: auto; overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory; scroll-padding-left: 20px; -webkit-overflow-scrolling: touch; scrollbar-width: none;
+  margin: 6px -20px 0 !important; padding: 4px 20px 18px !important; grid-template-columns: none !important; }
+html body .ir.ir-club .ir-tapes.ir-tapes-rail::-webkit-scrollbar { display: none; }
+html body .ir.ir-club .ir-tapes.ir-tapes-rail > .ir-tape-wrap { flex: 0 0 72% !important; max-width: 360px; scroll-snap-align: start; transform: none !important; }
+@media (min-width: 900px) { html body .ir.ir-club .ir-tapes.ir-tapes-rail > .ir-tape-wrap { flex-basis: 30% !important; } }
+html body .ir.ir-club .ir-tapes.ir-tapes-rail .ir-cassette { filter: drop-shadow(0 10px 18px rgba(0, 0, 0, .55)) !important; }
+@media (hover: none), (max-width: 900px) { html body .ir.ir-club .ir-tapes.ir-tapes-rail .ir-cassette { filter: none !important; } }
+html body .ir.ir-club #cassette .ir-intro { margin-bottom: 14px !important; }
+
+/* ---------- schede comuni ---------- */
+html body .ir.ir-club .ir-feature, html body .ir.ir-club .ir-decs, html body .ir.ir-club .ir-champ, html body .ir.ir-club .ir-voti,
+html body .ir.ir-club .ir-oggi-art .ir-art {
+  background: var(--pm-card) !important; border: 1px solid var(--pm-line) !important; border-radius: var(--pm-r) !important; box-shadow: 0 18px 40px rgba(0, 0, 0, .35) !important; }
+
+/* ---------- "Oggi": brano + artista ---------- */
+html body .ir.ir-club .ir-oggi { display: grid; gap: 22px; }
+@media (min-width: 900px) { html body .ir.ir-club .ir-oggi { grid-template-columns: 1.4fr 1fr; align-items: start; } }
+html body .ir.ir-club .ir-oggi-lbl { margin: 0 0 10px; font-size: 12px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--pm-mute); }
+html body .ir.ir-club .ir-oggi .ir-feature { overflow: hidden; padding: 0 !important; }
+html body .ir.ir-club .ir-oggi .ir-feature .ir-feature-body { padding: 18px 18px 20px !important; }
+html body .ir.ir-club .ir-oggi .ir-feature .ir-ttl { color: var(--pm-ink) !important; }
+html body .ir.ir-club .ir-oggi .ir-feature-actions { display: flex !important; flex-wrap: wrap; gap: 10px !important; }
+html body .ir.ir-club .ir-oggi .ir-fa-row { display: contents !important; }
+/* artista: riga compatta con foto tonda */
+html body .ir.ir-club .ir-oggi-art .ir-art { display: grid !important; grid-template-columns: 84px minmax(0, 1fr) !important; grid-template-areas: "foto body" "foto btn" !important; align-items: center; gap: 4px 16px !important; padding: 16px !important; text-align: left !important; }
+html body .ir.ir-club .ir-oggi-art .ir-art-side { display: contents !important; }
+html body .ir.ir-club .ir-oggi-art .ir-art-foto { grid-area: foto; width: 84px !important; height: 84px !important; aspect-ratio: 1 !important; border-radius: 50% !important; overflow: hidden; border: 1px solid var(--pm-line2) !important; padding: 0 !important; background: var(--pm-card2) !important; box-shadow: none !important; margin: 0 !important; }
+html body .ir.ir-club .ir-oggi-art .ir-art-foto img { width: 100% !important; height: 100% !important; object-fit: cover !important; border-radius: 50%; }
+html body .ir.ir-club .ir-oggi-art .ir-art-ph { display: grid; place-items: center; width: 100%; height: 100%; font-size: 34px; color: var(--pm-gold); }
+html body .ir.ir-club .ir-oggi-art .ir-art-body { grid-area: body; text-align: left !important; padding: 0 !important; }
+html body .ir.ir-club .ir-oggi-art .ir-art-today { display: none !important; }
+html body .ir.ir-club .ir-oggi-art .ir-art-name { margin: 0 !important; font-size: 22px !important; font-weight: 700 !important; text-align: left !important; }
+html body .ir.ir-club .ir-oggi-art .ir-art-name button { all: unset; cursor: pointer; color: var(--pm-ink); }
+html body .ir.ir-club .ir-oggi-art .ir-art-read { grid-area: btn; justify-self: start; margin: 6px 0 0 !important; width: auto !important; }
+
+/* ---------- radio per decennio ---------- */
+html body .ir.ir-club .ir-decs { padding: 16px !important; }
+
+/* ---------- muro dei ricordi: prima i ricordi ---------- */
+html body .ir.ir-club .ir-muro-v2 { display: block !important; }
+html body .ir.ir-club .ir-muro-v2 .ir-notes { display: flex !important; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -20px 6px; padding: 6px 20px 16px; scrollbar-width: none; }
+html body .ir.ir-club .ir-muro-v2 .ir-notes::-webkit-scrollbar { display: none; }
+html body .ir.ir-club .ir-muro-v2 .ir-notes > * { flex: 0 0 82% !important; max-width: 420px; scroll-snap-align: start; margin: 0 !important; transform: none !important; }
+html body .ir.ir-club .ir-muro-v2 .ir-notes > .ir-ark-wrap, html body .ir.ir-club .ir-muro-v2 .ir-notes > .ir-intro { flex: 0 0 auto !important; align-self: center; }
+html body .ir.ir-club .ir-muro-v2 .ir-muro-side { max-width: 560px; }
+html body .ir.ir-club .ir-fold-go { margin: 8px 0 14px; }
+html body .ir.ir-club .ir-fold { margin-top: 4px; }
+
+/* ---------- voto: una riga ---------- */
+html body .ir.ir-club .ir-voti-v2 { padding: 18px !important; display: block !important; }
+html body .ir.ir-club .ir-voti-line { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 0 0 14px; }
+html body .ir.ir-club .ir-voti-line b { font-size: 34px; font-weight: 700; line-height: 1; color: var(--pm-ink); }
+html body .ir.ir-club .ir-voti-line small { color: var(--pm-mute); font-size: 13px; }
+html body .ir.ir-club .ir-voti-line .ir-stars { font-size: 20px; color: rgba(255, 255, 255, .16) !important; }
+html body .ir.ir-club .ir-voti-line .ir-stars::after { color: var(--pm-gold) !important; }
+html body .ir.ir-club .ir-voti-v2 .ir-voti-act { display: flex !important; flex-wrap: wrap; gap: 10px; margin: 0 !important; }
+html body .ir.ir-club .ir-voti-v2 .ir-fold { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--pm-line); }
+html body .ir.ir-club .ir-voti-v2 .ir-voti-bars { list-style: none !important; padding: 0 !important; margin: 0 0 14px !important; display: grid; gap: 6px; }
+html body .ir.ir-club .ir-voti-v2 .ir-voti-bars li { display: grid; grid-template-columns: 34px 1fr 28px; align-items: center; gap: 10px; font-size: 13px; color: var(--pm-mute); }
+html body .ir.ir-club .ir-voti-v2 .ir-voti-bars i { display: block; height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--pm-gold) var(--w), rgba(255, 255, 255, .08) var(--w)); }
+html body .ir.ir-club .ir-voti-v2 .ir-voti-avg { display: none !important; }
+
+/* ---------- fondo: campioni, YouTube e PayPal, piè di pagina ---------- */
+html body .ir.ir-club .ir-champs { display: grid; gap: 10px; }
+html body .ir.ir-club .ir-support { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 10px !important; padding-top: var(--pm-gap) !important; padding-bottom: 8px !important; }
+html body .ir.ir-club .ir-sup { display: flex !important; flex-direction: column !important; align-items: flex-start !important; gap: 10px !important; padding: 16px !important; min-height: 0 !important;
+  background: var(--pm-card) !important; border: 1px solid var(--pm-line) !important; border-radius: var(--pm-r) !important; box-shadow: none !important; }
+html body .ir.ir-club .ir-sup-ic { width: 40px !important; height: 40px !important; border-radius: 10px !important; flex: none; }
+html body .ir.ir-club .ir-sup b { font-size: 15px !important; color: var(--pm-ink) !important; }
+html body .ir.ir-club .ir-sup > span:last-child > span { display: -webkit-box !important; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 12.5px !important; line-height: 1.4 !important; color: var(--pm-mute) !important; }
+html body .ir.ir-club .ir-footer { background: transparent !important; border-top: 1px solid var(--pm-line) !important; margin-top: 28px !important; padding: 26px 0 calc(var(--ir-bb-h, 92px) + 18px) !important; }
+html body .ir.ir-club .ir-footer .ir-wrap { display: grid; gap: 14px; justify-items: start; }
+html body .ir.ir-club .ir-footer .ir-brand { font-size: 20px !important; background: var(--pm-grad) !important; -webkit-background-clip: text !important; background-clip: text !important; -webkit-text-fill-color: transparent !important; text-shadow: none !important; animation: none !important; font-style: normal !important; }
+html body .ir.ir-club .ir-counter { display: flex !important; flex-wrap: wrap; gap: 8px 18px !important; padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; }
+html body .ir.ir-club .ir-counter .ir-cnt { display: flex !important; flex-direction: row !important; align-items: baseline; gap: 6px; }
+html body .ir.ir-club .ir-counter .ir-cnt-label { font-size: 11px !important; letter-spacing: .12em; text-transform: uppercase; color: var(--pm-dim) !important; margin: 0 !important; }
+html body .ir.ir-club .ir-counter .ir-digits, html body .ir.ir-club .ir-counter .ir-digits * { font-size: 13px !important; background: none !important; border: 0 !important; padding: 0 !important; margin: 0 !important; width: auto !important; height: auto !important; min-width: 0 !important; box-shadow: none !important; color: var(--pm-mute) !important; font-variant-numeric: tabular-nums; }
+html body .ir.ir-club .ir-copy, html body .ir.ir-club .ir-legal-links, html body .ir.ir-club .ir-legal-links a, html body .ir.ir-club .ir-legal-links button { color: var(--pm-dim) !important; font-size: 12px !important; font-style: normal !important; }
+html body .ir.ir-club .ir-legal-links { display: flex; gap: 16px; }
+
+/* ---------- barra in alto e in basso: più sobrie ---------- */
+html body .ir.ir-club .ir-topbar, html body .ir.ir-club .ir-topbar.is-solid { background: rgba(7, 7, 8, .94) !important; border-bottom: 1px solid var(--pm-line) !important; box-shadow: none !important; }
+html body .ir.ir-club .ir-topbar .ir-brand { color: var(--pm-gold2) !important; text-shadow: none !important; }
+html body .ir.ir-club .ir-topbar .ir-brand i { color: var(--pm-gold2) !important; text-shadow: none !important; -webkit-text-fill-color: currentColor !important; }
+html body .ir-bottombar { background: rgba(7, 7, 8, .96) !important; border-top: 1px solid var(--pm-line) !important; box-shadow: none !important; }
+html body .ir-bottombar a, html body .ir-bottombar button { color: var(--pm-mute) !important; text-decoration: none !important; }
+html body .ir-bottombar a[aria-current], html body .ir-bottombar a.is-on { color: var(--pm-gold2) !important; }
+
+/* ---------- rifiniture dopo la prima anteprima ---------- */
+html body .ir.ir-club .ir-kicker::after, html body .ir.ir-club .ir-footer::before { content: none !important; display: none !important; }
+html body .ir.ir-club .ir-sup { display: grid !important; grid-template-columns: 1fr !important; justify-items: start; }
+html body .ir.ir-club .ir-sup-ic img, html body .ir.ir-club .ir-sup-pp { max-width: 72px; height: 40px !important; width: auto !important; object-fit: contain; }
+/* equalizzatore dei decenni: oro, senza verde/giallo/rosso */
+html body .ir.ir-club .ir-dec-bar i.on, html body .ir.ir-club .ir-dec-bar i.on:nth-child(n) { background: linear-gradient(90deg, #a8863a, #e9d49a) !important; box-shadow: none !important; }
+html body .ir.ir-club .ir-dec-bar i.pk { background: #fff7e0 !important; }
+html body .ir.ir-club .ir-dec span, html body .ir.ir-club .ir-dec b { color: var(--pm-ink) !important; text-shadow: none !important; }
+/* compleanni, campioni, ricordi: niente colori accesi */
+html body .ir.ir-club .ir-ann-item { border: 1px solid var(--pm-line) !important; border-top: 1px solid var(--pm-line) !important; background: var(--pm-card) !important; border-radius: var(--pm-r) !important; overflow: hidden; box-shadow: none !important; }
+html body .ir.ir-club .ir-ann-age { background: transparent !important; border: 1px solid var(--pm-line2) !important; border-radius: 999px !important; }
+html body .ir.ir-club .ir-ann-age b { color: var(--pm-gold2) !important; text-shadow: none !important; font-family: inherit !important; }
+html body .ir.ir-club .ir-ann-age, html body .ir.ir-club .ir-ann-a { color: var(--pm-mute) !important; font-family: inherit !important; }
+html body .ir.ir-club .ir-champ { --c: var(--pm-gold) !important; border-top: 1px solid var(--pm-line) !important; }
+html body .ir.ir-club .ir-champ-lv { color: var(--pm-gold) !important; }
+html body .ir.ir-club .ir-notes > * { border-left-color: var(--pm-gold) !important; --c: var(--pm-gold) !important; }
+html body .ir.ir-club .ir-notes b, html body .ir.ir-club .ir-notes cite, html body .ir.ir-club .ir-notes strong { color: var(--pm-gold2) !important; }
+/* scheda del brano: etichetta del genere sobria */
+html body .ir.ir-club .ir-oggi .ir-chipg { background: transparent !important; border: 1px solid var(--pm-line2) !important; color: var(--pm-gold2) !important; box-shadow: none !important; }
+/* velo viola sopra lo sfondo → quasi nero */
+html body .ir-bg-shade, html body .ir-bg-shade.ir-velo { background: radial-gradient(120% 90% at 50% 30%, rgba(10, 10, 12, .55), rgba(7, 7, 8, .92)) !important; }
+/* righe colorate sotto la barra in alto: via */
+html body .ir.ir-club .ir-topbar::before, html body .ir.ir-club .ir-topbar::after { content: none !important; display: none !important; }
+/* tutto allineato a sinistra, come una rivista */
+html body .ir.ir-club .ir-hero--home .ir-hero-in, html body .ir.ir-club .ir-section, html body .ir.ir-club .ir-section > .ir-kicker,
+html body .ir.ir-club .ir-section > .ir-h2, html body .ir.ir-club .ir-section > .ir-intro, html body .ir.ir-club .ir-sec-head { text-align: left !important; }
+html body .ir.ir-club .ir-hero--home .ir-kicker, html body .ir.ir-club .ir-section > .ir-kicker { justify-content: flex-start !important; }
+html body .ir.ir-club .ir-hero--home .ir-kicker::before { width: 22px; }
+html body .ir.ir-club .ir-section > .ir-intro, html body .ir.ir-club .ir-hero--home .ir-lede-rest { margin-left: 0 !important; margin-right: 0 !important; }
+html body .ir.ir-club .ir-hero--home .ir-onair { display: flex !important; justify-content: flex-start !important; align-items: center; gap: 14px; }
+html body .ir.ir-club .ir-hero--home .ir-lede-pay { border-bottom: 0 !important; padding-bottom: 0 !important; }
+html body .ir.ir-club .ir-hero--home .ir-lede-pay::after { content: none !important; }
+
+/* ---------- allineamento a sinistra (regole con #irRoot: vincono su quelle vecchie) ---------- */
+html body #irRoot.ir-club .ir-kicker { display: flex !important; flex-direction: row !important; align-items: center !important; justify-content: flex-start !important; text-align: left !important;
+  width: auto !important; margin: 0 0 10px !important; color: var(--pm-gold) !important; font-size: 11px !important; font-weight: 700 !important; letter-spacing: .24em !important; gap: 12px !important; }
+html body #irRoot.ir-club .ir-kicker::before { content: '' !important; display: block !important; width: 22px !important; height: 1px !important; min-width: 22px; background: var(--pm-gold) !important; border-radius: 0 !important; box-shadow: none !important; animation: none !important; font-size: 0 !important; }
+html body #irRoot.ir-club .ir-kicker::after { content: none !important; display: none !important; }
+html body #irRoot.ir-club .ir-hero--home .ir-hero-in, html body #irRoot.ir-club .ir-hero--home .ir-lede, html body #irRoot.ir-club .ir-hero--home .ir-lede-rest,
+html body #irRoot.ir-club .ir-hero--home .ir-lede-pay { text-align: left !important; margin-left: 0 !important; margin-right: 0 !important; }
+html body #irRoot.ir-club .ir-hero--home .ir-onair { display: flex !important; flex-direction: column; align-items: flex-start !important; justify-content: flex-start !important; margin-left: 0 !important; text-align: left !important; }
+html body #irRoot.ir-club .ir-oggi .ir-feature-body { text-align: left !important; align-items: flex-start !important; }
+html body #irRoot.ir-club .ir-oggi .ir-feature-body > * { text-align: left !important; margin-left: 0 !important; margin-right: 0 !important; }
+html body #irRoot.ir-club .ir-oggi .ir-feature-actions, html body #irRoot.ir-club .ir-voti-v2 .ir-voti-act { justify-content: flex-start !important; flex-direction: row !important; flex-wrap: wrap !important; align-items: center !important; }
+html body #irRoot.ir-club .ir-oggi .ir-feature-actions .ir-btn, html body #irRoot.ir-club .ir-voti-v2 .ir-voti-act .ir-btn { width: auto !important; margin: 0 !important; }
+html body #irRoot.ir-club .ir-sec-head { display: flex !important; flex-direction: column; align-items: flex-start !important; text-align: left !important; }
+html body #irRoot.ir-club .ir-footer .ir-wrap, html body #irRoot.ir-club .ir-footer .ir-wrap > * { text-align: left !important; justify-content: flex-start !important; justify-items: start !important; margin-left: 0 !important; }
+html body #irRoot.ir-club .ir-copy { border-top: 0 !important; padding-top: 0 !important; }
+html body #irRoot.ir-club .ir-counter { border-bottom: 0 !important; }
+/* pulsanti piccoli = secondari (bordo d'oro), grandi = principali (oro pieno) */
+html body #irRoot.ir-club .ir-btn.ir-btn-sm, html body #irRoot.ir-club a.ir-btn.ir-btn-sm { background: rgba(201, 168, 79, .06) !important; color: var(--pm-gold2) !important; border: 1px solid var(--pm-line2) !important; box-shadow: none !important; }
+html body #irRoot.ir-club .ir-btn.ir-btn-sm svg { color: var(--pm-gold2) !important; fill: currentColor !important; }
+html body #irRoot.ir-club .ir-oggi-art .ir-art-read { background: var(--pm-grad) !important; color: #17130a !important; border: 0 !important; }
+html body #irRoot.ir-club .ir-kicker { letter-spacing: .16em !important; }
+html body #irRoot.ir-club .ir-hero--home .ir-eyebrow { display: flex !important; align-items: center; justify-content: flex-start !important; gap: 12px; text-align: left !important; margin-left: 0 !important; color: var(--pm-gold) !important; font-size: 11px !important; letter-spacing: .16em !important; text-transform: uppercase; }
+html body #irRoot.ir-club .ir-hero--home .ir-eyebrow::before { content: '' !important; display: block !important; width: 22px !important; height: 1px !important; border-radius: 0 !important; background: var(--pm-gold) !important; box-shadow: none !important; animation: none !important; }
+html body #irRoot.ir-club .ir-oggi .ir-chipg { margin-left: 0 !important; margin-right: auto !important; align-self: flex-start !important; }
+html body #irRoot.ir-club .ir-sec-head .ir-intro, html body #irRoot.ir-club .ir-section .ir-intro { text-align: left !important; margin-left: 0 !important; }
