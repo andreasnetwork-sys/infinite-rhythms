@@ -113,9 +113,7 @@ html body .ir.ir-club #irRadio::before { animation: irOnAirBreath 2.6s ease-in-o
 /* telefoni e tablet: niente animazioni decorative continue (logo che si scioglie, insegna del fondo che lampeggia, cornice di On Air):
    anche quando non si vedono costringono il telefono a ricalcolare la pagina a ogni fotogramma e lo scorrimento scatta */
 @media (hover: none), (max-width: 900px) {
-  .ir.ir-club .ir-topbar .ir-brand i, .ir.ir-club .ir-footer .ir-brand { animation: none !important; }
-  html body .ir.ir-club #irRadio::before { animation: none !important; opacity: .85; will-change: auto; }
-  .ir.ir-club #irRadio::after { animation: none !important; opacity: .5; }
+  /* 4.26.39: logo, insegna e neon di On Air tornano (Andrea li vuole); si fermano solo mentre si scorre */
   /* cassette senza ombra sfocata (il disegno della cassetta è già pesante; l'ombra ne raddoppiava il costo) */
   .ir .ir-tape-wrap .ir-cassette, .ir .ir-sib .ir-cassette { filter: none !important; }
   /* titoli e scritte compaiono subito, senza dissolvenza mentre scorri */
