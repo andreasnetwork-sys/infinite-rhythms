@@ -1,5 +1,5 @@
 {
-  "version": "4.26.51",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.51.zip",
-  "notes": "Lista dei brani come Spotify (tocchi la riga e parte, ⋮ per le azioni); finestra Lo sapevi che a pagina intera con scheda Dettagli; pagina dell'anno nello stile del tema; Amarcord in una schermata con il titolo 'La nostra colonna sonora'; via la scritta che scorre in alto."
+  "version": "4.26.52",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.52.zip",
+  "notes": "Sotto ogni brano compaiono sempre Lo sapevi che, cuore e condividi (via i tre puntini); copertine quadrate senza bande nere."
 }
