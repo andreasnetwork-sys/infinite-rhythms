@@ -1,5 +1,5 @@
 {
-  "version": "4.26.50",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.50.zip",
-  "notes": "Schede dei brani a copertina (nomi su una riga, anno sotto il titolo); finestra Lo sapevi che rifatta; Amarcord con i dischi subito visibili; footer riconoscibile; stelle dorate; nome del sito più grande; cassetta centrale più grande; Salva il mio stile, tema di Natale con la neve e Torna all'originale."
+  "version": "4.26.51",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.51.zip",
+  "notes": "Lista dei brani come Spotify (tocchi la riga e parte, ⋮ per le azioni); finestra Lo sapevi che a pagina intera con scheda Dettagli; pagina dell'anno nello stile del tema; Amarcord in una schermata con il titolo 'La nostra colonna sonora'; via la scritta che scorre in alto."
 }

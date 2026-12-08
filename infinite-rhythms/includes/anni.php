@@ -204,7 +204,7 @@ function ir_render_anno($year) {
         $acts = $t ? '<span class="ir-foot-r">' . ir_hp_actions($t['id'], count($playlist), (string) $t['c'] !== '') . '</span>' : '<span class="ir-foot-r"></span>';
         $body = '<div class="ir-body"><div class="ir-artist">' . esc_html($c['a']) . '</div><h3 class="ir-ttl">' . esc_html($c['t']) . '</h3>'
             . ($c['note'] !== '' ? '<div class="ir-hp-note">' . esc_html($c['note']) . '</div>' : '') // 4.24.13: la nota (es. settimane al n. 1) su una riga sua
-            . '<div class="ir-foot"><span class="ir-year">' . (int) $year . '</span>' . $acts . '</div></div>';
+            . '<div class="ir-foot"><span class="ir-year">' . (int) $year . '</span>' . $acts . '<button class="ir-more" type="button" data-more aria-label="Altre azioni" data-snd="click"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button></div></div>';
         $lbl = esc_attr($c['t'] . ' · ' . $c['a']);
         if ($t) {
             $idx = count($playlist); $t['n'] = 0; $playlist[] = $t; $hpQueue[] = $idx;
@@ -848,3 +848,13 @@ add_action('init', function () {
     delete_transient('ir_like_ids'); delete_transient('ir_anni_ready');
     if (function_exists('ir_flush_cache')) ir_flush_cache();
 }, 61);
+
+/* Aggiornamento 4.26.51: titolo della pagina degli anni più corto (scelto da Andrea), così si vede tutto senza scorrere */
+add_action('init', function () {
+    if (get_option('ir_v42651_done')) return;
+    update_option('ir_v42651_done', 1, true);
+    $t = get_option('ir_texts', []); if (!is_array($t)) $t = [];
+    $t['an_t'] = 'La nostra *colonna sonora*';
+    update_option('ir_texts', $t);
+    if (function_exists('ir_flush_cache')) ir_flush_cache();
+}, 62);

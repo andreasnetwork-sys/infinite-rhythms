@@ -659,6 +659,17 @@
       $('irMNum').textContent = t.n ? T('track') + ' ' + pad(t.n) : gen(t).label;
       $('irMImg').src = thumb(t, true); $('irMArtist').textContent = t.a; $('irMTitle').textContent = t.t;
       $('irMVer').textContent = (t.v ? t.v + ' · ' : '') + (t.y || '');
+      // 4.26.51: in alto il nome dell'artista (come Spotify) e la scheda "Dettagli"
+      var wb = document.querySelector('#irModal .ir-win-bar > span:nth-child(2)'); if (wb) { wb.setAttribute('data-t', t.a); }
+      var dt = $('irMDet'); if (dt) {
+        var row = function (ic, txt) { return txt ? '<li><i aria-hidden="true">' + ic + '</i><span>' + txt + '</span></li>' : ''; };
+        dt.innerHTML = '<h4>Dettagli</h4><ul>' +
+          row('<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 10h18M8 3v4M16 3v4" stroke="currentColor" stroke-width="2"/></svg>', t.y ? 'Uscito nel <b>' + esc(t.y) + '</b>' : '') +
+          row('<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/></svg>', 'Genere: <b>' + esc(gen(t).label) + '</b>') +
+          row('<svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5M20 12a8 8 0 0 1-14 5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M18 3v4h-4M6 21v-4h4" fill="none" stroke="currentColor" stroke-width="2"/></svg>', t.v ? 'Versione: <b>' + esc(t.v) + '</b>' : '') +
+          row('<svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="6" cy="18" r="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="16" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg>', 'Artista: <b>' + esc(t.a) + '</b>') +
+          '</ul>';
+      }
       var yb = $('irMYear'); if (yb) { var yr = parseInt(t.y, 10), A = D.anni || {}; var ok = yr && A.u && (A.y || []).indexOf(yr) > -1; yb.hidden = !ok; if (ok) { yb.href = A.u + (A.u.indexOf('?') < 0 ? '?' : '&') + 'anno=' + yr; yb.querySelector('span').textContent = T('an_from_track', { anno: yr }); } } // 4.26.34
       var ly = $('irMLyr'); if (ly) ly.href = 'https://www.google.com/search?q=' + encodeURIComponent((t.a + ' ' + String(t.t || '').replace(/[\(\[].*?[\)\]]/g, '')).replace(/\s+/g, ' ').trim() + ' testo site:musixmatch.com OR site:genius.com'); // testo su siti con licenza (Musixmatch blocca i link diretti alla sua ricerca)
       // curiosità ed emozioni: già scritte nella pagina (pagine dei brani) oppure chieste al sito al primo clic
@@ -909,7 +920,8 @@
       '<div class="ir-foot">' + (t.y ? '<span class="ir-year">' + esc(t.y) + '</span>' : '<span></span>') +
       '<span class="ir-foot-r">' + ((t.c || t.p) ? '<button class="ir-mini" type="button" data-info="' + t.i + '" data-snd="open">' + ICON.star + '<span class="ir-mini-t">' + esc(T('c_btn')) + '</span></button>' : '') +
       '<button class="ir-mini ir-like' + (Likes.has(t.id) ? ' is-on' : '') + '" type="button" data-like="' + esc(t.id) + '" data-snd="click" aria-label="' + esc(T('lk_btn') || 'Mi piace') + '" aria-pressed="' + Likes.has(t.id) + '">' + ICON.heart + '<span>' + (Likes.n(t.id) || '') + '</span></button>' +
-      '<button class="ir-mini ir-mini-sh" type="button" data-share="' + t.i + '" data-snd="click" aria-label="' + esc(T('sh_btn') || 'Condividi') + '" title="' + esc(T('sh_btn') || 'Condividi') + '">' + ICON.share + '</button></span></div></div></article>';
+      '<button class="ir-mini ir-mini-sh" type="button" data-share="' + t.i + '" data-snd="click" aria-label="' + esc(T('sh_btn') || 'Condividi') + '" title="' + esc(T('sh_btn') || 'Condividi') + '">' + ICON.share + '</button></span>' +
+      '<button class="ir-more" type="button" data-more aria-label="Altre azioni" data-snd="click"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button></div></div></article>';
   }
 
   /* ================= pulsante suoni e comando "in ascolto" nella barra ================= */
@@ -1898,10 +1910,18 @@
     }
     return { init: init };
   })();
+  /* 4.26.51: lista dei brani come Spotify: tocchi la riga e parte il brano, ⋮ apre le azioni (Lo sapevi che, cuore, condividi) */
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest) return;
+    var mb = e.target.closest('[data-more]');
+    if (mb) { e.preventDefault(); var c = mb.closest('.ir-card'); if (c) { var on = !c.classList.contains('is-open'); each('.ir-card.is-open', function (x) { x.classList.remove('is-open'); }); c.classList.toggle('is-open', on); } return; }
+    var b = e.target.closest('#irRoot .ir-card .ir-body');
+    if (b && !e.target.closest('button, a') && window.innerWidth <= 760) { var md = b.closest('.ir-card').querySelector('.ir-media'); if (md) md.click(); }
+  });
   /* 4.26.50: nomi su una riga sola nelle schede dei brani (il carattere si rimpicciolisce quanto basta) e nome del sito
      in alto grande fino al pulsante Cerca. Prima si legge tutto, poi si scrive: una sola misura per pagina. */
   function fitCards() {
-    if (window.innerWidth > 760) return;
+    return; // 4.26.51: con la lista come Spotify i nomi lunghi finiscono con "…" (niente più rimpicciolimento)
     var els = [].slice.call(document.querySelectorAll('#irRoot .ir-card .ir-artist, #irRoot .ir-card .ir-ttl'));
     els.forEach(function (el) { el.style.removeProperty('font-size'); });
     var m = els.map(function (el) { return el.clientWidth ? { el: el, fs: parseFloat(getComputedStyle(el).fontSize) || 16, w: el.clientWidth, sw: el.scrollWidth } : null; });

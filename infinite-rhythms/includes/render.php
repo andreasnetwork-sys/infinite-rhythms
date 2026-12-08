@@ -367,6 +367,7 @@ function ir_player_html() {
         . '<div class="ir-fixed ir-modal" id="irModal" hidden role="dialog" aria-modal="true" aria-labelledby="irMTitle"><div class="ir-modal-back" data-close></div><div class="ir-win">'
         . '<div class="ir-win-bar"><span class="ir-win-dots"><i></i><i></i><i></i></span><span>' . ir_t('c_win') . ' · <span id="irMNum"></span></span><button class="ir-win-x" type="button" data-close data-snd="none" aria-label="Chiudi">' . ir_icon('close') . '</button></div>'
         . '<div class="ir-win-body"><div class="ir-m-head"><img id="irMImg" alt=""><div><div class="ir-artist" id="irMArtist"></div><h3 class="ir-ttl" id="irMTitle" style="font-size:clamp(26px,4vw,38px)"></h3><div class="ir-ver" id="irMVer"></div></div></div>'
+        . '<div class="ir-m-det" id="irMDet"></div>' // 4.26.51: dettagli del brano (anno, genere, versione) come una scheda
         . '<span class="ir-m-label">' . ir_t('c_label') . '</span><div class="ir-m-text" id="irMText"></div>'
         . '<div class="ir-m-box is-emo" id="irMEmo" hidden><span class="ir-m-box-k">' . ir_t('c_emo') . '</span><div class="ir-m-box-t"></div></div>'
         . '<div class="ir-m-box is-oggi" id="irMOggi" hidden><span class="ir-m-box-k">' . ir_t('c_oggi') . '</span><div class="ir-m-box-t"></div></div>'
@@ -688,7 +689,7 @@ function ir_card_html($t, $i, $likes) {
         . '<div class="ir-foot">' . ($t['y'] !== '' ? '<span class="ir-year">' . esc_html($t['y']) . '</span>' : '<span></span>')
         . '<span class="ir-foot-r">' . ($t['c'] !== '' ? '<button class="ir-mini" type="button" data-info="' . $i . '" data-snd="open">' . ir_icon('star') . ir_t('c_btn') . '</button>' : '')
         . '<button class="ir-mini ir-like" type="button" data-like="' . esc_attr($t['id']) . '" data-snd="click" aria-label="' . esc_attr(ir_t('lk_btn')) . '" aria-pressed="false">' . ir_icon('heart') . '<span>' . ($lk ?: '') . '</span></button>'
-        . '<button class="ir-mini ir-mini-sh" type="button" data-share="' . $i . '" data-snd="click" aria-label="' . esc_attr(ir_t('sh_btn')) . '">' . ir_icon('share') . '</button></span></div></div></article>';
+        . '<button class="ir-mini ir-mini-sh" type="button" data-share="' . $i . '" data-snd="click" aria-label="' . esc_attr(ir_t('sh_btn')) . '">' . ir_icon('share') . '</button></span><button class="ir-more" type="button" data-more aria-label="Altre azioni" data-snd="click"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button></div></div></article>';
 }
 function ir_cards_html($tracks) {
     $likes = function_exists('ir_likes_all') ? ir_likes_all() : [];
