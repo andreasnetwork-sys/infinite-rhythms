@@ -147,10 +147,11 @@ function ir_render_anni() {
     foreach ($decs as $dk => $first) $chips .= '<button type="button" class="ir-yr-dec" data-y="' . $first . '">' . ($dk >= 2000 ? $dk : '’' . substr((string) $dk, 2)) . '</button>';
     $o = ir_open('anni', $page);
     $o .= '<section class="ir-wrap ir-section ir-anni"><p class="ir-kicker">' . ir_t('an_k') . '</p><h1 class="ir-h2">' . ir_title('an_t') . '</h1><p class="ir-intro">' . ir_t('an_i') . '</p>'
-        . '<form class="ir-tuo" id="irTuo" data-url="' . esc_url(ir_anni_url()) . '"><label for="irTuoY">' . ir_t('an_tuo') . '</label><div><input id="irTuoY" type="number" inputmode="numeric" min="' . (int) $s['anni_da'] . '" max="' . (int) $s['anni_a'] . '" placeholder="' . ir_t('an_tuo_ph') . '"><button class="ir-btn ir-btn-sm" type="submit">' . ir_icon('right') . ir_t('an_tuo_btn') . '</button></div><p class="ir-tuo-msg" id="irTuoMsg" hidden></p></form>'
         . '<div class="ir-yr-decs" role="group" aria-label="Decenni">' . $chips . '</div>'
         . '<div class="ir-yr-stage"><div class="ir-yr-rail" id="irYrRail" data-start="' . (int) min(max(1985, (int) $s['anni_da']), (int) $s['anni_a']) . '">' . $tiles . '</div></div>'
-        . '<p class="ir-yr-hint">' . ir_icon('left') . ' ' . esc_html(ir_t('an_swipe')) . ' ' . ir_icon('right') . '</p></section>';
+        . '<p class="ir-yr-hint">' . ir_icon('left') . ' ' . esc_html(ir_t('an_swipe')) . ' ' . ir_icon('right') . '</p>'
+        . '<form class="ir-tuo" id="irTuo" data-url="' . esc_url(ir_anni_url()) . '"><label for="irTuoY">' . ir_t('an_tuo') . '</label><div><input id="irTuoY" type="number" inputmode="numeric" min="' . (int) $s['anni_da'] . '" max="' . (int) $s['anni_a'] . '" placeholder="' . ir_t('an_tuo_ph') . '"><button class="ir-btn ir-btn-sm" type="submit">' . ir_icon('right') . ir_t('an_tuo_btn') . '</button></div><p class="ir-tuo-msg" id="irTuoMsg" hidden></p></form>'
+        . '</section>';
     return $o . ir_close(['mode' => 'page', 'tracks' => [], 'anni' => array_keys($counts)]);
 }
 

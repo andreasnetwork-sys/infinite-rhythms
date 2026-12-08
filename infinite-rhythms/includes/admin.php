@@ -593,7 +593,7 @@ add_action('admin_init', function () {
     register_setting('ir_settings_group', 'ir_font_pair', ['sanitize_callback' => function ($v) { if (function_exists('ir_flush_cache')) ir_flush_cache(); return isset(ir_font_presets()[$v]) ? $v : 'inter'; }]);
     register_setting('ir_settings_group', 'ir_tema', ['sanitize_callback' => function ($v) { // 4.26.42: tema rapido = colori + caratteri insieme
         $temi = ir_temi(); if (!isset($temi[$v])) $v = 'rame';
-        if ($v !== get_option('ir_tema', 'rame')) update_option('ir_font_pair', $temi[$v]['font']); // cambiando tema cambiano anche i caratteri
+        if ($v !== get_option('ir_tema', 'rame') && !empty($temi[$v]['font']) && empty($GLOBALS['ir_tema_keep_font'])) update_option('ir_font_pair', $temi[$v]['font']); // cambiando tema cambiano anche i caratteri (Natale li lascia come sono)
         if (function_exists('ir_flush_cache')) ir_flush_cache(); return $v; }]);
     register_setting('ir_settings_group', 'ir_effetto', ['sanitize_callback' => function ($v) { if (function_exists('ir_flush_cache')) ir_flush_cache(); return isset(ir_effetti()[$v]) ? $v : 'tema'; }]); // 4.26.43
     register_setting('ir_settings_group', 'ir_stile', ['sanitize_callback' => function ($v) { if (function_exists('ir_flush_cache')) ir_flush_cache(); return in_array($v, ['neon', 'noir', 'club'], true) ? $v : 'cam'; }]);
@@ -1257,6 +1257,18 @@ function ir_settings_page() {
 
         <div class="ir-tab-panel" id="tab-sito">
           <p class="ir-tab-intro">Qui c’è quello che vale per <strong>tutto il sito</strong>: grafica, caratteri, colori, ordine delle pagine nel menu, testi comuni e chiavi dei servizi.</p>
+          <?php $mio = get_option('ir_stile_mio'); $nonce = wp_create_nonce('ir_stile'); $ap = admin_url('admin-post.php?_wpnonce=' . $nonce . '&action='); $tn = ir_temi(); ?>
+          <div class="card" id="irStileMio">
+            <h2>💾 Il mio stile · 🎄 Natale</h2>
+            <?php if (!empty($_GET['ir_stile'])) echo '<p style="padding:8px 12px;background:#edfaef;border-left:4px solid #00a32a">' . esc_html(['salvato' => 'Stile salvato.', 'tornato' => 'Fatto: il sito è tornato al tuo stile.', 'natale' => 'Buone feste! Il tema di Natale è attivo.'][sanitize_key($_GET['ir_stile'])] ?? 'Fatto.') . '</p>'; ?>
+            <p class="description">Salva com'è il sito adesso (tema, caratteri ed effetto): se poi cambi, con un tocco torna tale e quale. Il tema di <strong>Natale</strong> salva da solo il tuo stile prima di partire.</p>
+            <p><?php echo $mio ? 'Stile salvato: <strong>' . esc_html(($tn[$mio['tema']]['nome'] ?? $mio['tema']) . ' · ' . (ir_font_presets()[$mio['font']]['nome'] ?? $mio['font']) . ' · ' . (ir_effetti()[$mio['fx']][0] ?? $mio['fx'])) . '</strong> (' . esc_html(wp_date('j/n/Y H:i', (int) $mio['t'])) . ')' : 'Nessuno stile salvato per ora.'; ?></p>
+            <p style="display:flex;flex-wrap:wrap;gap:8px">
+              <a class="button button-primary" href="<?php echo esc_url($ap . 'ir_stile_salva'); ?>">💾 Salva lo stile di adesso</a>
+              <?php if (ir_tema() !== 'natale') : ?><a class="button" style="background:#b3122e;border-color:#8a0e23;color:#fff" href="<?php echo esc_url($ap . 'ir_stile_natale'); ?>">🎄 Attiva il tema di Natale</a><?php endif; ?>
+              <?php if ($mio) : ?><a class="button" href="<?php echo esc_url($ap . 'ir_stile_torna'); ?>">↩ Torna all'originale</a><?php endif; ?>
+            </p>
+          </div>
           <div class="card" id="irTemaCard">
             <h2>🎨 Tema rapido (colori + caratteri)</h2>
             <p class="description">Un tocco e cambi colori e caratteri di tutto il sito (grafica <strong>Club</strong>). Scegli, premi <strong>Salva</strong> in fondo e ricarica il sito. Se poi vuoi cambiare solo i caratteri, lo fai più sotto in <em>Caratteri del sito</em>.</p>
@@ -1866,3 +1878,28 @@ add_action('wp_ajax_ir_dupcheck', function () {
     foreach (array_slice($found, 0, 20, true) as $id => $why) { $g = get_post_meta($id, '_ir_genere', true); $out[] = ['why' => $why, 't' => esc_html(get_the_title($id)), 'a' => esc_html(get_post_meta($id, '_ir_artista', true)), 'url' => esc_url(get_edit_post_link($id, 'raw')), 'pag' => esc_html(isset($gen[$g]) ? $gen[$g]['label'] : $g), 'n' => (int) get_post_field('menu_order', $id)]; }
     wp_send_json_success($out);
 });
+
+/* 4.26.50: salva / ripristina lo stile del sito e tema di Natale */
+function ir_stile_snapshot() { return ['tema' => ir_tema(), 'font' => ir_font_pair(), 'fx' => get_option('ir_effetto', 'tema'), 't' => time()]; }
+function ir_stile_apply($st) {
+    $GLOBALS['ir_tema_keep_font'] = 1;
+    update_option('ir_tema', $st['tema']);
+    update_option('ir_font_pair', $st['font']);
+    update_option('ir_effetto', $st['fx']);
+    unset($GLOBALS['ir_tema_keep_font']);
+    if (function_exists('ir_flush_cache')) ir_flush_cache();
+}
+foreach (['ir_stile_salva', 'ir_stile_torna', 'ir_stile_natale'] as $ir_act) {
+    add_action('admin_post_' . $ir_act, function () use ($ir_act) {
+        if (!current_user_can('manage_options') || !wp_verify_nonce($_GET['_wpnonce'] ?? '', 'ir_stile')) wp_die('Permesso negato.');
+        $msg = 'salvato';
+        if ($ir_act === 'ir_stile_salva') update_option('ir_stile_mio', ir_stile_snapshot(), false);
+        elseif ($ir_act === 'ir_stile_torna') { $m = get_option('ir_stile_mio'); if (is_array($m)) ir_stile_apply($m); $msg = 'tornato'; }
+        else {
+            if (ir_tema() !== 'natale') update_option('ir_stile_mio', ir_stile_snapshot(), false);
+            ir_stile_apply(['tema' => 'natale', 'font' => ir_font_pair(), 'fx' => 'tema']);
+            $msg = 'natale';
+        }
+        wp_safe_redirect(add_query_arg('ir_stile', $msg, wp_get_referer() ?: admin_url('admin.php?page=ir-impostazioni'))); exit;
+    });
+}

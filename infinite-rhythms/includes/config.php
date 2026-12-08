@@ -967,6 +967,8 @@ function ir_temi() {
         'graffiti'=> ['nuovo' => 1, 'nome' => 'Graffiti sul muro', 'desc' => 'Arancio, giallo e blu da bomboletta su muro scuro, titoli graffiti e firma in corsivo.', 'a' => '#ff4f00', 'a2' => '#ffe600', 'ad' => '#0050ff', 'g1' => '#ffd27a', 'on' => '#0d0700', 'bg' => '#0c0c0c', 'font' => 'graffiti', 'sez' => true, 'fx' => 'pellicola'],
         'cola'    => ['nuovo' => 1, 'nome' => 'Vernice che cola', 'desc' => 'Rosso vernice fresca con titoli che colano, come il nome in alto che “si scioglie”.', 'a' => '#e8173a', 'a2' => '#ffd6dd', 'ad' => '#6a0012', 'g1' => '#ff8a9c', 'on' => '#ffffff', 'bg' => '#0a0506', 'font' => 'wet', 'sez' => false, 'fx' => 'faretto'],
         'sabato'  => ['nuovo' => 1, 'nome' => 'Cartoni del sabato', 'desc' => 'Giallo, verde acqua e rosa come le sigle dei cartoni, titoli da fumetto. Allegro e colorato.', 'a' => '#ffd23f', 'a2' => '#3bceac', 'ad' => '#ee4266', 'g1' => '#fff3b0', 'on' => '#1a1400', 'bg' => '#0b0a08', 'font' => 'cartoon', 'sez' => true, 'fx' => 'no'],
+        // 4.26.50: Natale = lo stesso stile di adesso (caratteri invariati: 'font' vuoto) con colori natalizi e la neve
+        'natale'  => ['nuovo' => 1, 'nome' => '🎄 Natale', 'desc' => 'Il tuo stile di sempre in versione natalizia: rosso, oro e verde abete, con la neve che scende piano. Dopo le feste premi “Torna all’originale”.', 'a' => '#d4213d', 'a2' => '#f1d38a', 'ad' => '#7a0c1e', 'g1' => '#ff8a8a', 'on' => '#ffffff', 'bg' => '#06110b', 'font' => '', 'sez' => false, 'fx' => 'neve'],
         'arcade8' => ['nuovo' => 1, 'nome' => 'Game Over 8-bit', 'desc' => 'Verde fosforo e magenta su nero, titoli a quadretti da videogioco anni ’80 e righe VHS.', 'a' => '#39ff14', 'a2' => '#ff3ea5', 'ad' => '#0b6e4f', 'g1' => '#c9ffbf', 'on' => '#021200', 'bg' => '#040705', 'font' => 'pixel', 'sez' => true, 'fx' => 'vhs'],
         'rame'    => ['nome' => 'Rame vintage', 'desc' => 'Nero, bianco e rame come il logo. Finestre della Home con colori diversi.', 'a' => '#c27a45', 'a2' => '#e9b48a', 'ad' => '#8c4f26', 'g1' => '#f3c9a2', 'on' => '#17130a', 'font' => 'unbounded', 'sez' => true],
         'rames'   => ['nome' => 'Rame sobrio', 'desc' => 'Come Rame vintage ma tutte le finestre dello stesso colore: più elegante e ordinato.', 'a' => '#c27a45', 'a2' => '#e9b48a', 'ad' => '#8c4f26', 'g1' => '#f3c9a2', 'on' => '#17130a', 'font' => 'inter', 'sez' => false],
@@ -994,7 +996,8 @@ function ir_effetti() {
         'vhs' => ['Videocassetta VHS', 'Righe sottili e titoli con il bordo rosso e azzurro, come una VHS.'],
         'riflesso' => ['Riflesso sul metallo', 'Ogni tanto una luce passa sopra i pulsanti, come sul cromo.'],
         'faretto' => ['Faretto sul palco', 'Un cono di luce del colore del tema dietro la cassetta centrale e i titoli che brillano.'],
-        'aurora' => ['Luci in movimento', 'Due macchie di luce colorata si muovono piano sullo sfondo.']];
+        'aurora' => ['Luci in movimento', 'Due macchie di luce colorata si muovono piano sullo sfondo.'],
+        'neve' => ['Neve che scende', 'Fiocchi di neve leggeri su tutto lo schermo (perfetto a Natale).']];
 }
 function ir_effetto() { $e = get_option('ir_effetto', 'tema'); if (!isset(ir_effetti()[$e])) $e = 'tema'; if ($e === 'tema') $e = ir_temi()[ir_tema()]['fx'] ?? 'no'; return $e; }
 function ir_tema() { $t = get_option('ir_tema', 'rame'); return isset(ir_temi()[$t]) ? $t : 'rame'; }
@@ -1021,6 +1024,13 @@ function ir_tema_css() {
             $o .= $R . '.ir-tapes.ir-tapes-rail{background:radial-gradient(38% 60% at 50% 52%,color-mix(in srgb,' . $t['a'] . ' 30%,transparent),transparent 72%)!important}'
                 . $R . '.ir-h2{text-shadow:0 0 26px color-mix(in srgb,' . $t['a'] . ' 45%,transparent)!important}'
                 . '.ir-fx-b{background:radial-gradient(60% 40% at 50% -5%,color-mix(in srgb,' . $t['a'] . ' 22%,transparent),transparent 70%)}'; break;
+        case 'neve': // 4.26.50: due strati di fiocchi che scendono (solo transform: leggero)
+            $fl = function ($n, $sz) { $g = []; for ($i = 0; $i < $n; $i++) { $x = ($i * 37 + 11) % 100; $y = ($i * 53 + 7) % 100; $r = $sz + ($i % 3) * .6; $g[] = 'radial-gradient(' . $r . 'px ' . $r . 'px at ' . $x . '% ' . $y . '%,rgba(255,255,255,.9),rgba(255,255,255,0))'; } return implode(',', $g); };
+            $o .= '.ir-fx-t{overflow:hidden}.ir-fx-t::before,.ir-fx-t::after{content:"";position:absolute;left:0;right:0;top:-420px;height:calc(100% + 420px);background-image:' . $fl(14, 1.6) . ';background-size:360px 420px;animation:irSnow 16s linear infinite;opacity:.75;will-change:transform}'
+                . '.ir-fx-t::after{background-image:' . $fl(10, 2.4) . ';background-size:520px 420px;animation-duration:24s;opacity:.55}'
+                . '@keyframes irSnow{from{transform:translate3d(0,0,0)}to{transform:translate3d(-40px,420px,0)}}'
+                . 'html.ir-scrolling .ir-fx-t::before,html.ir-scrolling .ir-fx-t::after{animation-play-state:paused}'
+                . '@media (prefers-reduced-motion:reduce){.ir-fx-t::before,.ir-fx-t::after{animation:none}}'; break;
         case 'aurora':
             $o .= '.ir-fx-b{inset:-30%!important;background:radial-gradient(28% 24% at 30% 35%,color-mix(in srgb,' . $t['a'] . ' 28%,transparent),transparent 70%),radial-gradient(30% 26% at 72% 62%,color-mix(in srgb,' . $t['ad'] . ' 34%,transparent),transparent 70%),radial-gradient(22% 20% at 55% 20%,color-mix(in srgb,' . $t['a2'] . ' 16%,transparent),transparent 70%);animation:irAurora 26s ease-in-out infinite alternate;will-change:transform}'
                 . '@keyframes irAurora{from{transform:translate3d(-6%,-4%,0) rotate(0)}to{transform:translate3d(6%,5%,0) rotate(25deg)}}'

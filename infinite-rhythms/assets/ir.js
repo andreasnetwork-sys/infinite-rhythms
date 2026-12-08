@@ -1898,6 +1898,26 @@
     }
     return { init: init };
   })();
+  /* 4.26.50: nomi su una riga sola nelle schede dei brani (il carattere si rimpicciolisce quanto basta) e nome del sito
+     in alto grande fino al pulsante Cerca. Prima si legge tutto, poi si scrive: una sola misura per pagina. */
+  function fitCards() {
+    if (window.innerWidth > 760) return;
+    var els = [].slice.call(document.querySelectorAll('#irRoot .ir-card .ir-artist, #irRoot .ir-card .ir-ttl'));
+    els.forEach(function (el) { el.style.removeProperty('font-size'); });
+    var m = els.map(function (el) { return el.clientWidth ? { el: el, fs: parseFloat(getComputedStyle(el).fontSize) || 16, w: el.clientWidth, sw: el.scrollWidth } : null; });
+    m.forEach(function (x) { if (x && x.sw > x.w + 1) x.el.style.setProperty('font-size', Math.max(11, Math.floor(x.fs * (x.w - 2) / x.sw * 2) / 2) + 'px', 'important'); });
+  }
+  function fitBrand() {
+    var b = document.querySelector('#irTopbar .ir-brand'); if (!b) return;
+    b.style.removeProperty('font-size');
+    var rg = document.createRange(); rg.selectNodeContents(b);
+    var w = b.clientWidth, sw = rg.getBoundingClientRect().width, fs = parseFloat(getComputedStyle(b).fontSize) || 18;
+    if (!w || !sw) return;
+    var nf = Math.min(window.innerWidth > 760 ? 34 : 30, Math.floor(fs * (w - 4) / sw * 2) / 2);
+    if (Math.abs(nf - fs) > .4) b.style.setProperty('font-size', nf + 'px', 'important');
+  }
+  window.addEventListener('resize', function () { clearTimeout(fitCards._t); fitCards._t = setTimeout(function () { fitCards(); fitBrand(); }, 150); }, { passive: true });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fitCards(); fitBrand(); });
   /* 4.26.47: dizionario, cerca una parola */
   function initDiz() {
     var f = $('irDzFind'); if (!f) return;
@@ -1915,7 +1935,7 @@
     if (D.mode === 'chart') { initChart(); openShared(); Dedica.show(); }
     if (typeof App !== 'undefined') App.pageView();
     if (D.mode === 'home') initHome();
-    YearRail.init(); initDiz(); setTimeout(Thumbs.scan, 60);
+    YearRail.init(); initDiz(); setTimeout(Thumbs.scan, 60); setTimeout(function () { fitBrand(); fitCards(); }, 80);
     if (D.mode === 'anno') { initYear(); Dedica.show(); }
     P.mark();
     Reveal.init();
