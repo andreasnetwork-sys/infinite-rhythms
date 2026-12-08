@@ -466,12 +466,21 @@ function ir_render_chart($key) {
 /** Cassetta-link verso una pagina, con il numero di brani. */
 function ir_page_tape($k, $p, $label, $desc = '', $count = '', $onTape = false) {
     if ($onTape) // 4.26.34 (Home): niente scritte sotto, nome e frase sono scritti direttamente sulla cassetta
+        // 4.26.56: le bobine sono due livelli a parte sopra il disegno: girano con la scheda grafica, sempre fluide
         return '<a class="ir-tape-wrap ir-tape-only" href="' . esc_url($p['url']) . '" style="--c:' . esc_attr($p['color']) . '" aria-label="' . esc_attr($label . ($desc !== '' ? ' – ' . $desc : '')) . '">'
-            . ir_cassette($p['cassetta'], $p['ink'], $p['num'], $desc) . '</a>';
+            . '<span class="ir-cas-box">' . ir_cassette($p['cassetta'], $p['ink'], $p['num'], $desc) . ir_hubx(230) . ir_hubx(410) . '</span></a>';
     $cap = '<div class="ir-cap-txt"><span class="ir-cap-k">' . esc_html($label) . '</span>' . ($desc !== '' ? '<p class="ir-cap-d">' . esc_html($desc) . '</p>' : '') . '</div>'
         . '<div class="ir-cap-side">' . ($count !== '' ? '<span class="ir-cap-n">' . $count . '</span>' : '') . '<span class="ir-go">' . ir_icon('play') . '</span></div>';
     return '<a class="ir-tape-wrap" href="' . esc_url($p['url']) . '" style="--c:' . esc_attr($p['color']) . '">' . ir_cassette($p['cassetta'], $p['ink'], $p['num'])
         . '<div class="ir-tape-cap">' . $cap . '</div></a>';
+}
+/** 4.26.56: bobina della cassetta come livello HTML a parte (rotazione fluida sulla scheda grafica). */
+function ir_hubx($x) {
+    $sp = '';
+    for ($i = 0; $i < 6; $i++) $sp .= '<rect x="-2.3" y="-12.5" width="4.6" height="5.6" rx="1" fill="#dcdad4" transform="rotate(' . ($i * 60) . ')"/>';
+    return '<span class="ir-hubx" aria-hidden="true" style="left:' . round(($x - 30) / 640 * 100, 3) . '%;top:' . round((223 - 30) / 410 * 100, 3) . '%"><svg viewBox="-30 -30 60 60">'
+        . '<circle r="29" fill="rgba(235,235,230,.42)" stroke="rgba(110,110,110,.5)" stroke-width="1.6"/><circle r="23" fill="rgba(255,255,255,.22)" stroke="rgba(140,140,140,.45)" stroke-width="1"/>'
+        . '<circle r="14.5" fill="#1a1a1a" stroke="#4a4a4a" stroke-width="1.1"/>' . $sp . '<circle r="5" fill="#dcdad4"/></svg></span>';
 }
 /** "100 brani" -> "<b>100</b> brani" (numero in stile LED). */
 function ir_count_html($key, $n) {

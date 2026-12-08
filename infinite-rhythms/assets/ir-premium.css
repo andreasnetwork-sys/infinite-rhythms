@@ -814,3 +814,13 @@ html body .ir-arr { display: none; }
   html body #irRoot.ir-club #irDecades .ir-dec { padding: 10px 6px !important; gap: 10px !important; }
   html body #irRoot.ir-club #irDecades .ir-dec b { font-size: 34px !important; line-height: 1 !important; }
 }
+
+/* 4.26.56: bobine della cassetta sempre fluide (livelli a parte, rotazione sulla scheda grafica, non si fermano mentre scorri) */
+html body #irRoot .ir-cas-box { position: relative; display: block; }
+html body #irRoot .ir-cas-box > .ir-cassette .ir-hub { visibility: hidden; animation: none !important; }
+html body #irRoot .ir-hubx { position: absolute; width: 9.375%; height: 14.634%; display: block; pointer-events: none; will-change: transform; transform: translateZ(0); }
+html body #irRoot .ir-hubx svg { display: block; width: 100%; height: 100%; }
+html body #irRoot.ir-club .ir-tapes.ir-tapes-rail > .ir-tape-wrap.is-center .ir-hubx { animation: irHubSpin 2.4s linear infinite !important; }
+html.ir-scrolling body #irRoot.ir-club .ir-tapes.ir-tapes-rail > .ir-tape-wrap.is-center .ir-hubx { animation-play-state: running !important; }
+@keyframes irHubSpin { from { transform: translateZ(0) rotate(0deg); } to { transform: translateZ(0) rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { html body #irRoot .ir-hubx { animation: none !important; } }
