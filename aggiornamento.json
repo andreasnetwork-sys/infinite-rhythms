@@ -1,5 +1,5 @@
 {
-  "version": "4.26.60",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.60.zip",
-  "notes": "Computer: barra Giochi/Amarcord/Dizionario agganciata in fondo come la barra in alto; tasto pausa del lettore rotondo; \"Cerca\" a pillola; \"Lo sapevi che…\", cuore e condividi sulla stessa riga; finestra \"Lo sapevi che…\" con spaziature uniformi. Cassette: logo del sito stilizzato in bianco e nero al posto del simbolo dell'infinito."
+  "version": "4.26.61",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.61.zip",
+  "notes": "Nuova pagina “📝 Sistema le schede”: l’IA riordina i testi in La storia + Curiosità e toglie i dati del disco (prova su 10 brani, annulla una o tutte). Interruttore per i dati Discogs nelle schede (spento di partenza)."
 }

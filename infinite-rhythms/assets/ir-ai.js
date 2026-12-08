@@ -212,8 +212,9 @@
     var t0 = Date.now();
     var early = /cartoni|cartone|film|serie|sigle/i.test(gtxt) || /sigla/i.test(title);
     var pOp = early ? opera(title) : null;
-    step(C.dtoken ? 'Cerco su Wikipedia e Discogs…' : 'Cerco su Wikipedia…');
-    var pDc = discogs(artist, title);
+    var useDc = !!(C.dtoken && C.duse); // 4.26.58: Discogs nelle schede solo se acceso nelle Impostazioni
+    step(useDc ? 'Cerco su Wikipedia e Discogs…' : 'Cerco su Wikipedia…');
+    var pDc = useDc ? discogs(artist, title) : Promise.resolve(null);
     return Promise.all([
       song('it', artist, title).catch(function () { return null; }),
       song('en', artist, title).catch(function () { return null; }),
@@ -242,8 +243,8 @@
           + 'Rispondi SOLO con un oggetto JSON con queste chiavi:\n'
           + '"anno": anno della PRIMA pubblicazione del brano in assoluto, in qualunque paese del mondo (non ristampe, non compilation, non l\'uscita successiva in Italia o in altri paesi), 4 cifre oppure "" se non sei sicuro;\n'
           + (op ? '"trama": HTML con 2 o 3 paragrafi <p> che raccontano LA TRAMA dell\'opera "' + op.title + '" (protagonisti, cattivi, ambientazione, come funziona ogni episodio), poi una frase su come la sigla la accompagnava;\n'
-                : '"trama": HTML con 1 o 2 paragrafi <p> su di cosa parla la canzone e cosa racconta (il significato, con parole tue);\n')
-          + '"curiosita": HTML con un elenco <ul> di 5-8 <li> brevi e interessanti, con <strong> sulle parole chiave: ' + (op ? 'curiosità vere sulla sigla (autori, interpreti, 45 giri, storia) E sull\'opera (produzione, arrivo e trasmissione in Italia, personaggi, frasi celebri, remake)' : 'come è nata, autori e produzione, il disco (etichetta, formato), video, classifiche, cover o remix famosi, legame con l\'epoca') + ';\n'
+                : '"trama": HTML con 2 o 3 paragrafi <p>: come è nato il brano (chi l\'ha scritto, quando, come) e di cosa parla (il significato, con parole tue);\n')
+          + '"curiosita": HTML con un elenco <ul> di ' + (dc ? '5-8' : '3-6') + ' <li> brevi e interessanti, con <strong> sulle parole chiave: ' + (op ? 'curiosità vere sulla sigla (autori, interpreti, 45 giri, storia) E sull\'opera (produzione, arrivo e trasmissione in Italia, personaggi, frasi celebri, remake)' : (dc ? 'come è nata, autori e produzione, il disco (etichetta, formato), video, classifiche, cover o remix famosi, legame con l\'epoca' : 'aneddoti, autori, video, successo, cover o remix famosi, legame con l\'epoca. NON mettere dati tecnici del disco (etichette, numeri di catalogo, formati, tracce, elenchi di crediti, ristampe)')) + ';\n'
           + '"da_verificare": elenco di stringhe con i fatti incerti (vuoto se nessuno).';
         return gAsk(prompt).then(function (g) {
           var srcs = [];
@@ -252,7 +253,7 @@
           var foot = [];
           if (src || op) foot.push('Fonte: ' + srcs.join(', ') + ' (CC BY-SA), testo rielaborato');
           if (dc) foot.push('dati del disco: <a href="' + dc.url + '" target="_blank" rel="noopener">Discogs</a>');
-          var html = '<h4>' + (op ? 'La storia' : 'Di cosa parla') + '</h4>\n' + clean(g.trama) + '\n<h4>Curiosità</h4>\n' + clean(g.curiosita)
+          var html = '<h4>' + (op || !dc ? 'La storia' : 'Di cosa parla') + '</h4>\n' + clean(g.trama) + '\n<h4>Curiosità</h4>\n' + clean(g.curiosita)
             + (foot.length ? '\n<p><em>' + foot.join(' · ') + '.</em></p>' : '');
           var y = String(g.anno || '').match(/\d{4}/), dvl = (g.da_verificare || []).filter(Boolean).map(String);
           y = y ? y[0] : '';

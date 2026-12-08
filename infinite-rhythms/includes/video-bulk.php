@@ -18,7 +18,7 @@ add_action('admin_enqueue_scripts', function ($hook) {
     wp_enqueue_script('ir-yt', IR_URL . 'assets/ir-yt.js', [], IR_VER, true);
     $s = ir_settings(); // motore IA condiviso (Wikipedia + Discogs + Gemini), come in "✨ Aggiorna schede con l'IA"
     wp_enqueue_script('ir-ai', IR_URL . 'assets/ir-ai.js', [], IR_VER, false);
-    wp_add_inline_script('ir-ai', 'window.IRAI_CFG=' . wp_json_encode(['gkey' => (string) $s['gemini_key'], 'dtoken' => (string) $s['discogs_token']]) . ';', 'before');
+    wp_add_inline_script('ir-ai', 'window.IRAI_CFG=' . wp_json_encode(['gkey' => (string) $s['gemini_key'], 'dtoken' => (string) $s['discogs_token'], 'duse' => !empty($s['ai_discogs'])]) . ';', 'before');
 });
 
 /** Brani senza video: [todo] da cercare, [pend] già cercati con le proposte, [auto] video scelti in automatico. */

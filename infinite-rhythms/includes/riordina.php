@@ -152,7 +152,7 @@ add_action('admin_enqueue_scripts', function ($hook) {
     if (strpos((string) $hook, 'ir-riordina') === false) return;
     $s = ir_settings();
     wp_enqueue_script('ir-ai', IR_URL . 'assets/ir-ai.js', [], IR_VER, false);
-    wp_add_inline_script('ir-ai', 'window.IRAI_CFG=' . wp_json_encode(['gkey' => (string) $s['gemini_key'], 'dtoken' => (string) $s['discogs_token']]) . ';', 'before');
+    wp_add_inline_script('ir-ai', 'window.IRAI_CFG=' . wp_json_encode(['gkey' => (string) $s['gemini_key'], 'dtoken' => (string) $s['discogs_token'], 'duse' => !empty($s['ai_discogs'])]) . ';', 'before');
 });
 
 /* ================= la pagina ================= */

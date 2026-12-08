@@ -93,7 +93,7 @@ add_action('admin_enqueue_scripts', function ($hook) {
     if (strpos((string) $hook, 'ir-bio') === false) return;
     $s = ir_settings();
     wp_enqueue_script('ir-ai', IR_URL . 'assets/ir-ai.js', [], IR_VER, false);
-    wp_add_inline_script('ir-ai', 'window.IRAI_CFG=' . wp_json_encode(['gkey' => (string) $s['gemini_key'], 'dtoken' => (string) $s['discogs_token']]) . ';', 'before');
+    wp_add_inline_script('ir-ai', 'window.IRAI_CFG=' . wp_json_encode(['gkey' => (string) $s['gemini_key'], 'dtoken' => (string) $s['discogs_token'], 'duse' => !empty($s['ai_discogs'])]) . ';', 'before');
     wp_enqueue_script('ir-bio', IR_URL . 'assets/ir-bio.js', ['ir-ai'], IR_VER, true);
     wp_add_inline_script('ir-bio', 'window.IRBIO_CFG=' . wp_json_encode(['ajax' => admin_url('admin-ajax.php'), 'nonce' => wp_create_nonce('ir_art_bulk'), 'hasKey' => $s['gemini_key'] !== '' ? 1 : 0]) . ';', 'before');
 });

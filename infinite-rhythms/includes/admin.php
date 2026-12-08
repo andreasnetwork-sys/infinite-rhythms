@@ -648,6 +648,7 @@ function ir_sanitize_settings($in) {
     $out['theme_reset_off'] = !empty($in['theme_reset_off']) ? 1 : 0;
     $out['gemini_key'] = preg_replace('~\s+~', '', (string) ($in['gemini_key'] ?? '')); // solo spazi e a capo tolti
     $out['discogs_token'] = preg_replace('~[^A-Za-z0-9]~', '', (string) ($in['discogs_token'] ?? ''));
+    $out['ai_discogs'] = !empty($in['ai_discogs']) ? 1 : 0;
     $out['lyr_on'] = !empty($in['lyr_on']) ? 1 : 0;
     $out['cache_ok'] = !empty($in['cache_ok']) ? 1 : 0;
     $out['anni_info'] = [];
@@ -1379,6 +1380,7 @@ function ir_settings_page() {
 </div>
 <div class="card">
 <h2 id="ir-discogs">💿 Discogs (dati dei dischi)</h2>
+            <p><label style="font-size:15px"><input type="checkbox" name="ir_settings[ai_discogs]" value="1" <?php checked(!empty($s['ai_discogs'])); ?>> <strong>Metti i dati del disco nelle schede</strong> (etichetta, formato, crediti…)</label><br><span class="description">Spento = “✨ Compila con l’IA” scrive solo <em>La storia</em> e le <em>Curiosità</em>. Il codice qui sotto serve comunque per trovare l’anno giusto quando riordini i brani.</span></p>
             <p class="description">Facoltativo ma utilissimo per <strong>dance e house</strong>: con questo codice “✨ Compila con l’IA” legge da Discogs etichetta, formato (12" vinile…), produttori, remixer e versioni del disco. Il codice è gratuito: entra (o registrati) su <a href="https://www.discogs.com/settings/developers" target="_blank" rel="noopener">discogs.com → Impostazioni → Sviluppatori</a>, premi <em>Generate new token</em>, copialo e incollalo qui. Le foto dei dischi di Discogs non vengono usate (sono protette).</p>
             <?php $dt = (string) $s['discogs_token']; ?>
             <p><input type="text" class="regular-text" id="irDcTok" name="ir_settings[discogs_token]" value="<?php echo esc_attr($dt); ?>" placeholder="Incolla qui il token di Discogs" autocomplete="off" autocapitalize="off" spellcheck="false" data-lpignore="true" style="font-family:monospace">
