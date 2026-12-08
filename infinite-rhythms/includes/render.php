@@ -164,6 +164,7 @@ function ir_topbar($active) {
         . '<nav class="ir-nav" aria-label="Menu">' . $links . '</nav>'
         . '<div class="ir-menu" id="irMenu" hidden><div class="ir-menu-sun" aria-hidden="true"></div><div class="ir-menu-grid" aria-hidden="true"></div>'
         . '<div class="ir-menu-card"><div class="ir-menu-head"><span>' . ir_t('mn_side') . '</span><span class="ir-menu-rec"><i></i>REC</span></div>'
+        . ($s['app_on'] ? '<button type="button" class="ir-menu-app" data-app-install hidden>' . ir_icon('phone') . '<span>' . ir_t('app_btn') . '</span></button>' : '') // 4.26.47: sul telefono "Installa l'app" sta qui, non in alto
         . '<nav class="ir-mnav" aria-label="Menu">' . $mnav . '</nav>'
         . '<div class="ir-menu-foot"><a class="ir-menu-yt" href="' . esc_url($s['youtube']) . '" target="_blank" rel="noopener">' . ir_icon('yt') . '<span>' . ir_t('yt_btn') . '</span></a><span class="ir-menu-c90">C90 · Hi-Fi Stereo</span></div></div>' . ir_menu_eq() . '</div>'
         . '<div class="ir-tools">' . ($s['app_on'] ? '<button type="button" class="ir-app-top" data-app-install hidden title="' . ir_t('app_btn') . '">' . ir_icon('phone') . '<span>' . ir_t('app_top') . '</span></button>' : '') . '<span class="ir-np" id="irNp" hidden><button type="button" data-np="toggle" data-snd="none" aria-label="Pausa o riprendi"></button><button type="button" data-np="toggle" data-snd="none"><span class="ir-np-eq" aria-hidden="true"><i></i><i></i><i></i></span><span class="ir-np-title"></span></button><button type="button" class="ir-np-stop" data-np="stop" data-snd="close" aria-label="' . ir_t('p_stop') . '" title="' . ir_t('p_stop') . '">' . ir_icon('close') . '<span class="ir-np-txt">' . ir_t('p_stop') . '</span></button></span>'
@@ -216,7 +217,7 @@ function ir_lede_html0($page) {
     return '<p class="ir-lede">' . esc_html($l) . '</p>';
 }
 
-function ir_hero($page, $actions, $deckFoot, $extra = '') {
+function ir_hero($page, $actions, $deckFoot, $extra = '', $titleBtn = '') {
     $s = ir_settings();
     $long = (mb_strlen($page['a']) > 5 || mb_strlen($page['b']) > 5) ? ' is-long' : '';
     // l'equalizzatore solo in Home; nelle altre pagine il pannello compare solo se hai scelto una foto o un video
@@ -227,7 +228,9 @@ function ir_hero($page, $actions, $deckFoot, $extra = '') {
         . '<a href="' . esc_url($s['paypal']) . '" target="_blank" rel="noopener" aria-label="PayPal">' . ir_icon('heart') . '</a></aside>'
         . '<div class="ir-wrap ir-hero-in"><div>'
         . ($page['eyebrow'] !== '' ? '<p class="ir-eyebrow">' . esc_html($page['eyebrow']) . '</p>' : '')
+        . ($titleBtn !== '' ? '<div class="ir-h1-row">' : '') // 4.26.47: "Ascolta" accanto al titolo del genere
         . '<h1 class="ir-h1' . $long . '"><span class="ir-h1-a">' . esc_html($page['a']) . '</span>' . ($page['b'] !== '' ? '<span class="ir-h1-b">' . esc_html($page['b']) . '</span>' : '') . '</h1>'
+        . ($titleBtn !== '' ? $titleBtn . '</div>' : '')
         . ($page['lede'] !== '' ? ir_lede_html($page) : '')
         . '<div class="ir-actions">' . $actions . '</div>' . $extra . '</div>'
         . ($deck && ir_stile() === 'cam' && $page['tipo'] === 'home' && ($page['pannello'] ?? 'eq') === 'eq'
@@ -450,7 +453,9 @@ function ir_render_chart($key) {
         return $o . ir_close(['mode' => 'chart', 'tracks' => $tracks]);
     }
     $actions .= '<button type="button" class="ir-line ir-st-open" data-modal="irSt-' . esc_attr($key) . '" aria-haspopup="dialog">' . esc_html($page['st_lbl'] !== '' ? $page['st_lbl'] : ir_t('st_link', ['nome' => $page['nome']])) . '</button>';
-    $o = ir_open($key, $page) . $strip . ir_hero($page, $actions, $foot);
+    // 4.26.47: nella pagina del genere "Ascolta" sta accanto al titolo, gli altri pulsanti sotto
+    $playBtn = '<button class="ir-btn" id="irPlayAll" type="button" data-snd="play">' . ir_icon('play') . ir_t('g_play') . '</button>';
+    $o = ir_open($key, $page) . $strip . ir_hero($page, str_replace($playBtn, '', $actions), $foot, '', $tracks ? str_replace('class="ir-btn"', 'class="ir-btn ir-h1-play"', $playBtn) : '');
     $o .= '<main class="ir-wrap ir-section" id="brani"><p class="ir-kicker">' . ir_t('g_kicker') . '</p><h2 class="ir-h2">' . ir_title('g_title', ['n' => count($tracks)]) . '</h2>';
     $o .= $tracks ? '<p class="ir-intro">' . ir_t('g_intro') . '</p><div class="ir-cards" id="irList">' . ir_cards_html($tracks) . '</div>' . ir_playlist_ld($page, $tracks) : '<p class="ir-intro">' . ir_t('g_empty') . '</p>';
     $o .= '</main>' . ir_story_modal($page, 'irSt-' . $key);
@@ -676,7 +681,7 @@ function ir_card_html($t, $i, $likes) {
     $lk = isset($likes[$t['id']]) ? (int) $likes[$t['id']] : 0;
     return '<article class="ir-card" data-vid="' . esc_attr($t['id']) . '" id="brano-' . $n . '">'
         . '<button class="ir-media" type="button" data-play="' . $i . '" data-snd="play" aria-label="Riproduci ' . esc_attr($full) . ' di ' . esc_attr($t['a']) . '">'
-        . '<img src="https://i.ytimg.com/vi/' . esc_attr($t['id']) . '/mqdefault.jpg" alt="' . esc_attr($full . ' – ' . $t['a']) . '" loading="lazy" decoding="async" width="320" height="180">'
+        . '<img src="https://i.ytimg.com/vi/' . esc_attr($t['id']) . '/hqdefault.jpg" alt="' . esc_attr($full . ' – ' . $t['a']) . '" loading="lazy" decoding="async" width="480" height="360">'
         . '<span class="ir-num">' . esc_html(mb_strtoupper(ir_t('track'))) . ' <b>' . sprintf(ir_stile_cam() ? '%03d' : '%02d', $n) . '</b></span><span class="ir-pbtn">' . ir_icon('play') . '</span><span class="ir-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button>'
         . '<div class="ir-body"><div class="ir-artist">' . (($bid = ir_bio_id($t['a'])) ? '<button type="button" class="ir-artist-btn" data-bio="' . $bid . '" data-snd="open">' . esc_html($t['a']) . '</button>' : esc_html($t['a'])) . '</div><h3 class="ir-ttl">' . esc_html($t['t']) . '</h3>'
         . ($t['v'] !== '' ? '<div class="ir-ver">' . esc_html($t['v']) . '</div>' : '')
@@ -952,18 +957,26 @@ function ir_render_dizionario() {
     $s = ir_settings();
     $home = ir_home_page();
     $page = array_merge(ir_page_fields(), ['key' => 'dizionario', 'nome' => 'Dizionario', 'color' => '#ffd600', 'bg' => ir_settings()['bg_diz'] ?: ($home ? $home['bg'] : ''), 'bg_m' => ir_settings()['bg_diz'] ? ir_settings()['bg_diz_m'] : '', 'bgpos' => ir_settings()['bg_diz'] ? ir_settings()['bg_diz_pos'] : '']);
-    $items = '';
-    $cols = ['#ff2a8a', '#00e5ff', '#ffd600', '#b026ff', '#2bff6e', '#ff7a1a'];
-    $i = 0;
+    // 4.26.47: dizionario rifatto come uno schedario: voci numerate, colori del tema, lettere per saltare e casella per cercare
+    $items = ''; $letters = []; $i = 0;
     foreach (preg_split('~\r?\n~', $s['dizionario']) as $line) {
         $line = trim($line);
         if ($line === '' || strpos($line, ':') === false) continue;
         list($w, $d) = array_map('trim', explode(':', $line, 2));
-        $items .= '<article class="ir-diz-item" style="--c:' . $cols[$i++ % count($cols)] . '"><div class="ir-diz-head"><span class="ir-diz-ic">' . ir_diz_icon($w) . '</span><h2>' . esc_html($w) . '</h2></div><p>' . esc_html($d) . '</p></article>';
+        $i++; $L = mb_strtoupper(mb_substr(remove_accents($w), 0, 1));
+        $aid = isset($letters[$L]) ? '' : ' id="diz-' . esc_attr(strtolower($L)) . '"'; $letters[$L] = 1;
+        $items .= '<article class="ir-dz-card"' . $aid . ' data-q="' . esc_attr(mb_strtolower(remove_accents($w . ' ' . $d))) . '">'
+            . '<div class="ir-dz-top"><span class="ir-dz-n">' . sprintf('%02d', $i) . '</span><span class="ir-dz-ic" aria-hidden="true">' . ir_diz_icon($w) . '</span></div>'
+            . '<h2 class="ir-dz-w">' . esc_html($w) . '</h2><p class="ir-dz-d">' . esc_html($d) . '</p></article>';
     }
+    ksort($letters);
+    $az = '';
+    foreach (array_keys($letters) as $L) $az .= '<a href="#diz-' . esc_attr(strtolower($L)) . '">' . esc_html($L) . '</a>';
     $o = ir_open('dizionario', $page);
-    $o .= '<section class="ir-wrap ir-section ir-diz"><p class="ir-kicker">' . ir_t('dz_k') . '</p><h1 class="ir-h2">' . ir_title('dz_t') . '</h1><p class="ir-intro">' . ir_t('dz_i') . '</p>'
-        . '<div class="ir-diz-grid">' . $items . '</div></section>';
+    $o .= '<section class="ir-wrap ir-section ir-dz"><p class="ir-kicker">' . ir_t('dz_k') . '</p><h1 class="ir-h2">' . ir_title('dz_t') . '</h1><p class="ir-intro">' . ir_t('dz_i') . '</p>'
+        . '<div class="ir-dz-tools"><label class="ir-dz-find">' . ir_icon('search') . '<input type="search" id="irDzFind" placeholder="Cerca una parola…" autocomplete="off" aria-label="Cerca una parola"></label>'
+        . '<nav class="ir-dz-az" aria-label="Lettere">' . $az . '</nav></div>'
+        . '<div class="ir-dz-list" id="irDzList">' . $items . '</div><p class="ir-dz-none" id="irDzNone" hidden>Nessuna parola trovata.</p></section>';
     return $o . ir_close(['mode' => 'page', 'tracks' => []]);
 }
 

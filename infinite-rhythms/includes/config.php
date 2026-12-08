@@ -336,6 +336,8 @@ function ir_text_defs() {
             'an_i' => ['Pagina degli anni: introduzione', 'Cosa succedeva, cosa si guardava, cosa si giocava: scegli un anno e fai un salto indietro nel tempo, con la musica di quell’anno.'],
             'an_n' => ['Riquadro anno: numero di pillole ({n}) — non più mostrato sul sito', '{n} pillole'],
             'an_soon' => ['Riquadro anno senza contenuti', 'presto'],
+            'an_go' => ['Carosello degli anni: pulsante sotto il disco ({anno})', 'Entra nel {anno}'],
+            'an_swipe' => ['Carosello degli anni: suggerimento', 'Scorri per cambiare anno'],
             'an_tuo' => ['Il tuo anno: domanda', 'Il tuo anno: in che anno sei nato, o quando avevi 18 anni?'],
             'an_tuo_ph' => ['Il tuo anno: esempio nel campo', 'es. 1986'],
             'an_tuo_btn' => ['Il tuo anno: pulsante', 'Vai'],
@@ -939,8 +941,9 @@ function ir_font_css() {
     if (ir_font_pair() === 'pixel') $big .= '.ir .ir-h1,.ir .ir-h2{font-weight:400!important;letter-spacing:0!important;line-height:1.35!important;font-size:clamp(18px,4.6vw,30px)!important}';
     if (!empty($p['script'])) { // 4.26.46: la "firma" in corsivo al posto della riga piccola sopra i titoli
         $K = 'html body #irRoot.ir-club.ir-club .ir-kicker';
-        $big .= $K . '{font-family:' . $p['script'] . '!important;font-size:clamp(26px,7vw,38px)!important;font-weight:400!important;letter-spacing:0!important;text-transform:none!important;line-height:1.05!important;transform:rotate(-5deg);margin-bottom:-8px!important;position:relative;z-index:2;color:var(--pm-gold)!important;text-shadow:0 2px 14px rgba(0,0,0,.7),0 0 22px color-mix(in srgb,var(--pm-gold) 35%,transparent)}'
-              . $K . '::before{display:none!important}';
+        // 4.26.47: niente trattini ai lati e spazio giusto tra la firma e il titolo (prima si sovrapponevano)
+        $big .= $K . '{font-family:' . $p['script'] . '!important;font-size:clamp(26px,7vw,38px)!important;font-weight:400!important;letter-spacing:0!important;text-transform:none!important;line-height:1.3!important;transform:rotate(-3deg);margin:0 auto 6px!important;padding:0 0 .08em!important;position:relative;z-index:2;color:var(--pm-gold)!important;text-shadow:0 2px 14px rgba(0,0,0,.7),0 0 22px color-mix(in srgb,var(--pm-gold) 35%,transparent)}'
+              . $K . '::before,' . $K . '::after{display:none!important;content:none!important}';
     }
     return 'html:root{--cam-display:' . $p['display'] . ';--cam-sans:' . $p['body'] . ';--cam-body:' . $p['body'] . ';--cam-mono:' . $mono . '}' . $big;
 }

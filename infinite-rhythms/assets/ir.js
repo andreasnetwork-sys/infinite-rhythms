@@ -44,7 +44,7 @@
   function curPlain(s) { var d = document.createElement('div'); d.innerHTML = curHTML(s); each('h3,h4,h5', function (h) { h.parentNode.removeChild(h); }, d); return (d.textContent || '').replace(/\s+/g, ' ').trim(); } // 4.25.2: senza titoletti ("La storia" non si attacca più al testo)
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function pad(n) { return n < 10 ? '0' + n : '' + n; }
-  function thumb(t, hq) { return 'https://i.ytimg.com/vi/' + t.id + '/' + (hq ? 'hqdefault' : 'mqdefault') + '.jpg'; }
+  function thumb(t) { return 'https://i.ytimg.com/vi/' + t.id + '/hqdefault.jpg'; } // 4.26.47: sempre hq, ritagliata dal CSS (niente bande nere)
   function T(k, r) { var s = (D.t && D.t[k]) || ''; if (r) for (var x in r) s = s.split('{' + x + '}').join(r[x]); return s; }
   function full(t) { return t.t + (t.v ? ' (' + t.v + ')' : ''); }
 
@@ -573,7 +573,7 @@
         sendLink(T('dd_wa', { per: o.p, da: o.d, titolo: t.t, artista: t.a }), shareUrl(t, '&ded=' + enc(o)), t.t);
       });
       modal('irDdSheet');
-      if (!pre.per) setTimeout(function () { try { f.p.focus({ preventScroll: true }); } catch (x) {} }, 60);
+      // 4.26.47: la tastiera non si apre da sola (copriva i campi); quando tocchi un campo, la finestra lo porta in vista
     }
     /* chi apre il link della dedica */
     function show() {
@@ -1077,7 +1077,7 @@
         '<div class="ir-artist">' + artBtn(ft) + (ft.y ? ' · ' + esc(ft.y) : '') + '</div><h3 class="ir-ttl">' + esc(ft.t) + '</h3>' + (ft.v ? '<div class="ir-ver">' + esc(ft.v) + '</div>' : '') +
         (ft.c ? (function (pc) { return '<p>' + esc(pc.length > 260 ? pc.slice(0, 250).replace(/\s+\S*$/, '') + '…' : pc) + '</p>'; })(curPlain(ft.c)) : '') +
         (ft.e ? '<blockquote class="ir-feat-emo"><span>♥ ' + esc(T('c_emo') || 'Cosa provavamo') + '</span>' + esc(curPlain(ft.e)) + '</blockquote>' : '') +
-        '<div class="ir-feature-actions"><div class="ir-fa-row"><button class="ir-btn" type="button" data-play="' + ft.i + '" data-snd="play">' + ICON.play + 'Ascolta</button></div><div class="ir-fa-row">' +
+        '<div class="ir-feature-actions"><div class="ir-fa-row ir-fa-two">' +
         (ft.c ? '<button class="ir-line" type="button" data-info="' + ft.i + '" data-snd="open">' + esc(T('h_feat_more')) + '</button>' : '') +
         '<button class="ir-line" type="button" data-share="' + ft.i + '" data-snd="click">' + esc(T('sh_btn') || 'Condividi') + '</button></div></div></div>';
     }
@@ -1090,8 +1090,7 @@
       if (lt) {
         rs.innerHTML = '<p class="ir-resume-k">' + esc(T('h_res_k')) + ' · ' + esc(T('h_res_t')) + '</p>' +
           '<div class="ir-feature ir-resume-card" data-vid="' + esc(lt.id) + '"><button class="ir-media" type="button" data-play="' + lt.i + '" data-snd="play" aria-label="Riproduci ' + esc(full(lt)) + '"><img src="' + thumb(lt, true) + '" alt="" loading="lazy" decoding="async"><span class="ir-pbtn">' + ICON.play + '</span><span class="ir-bars"><i></i><i></i><i></i><i></i></span></button>' +
-          '<div class="ir-feature-body"><h3 class="ir-ttl ir-fit">' + esc(full(lt)) + '</h3><div class="ir-artist">' + esc(lt.a) + ' · ' + esc(gen(lt).label) + '</div>' +
-          '<div class="ir-feature-actions"><div class="ir-fa-row"><button class="ir-btn" type="button" data-play="' + lt.i + '" data-snd="play">' + ICON.play + esc(T('h_res_btn')) + '</button></div></div></div></div>';
+          '<div class="ir-feature-body"><h3 class="ir-ttl ir-fit">' + esc(full(lt)) + '</h3><div class="ir-artist">' + esc(lt.a) + ' · ' + esc(gen(lt).label) + '</div></div></div>';
         setTimeout(function () { fitAll(); }, 30); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitAll);
         rs.setAttribute('data-queue', JSON.stringify(tracks.filter(function (t) { return t.g === lt.g; }).map(function (t) { return t.i; })));
         rs.hidden = false;
@@ -1136,8 +1135,10 @@
     var an = $('irAnniv');
     if (an) {
       var now = new Date().getFullYear(), ages = [50, 40, 30, 25, 20, 10], list = [];
-      ages.forEach(function (a) { tracks.forEach(function (t) { if (+t.y === now - a) list.push({ t: t, a: a }); }); });
-      var seen = {}; list = list.filter(function (x) { if (seen[x.t.id]) return false; seen[x.t.id] = 1; return true; });
+      // 4.26.47: un brano per età a turno (50, 40, 30, 25, 20, 10…), mescolati in modo diverso ogni giorno
+      var seed = Math.floor(Date.now() / 864e5), rnd = function () { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
+      var seen = {}, buckets = ages.map(function (a) { var b = tracks.filter(function (t) { if (+t.y !== now - a || seen[t.id]) return false; seen[t.id] = 1; return true; }); for (var k = b.length - 1; k > 0; k--) { var j = Math.floor(rnd() * (k + 1)), x = b[k]; b[k] = b[j]; b[j] = x; } return b.map(function (t) { return { t: t, a: a }; }); });
+      for (var more = true; more;) { more = false; buckets.forEach(function (b) { if (b.length) { list.push(b.shift()); more = true; } }); }
       if (list.length) {
         var shown = list.slice(0, 12);
         an.setAttribute('data-queue', JSON.stringify(list.map(function (x) { return x.t.i; })));
@@ -1844,6 +1845,59 @@
     bar.style.setProperty('--pc', c || '#c9a84f');
   }
   document.addEventListener('click', function (e) { var t = e.target.closest && e.target.closest('#irTick'); if (!t) return; var nt = $('irNowTitle'); if (nt) nt.click(); var pl = document.querySelector('.ir-player'); if (pl && pl.classList.contains('is-mini')) { var b = pl.querySelector('[data-mini], .ir-p-mini'); if (b) b.click(); } });
+  /* 4.26.47: miniature YouTube senza bande nere. Le bande sopra/sotto le toglie il CSS (ritaglio); se il video ha
+     le bande ai lati dentro l'immagine, qui si controlla l'immagine e la si ingrandisce quanto basta. */
+  var Thumbs = (function () {
+    var done = {};
+    function check(img) {
+      var src = img.currentSrc || img.src || ''; if (src.indexOf('i.ytimg.com') < 0 || img.getAttribute('data-tb')) return;
+      img.setAttribute('data-tb', '1');
+      if (done[src] !== undefined) { if (done[src]) img.classList.add('is-pillar'); return; }
+      var t = new Image(); t.crossOrigin = 'anonymous';
+      t.onload = function () {
+        try {
+          var c = document.createElement('canvas'), w = 48, h = 36; c.width = w; c.height = h; var x = c.getContext('2d'); x.drawImage(t, 0, 0, w, h);
+          var px = x.getImageData(0, 0, w, h).data, dark = function (cx) { var s = 0, n = 0; for (var yy = 6; yy < 30; yy++) { var k = (yy * w + cx) * 4; s += px[k] + px[k + 1] + px[k + 2]; n++; } return s / (n * 3) < 22; };
+          var pil = dark(1) && dark(3) && dark(w - 2) && dark(w - 4) && !dark(Math.floor(w / 2));
+          done[src] = pil; if (pil) each('img[src="' + src + '"]', function (im) { im.classList.add('is-pillar'); });
+        } catch (e) { done[src] = false; }
+      };
+      t.onerror = function () { done[src] = false; };
+      t.src = src;
+    }
+    document.addEventListener('load', function (e) { if (e.target && e.target.tagName === 'IMG') check(e.target); }, true);
+    return { scan: function () { each('img[src*="i.ytimg.com"]', function (im) { if (im.complete && im.naturalWidth) check(im); }); } };
+  })();
+  /* 4.26.47: quando tocchi un campo in una finestra, il campo sale sopra la tastiera */
+  document.addEventListener('focusin', function (e) {
+    var el = e.target; if (!el || !el.matches || !el.matches('.ir-artmodal input, .ir-artmodal textarea')) return;
+    setTimeout(function () { try { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (x) { el.scrollIntoView(); } }, 320);
+  });
+  /* 4.26.47: Amarcord, gli anni scorrono come dischi; quello al centro è acceso */
+  var YearRail = (function () {
+    var rail, items, cur = -1, tk = false;
+    function centerIdx() { var mid = rail.scrollLeft + rail.clientWidth / 2, best = 0, bd = 1e9; for (var i = 0; i < items.length; i++) { var c = items[i].offsetLeft + items[i].offsetWidth / 2, d = Math.abs(c - mid); if (d < bd) { bd = d; best = i; } } return best; }
+    function paint() { tk = false; var i = centerIdx(); if (i === cur) return; if (items[cur]) items[cur].classList.remove('is-center'); cur = i; items[i].classList.add('is-center');
+      var y = +items[i].getAttribute('data-y'); each('.ir-yr-dec', function (b) { var d = +b.getAttribute('data-y'); b.classList.toggle('is-on', y >= d && y < (Math.floor(d / 10) + 1) * 10); }); }
+    function go(y, smooth) { for (var i = 0; i < items.length; i++) if (+items[i].getAttribute('data-y') === +y) { var it = items[i]; rail.scrollTo({ left: it.offsetLeft + it.offsetWidth / 2 - rail.clientWidth / 2, behavior: smooth ? 'smooth' : 'auto' }); break; } }
+    function init() {
+      rail = $('irYrRail'); if (!rail) return; items = [].slice.call(rail.children); cur = -1;
+      go(rail.getAttribute('data-start'), false); paint();
+      rail.addEventListener('scroll', function () { if (!tk) { tk = true; requestAnimationFrame(paint); } }, { passive: true });
+      rail.addEventListener('click', function (e) { var it = e.target.closest('.ir-yr'); if (it && !it.classList.contains('is-center')) { e.preventDefault(); go(it.getAttribute('data-y'), true); } });
+      each('.ir-yr-dec', function (b) { b.addEventListener('click', function () { go(b.getAttribute('data-y'), true); }); });
+    }
+    return { init: init };
+  })();
+  /* 4.26.47: dizionario, cerca una parola */
+  function initDiz() {
+    var f = $('irDzFind'); if (!f) return;
+    f.addEventListener('input', function () {
+      var q = f.value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim(), n = 0;
+      each('#irDzList .ir-dz-card', function (c) { var ok = !q || c.getAttribute('data-q').indexOf(q) >= 0; c.hidden = !ok; if (ok) n++; });
+      var no = $('irDzNone'); if (no) no.hidden = n > 0;
+    });
+  }
   function initPage() {
     fitRoot();
     each('body > .ir-artmodal', function (x) { x.remove(); }); openModal = null; document.documentElement.classList.remove('ir-menu-open'); // finestre della pagina precedente
@@ -1852,6 +1906,7 @@
     if (D.mode === 'chart') { initChart(); openShared(); Dedica.show(); }
     if (typeof App !== 'undefined') App.pageView();
     if (D.mode === 'home') initHome();
+    YearRail.init(); initDiz(); setTimeout(Thumbs.scan, 60);
     if (D.mode === 'anno') { initYear(); Dedica.show(); }
     P.mark();
     Reveal.init();

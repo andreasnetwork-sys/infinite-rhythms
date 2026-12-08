@@ -192,7 +192,7 @@ function ir_muro_section() {
     // 4.26.38: prima i ricordi, poi il pulsante "Scrivi il tuo ricordo" che apre il modulo
     list($ma, $mb) = ir_split_first(ir_t('mu_mod'));
     return '<div class="ir-muro ir-muro-v2"><div class="ir-notes">' . ($notes !== '' ? $notes : '<p class="ir-intro">' . ir_t('mu_empty') . '</p>') . '</div>'
-        . '<div class="ir-muro-side"><p class="ir-fold-go"><button type="button" class="ir-btn" data-fold="irMuroFold" aria-expanded="false" aria-controls="irMuroFold" data-snd="open">✍ ' . ir_t('mu_write') . '</button></p>'
+        . '<div class="ir-muro-side"><p class="ir-fold-go"><button type="button" class="ir-btn" data-fold="irMuroFold" aria-expanded="false" aria-controls="irMuroFold" data-snd="open">' . ir_t('mu_write') . '</button></p>'
         . '<div class="ir-fold" id="irMuroFold" style="display:none">' . ($ma !== '' ? '<p class="ir-muro-note ir-muro-note-a">' . $ma . '</p>' : '') . $form . ($mb !== '' ? '<p class="ir-muro-note ir-muro-note-b">' . $mb . '</p>' : '') . '</div></div></div>';
 }
 

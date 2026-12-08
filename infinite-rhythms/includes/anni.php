@@ -133,17 +133,24 @@ function ir_render_anni() {
     $home = ir_home_page();
     $page = array_merge(ir_page_fields(), ['key' => 'anni', 'nome' => 'Gli anni', 'color' => '#00e5ff', 'bg' => ir_settings()['bg_anni'] ?: ($home ? $home['bg'] : ''), 'bg_m' => ir_settings()['bg_anni'] ? ir_settings()['bg_anni_m'] : '', 'bgpos' => ir_settings()['bg_anni'] ? ir_settings()['bg_anni_pos'] : '']);
     $counts = ir_anni_counts();
-    $tiles = '';
+    // 4.26.47: gli anni scorrono come dischi a 45 giri (carosello), con i decenni per saltare
+    $tiles = ''; $decs = [];
     for ($y = (int) $s['anni_da']; $y <= (int) $s['anni_a']; $y++) {
         $n = isset($counts[$y]) ? $counts[$y] : 0;
+        $dk = (int) (floor($y / 10) * 10); if (!isset($decs[$dk])) $decs[$dk] = $y;
+        $lab = '<span class="ir-yr-disc" aria-hidden="true"><i class="ir-yr-lab"><b>' . $y . '</b></i></span><span class="ir-yr-y">' . $y . '</span>';
         $tiles .= $n
-            ? '<a class="ir-year is-on" href="' . esc_url(ir_anni_url($y)) . '"><b>' . $y . '</b></a>' // 4.24.11: senza il numero delle pillole
-            : '<span class="ir-year"><b>' . $y . '</b><small>' . ir_t('an_soon') . '</small></span>';
+            ? '<a class="ir-yr is-on" data-y="' . $y . '" href="' . esc_url(ir_anni_url($y)) . '">' . $lab . '<span class="ir-yr-go">' . esc_html(ir_t('an_go', ['anno' => $y])) . '</span></a>'
+            : '<span class="ir-yr" data-y="' . $y . '">' . $lab . '<small>' . ir_t('an_soon') . '</small></span>';
     }
+    $chips = '';
+    foreach ($decs as $dk => $first) $chips .= '<button type="button" class="ir-yr-dec" data-y="' . $first . '">' . ($dk >= 2000 ? $dk : '’' . substr((string) $dk, 2)) . '</button>';
     $o = ir_open('anni', $page);
     $o .= '<section class="ir-wrap ir-section ir-anni"><p class="ir-kicker">' . ir_t('an_k') . '</p><h1 class="ir-h2">' . ir_title('an_t') . '</h1><p class="ir-intro">' . ir_t('an_i') . '</p>'
         . '<form class="ir-tuo" id="irTuo" data-url="' . esc_url(ir_anni_url()) . '"><label for="irTuoY">' . ir_t('an_tuo') . '</label><div><input id="irTuoY" type="number" inputmode="numeric" min="' . (int) $s['anni_da'] . '" max="' . (int) $s['anni_a'] . '" placeholder="' . ir_t('an_tuo_ph') . '"><button class="ir-btn ir-btn-sm" type="submit">' . ir_icon('right') . ir_t('an_tuo_btn') . '</button></div><p class="ir-tuo-msg" id="irTuoMsg" hidden></p></form>'
-        . '<div class="ir-years">' . $tiles . '</div></section>';
+        . '<div class="ir-yr-decs" role="group" aria-label="Decenni">' . $chips . '</div>'
+        . '<div class="ir-yr-stage"><div class="ir-yr-rail" id="irYrRail" data-start="' . (int) min(max(1985, (int) $s['anni_da']), (int) $s['anni_a']) . '">' . $tiles . '</div></div>'
+        . '<p class="ir-yr-hint">' . ir_icon('left') . ' ' . esc_html(ir_t('an_swipe')) . ' ' . ir_icon('right') . '</p></section>';
     return $o . ir_close(['mode' => 'page', 'tracks' => [], 'anni' => array_keys($counts)]);
 }
 
@@ -201,7 +208,7 @@ function ir_render_anno($year) {
         if ($t) {
             $idx = count($playlist); $t['n'] = 0; $playlist[] = $t; $hpQueue[] = $idx;
             $hpRows .= '<article class="ir-card ir-hp-card" data-vid="' . esc_attr($t['id']) . '"><button class="ir-media" type="button" data-play="' . $idx . '" data-vid="' . esc_attr($t['id']) . '" data-snd="play" aria-label="' . $lbl . '">'
-                . '<img src="https://i.ytimg.com/vi/' . esc_attr($t['id']) . '/mqdefault.jpg" alt="" loading="lazy" decoding="async" width="320" height="180">' . $num . $bars . '</button>' . $body . '</article>';
+                . '<img src="https://i.ytimg.com/vi/' . esc_attr($t['id']) . '/hqdefault.jpg" alt="" loading="lazy" decoding="async" width="480" height="360">' . $num . $bars . '</button>' . $body . '</article>';
         } else {
             // video non ancora collegato: lo cerca il sito al primo clic e lo fa partire nel player del sito
             $hpRows .= '<article class="ir-card ir-hp-card"><button class="ir-media" type="button" data-hp-find="' . (int) $year . '|' . (int) $i . '" data-a="' . esc_attr($c['a']) . '" data-t="' . esc_attr($c['t']) . '"' . ($cur !== '' ? ' data-cur="' . esc_attr($cur) . '"' : '') . ' data-g="' . esc_attr($hpTitle0) . '" data-snd="play" aria-label="' . $lbl . '">'
