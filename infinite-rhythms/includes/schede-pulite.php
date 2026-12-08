@@ -25,10 +25,27 @@ function ir_fmt_has_disco($html) {
 }
 
 /** Brani con un testo da sistemare. */
-function ir_fmt_rows($genere = '') {
+/** Una pagina e tutte quelle che stanno dentro (es. "Rock" → Rock anni '60, '70…). */
+function ir_fmt_keys($k) {
+    $pages = ir_pages(); $keys = [$k]; $add = true;
+    while ($add) { $add = false; foreach ($pages as $pk => $pg) if (!in_array($pk, $keys, true) && in_array((string) ($pg['parent'] ?? ''), $keys, true)) { $keys[] = $pk; $add = true; } }
+    return $keys;
+}
+
+/** Anni presenti nei brani, per i menu "dall'anno / all'anno". */
+function ir_fmt_years() {
+    global $wpdb;
+    $y = $wpdb->get_col("SELECT DISTINCT m.meta_value FROM {$wpdb->postmeta} m JOIN {$wpdb->posts} p ON p.ID=m.post_id WHERE m.meta_key='_ir_anno' AND p.post_type='ir_brano' AND m.meta_value REGEXP '^[0-9]{4}$' ORDER BY m.meta_value");
+    return array_map('intval', $y);
+}
+
+function ir_fmt_rows($genere = '', $da = 0, $a = 0) {
     $q = ['post_type' => 'ir_brano', 'post_status' => ['publish', 'draft', 'pending', 'private', 'future'], 'numberposts' => -1, 'fields' => 'ids',
         'orderby' => ['menu_order' => 'ASC', 'date' => 'ASC'], 'no_found_rows' => true];
-    if ($genere) $q['meta_query'] = [['key' => '_ir_genere', 'value' => $genere]];
+    $mq = [];
+    if ($genere) $mq[] = ['key' => '_ir_genere', 'value' => ir_fmt_keys($genere), 'compare' => 'IN'];
+    if ($da || $a) $mq[] = ['key' => '_ir_anno', 'value' => [$da ?: 1900, $a ?: 2100], 'compare' => 'BETWEEN', 'type' => 'NUMERIC'];
+    if ($mq) $q['meta_query'] = $mq;
     $out = [];
     foreach (get_posts($q) as $id) {
         $c = (string) get_post_meta($id, '_ir_curiosita', true);
@@ -81,7 +98,7 @@ function ir_fmt_page() {
         <p>💿 Toglie i <strong>dati del disco</strong> (etichette, numeri di catalogo, formati, tracce, crediti, ristampe, Discogs).</p>
         <p>✋ <strong>Non aggiunge fatti nuovi</strong>: usa solo quello che c’è già. Non riporta mai le parole delle canzoni.</p>
         <p>🛟 Il testo di prima resta salvato: puoi annullare una scheda sola o tutte insieme.</p>
-        <p>🧪 Consiglio: premi prima <strong>“Prova su 10 brani”</strong>, leggi il risultato qui sotto e solo se ti piace fai il resto.</p>
+        <p>🧪 Scegli genere, anni e quante schede fare. Consiglio: la prima volta fanne <strong>10</strong>, leggi il risultato qui sotto e solo se ti piace vai avanti.</p>
         <p>📱 Tieni la pagina aperta e lo schermo acceso. Circa 10 secondi a brano. Se Gemini arriva al limite gratuito del giorno, si ferma: domani riparte dai brani non ancora fatti.</p>
         <div class="ir-fm-stats">
           <div class="ir-fm-stat"><b><?php echo (int) $tot; ?></b><span>schede con testo</span></div>
@@ -95,11 +112,19 @@ function ir_fmt_page() {
         <h2>Quali schede</h2>
         <label><input type="radio" name="irFmMode" value="disco" checked> Solo quelle <strong>con dati del disco</strong> (consigliato)</label>
         <label><input type="radio" name="irFmMode" value="todo"> Tutte quelle <strong>non ancora sistemate</strong></label>
-        <label style="margin-top:12px">In quale pagina<br>
-          <select id="irFmPage"><option value="">Tutte le pagine</option><?php echo ir_genre_options(''); ?></select></label>
+        <label style="margin-top:12px">🎸 Genere (scegliendo un genere prende anche tutti i suoi decenni)<br>
+          <select id="irFmPage"><option value="">Tutti i generi</option><?php echo ir_genre_options(''); ?></select></label>
+        <?php $ys = ir_fmt_years(); $yo = ''; foreach ($ys as $y) $yo .= '<option value="' . $y . '">' . $y . '</option>'; ?>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <label style="flex:1;min-width:130px">📅 Dall’anno<br><select id="irFmDa"><option value="">—</option><?php echo $yo; ?></select></label>
+          <label style="flex:1;min-width:130px">all’anno<br><select id="irFmA"><option value="">—</option><?php echo $yo; ?></select></label>
+        </div>
+        <p style="font-size:13px;color:#a59c8f;margin:0">Per un anno solo scegli lo stesso anno nei due menu. I brani senza anno vengono presi solo se lasci “—” in tutti e due.</p>
+        <label>🔢 Quante schede<br>
+          <select id="irFmN"><option value="5">5</option><option value="10" selected>10 (prova)</option><option value="20">20</option><option value="50">50</option><option value="100">100</option><option value="200">200</option><option value="0">Tutte</option></select></label>
+        <div id="irFmCount" style="color:#e7a56b;font-weight:700;min-height:20px"></div>
         <div class="ir-fm-go">
-          <button type="button" class="button button-primary" id="irFmTest" <?php disabled(!$gk); ?>>🧪 Prova su 10 brani</button>
-          <button type="button" class="button" id="irFmAll" <?php disabled(!$gk); ?>>▶ Fai tutte</button>
+          <button type="button" class="button button-primary" id="irFmGo" <?php disabled(!$gk); ?>>▶ Avvia</button>
           <button type="button" class="button" id="irFmPause" disabled>⏸ Pausa</button>
         </div>
         <div class="ir-fm-bar"><i id="irFmBar"></i></div>
@@ -124,7 +149,13 @@ function ir_fmt_page() {
       function wait(ms){return new Promise(function(ok){setTimeout(ok,ms)})}
       function esc(s){return IRAI.esc(s)}
       function bar(){ $('irFmBar').style.width=(queue.length?Math.round(pos/queue.length*100):0)+'%'; }
-      function btns(){ $('irFmTest').disabled=run; $('irFmAll').disabled=run; $('irFmPause').disabled=!run; }
+      function btns(){ $('irFmGo').disabled=run; $('irFmPause').disabled=!run; $('irFmGo').textContent=(!run&&queue.length&&pos&&pos<queue.length)?'▶ Riprendi':'▶ Avvia'; }
+      function filt(){ return {action:'ir_fmt_list',mode:(document.querySelector('input[name=irFmMode]:checked')||{}).value||'disco',genere:$('irFmPage').value,da:$('irFmDa').value,a:$('irFmA').value}; }
+      function count(){ // quante schede corrispondono alla scelta
+        if(run) return; queue=[]; pos=0; btns(); $('irFmCount').textContent='Conto…';
+        post(filt()).then(function(r){ var n=(r&&r.success)?r.data.length:0, q=+$('irFmN').value;
+          $('irFmCount').textContent=n?('Trovate '+n+' schede da sistemare'+(q&&q<n?' · ne faccio '+q:'')+'.'):'Nessuna scheda da sistemare con questa scelta.'; }).catch(function(){ $('irFmCount').textContent=''; });
+      }
       function text(h){var d=document.createElement('div');d.innerHTML=h;d.querySelectorAll('h4').forEach(function(x){x.textContent='\n## '+x.textContent+'\n'});d.querySelectorAll('li').forEach(function(x){x.textContent='- '+x.textContent+'\n'});d.querySelectorAll('p').forEach(function(x){x.textContent=x.textContent+'\n'});return (d.textContent||'').replace(/\n{3,}/g,'\n\n').trim()}
       function clean(h){return String(h||'').replace(/<(\/?)(script|style|iframe|img)[^>]*>/gi,'').trim()}
       function wiki(h){ // le fonti Wikipedia vanno citate (licenza CC BY-SA): le teniamo
@@ -149,7 +180,7 @@ function ir_fmt_page() {
         u.addEventListener('click',function(){ u.disabled=true; post({action:'ir_fmt_undo',id:b.id}).then(function(r){ if(r&&r.success){ li.className='undo'; u.textContent='✔ Rimesso il testo di prima'; var f=$('irFmFatti'); f.textContent=Math.max(0,+f.textContent-1);} else { u.disabled=false; alert('Non riesco ad annullare: riprova.'); } }); });
       }
       function next(retry){
-        if(!run){ $('irFmNow').textContent='⏸ In pausa ('+pos+' di '+queue.length+'). Premi “Fai tutte” per riprendere.'; btns(); keepOn(false); return; }
+        if(!run){ $('irFmNow').textContent='⏸ In pausa ('+pos+' di '+queue.length+'). Premi “Riprendi” per continuare.'; btns(); keepOn(false); return; }
         if(pos>=queue.length){ run=false; btns(); keepOn(false); $('irFmNow').textContent='✔ Finito: '+okN+' schede sistemate su '+queue.length+'. Leggile qui sotto.'; bar(); return; }
         var b=queue[pos], label='['+(pos+1)+'/'+queue.length+'] “'+b.t+'” di '+b.a;
         $('irFmNow').textContent=label+' · l’IA sta riordinando…';
@@ -182,19 +213,21 @@ function ir_fmt_page() {
           pos++; bar(); return wait(3000).then(function(){next()});
         });
       }
-      function start(limit){
-        if(queue.length&&pos<queue.length&&!limit){ run=true; btns(); keepOn(true); next(); return; }
-        var mode=(document.querySelector('input[name=irFmMode]:checked')||{}).value||'disco';
-        $('irFmNow').textContent='Preparo l’elenco…'; $('irFmTest').disabled=$('irFmAll').disabled=true;
-        post({action:'ir_fmt_list',mode:mode,genere:$('irFmPage').value}).then(function(r){
+      function start(){
+        if(queue.length&&pos&&pos<queue.length){ run=true; btns(); keepOn(true); next(); return; }
+        var limit=+$('irFmN').value;
+        $('irFmNow').textContent='Preparo l’elenco…'; $('irFmGo').disabled=true;
+        post(filt()).then(function(r){
           queue=(r&&r.success)?r.data:[]; if(limit) queue=queue.slice(0,limit); pos=0; okN=0; bar();
           if(!queue.length){ $('irFmNow').textContent='Nessuna scheda da sistemare con questa scelta. ✔'; btns(); return; }
-          if(!limit&&!confirm('Sistemo '+queue.length+' schede (circa '+Math.max(1,Math.round(queue.length*10/60))+' minuti). Il testo di prima resta salvato. Inizio?')){ $('irFmNow').textContent='Pronto.'; btns(); return; }
+          if(queue.length>20&&!confirm('Sistemo '+queue.length+' schede (circa '+Math.max(1,Math.round(queue.length*10/60))+' minuti). Il testo di prima resta salvato. Inizio?')){ $('irFmNow').textContent='Pronto.'; btns(); return; }
           run=true; btns(); keepOn(true); next();
         }).catch(function(){ $('irFmNow').textContent='Non riesco a leggere l’elenco: ricarica la pagina.'; btns(); });
       }
-      $('irFmTest').addEventListener('click',function(){ queue=[]; start(10); });
-      $('irFmAll').addEventListener('click',function(){ start(0); });
+      $('irFmGo').addEventListener('click',function(){ start(); });
+      ['irFmPage','irFmDa','irFmA','irFmN'].forEach(function(i){ $(i).addEventListener('change',count); });
+      document.querySelectorAll('input[name=irFmMode]').forEach(function(x){ x.addEventListener('change',count); });
+      count();
       $('irFmPause').addEventListener('click',function(){ run=false; $('irFmPause').disabled=true; $('irFmNow').textContent='Metto in pausa dopo il brano in corso…'; });
       $('irFmUndoAll').addEventListener('click',function(){
         if(!confirm('Rimettere il testo di prima in TUTTE le schede sistemate da questa pagina?'))return;
@@ -212,8 +245,10 @@ function ir_fmt_ok() { return current_user_can('edit_posts') && check_ajax_refer
 add_action('wp_ajax_ir_fmt_list', function () {
     if (!ir_fmt_ok()) wp_send_json_error();
     $mode = sanitize_key($_POST['mode'] ?? 'disco'); $g = sanitize_key($_POST['genere'] ?? '');
+    $da = (int) ($_POST['da'] ?? 0); $a = (int) ($_POST['a'] ?? 0);
+    if ($da && $a && $da > $a) { $t = $da; $da = $a; $a = $t; }
     $out = [];
-    foreach (ir_fmt_rows($g) as $r) {
+    foreach (ir_fmt_rows($g, $da, $a) as $r) {
         if ($r['fatto']) continue;
         if ($mode === 'disco' && !$r['disco']) continue;
         $a = trim((string) get_post_meta($r['id'], '_ir_artista', true)); $t = html_entity_decode(trim(get_the_title($r['id'])), ENT_QUOTES, 'UTF-8');
