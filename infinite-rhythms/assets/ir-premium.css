@@ -870,3 +870,62 @@ html body #irRoot .ir-cas-box > svg { display: block; width: 100%; height: auto;
 @media (min-width: 1124px) {
   html body #irRoot.ir-club .ir-resume { margin-left: auto !important; margin-right: auto !important; }
 }
+
+/* =====================================================================
+   4.26.60 — computer (≥761px). Il telefono non cambia.
+   ===================================================================== */
+@media (min-width: 761px) {
+  /* 1) Giochi / Amarcord / Dizionario: barra vera agganciata in fondo, larga tutto lo schermo come la barra in alto
+        (non più una pillola che galleggia sopra la pagina) */
+  html body .ir-bottombar { left: 0 !important; right: 0 !important; bottom: 0 !important; transform: none !important; width: auto !important; max-width: none !important;
+    height: 60px !important; padding: 0 24px !important; gap: 10px !important; display: flex !important; justify-content: center !important; align-items: center !important;
+    border: 0 !important; border-top: 1px solid color-mix(in srgb, var(--pm-gold) 55%, transparent) !important; border-radius: 0 !important;
+    background: color-mix(in srgb, var(--pm-bg) 97%, transparent) !important; box-shadow: 0 -10px 30px rgba(0, 0, 0, .45) !important; }
+  html body .ir-bottombar .ir-bb, html body .ir-bottombar a.ir-bb { flex: 0 0 auto !important; min-width: 170px !important; height: 42px !important; padding: 0 22px !important; }
+  /* la pagina finisce sopra la barra; lettore e "torna su" stanno sopra la barra */
+  html body #irRoot.ir-club { padding-bottom: 60px !important; }
+  html body #irRoot.ir-club .ir-footer { padding-bottom: 36px !important; }
+  html body .ir-player:not(.is-mini) { bottom: 76px !important; }
+  html body .ir-player.is-mini { bottom: 76px !important; }
+  html body #irTop { bottom: 76px !important; }
+
+  /* 2) Lettore: il tasto pausa/play è un cerchio perfetto */
+  html body .ir-player .ir-ctrls .ir-ic { flex: 1 1 0 !important; min-width: 0 !important; }
+  html body .ir-player .ir-ctrls .ir-ic-main { flex: 0 0 46px !important; width: 46px !important; height: 46px !important; min-width: 46px !important; min-height: 46px !important; max-width: 46px !important; aspect-ratio: 1 / 1 !important; padding: 0 !important; border-radius: 50% !important; display: grid !important; place-items: center !important; }
+  html body .ir-player .ir-ctrls .ir-ic-main svg { width: 20px !important; height: 20px !important; }
+
+  /* 3) "Cerca" in alto: pulsante a pillola come App e FX, la scritta resta dentro */
+  html body #irRoot.ir-club .ir-search-btn { width: auto !important; height: 42px !important; padding: 0 16px !important; border-radius: 999px !important; display: inline-flex !important; align-items: center !important; gap: 8px !important; font-size: 13px !important; color: var(--pm-gold2) !important; white-space: nowrap !important; }
+  html body #irRoot.ir-club .ir-search-btn svg { width: 16px !important; height: 16px !important; flex: 0 0 16px; margin: 0 !important; }
+  html body #irRoot.ir-club .ir-search-btn span { display: inline !important; position: static !important; }
+
+  /* 4) Schede dei brani: "Lo sapevi che…", cuore e condividi sulla stessa riga */
+  html body #irRoot.ir-club .ir-card .ir-foot-r { display: flex !important; flex-wrap: nowrap !important; align-items: center !important; justify-content: center !important; gap: 8px !important; }
+  html body #irRoot.ir-club .ir-card .ir-foot-r .ir-mini { flex: 0 1 auto !important; min-width: 0 !important; height: 38px !important; min-height: 38px !important; padding: 0 12px !important; font-size: 13px !important; white-space: nowrap !important; margin: 0 !important; }
+  html body #irRoot.ir-club .ir-card .ir-foot-r .ir-like, html body #irRoot.ir-club .ir-card .ir-foot-r .ir-mini-sh { flex: 0 0 38px !important; width: 38px !important; min-width: 38px !important; padding: 0 !important; justify-content: center !important; }
+  html body #irRoot.ir-club .ir-card .ir-foot-r .ir-like span:empty { display: none !important; }
+
+  /* 5) Finestra "Lo sapevi che…": spaziature uniformi (scala 8 / 16 / 24 / 32), colonna sinistra ferma mentre leggi */
+  html body #irModal .ir-win-body { padding: 24px 40px 40px !important; column-gap: 40px !important; grid-template-columns: 340px minmax(0, 1fr) !important; }
+  html body #irModal .ir-m-head { grid-template-columns: 340px minmax(0, 1fr) !important; column-gap: 40px !important; align-items: center !important; margin: 0 0 8px !important; }
+  html body #irModal .ir-m-head img { margin: 0 !important; border-radius: 14px !important; }
+  html body #irModal #irMTitle { font-size: 40px !important; line-height: 1.1 !important; margin: 0 0 8px !important; }
+  html body #irModal #irMArtist { margin: 0 !important; font-size: 17px !important; }
+  html body #irModal #irMVer { margin: 4px 0 0 !important; }
+  html body #irModal .ir-m-det { position: sticky; top: 16px; margin: 24px 0 0 !important; padding: 24px !important; }
+  html body #irModal .ir-m-det h4 { margin: 0 0 16px !important; font-size: 20px !important; }
+  html body #irModal .ir-m-det ul { gap: 14px !important; }
+  html body #irModal .ir-m-label { margin: 24px 0 16px !important; font-size: 24px !important; line-height: 1.2 !important; padding: 0 0 12px !important; border-bottom: 1px solid var(--pm-line2) !important; }
+  html body #irModal .ir-m-text { max-width: 720px; font-size: 16px !important; line-height: 1.7 !important; }
+  html body #irModal .ir-m-text > * { margin: 0 0 16px !important; }
+  html body #irModal .ir-m-text > *:last-child { margin-bottom: 0 !important; }
+  html body #irModal .ir-m-text h3, html body #irModal .ir-m-text h4, html body #irModal .ir-m-text strong.ir-m-sub.ir-m-sub, html body #irModal .ir-m-text b.ir-m-sub.ir-m-sub { font-size: 18px !important; line-height: 1.3 !important; margin: 32px 0 8px !important; color: var(--pm-gold2) !important; }
+  html body #irModal .ir-m-text > h3:first-child, html body #irModal .ir-m-text > h4:first-child, html body #irModal .ir-m-text > :first-child .ir-m-sub.ir-m-sub { margin-top: 0 !important; }
+  html body #irModal .ir-m-text p > .ir-m-sub + br { display: none; }
+  html body #irModal .ir-m-text ul, html body #irModal .ir-m-text ol { gap: 10px !important; margin: 0 0 16px !important; }
+  html body #irModal .ir-m-text li { padding-left: 24px !important; line-height: 1.65 !important; }
+  html body #irModal .ir-m-text ul > li::before { left: 4px !important; top: .7em !important; width: 7px !important; height: 7px !important; box-shadow: none !important; background: var(--pm-gold) !important; }
+  html body #irModal .ir-m-box { margin: 32px 0 0 !important; max-width: 720px; padding: 24px !important; }
+  html body #irModal .ir-m-actions { margin-top: 32px !important; padding-top: 24px !important; }
+  html body #irModal .ir-m-share { margin-top: 16px !important; }
+}

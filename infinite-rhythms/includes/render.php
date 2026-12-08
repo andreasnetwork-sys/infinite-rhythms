@@ -860,10 +860,12 @@ function ir_cassette($title, $ink, $num = '90', $sub = '') {
         . '</g>'
         . '<rect x="156" y="186" width="328" height="74" rx="10" fill="none" stroke="rgba(0,0,0,.4)" stroke-width="2"/>'
         . $reel(230, 223) . $reel(410, 223)
-        // 4.26.56: al posto di "PLAY" la targhetta del logo del sito (∞ + INFINITE RHYTHMS), come nel Logo vero
-        . '<g class="ir-cas-play ir-cas-logo" transform="translate(212 270)" mask="url(#' . $u . 'm)" opacity=".95"><rect x="0" y="0" width="216" height="32" rx="3" fill="#0e0e0f" stroke="#c27a45" stroke-width="2"/>'
-        . '<text x="24" y="24" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="24" fill="#d48a52">&#8734;</text><line x1="44" y1="7" x2="44" y2="25" stroke="#c27a45" stroke-width="1.2" opacity=".7"/>'
-        . '<text x="130" y="21" text-anchor="middle" font-family="Arial Black,Arial,Helvetica,sans-serif" font-weight="900" font-size="12.5" letter-spacing="1.6" fill="#efe9dc">INFINITE <tspan fill="#d48a52">RHYTHMS</tspan></text></g>'
+        // 4.26.60: targhetta col logo del sito stilizzato in bianco e nero (cassetta al posto del simbolo dell'infinito)
+        . '<g class="ir-cas-play ir-cas-logo" transform="translate(212 270)" mask="url(#' . $u . 'm)" opacity=".96"><rect x="0" y="0" width="216" height="32" rx="3" fill="#0e0e0f" stroke="#e9e6df" stroke-width="1.6"/>'
+        . '<g transform="translate(8 6)" fill="none" stroke="#f2f0ea" stroke-width="1.5" stroke-linejoin="round"><rect x="0" y="0" width="30" height="20" rx="2.5"/><rect x="3.5" y="2.8" width="23" height="4.2" rx="1" fill="#f2f0ea" stroke="none"/><circle cx="10" cy="12" r="2.8"/><circle cx="20" cy="12" r="2.8"/><path d="M13 12h4"/><path d="M7.5 20l1.6-3.4h11.8l1.6 3.4"/></g>'
+        . '<line x1="45" y1="7" x2="45" y2="25" stroke="#f2f0ea" stroke-width="1" opacity=".55"/>'
+        . '<text x="131" y="17.5" text-anchor="middle" font-family="Arial Black,Arial,Helvetica,sans-serif" font-weight="900" font-style="italic" font-size="13" letter-spacing=".6" fill="#ffffff">INFINITE</text>'
+        . '<text x="131" y="27.5" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="7" letter-spacing="3.2" fill="#bdbab3">RHYTHMS</text></g>'
         // parte bassa con i fori
         . '<path d="M126 408 L150 320 L490 320 L514 408 Z" fill="#1d1d1f" stroke="#0c0c0d" stroke-width="2"/>'
         . '<path d="M126 408 L150 320 L490 320 L514 408 Z" fill="url(#' . $u . 'g)"/><path d="M155 326 L485 326" stroke="rgba(255,255,255,.07)" stroke-width="2"/>'
