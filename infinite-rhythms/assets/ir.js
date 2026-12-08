@@ -1000,7 +1000,9 @@
   document.addEventListener('submit', function (e) {
     var f = e.target.closest && e.target.closest('#irTuo'); if (!f) return;
     e.preventDefault();
-    var y = parseInt($('irTuoY').value, 10), ok = (D.anni || []).map(Number).indexOf(y) >= 0, m = $('irTuoMsg');
+    // 4.26.49: D.anni può essere l'elenco degli anni oppure {u, y} (dati del sito): prima andava in errore e "Vai" non faceva niente
+    var A = Array.isArray(D.anni) ? D.anni : ((D.anni && D.anni.y) || []);
+    var y = parseInt($('irTuoY').value, 10), ok = A.map(Number).indexOf(y) >= 0 || !!document.querySelector('.ir-yr.is-on[data-y="' + y + '"]'), m = $('irTuoMsg');
     if (ok) { go(f.getAttribute('data-url') + (f.getAttribute('data-url').indexOf('?') < 0 ? '?' : '&') + 'anno=' + y, true); return; } // la musica continua
     if (m) { m.hidden = false; m.textContent = T('an_tuo_no') || 'Questo anno non è ancora pronto: torna presto!'; }
   });

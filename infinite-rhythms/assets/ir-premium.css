@@ -485,3 +485,18 @@ html body #irRoot.ir-club .ir-hero:not(.ir-hero--home) .ir-actions > * { flex: 0
   html body #irRoot.ir-club .ir-card .ir-artist, html body #irRoot.ir-club .ir-card .ir-artist .ir-artist-btn { font-family: var(--cam-display) !important; font-size: 19px !important; line-height: 1.15 !important; color: #fff !important; }
   html body #irRoot.ir-club .ir-card .ir-ttl { font-family: var(--cam-body, inherit) !important; font-size: 14px !important; font-weight: 500 !important; line-height: 1.3 !important; color: rgba(255, 255, 255, .72) !important; padding-top: 6px !important; }
 }
+
+/* =====================================================================
+   4.26.49 — artisti e titoli davvero al centro; nota delle settimane al n. 1 centrata
+   ===================================================================== */
+html body #irRoot.ir-club .ir-card .ir-artist, html body #irRoot.ir-club .ir-feature .ir-artist { display: block !important; text-align: center !important; justify-content: center !important; width: auto !important; }
+html body #irRoot.ir-club .ir-artist .ir-artist-btn { display: inline !important; text-align: center !important; margin: 0 !important; }
+html body #irRoot.ir-club .ir-card .ir-ttl, html body #irRoot.ir-club .ir-card .ir-ver, html body #irRoot.ir-club .ir-feature .ir-ttl { text-align: center !important; }
+html body #irRoot.ir-club .ir-card .ir-hp-note { text-align: center !important; margin: 6px 0 0 !important; padding: 0 10px !important; }
+@media (max-width: 760px) {
+  html body #irRoot.ir-club .ir-card .ir-hp-note { grid-column: 2 !important; grid-row: 5 !important; align-self: start !important; justify-self: stretch !important; font-size: 12px !important; line-height: 1.35 !important; }
+}
+/* titoli delle liste (es. Italiana '80) al centro */
+html body #irRoot.ir-club .ir-list-head, html body #irRoot.ir-club .ir-lh-txt, html body #irRoot.ir-club .ir-lh-title, html body #irRoot.ir-club .ir-lh-lede { text-align: center !important; margin-left: auto !important; margin-right: auto !important; }
+html body #irRoot.ir-club .ir-list-head { flex-direction: column !important; align-items: center !important; }
+html body #irRoot.ir-club .ir-lh-act { justify-content: center !important; margin-left: auto !important; margin-right: auto !important; }
