@@ -824,3 +824,4 @@ html body #irRoot.ir-club .ir-tapes.ir-tapes-rail > .ir-tape-wrap.is-center .ir-
 html.ir-scrolling body #irRoot.ir-club .ir-tapes.ir-tapes-rail > .ir-tape-wrap.is-center .ir-hubx { animation-play-state: running !important; }
 @keyframes irHubSpin { from { transform: translateZ(0) rotate(0deg); } to { transform: translateZ(0) rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { html body #irRoot .ir-hubx { animation: none !important; } }
+html body #irRoot .ir-cas-box > svg { display: block; width: 100%; height: auto; }
