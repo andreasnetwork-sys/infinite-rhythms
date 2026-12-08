@@ -807,3 +807,10 @@ html body .ir-arr { display: none; }
   html body #irTop { right: auto !important; left: 20px !important; bottom: 96px !important; }
 }
 @media (min-width: 1200px) { html body #irModal .ir-m-text { column-count: 2; column-gap: 34px; } html body #irModal .ir-m-text > * { break-inside: avoid; } }
+/* 4.26.56: radio per decennio più piccola sul computer */
+@media (min-width: 761px) {
+  html body #irRoot.ir-club #irDecades .ir-dec-bar { height: 130px !important; max-height: 130px !important; width: 46px !important; }
+  html body #irRoot.ir-club #irDecades .ir-dec-bar i { min-height: 0 !important; }
+  html body #irRoot.ir-club #irDecades .ir-dec { padding: 10px 6px !important; gap: 10px !important; }
+  html body #irRoot.ir-club #irDecades .ir-dec b { font-size: 34px !important; line-height: 1 !important; }
+}
