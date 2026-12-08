@@ -835,7 +835,7 @@
       $('irNowTitle').textContent = full(t); var na = $('irNowArtist'); na.textContent = t.a; if (t.y) { var ny = document.createElement('span'); ny.className = 'ir-pyear'; ny.textContent = ' · ' + t.y; na.appendChild(ny); }
       fitName(na);
       prog.firstElementChild.style.width = '0';
-      pl.hidden = false; padBody(); mark();
+      pl.hidden = false; document.documentElement.classList.add('ir-pl-on'); padBody(); mark(); // 4.26.55: sul computer il sito si stringe per non finire sotto il lettore
       if (auto) { var el = document.querySelector('#irRoot [data-vid="' + t.id + '"]'); if (el) { var b = el.getBoundingClientRect(); if (b.top < 90 || b.bottom > window.innerHeight - 40) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } }
       if (ready) player.loadVideoById(t.id); else { pending = t.id; loadAPI(); }
     }
@@ -872,7 +872,7 @@
       player = null; ready = false; pending = null;
       var box = pl.querySelector('.ir-video');
       if (box) { var old = $('irYT'); if (old) old.remove(); each('.ir-video iframe', function (f) { f.remove(); }); var d = document.createElement('div'); d.id = 'irYT'; box.insertBefore(d, box.firstChild); }
-      cur = null; playing = false; setPlaying(false); pl.classList.remove('is-mini'); pl.hidden = true; var r = $('irRoot'); if (r) r.style.paddingBottom = ''; mark();
+      cur = null; playing = false; setPlaying(false); pl.classList.remove('is-mini'); pl.hidden = true; document.documentElement.classList.remove('ir-pl-on'); var r = $('irRoot'); if (r) r.style.paddingBottom = ''; mark();
     }
     function padBody() { requestAnimationFrame(function () { var r = $('irRoot'); if (r) r.style.paddingBottom = (!pl.hidden && window.matchMedia('(max-width:640px)').matches) ? pl.offsetHeight + 'px' : ''; }); }
     function setMini(on) {

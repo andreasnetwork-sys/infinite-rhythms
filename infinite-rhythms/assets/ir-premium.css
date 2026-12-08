@@ -753,3 +753,57 @@ html body .ir-arr { display: none; }
   /* lettore in basso a destra: più piccolo, non copre le finestre */
   html body .ir-player:not(.is-mini) { width: 340px !important; right: 18px !important; bottom: 86px !important; }
 }
+
+/* =====================================================================
+   4.26.55 — computer (≥761px), seconda passata. Il telefono non cambia.
+   ===================================================================== */
+@media (min-width: 761px) {
+  /* "Oggi": prima il brano del giorno, sotto l'artista del giorno, tutti e due larghi e in riga */
+  html body #irRoot.ir-club .ir-oggi { display: flex !important; flex-direction: column !important; gap: 28px !important; }
+  html body #irRoot.ir-club .ir-oggi-song, html body #irRoot.ir-club .ir-oggi-art { width: 100% !important; max-width: 980px !important; margin: 0 auto !important; }
+  html body #irRoot.ir-club .ir-oggi .ir-feature { display: grid !important; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) !important; align-items: center !important; gap: 0 !important; border-radius: 20px !important; overflow: hidden !important; }
+  html body #irRoot.ir-club .ir-oggi .ir-feature .ir-media { width: 100% !important; aspect-ratio: 16 / 9 !important; height: auto !important; border-radius: 0 !important; margin: 0 !important; }
+  html body #irRoot.ir-club .ir-oggi .ir-feature-body { padding: 24px 30px !important; min-width: 0; overflow: hidden; }
+  html body #irRoot.ir-club .ir-oggi .ir-feature-body .ir-artist { white-space: normal !important; }
+  html body #irRoot.ir-club .ir-oggi-art .ir-art { display: grid !important; grid-template-columns: 380px minmax(0, 1fr) !important; grid-template-areas: "foto body" "foto btn" !important; align-items: center !important; justify-items: center !important; gap: 10px 30px !important; padding: 22px !important; }
+  html body #irRoot.ir-club .ir-oggi-art .ir-art-foto { max-width: 380px !important; }
+  html body #irRoot.ir-club .ir-oggi-art .ir-art-body { align-self: end; }
+  html body #irRoot.ir-club .ir-oggi-art .ir-art-read { align-self: start; }
+
+  /* "Riprendi da dove eri": larga come le finestre sotto, foto pulita */
+  html body #irRoot.ir-club .ir-resume { max-width: 1100px !important; width: calc(100% - 32px) !important; }
+  html body #irRoot.ir-club .ir-resume-card { grid-template-columns: 420px 1fr !important; }
+  html body #irRoot.ir-club .ir-resume-card .ir-media img { position: static !important; width: 100% !important; height: 100% !important; object-fit: cover !important; border: 0 !important; transform: none !important; border-radius: 0 !important; }
+  html body #irRoot.ir-club .ir-resume-card .ir-feature-body { text-align: center !important; }
+  html body #irRoot.ir-club .ir-resume-card .ir-ttl, html body #irRoot.ir-club .ir-resume-card .ir-artist { text-align: center !important; }
+
+  /* Radio per decennio: finestra più piccola */
+  html body #irRoot.ir-club #irDecades { max-width: 720px !important; margin-left: auto !important; margin-right: auto !important; padding: 20px !important; }
+  html body #irRoot.ir-club #irDecades * { --eqh: 120px; }
+  html body #irRoot.ir-club #irDecades [class*="eq"], html body #irRoot.ir-club #irDecades .ir-dec-bars { max-height: 130px !important; }
+  html body #irRoot.ir-club #irDecades b, html body #irRoot.ir-club #irDecades .ir-dec-y, html body #irRoot.ir-club #irDecades strong { font-size: 38px !important; }
+
+  /* YouTube e PayPal sulla stessa riga */
+  html body #irRoot.ir-club .ir-support { display: grid !important; grid-template-columns: repeat(2, minmax(0, 460px)) !important; justify-content: center !important; gap: 16px !important; max-width: 960px !important; margin-left: auto !important; margin-right: auto !important; }
+
+  /* la barra in basso non copre il footer: il footer lascia lo spazio */
+  html body #irRoot.ir-club .ir-footer { padding-bottom: 96px !important; }
+
+  /* "Lo sapevi che…": finestra larga e corta; pulsanti al centro */
+  html body #irModal .ir-win { max-width: 1180px !important; max-height: 86vh !important; }
+  html body #irModal .ir-win-body { grid-template-columns: 360px minmax(0, 1fr) !important; column-gap: 34px !important; }
+  html body #irModal .ir-m-head { grid-template-columns: 360px minmax(0, 1fr) !important; column-gap: 34px !important; }
+  html body #irModal .ir-m-head img { aspect-ratio: 16 / 10 !important; }
+  html body #irModal #irMTitle { font-size: 38px !important; }
+  html body #irModal .ir-m-text { font-size: 16px !important; line-height: 1.6 !important; }
+  html body #irModal .ir-m-actions, html body #irModal .ir-m-share { grid-column: 1 / -1 !important; justify-content: center !important; display: flex !important; flex-wrap: wrap !important; gap: 10px !important; }
+  html body #irModal .ir-m-actions { margin-top: 26px !important; padding-top: 20px !important; border-top: 1px solid var(--pm-line2) !important; }
+  html body #irModal .ir-m-share { margin-top: 12px !important; }
+  html body #irModal .ir-share-btn { text-transform: none !important; letter-spacing: 0 !important; font-size: 14px !important; border-radius: 999px !important; }
+
+  /* lettore: il sito si stringe e non ci finisce sotto; la freccia "torna su" va a sinistra */
+  html.ir-pl-on body #irRoot { padding-right: 350px !important; box-sizing: border-box; }
+  html body .ir-player:not(.is-mini) { width: 320px !important; right: 16px !important; bottom: 96px !important; }
+  html body #irTop { right: auto !important; left: 20px !important; bottom: 96px !important; }
+}
+@media (min-width: 1200px) { html body #irModal .ir-m-text { column-count: 2; column-gap: 34px; } html body #irModal .ir-m-text > * { break-inside: avoid; } }
