@@ -1910,6 +1910,23 @@
     }
     return { init: init };
   })();
+  /* 4.26.54: frecce ai lati (solo computer) per le cassette della Home e per "Compiono gli anni" */
+  var Arrows = { init: function () {
+    var chev = function (d) { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + (d < 0 ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7') + '" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'; };
+    each('#irRoot .ir-tapes-rail, #irAnniv', function (rail) {
+      if (rail._arr) return; rail._arr = 1;
+      var w = document.createElement('div'); w.className = 'ir-arr-wrap'; rail.parentNode.insertBefore(w, rail); w.appendChild(rail);
+      [-1, 1].forEach(function (d) {
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'ir-arr ' + (d < 0 ? 'ir-arr-l' : 'ir-arr-r'); b.setAttribute('aria-label', d < 0 ? 'Indietro' : 'Avanti'); b.setAttribute('data-snd', 'click'); b.innerHTML = chev(d);
+        b.addEventListener('click', function () {
+          try { rail.dispatchEvent(new Event('wheel')); } catch (e) {}
+          var it = rail.querySelector('.ir-tape-wrap, .ir-ann-item'), step = rail.classList.contains('ir-tapes-rail') && it ? it.offsetWidth : Math.max(200, rail.clientWidth * .8);
+          rail.scrollBy({ left: d * step, behavior: 'smooth' });
+        });
+        w.appendChild(b);
+      });
+    });
+  } };
   /* 4.26.51: lista dei brani come Spotify: tocchi la riga e parte il brano, ⋮ apre le azioni (Lo sapevi che, cuore, condividi) */
   document.addEventListener('click', function (e) {
     if (!e.target.closest) return;
@@ -1955,7 +1972,7 @@
     if (D.mode === 'chart') { initChart(); openShared(); Dedica.show(); }
     if (typeof App !== 'undefined') App.pageView();
     if (D.mode === 'home') initHome();
-    YearRail.init(); initDiz(); setTimeout(Thumbs.scan, 60); setTimeout(function () { fitBrand(); fitCards(); }, 80);
+    YearRail.init(); initDiz(); setTimeout(Arrows.init, 50); setTimeout(Thumbs.scan, 60); setTimeout(function () { fitBrand(); fitCards(); }, 80);
     if (D.mode === 'anno') { initYear(); Dedica.show(); }
     P.mark();
     Reveal.init();

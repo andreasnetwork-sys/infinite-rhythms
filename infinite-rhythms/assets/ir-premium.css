@@ -691,3 +691,64 @@ html body #irRoot.ir-club .ir-pill-link { color: var(--pm-gold) !important; bord
 html body #irRoot.ir-club .ir-gbanner { justify-content: center !important; text-align: center !important; padding-left: 0 !important; padding-right: 0 !important; }
 html body #irRoot.ir-club .ir-gbanner > i { display: none !important; }
 html body .ir-sibs .ir-gbanner { justify-content: center !important; } html body .ir-sibs .ir-gbanner > i { display: none !important; }
+
+/* =====================================================================
+   4.26.54 — VERSIONE COMPUTER (≥761px). Il telefono non cambia.
+   ===================================================================== */
+html body .ir-arr { display: none; }
+@media (min-width: 761px) {
+  /* frecce ai lati delle cassette e di "Compiono gli anni" */
+  html body #irRoot .ir-arr-wrap { position: relative; }
+  html body #irRoot .ir-arr { display: grid; place-items: center; position: absolute; top: 50%; z-index: 6; width: 52px; height: 52px; margin-top: -26px; border-radius: 50%; border: 1px solid var(--pm-line2); background: color-mix(in srgb, var(--pm-bg) 82%, transparent); color: var(--pm-gold2); cursor: pointer; box-shadow: 0 10px 26px rgba(0, 0, 0, .5); backdrop-filter: blur(6px); transition: background .2s, transform .2s; }
+  html body #irRoot .ir-arr:hover { background: var(--pm-grad); color: var(--pm-on); transform: scale(1.06); }
+  html body #irRoot .ir-arr svg { width: 22px; height: 22px; }
+  html body #irRoot .ir-arr-l { left: 8px; }
+  html body #irRoot .ir-arr-r { right: 8px; }
+  html body #irRoot .ir-arr-wrap #irAnniv { padding-left: 60px !important; padding-right: 60px !important; scroll-padding-left: 60px; }
+
+  /* barra in alto: voci leggibili, pulsanti nello stesso stile */
+  html body #irRoot.ir-club .ir-nav a { font-size: 14px !important; padding: 8px 12px !important; }
+  html body #irRoot.ir-club .ir-app-top, html body #irRoot.ir-club .ir-snd { height: 42px !important; padding: 0 16px !important; border-radius: 999px !important; border: 1px solid var(--pm-line2) !important; background: color-mix(in srgb, var(--pm-gold) 6%, transparent) !important; color: var(--pm-gold2) !important; box-shadow: none !important; font-size: 13px !important; gap: 8px; display: inline-flex !important; align-items: center !important; }
+  html body #irRoot.ir-club .ir-app-top[hidden] { display: none !important; }
+  html body #irRoot.ir-club .ir-app-top svg, html body #irRoot.ir-club .ir-snd svg { width: 16px; height: 16px; }
+  html body #irRoot.ir-club .ir-topbar .ir-brand { font-size: 26px !important; }
+
+  /* "Riprendi da dove eri": scheda ordinata, foto a sinistra e testo a destra */
+  html body #irRoot.ir-club .ir-resume { max-width: 820px !important; margin-left: auto !important; margin-right: auto !important; }
+  html body #irRoot.ir-club .ir-resume-card { display: grid !important; grid-template-columns: 340px 1fr !important; align-items: center !important; border-radius: 22px !important; overflow: hidden !important; background: linear-gradient(180deg, var(--pm-card2), var(--pm-card)) !important; border: 1px solid var(--pm-line2) !important; }
+  html body #irRoot.ir-club .ir-resume-card .ir-media { aspect-ratio: 16 / 9 !important; height: auto !important; border-radius: 0 !important; }
+  html body #irRoot.ir-club .ir-resume-card .ir-feature-body { padding: 24px 28px !important; text-align: left !important; }
+  html body #irRoot.ir-club .ir-resume-card .ir-ttl { font-size: 26px !important; text-align: left !important; }
+  html body #irRoot.ir-club .ir-resume-card .ir-artist { text-align: left !important; }
+
+  /* finestra "Lo sapevi che…": sul computer una finestra al centro, non una colonna nera */
+  html body #irModal { padding: 4vh 16px !important; align-items: flex-start !important; }
+  html body #irModal .ir-modal-back { background: rgba(0, 0, 0, .72) !important; backdrop-filter: blur(6px); }
+  html body #irModal .ir-win { max-width: 900px !important; height: auto !important; max-height: 92vh !important; border-radius: 22px !important; border: 1px solid var(--pm-line2) !important; background: var(--pm-bg) !important; box-shadow: 0 40px 100px rgba(0, 0, 0, .8) !important; scrollbar-width: thin; scrollbar-color: var(--pm-gold-d) transparent; }
+  html body #irModal .ir-win-body { display: grid !important; grid-template-columns: 340px minmax(0, 1fr); column-gap: 28px; padding: 8px 28px 32px !important; align-items: start; }
+  html body #irModal .ir-win-body > * { grid-column: 2; }
+  html body #irModal .ir-m-head { grid-column: 1 / -1; display: grid !important; grid-template-columns: 340px minmax(0, 1fr); column-gap: 28px; align-items: end; }
+  html body #irModal .ir-m-head img { width: 100% !important; margin: 10px 0 0 !important; border-radius: 12px !important; }
+  html body #irModal .ir-m-head > div { padding: 0 0 6px !important; }
+  html body #irModal .ir-m-det { grid-column: 1; grid-row: 2 / span 8; margin: 22px 0 0 !important; }
+  html body #irModal .ir-m-label { margin: 22px 0 10px !important; }
+  html body #irModal .ir-m-text { padding: 0 !important; }
+  html body #irModal .ir-m-box { margin: 22px 0 0 !important; }
+  html body #irModal .ir-m-actions, html body #irModal .ir-m-share { padding: 0 !important; justify-content: flex-start !important; }
+
+  /* muro dei ricordi: biglietti al centro */
+  html body #irRoot.ir-club .ir-muro-v2 .ir-muro-list, html body #irRoot.ir-club .ir-muro-v2 [class*="ir-muro-notes"] { justify-content: center !important; margin-left: auto !important; margin-right: auto !important; }
+
+  /* footer al centro della pagina */
+  html body #irRoot.ir-club .ir-footer .ir-wrap { display: flex !important; flex-direction: column !important; align-items: center !important; text-align: center !important; margin-left: auto !important; margin-right: auto !important; max-width: 900px !important; }
+  html body #irRoot.ir-club .ir-footer::after { left: 30%; right: 30%; }
+
+  /* barra in basso (Giochi, Amarcord, Dizionario): compatta e al centro, non tre blocchi giganti */
+  html body .ir-bottombar { left: 50% !important; right: auto !important; transform: translateX(-50%) !important; bottom: 14px !important; width: auto !important; max-width: 560px !important; padding: 6px !important; border-radius: 999px !important; border: 1px solid var(--pm-line2) !important; background: color-mix(in srgb, var(--pm-bg) 90%, transparent) !important; backdrop-filter: blur(10px); box-shadow: 0 16px 40px rgba(0, 0, 0, .55) !important; display: flex !important; gap: 6px !important; }
+  html body .ir-bottombar a, html body .ir-bottombar button { flex: 0 0 auto !important; display: inline-flex !important; flex-direction: row !important; align-items: center !important; gap: 8px !important; height: 44px !important; min-height: 0 !important; padding: 0 20px !important; border-radius: 999px !important; border: 0 !important; background: transparent !important; font-size: 14px !important; width: auto !important; }
+  html body .ir-bottombar a[aria-current], html body .ir-bottombar a.is-on { background: var(--pm-grad) !important; color: var(--pm-on) !important; }
+  html body .ir-bottombar svg { width: 18px !important; height: 18px !important; margin: 0 !important; }
+
+  /* lettore in basso a destra: più piccolo, non copre le finestre */
+  html body .ir-player:not(.is-mini) { width: 340px !important; right: 18px !important; bottom: 86px !important; }
+}
