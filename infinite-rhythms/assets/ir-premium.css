@@ -667,3 +667,4 @@ html body #irRoot.ir-club .ir-pill-link { color: var(--pm-gold) !important; bord
   html body #irRoot.ir-club .ir-anni .ir-tuo label { font-size: 13px !important; margin: 0 0 8px !important; }
   html body #irRoot.ir-club .ir-anni .ir-tuo input, html body #irRoot.ir-club .ir-anni .ir-tuo button { height: 40px !important; }
 }
+@media (max-width: 760px) { html body #irRoot.ir-club .ir-card .ir-artist .ir-artist-btn { display: block !important; max-width: 100% !important; overflow: hidden !important; text-overflow: ellipsis !important; white-space: nowrap !important; text-align: left !important; } }
