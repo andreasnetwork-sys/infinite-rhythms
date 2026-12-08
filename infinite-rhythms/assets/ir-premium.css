@@ -745,9 +745,10 @@ html body .ir-arr { display: none; }
 
   /* barra in basso (Giochi, Amarcord, Dizionario): compatta e al centro, non tre blocchi giganti */
   html body .ir-bottombar { left: 50% !important; right: auto !important; transform: translateX(-50%) !important; bottom: 14px !important; width: auto !important; max-width: 560px !important; padding: 6px !important; border-radius: 999px !important; border: 1px solid var(--pm-line2) !important; background: color-mix(in srgb, var(--pm-bg) 90%, transparent) !important; backdrop-filter: blur(10px); box-shadow: 0 16px 40px rgba(0, 0, 0, .55) !important; display: flex !important; gap: 6px !important; }
-  html body .ir-bottombar a, html body .ir-bottombar button { flex: 0 0 auto !important; display: inline-flex !important; flex-direction: row !important; align-items: center !important; gap: 8px !important; height: 44px !important; min-height: 0 !important; padding: 0 20px !important; border-radius: 999px !important; border: 0 !important; background: transparent !important; font-size: 14px !important; width: auto !important; }
-  html body .ir-bottombar a[aria-current], html body .ir-bottombar a.is-on { background: var(--pm-grad) !important; color: var(--pm-on) !important; }
-  html body .ir-bottombar svg { width: 18px !important; height: 18px !important; margin: 0 !important; }
+  html body .ir-bottombar .ir-bb, html body .ir-bottombar a.ir-bb { flex: 0 0 auto !important; display: inline-flex !important; flex-direction: row !important; align-items: center !important; gap: 8px !important; height: 44px !important; min-height: 0 !important; padding: 0 20px !important; border-radius: 999px !important; border: 0 !important; background: transparent !important; font-size: 14px !important; width: auto !important; }
+  html body .ir-bottombar .ir-bb.is-on, html body .ir-bottombar .ir-bb[aria-current] { background: var(--pm-grad) !important; color: var(--pm-on) !important; }
+  html body .ir-bottombar .ir-bb.is-on::before { display: none !important; }
+  html body .ir-bottombar .ir-bb svg { width: 18px !important; height: 18px !important; margin: 0 !important; }
 
   /* lettore in basso a destra: più piccolo, non copre le finestre */
   html body .ir-player:not(.is-mini) { width: 340px !important; right: 18px !important; bottom: 86px !important; }
