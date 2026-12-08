@@ -149,6 +149,7 @@
     });
   }
   window.addEventListener('popstate', function () { if ($('irRoot')) go(location.href, false); });
+  function goPage(url, push) { if ($('irRoot') && isInternal(Object.assign(document.createElement('a'), { href: url }))) go(url, push); else location.href = url; }
   history.replaceState({ ir: 1 }, '', location.href);
 
   /* ================= clic: suoni, link, play, curiosità ================= */
@@ -1876,16 +1877,22 @@
   /* 4.26.47: Amarcord, gli anni scorrono come dischi; quello al centro è acceso */
   var YearRail = (function () {
     var rail, items, cur = -1, tk = false;
-    function centerIdx() { var mid = rail.scrollLeft + rail.clientWidth / 2, best = 0, bd = 1e9; for (var i = 0; i < items.length; i++) { var c = items[i].offsetLeft + items[i].offsetWidth / 2, d = Math.abs(c - mid); if (d < bd) { bd = d; best = i; } } return best; }
+    function centerIdx() { var mid = rail.scrollLeft + rail.clientWidth / 2, best = 0, bd = 1e9; for (var i = 0; i < items.length; i++) { var c = items[i].offsetLeft - rail.offsetLeft + items[i].offsetWidth / 2, d = Math.abs(c - mid); if (d < bd) { bd = d; best = i; } } return best; }
     function paint() { tk = false; var i = centerIdx(); if (i === cur) return; if (items[cur]) items[cur].classList.remove('is-center'); cur = i; items[i].classList.add('is-center');
       var y = +items[i].getAttribute('data-y'); each('.ir-yr-dec', function (b) { var d = +b.getAttribute('data-y'); b.classList.toggle('is-on', y >= d && y < (Math.floor(d / 10) + 1) * 10); }); }
-    function go(y, smooth) { for (var i = 0; i < items.length; i++) if (+items[i].getAttribute('data-y') === +y) { var it = items[i]; rail.scrollTo({ left: it.offsetLeft + it.offsetWidth / 2 - rail.clientWidth / 2, behavior: smooth ? 'smooth' : 'auto' }); break; } }
+    function to(y, smooth) { for (var i = 0; i < items.length; i++) if (+items[i].getAttribute('data-y') === +y) { var it = items[i], l = it.offsetLeft - rail.offsetLeft + it.offsetWidth / 2 - rail.clientWidth / 2; if (smooth) rail.scrollTo({ left: l, behavior: 'smooth' }); else rail.scrollLeft = l; break; } }
     function init() {
       rail = $('irYrRail'); if (!rail) return; items = [].slice.call(rail.children); cur = -1;
-      go(rail.getAttribute('data-start'), false); paint();
+      to(rail.getAttribute('data-start'), false); paint();
       rail.addEventListener('scroll', function () { if (!tk) { tk = true; requestAnimationFrame(paint); } }, { passive: true });
-      rail.addEventListener('click', function (e) { var it = e.target.closest('.ir-yr'); if (it && !it.classList.contains('is-center')) { e.preventDefault(); go(it.getAttribute('data-y'), true); } });
-      each('.ir-yr-dec', function (b) { b.addEventListener('click', function () { go(b.getAttribute('data-y'), true); }); });
+      // 4.26.48: tocchi un disco di lato → va al centro; tocchi quello al centro (o "Entra nel…") → apri l'anno
+      rail.addEventListener('click', function (e) {
+        var it = e.target.closest('.ir-yr'); if (!it) return;
+        e.preventDefault(); e.stopPropagation();
+        if (it.classList.contains('is-center') || e.target.closest('.ir-yr-go')) { if (it.href) { IRS.play('click'); goPage(it.href, true); } }
+        else to(it.getAttribute('data-y'), true);
+      });
+      each('.ir-yr-dec', function (b) { b.addEventListener('click', function () { to(b.getAttribute('data-y'), true); }); });
     }
     return { init: init };
   })();
