@@ -19,7 +19,15 @@ function ir_upd_info($fresh = false) {
     $url = trim((string) get_option('ir_upd_url', ''));
     if ($url === '' || !wp_http_validate_url($url)) return null;
     if (!$fresh) { $c = get_transient('ir_upd_info'); if (is_array($c)) return $c ?: null; }
-    $r = wp_remote_get(add_query_arg('t', time(), $url), ['timeout' => 12]);
+    // 4.26.59: raw.githubusercontent.com tiene il file in memoria fino a 5 minuti. Per trovare SUBITO la versione nuova
+    // il file si legge dall'API di GitHub (sempre aggiornata); se l'API non risponde si torna all'indirizzo normale.
+    $r = null;
+    if (preg_match('~^https://raw\.githubusercontent\.com/([^/]+)/([^/]+)/(?:refs/heads/)?([^/]+)/(.+)$~', strtok($url, '?'), $m)) {
+        $api = 'https://api.github.com/repos/' . $m[1] . '/' . $m[2] . '/contents/' . $m[4] . '?ref=' . rawurlencode($m[3]);
+        $r = wp_remote_get($api, ['timeout' => 12, 'headers' => ['Accept' => 'application/vnd.github.raw', 'User-Agent' => 'Infinite-Rhythms-Plugin', 'Cache-Control' => 'no-cache']]);
+        if (is_wp_error($r) || wp_remote_retrieve_response_code($r) !== 200) $r = null;
+    }
+    if (!$r) $r = wp_remote_get(add_query_arg('t', time(), $url), ['timeout' => 12, 'headers' => ['Cache-Control' => 'no-cache']]);
     $info = [];
     if (!is_wp_error($r) && wp_remote_retrieve_response_code($r) === 200) {
         $j = json_decode(wp_remote_retrieve_body($r), true);
