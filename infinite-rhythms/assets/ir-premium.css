@@ -690,3 +690,4 @@ html body #irRoot.ir-club .ir-pill-link { color: var(--pm-gold) !important; bord
 }
 html body #irRoot.ir-club .ir-gbanner { justify-content: center !important; text-align: center !important; padding-left: 0 !important; padding-right: 0 !important; }
 html body #irRoot.ir-club .ir-gbanner > i { display: none !important; }
+html body .ir-sibs .ir-gbanner { justify-content: center !important; } html body .ir-sibs .ir-gbanner > i { display: none !important; }
