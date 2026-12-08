@@ -802,7 +802,7 @@ html body .ir-arr { display: none; }
   html body #irModal .ir-share-btn { text-transform: none !important; letter-spacing: 0 !important; font-size: 14px !important; border-radius: 999px !important; }
 
   /* lettore: il sito si stringe e non ci finisce sotto; la freccia "torna su" va a sinistra */
-  html.ir-pl-on body #irRoot { padding-right: 350px !important; box-sizing: border-box; }
+  /* 4.26.58: tolto lo spostamento del sito quando parte il lettore (vedi blocco 4.26.58) */
   html body .ir-player:not(.is-mini) { width: 320px !important; right: 16px !important; bottom: 96px !important; }
   html body #irTop { right: auto !important; left: 20px !important; bottom: 96px !important; }
 }
@@ -825,3 +825,48 @@ html.ir-scrolling body #irRoot.ir-club .ir-tapes.ir-tapes-rail > .ir-tape-wrap.i
 @keyframes irHubSpin { from { transform: translateZ(0) rotate(0deg); } to { transform: translateZ(0) rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { html body #irRoot .ir-hubx { animation: none !important; } }
 html body #irRoot .ir-cas-box > svg { display: block; width: 100%; height: auto; }
+
+/* =====================================================================
+   4.26.58 — computer (≥761px). Il telefono non cambia.
+   ===================================================================== */
+@media (min-width: 761px) {
+  /* 1) Lettore: il sito NON si sposta più a sinistra. Resta al centro; se lo schermo è stretto
+        i contenuti si stringono un po' da tutti e due i lati, così il lettore non tocca i video. */
+  html.ir-pl-on body #irRoot { padding-right: 0 !important; padding-left: 0 !important; }
+  html.ir-pl-on body #irRoot .ir-wrap:not(.ir-topbar-in) { max-width: min(1280px, max(560px, calc(100vw - 736px))) !important; margin-left: auto !important; margin-right: auto !important; }
+  html.ir-pl-on body #irRoot.ir-club .ir-hero--home ~ .ir-section, html.ir-pl-on body #irRoot.ir-club .ir-hero--home ~ div > .ir-section,
+  html.ir-pl-on body #irRoot.ir-club .ir-resume { max-width: min(1100px, max(560px, calc(100vw - 736px))) !important; }
+  html.ir-pl-on body #irRoot.ir-club .ir-footer .ir-wrap { max-width: min(900px, max(560px, calc(100vw - 736px))) !important; }
+
+  /* 2) "Bentornato · Riprendi da dove eri": larga esattamente come "Le mie cassette" */
+  html body #irRoot.ir-club .ir-resume { max-width: 1100px !important; width: auto !important; padding-left: 0 !important; padding-right: 0 !important; margin-left: 12px !important; margin-right: 12px !important; }
+  html body #irRoot.ir-club .ir-resume .ir-resume-card { width: 100% !important; max-width: none !important; margin: 0 !important; }
+  html body #irRoot.ir-club .ir-resume-k { text-align: center !important; margin: 0 0 12px !important; }
+
+  /* 3) Barra Giochi / Amarcord / Dizionario: più larga, un vero menu come quello in alto */
+  html body .ir-bottombar { width: min(760px, calc(100vw - 48px)) !important; max-width: none !important; height: auto !important; padding: 7px 8px !important; gap: 8px !important; justify-content: space-between !important; border-radius: 16px !important; border: 1px solid var(--pm-line2) !important; border-top: 1px solid color-mix(in srgb, var(--pm-gold) 55%, transparent) !important; background: color-mix(in srgb, var(--pm-bg) 94%, transparent) !important; }
+  html body .ir-bottombar .ir-bb, html body .ir-bottombar a.ir-bb { flex: 1 1 0 !important; justify-content: center !important; height: 46px !important; padding: 0 18px !important; border-radius: 999px !important; border: 1px solid transparent !important; color: rgba(255, 255, 255, .86) !important; transition: background .2s, border-color .2s, color .2s; }
+  html body .ir-bottombar .ir-bb b { font-size: 15px !important; letter-spacing: .02em !important; text-transform: none !important; font-weight: 700 !important; }
+  html body .ir-bottombar .ir-bb:hover { background: color-mix(in srgb, var(--pm-gold) 10%, transparent) !important; border-color: var(--pm-line2) !important; }
+  html body .ir-bottombar .ir-bb.is-on, html body .ir-bottombar .ir-bb[aria-current] { background: color-mix(in srgb, var(--pm-gold) 8%, var(--pm-bg)) !important; border-color: var(--pm-gold) !important; color: var(--pm-gold2) !important; }
+  html body .ir-bottombar .ir-bb.is-on b, html body .ir-bottombar .ir-bb[aria-current] b { color: var(--pm-gold2) !important; }
+  html body .ir-bottombar .ir-bb svg { width: 20px !important; height: 20px !important; }
+
+  /* 4) Finestra "Lo sapevi che…" */
+  /* la foto resta nella sua colonna (prima usciva sopra il titolo); le bande nere si tagliano senza allargarla */
+  html body #irModal .ir-m-head { align-items: center !important; }
+  html body #irModal .ir-m-head img { transform: none !important; }
+  html body #irModal .ir-m-head img.is-pillar { transform: scale(1.34) !important; clip-path: inset(12.69% round 9px); border-radius: 0 !important; }
+  html body #irModal .ir-m-head > div { min-width: 0; padding: 0 !important; }
+  html body #irModal #irMTitle { overflow-wrap: anywhere; }
+  /* testo su una sola colonna, leggibile, niente pezzi spezzati */
+  html body #irModal .ir-m-text { column-count: auto !important; columns: auto !important; max-width: 760px; }
+  html body #irModal .ir-m-text li, html body #irModal .ir-m-text p { break-inside: auto !important; }
+  /* il grassetto dentro una frase resta nella frase (prima "febbraio del 1980" diventava un titolo a sé) */
+  html body #irModal .ir-m-text strong:first-child, html body #irModal .ir-m-text b:first-child { display: inline !important; font-family: inherit !important; font-size: inherit !important; margin: 0 !important; color: #fff !important; font-weight: 700 !important; }
+  html body #irModal .ir-m-text strong.ir-m-sub.ir-m-sub, html body #irModal .ir-m-text b.ir-m-sub.ir-m-sub { display: block !important; font-size: 18px !important; margin: 20px 0 6px !important; }
+  html body #irModal .ir-m-text > :first-child .ir-m-sub.ir-m-sub { margin-top: 0 !important; }
+}
+@media (min-width: 1124px) {
+  html body #irRoot.ir-club .ir-resume { margin-left: auto !important; margin-right: auto !important; }
+}

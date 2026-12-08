@@ -1,5 +1,5 @@
 {
-  "version": "4.26.57",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.57.zip",
-  "notes": "Bobine della cassetta centrale sempre fluide (girano senza scatti, anche mentre scorri); logo del sito sulle cassette; sistemazioni per il computer."
+  "version": "4.26.58",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.58.zip",
+  "notes": "Computer: il sito non si sposta più quando parte il lettore; \"Riprendi da dove eri\" largo come \"Le mie cassette\"; barra Giochi/Amarcord/Dizionario più larga come un menu; finestra \"Lo sapevi che…\" impaginata bene."
 }

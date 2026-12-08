@@ -655,6 +655,17 @@
   /* ================= curiosità ================= */
   var Info = (function () {
     var modal = $('irModal'), list = [], cur = null, lastFocus = null, cache = {};
+    // 4.26.58: un grassetto è un titoletto solo se sta da solo (sulla sua riga); dentro una frase resta nella frase
+    function subs(el) {
+      if (!el) return;
+      each('strong, b', function (x) {
+        var p = x.parentNode; if (!p || !/^(P|LI|DIV)$/.test(p.nodeName)) return;
+        var nx = x.nextSibling; while (nx && nx.nodeType === 3 && !nx.nodeValue.trim()) nx = nx.nextSibling;
+        var pv = x.previousSibling; while (pv && pv.nodeType === 3 && !pv.nodeValue.trim()) pv = pv.previousSibling;
+        var alone = p.textContent.trim() === x.textContent.trim() || (!pv && nx && nx.nodeName === 'BR');
+        if (alone && p.nodeName !== 'LI') x.classList.add('ir-m-sub');
+      }, el);
+    }
     function fill(t) {
       $('irMNum').textContent = t.n ? T('track') + ' ' + pad(t.n) : gen(t).label;
       $('irMImg').src = thumb(t, true); $('irMArtist').textContent = t.a; $('irMTitle').textContent = t.t;
@@ -677,13 +688,13 @@
       var box = modal.querySelector('.ir-win-body'); if (box) box.scrollTop = 0;
       var extras = function () { [['irMEmo', t.e], ['irMOggi', t.o]].forEach(function (x) { var el = $(x[0]); if (!el) return; el.hidden = !x[1]; var bx = el.querySelector('.ir-m-box-t') || el.querySelector('p'); bx.innerHTML = x[1] ? curHTML(x[1]) : ''; }); };
       extras();
-      if (t.c || t._x) { $('irMText').innerHTML = t.c ? curHTML(t.c) : esc(T('c_none')); return; }
+      if (t.c || t._x) { $('irMText').innerHTML = t.c ? curHTML(t.c) : esc(T('c_none')); subs($('irMText')); return; }
       $('irMText').textContent = T('c_loading');
       if (!t.p || !D.ajax) { $('irMText').textContent = T('c_none'); return; }
       var b = new FormData(); b.append('action', 'ir_cur'); b.append('id', t.p);
       fetch(D.ajax, { method: 'POST', body: b, credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (r) {
         t.c = r.c || ''; t.e = r.e || t.e || ''; t.o = r.o || t.o || ''; t._x = 1;
-        if (cur === t) { $('irMText').innerHTML = t.c ? curHTML(t.c) : esc(T('c_none')); extras(); }
+        if (cur === t) { $('irMText').innerHTML = t.c ? curHTML(t.c) : esc(T('c_none')); subs($('irMText')); extras(); }
       }).catch(function () { $('irMText').textContent = T('c_none'); });
     }
     function open(t, l) {
