@@ -1204,14 +1204,25 @@ html body .ir-srch-list button { overflow: hidden; }
   html body #irRoot.ir-club .ir-resume-card .ir-resume-go { grid-row: 3 !important; margin: 18px 34px 0 !important; }
 }
 
-/* 4.26.81 — computer: barra in basso (Giochi · Amarcord · Dizionario) con sfondo sfumato magenta → blu, scritte bianche */
+/* 4.26.81/82 — computer: barra in basso sfumata magenta → blu ma tenue, scritte nere, il motto ai lati dei pulsanti */
+html body .ir-bottombar .ir-bb-motto { display: none; }
 @media (min-width: 761px) {
-  html body .ir-bottombar { background: linear-gradient(90deg, #b02a8f 0%, #8f4fb8 45%, #6a78dd 75%, #4f8fea 100%) !important; border-top: 0 !important; box-shadow: 0 -8px 30px rgba(0, 0, 0, .45) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
-  html body .ir-bottombar .ir-bb, html body .ir-bottombar a.ir-bb { background: rgba(255, 255, 255, .1) !important; border: 1px solid rgba(255, 255, 255, .28) !important; color: #fff !important; }
-  html body .ir-bottombar .ir-bb b, html body .ir-bottombar .ir-bb i, html body .ir-bottombar .ir-bb svg { color: #fff !important; }
-  html body .ir-bottombar .ir-bb small { color: rgba(255, 255, 255, .78) !important; }
-  html body .ir-bottombar .ir-bb.is-soon { opacity: .9 !important; filter: none !important; }
-  html body .ir-bottombar .ir-bb:hover { background: rgba(255, 255, 255, .2) !important; border-color: rgba(255, 255, 255, .55) !important; }
-  html body .ir-bottombar .ir-bb.is-on, html body .ir-bottombar .ir-bb[aria-current] { background: #fff !important; border-color: #fff !important; color: #6a3fa8 !important; }
-  html body .ir-bottombar .ir-bb.is-on b, html body .ir-bottombar .ir-bb.is-on svg, html body .ir-bottombar .ir-bb[aria-current] b, html body .ir-bottombar .ir-bb[aria-current] svg { color: #6a3fa8 !important; }
+  html body .ir-bottombar { position: fixed; background: linear-gradient(90deg, rgba(176, 42, 143, .5) 0%, rgba(143, 79, 184, .42) 45%, rgba(106, 120, 221, .42) 75%, rgba(79, 143, 234, .5) 100%), #efe9f3 !important; border-top: 1px solid rgba(255, 255, 255, .5) !important; box-shadow: 0 -8px 30px rgba(0, 0, 0, .45) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  html body .ir-bottombar .ir-bb, html body .ir-bottombar a.ir-bb { background: rgba(255, 255, 255, .38) !important; border: 1px solid rgba(20, 10, 30, .18) !important; color: #120a18 !important; }
+  html body .ir-bottombar .ir-bb b, html body .ir-bottombar .ir-bb i, html body .ir-bottombar .ir-bb svg { color: #120a18 !important; }
+  html body .ir-bottombar .ir-bb small { color: rgba(18, 10, 24, .62) !important; }
+  html body .ir-bottombar .ir-bb.is-soon { opacity: 1 !important; filter: none !important; }
+  html body .ir-bottombar .ir-bb:hover { background: rgba(255, 255, 255, .62) !important; border-color: rgba(20, 10, 30, .35) !important; }
+  html body .ir-bottombar .ir-bb.is-on, html body .ir-bottombar .ir-bb[aria-current] { background: #120a18 !important; border-color: #120a18 !important; color: #fff !important; }
+  html body .ir-bottombar .ir-bb.is-on b, html body .ir-bottombar .ir-bb.is-on svg, html body .ir-bottombar .ir-bb[aria-current] b, html body .ir-bottombar .ir-bb[aria-current] svg { color: #fff !important; }
+  /* il motto: a sinistra la prima frase, a destra la seconda */
+  html body .ir-bottombar .ir-bb-motto { display: block; position: absolute; top: 50%; transform: translateY(-50%); max-width: calc((100vw - 640px) / 2 - 40px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    font-family: var(--cam-display, Georgia, serif); font-style: italic; font-weight: 600; font-size: clamp(14px, 1.15vw, 19px); letter-spacing: .01em; color: #1a0f22; pointer-events: none; }
+  html body .ir-bottombar .ir-bb-motto-l { left: 32px; }
+  html body .ir-bottombar .ir-bb-motto-r { right: 32px; }
+  html body .ir-bottombar .ir-bb-motto::before { content: '♪ '; font-style: normal; color: #8a2f86; }
+  /* via il motto dalla Home (ora sta nella barra) */
+  html body #irRoot.ir-club .ir-hero--home .ir-motto { display: none !important; }
+  html body #irRoot.ir-club .ir-hero--home .ir-lede-rest { margin-bottom: 18px !important; }
 }
+@media (min-width: 761px) and (max-width: 1180px) { html body .ir-bottombar .ir-bb-motto { display: none; } }

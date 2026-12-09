@@ -297,6 +297,11 @@ function ir_close($data) {
         . $bb((string) ($s['giochi_url'] ?? ''), ir_icon('game'), ir_t('gq_menu'), '#ff2a8a')
         . $bb((string) $s['anni_url'], ir_icon('tape'), ir_t('an_menu'), '#00e5ff')
         . $bb((string) $s['diz_url'], ir_icon('book'), ir_t('dz_menu'), '#ffd600')
+        . (function () { // 4.26.82: il motto ai lati dei pulsanti (solo computer); si cambia in Testi → Home
+            $m = ir_t('h_motto'); if (in_array($m, ['', '-'], true)) return '';
+            $p = preg_split('~(?<=[.!?])\s+~u', wp_strip_all_tags($m), 2);
+            return '<span class="ir-bb-motto ir-bb-motto-l">' . esc_html($p[0]) . '</span>' . (isset($p[1]) ? '<span class="ir-bb-motto ir-bb-motto-r">' . esc_html($p[1]) . '</span>' : '');
+        })()
         . '</nav>';
     // playlist Spotify della pagina (per ascoltare in sottofondo con l'app Spotify)
     $cp = $GLOBALS['ir_cur_page'] ?? null;
