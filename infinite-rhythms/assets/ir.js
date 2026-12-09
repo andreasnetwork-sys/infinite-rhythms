@@ -1053,7 +1053,7 @@
     var b = document.querySelector('.ir-onair'), box = $('cassette'); if (!b || !box) return;
     var hero = document.querySelector('.ir-hero--home .ir-actions');
     if (!onAirHome || !document.body.contains(onAirHome)) onAirHome = hero;
-    var wide = onAirMq ? onAirMq.matches : window.innerWidth > 760;
+    var wide = true; /* 4.26.86: anche sul telefono (richiesta di Andrea) */
     if (wide && b.parentNode !== box) { box.appendChild(b); b.classList.add('ir-onair--corner'); if (hero) hero.classList.add('is-empty'); }
     else if (!wide && onAirHome && b.parentNode !== onAirHome) { onAirHome.insertBefore(b, onAirHome.firstChild); b.classList.remove('ir-onair--corner'); onAirHome.classList.remove('is-empty'); }
   }

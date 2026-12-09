@@ -1245,3 +1245,57 @@ html body .ir-bottombar .ir-bb-motto { display: none; }
 @media (min-width: 761px) and (prefers-reduced-motion: reduce) { html body #irRoot #cassette::after { animation: none !important; } }
 @keyframes irNeed { 0%, 100% { transform: none; } 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
 html body #irGqNickPre.is-need { animation: irNeed .45s ease; border-color: #ff3b30 !important; box-shadow: 0 0 0 3px rgba(255, 59, 48, .25) !important; }
+
+/* =====================================================================
+   4.26.86 — le novità del computer adattate al telefono (richiesta di Andrea: "adatta anche agli smartphone")
+   ===================================================================== */
+html body #irRoot .ir-hero--home .ir-actions.is-empty { display: none !important; }
+html body #irRoot #cassette { position: relative; }
+html body #irRoot.ir-club .ir-hero .ir-eyebrow, html body #irRoot.ir-club .ir-list-head .ir-kicker { font-style: italic !important; }
+html body #irRoot.ir-club .ir-lh-title em { background: var(--pm-grad) !important; -webkit-background-clip: text !important; background-clip: text !important; -webkit-text-fill-color: transparent !important; font-style: normal !important; }
+html body #irRoot.ir-club .ir-lh-title small { display: none !important; }
+@media (max-width: 760px) {
+  /* Home: apertura compatta e d'impatto */
+  html body #irRoot.ir-club .ir-hero--home .ir-lede-pay { font-family: var(--cam-display, Georgia, serif) !important; font-weight: 700 !important; font-size: clamp(26px, 7.4vw, 32px) !important; line-height: 1.08 !important; letter-spacing: -.015em !important; text-align: center !important; margin: 0 auto 12px !important; max-width: none !important; text-wrap: balance; animation: irUp .8s .05s ease both; }
+  html body #irRoot.ir-club .ir-hero--home .ir-pay-b { font-style: italic; font-weight: 600; background: linear-gradient(100deg, var(--pm-gold, #c9894a) 0%, #f6d7a8 25%, var(--pm-gold2, #e0a56a) 50%, #f6d7a8 75%, var(--pm-gold, #c9894a) 100%); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; animation: irShine 9s linear infinite; }
+  html body #irRoot.ir-club .ir-hero--home .ir-lede-rest { font-size: 15px !important; line-height: 1.55 !important; text-align: center !important; margin: 0 auto 6px !important; max-width: none !important; animation: irUp .8s .2s ease both; }
+  html body #irRoot.ir-club .ir-hero--home .ir-lede-rest::before { content: none !important; display: none !important; }
+  html body #irRoot.ir-club .ir-hero--home .ir-motto { display: none !important; }
+  html body #irRoot.ir-club .ir-hero--home { padding-bottom: 4px !important; }
+  /* On Air e REC nella finestra delle cassette */
+  html body #irRoot #cassette { padding-top: 70px !important; }
+  html body #irRoot #cassette > .ir-onair--corner { position: absolute !important; top: 16px; right: 14px; z-index: 5; margin: 0 !important; display: inline-flex !important; }
+  html body #irRoot #cassette > .ir-onair--corner .ir-btn { height: 38px !important; padding: 0 16px !important; font-size: 13px !important; width: auto !important; min-width: 0 !important; }
+  html body #irRoot #cassette > .ir-onair--corner .ir-onair-sub { display: none !important; }
+  html body #irRoot #cassette::after { content: '● REC' !important; position: absolute; top: 23px; left: 14px; z-index: 5; padding: 3px 10px; border: 1px solid rgba(255, 59, 48, .6); border-radius: 999px; background: rgba(255, 59, 48, .08);
+    font: 700 11px/1.4 var(--cam-body, system-ui, sans-serif); letter-spacing: .16em; color: #ff3b30; animation: irRecBlink 1.6s steps(1) infinite; pointer-events: none; }
+
+  /* barra in basso: scura, linea luminosa magenta → blu e il motto in una riga sopra i pulsanti */
+  html body .ir-bottombar { background: rgba(10, 8, 12, .9) !important; padding-top: 22px !important; }
+  html body .ir-bottombar::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 2px; pointer-events: none; background: linear-gradient(90deg, #b02a8f, #8f4fb8, #4f8fea, #8f4fb8, #b02a8f); background-size: 200% 100%; animation: irBarGlow 8s linear infinite; box-shadow: 0 0 10px rgba(176, 42, 143, .5), 0 0 18px rgba(79, 143, 234, .3); }
+  html body .ir-bottombar .ir-bb-motto { display: block !important; position: absolute; top: 5px; width: 50%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-family: var(--cam-display, Georgia, serif); font-style: italic; font-weight: 600; font-size: 11.5px; line-height: 14px; color: var(--pm-gold2, #e0a56a); pointer-events: none; }
+  html body .ir-bottombar .ir-bb-motto-l { left: 0; text-align: right; padding: 0 7px 0 6px !important; box-sizing: border-box; }
+  html body .ir-bottombar .ir-bb-motto-l::after { content: " ·"; font-style: normal; color: var(--pm-gold, #c9894a); margin-left: 4px; }
+  html body .ir-bottombar .ir-bb-motto-r { right: 0; text-align: left; padding: 0 6px 0 7px !important; box-sizing: border-box; }
+  html body #irRoot { padding-bottom: 22px; }
+
+  /* torna su: a destra, sopra la barra */
+  html body #irTop.ir-totop { left: auto !important; right: 14px !important; bottom: calc(var(--cl-bb, 64px) + 40px + env(safe-area-inset-bottom, 0px)) !important; z-index: 2147483000 !important; }
+
+  /* generi e raccolte: titolo al centro */
+  html body #irRoot.ir-club .ir-hero:not(.ir-hero--home) .ir-h1, html body #irRoot.ir-club .ir-hero:not(.ir-hero--home) .ir-eyebrow { text-align: center !important; justify-content: center !important; margin-left: auto !important; margin-right: auto !important; }
+  html body #irRoot.ir-club .ir-hero:not(.ir-hero--home) .ir-h1-row { justify-content: center !important; }
+
+  /* Chi sono: capitoli della timeline giustificati */
+  html body #irRoot.ir-club .ir-cs-track .ir-cs-txt, html body #irRoot.ir-club .ir-cs-track .ir-cs-txt p { text-align: justify !important; text-align-last: left !important; hyphens: auto; -webkit-hyphens: auto; }
+  html body #irRoot.ir-club .ir-cs-track .ir-cs-code, html body #irRoot.ir-club .ir-cs-track .ir-cs-t, html body #irRoot.ir-club .ir-cs-track .ir-cs-big, html body #irRoot.ir-club .ir-cs-track .ir-cs-big p { text-align: left !important; }
+
+  /* Amarcord: titoli delle sezioni centrati con la lineetta sotto, testi delle pillole al centro */
+  html body #irRoot .ir-ysec .ir-ysec-t { display: block !important; text-align: center !important; }
+  html body #irRoot .ir-ysec .ir-ysec-t::after { margin-left: auto !important; margin-right: auto !important; }
+  html body #irRoot .ir-ysec .ir-pill, html body #irRoot .ir-ysec .ir-pill h3, html body #irRoot .ir-ysec .ir-pill-txt, html body #irRoot .ir-ysec .ir-pill-txt p { text-align: center !important; }
+
+  /* Dizionario: testo giustificato */
+  html body #irRoot .ir-dz-card .ir-dz-d { text-align: justify !important; text-align-last: left; hyphens: auto; -webkit-hyphens: auto; }
+}
+@media (max-width: 760px) and (prefers-reduced-motion: reduce) { html body #irRoot #cassette::after, html body .ir-bottombar::before, html body #irRoot.ir-club .ir-hero--home .ir-lede-pay, html body #irRoot.ir-club .ir-hero--home .ir-pay-b, html body #irRoot.ir-club .ir-hero--home .ir-lede-rest { animation: none !important; } }
