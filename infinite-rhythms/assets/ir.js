@@ -844,7 +844,8 @@
     /* evidenzia il brano in ascolto e aggiorna il comando in alto (anche dopo un cambio pagina) */
     function mark() {
       each('.is-playing', function (c) { c.classList.remove('is-playing', 'is-paused'); });
-      document.documentElement.classList.toggle('ir-on-air', !!cur && playing); // grafica Cameretta: le bobine girano, la spia si accende
+      document.documentElement.classList.toggle('ir-on-air', !!cur && playing);
+      document.documentElement.classList.toggle('ir-radio-live', !!cur && playing && !!radio); // 4.26.89: l'insegna ON AIR si accende solo con la radio // grafica Cameretta: le bobine girano, la spia si accende
       var np = $('irNp'), tk = $('irTick'); // 4.26.40: striscia "in onda" sotto la barra in alto
       if (tk) { tk.hidden = !cur; tk.classList.toggle('is-paused', !playing); if (cur) { var tt = tk.querySelector('.ir-tick-t'), lbl = (cur.a ? cur.a + ' – ' : '') + cur.t; if (tt.textContent !== lbl) tt.textContent = lbl; } }
       if (!cur) { if (np) np.hidden = true; return; }

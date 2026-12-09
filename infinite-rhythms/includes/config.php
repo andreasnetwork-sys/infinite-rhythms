@@ -512,6 +512,7 @@ function ir_text_defs() {
         'Home' => [
             'h_motto' => ['Motto sotto il titolo (scrivi solo un trattino - per toglierlo)', 'La musica non ha età. Le emozioni non hanno tempo.'],
             'h_radio' => ['Pulsante radio', 'Accendi la radio'],
+            'h_onair' => ['Scritta dell’insegna della radio (si accende quando suona)', 'ON AIR'],
             'h_tapes_link' => ['Link alle cassette', 'Scegli la cassetta'],
             'h_deck' => ['Pannello equalizzatore ({n} brani, {artisti})', '{n} brani · {artisti} artisti'],
             'h_oggi_k' => ['Riquadro "Oggi": scritta sopra', 'Oggi'],

@@ -1340,3 +1340,31 @@ html body #irRoot .ir-home-rest-t::before { content: ''; position: absolute; top
   html body #irRoot .ir-home-rest-t { font-size: 15.5px; padding-top: 14px; }
 }
 @media (prefers-reduced-motion: reduce) { html body #irRoot .ir-home-rest-t { animation: none; } }
+
+/* ===== 4.26.89: il pulsante della radio diventa l'insegna "ON AIR" degli studi (spenta tenue, accesa rossa quando la radio suona) ===== */
+@keyframes irOaHum { 0%, 100% { opacity: 1; } 47% { opacity: 1; } 48% { opacity: .82; } 49% { opacity: 1; } 76% { opacity: .93; } 77% { opacity: 1; } }
+html body #irRoot .ir-onair #irRadio.ir-btn.ir-oa {
+  display: inline-flex !important; flex-direction: column !important; align-items: center !important; justify-content: center !important; gap: 3px !important;
+  height: auto !important; min-height: 0 !important; padding: 7px 16px 6px !important; border-radius: 6px !important;
+  background: linear-gradient(180deg, #1a1214, #0c0809) !important; background-image: linear-gradient(180deg, #1a1214, #0c0809) !important; filter: none !important; animation: none !important; width: auto !important; color: inherit !important;
+  border: 1px solid #b87347 !important; box-shadow: inset 0 0 0 2px #0a0708, inset 0 0 0 3px rgba(184,115,71,.35), 0 4px 14px rgba(0,0,0,.5) !important;
+  text-shadow: none !important; transform: none !important; transition: box-shadow .35s, border-color .35s !important; cursor: pointer;
+}
+html body #irRoot .ir-onair #irRadio.ir-btn.ir-oa::before, html body #irRoot .ir-onair #irRadio.ir-btn.ir-oa::after { display: none !important; content: none !important; animation: none !important; }
+html body #irRoot .ir-oa .ir-oa-led {
+  font-family: 'Arial Narrow', 'Roboto Condensed', Impact, sans-serif; font-weight: 800; font-size: 19px; line-height: 1; letter-spacing: .16em; padding-left: .16em;
+  color: rgba(255, 70, 55, .32); text-shadow: none; transition: color .35s, text-shadow .35s;
+}
+html body #irRoot .ir-oa .ir-oa-lbl { font-size: 9.5px; line-height: 1; letter-spacing: .14em; text-transform: uppercase; font-weight: 700; color: #c98a5a; white-space: nowrap; }
+html body #irRoot .ir-onair #irRadio.ir-btn.ir-oa:hover .ir-oa-led, html body #irRoot .ir-onair #irRadio.ir-btn.ir-oa:focus-visible .ir-oa-led { color: rgba(255, 80, 60, .6); }
+html.ir-radio-live body #irRoot .ir-onair #irRadio.ir-btn.ir-oa { border-color: #ff5a3c !important; box-shadow: inset 0 0 0 2px #0a0708, inset 0 0 14px rgba(255,50,30,.35), 0 0 18px rgba(255,50,30,.45), 0 0 42px rgba(255,40,20,.2) !important; }
+html.ir-radio-live body #irRoot .ir-oa .ir-oa-led { color: #ff4433; text-shadow: 0 0 4px #ff6a4d, 0 0 12px rgba(255,50,30,.9), 0 0 24px rgba(255,40,20,.6); animation: irOaHum 4s linear infinite; }
+html.ir-radio-live body #irRoot .ir-oa .ir-oa-lbl { color: #ffb19c; }
+html body #irRoot #cassette > .ir-onair--corner #irRadio.ir-btn.ir-oa { height: auto !important; padding: 7px 16px 6px !important; font-size: inherit !important; }
+@media (max-width: 760px) {
+  html body #irRoot #cassette > .ir-onair--corner { top: 14px !important; }
+  html body #irRoot #cassette > .ir-onair--corner #irRadio.ir-btn.ir-oa { padding: 5px 12px 5px !important; }
+  html body #irRoot .ir-oa .ir-oa-led { font-size: 16px; }
+  html body #irRoot .ir-oa .ir-oa-lbl { font-size: 8.5px; }
+}
+@media (prefers-reduced-motion: reduce) { html.ir-radio-live body #irRoot .ir-oa .ir-oa-led { animation: none; } }

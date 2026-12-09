@@ -505,7 +505,7 @@ function ir_render_home($page = null) {
     if (!$page) $page = array_merge(ir_page_fields(), ['key' => 'home', 'tipo' => 'home', 'nome' => 'Home', 'a' => 'Infinite', 'b' => 'Rhythms']);
     $tracks = ir_get_tracks();
     $st = ir_settings();
-    $actions = '<span class="ir-onair"><button class="ir-btn" id="irRadio" type="button" data-snd="play">' . ir_icon('play') . ir_t('h_radio') . '</button><span class="ir-onair-sub">' . ir_t('h_radio_sub') . '</span></span>';
+    $actions = '<span class="ir-onair"><button class="ir-btn ir-oa" id="irRadio" type="button" data-snd="play" aria-label="' . esc_attr(wp_strip_all_tags(ir_t('h_radio'))) . '"><span class="ir-oa-led">' . ir_t('h_onair') . '</span><span class="ir-oa-lbl">' . ir_t('h_radio') . '</span></button><span class="ir-onair-sub">' . ir_t('h_radio_sub') . '</span></span>';
     $o = ir_open($page['key'], $page) . ir_hero($page, $actions, ir_t('h_deck', ['n' => count($tracks), 'artisti' => '']));
     $sec = function ($id, $k, $body, $extra = '') { return '<section class="ir-wrap ir-section"' . ($id ? ' id="' . $id . '"' : '') . '><p class="ir-kicker">' . ir_t($k . '_k') . '</p><h2 class="ir-h2">' . ir_title($k . '_t') . '</h2>' . $extra . $body . '</section>'; };
 
