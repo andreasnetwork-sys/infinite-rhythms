@@ -1047,6 +1047,8 @@
     if (e.target.closest('[data-art-close]')) modal(null);
   });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && openModal) modal(null); });
+  /* 4.26.72: Amarcord, frecce della tastiera per l'anno prima e dopo */
+  document.addEventListener('keydown', function (e) { if (openModal || e.altKey || e.ctrlKey || e.metaKey || /INPUT|TEXTAREA|SELECT/.test((e.target || {}).tagName || '')) return; var a = e.key === 'ArrowLeft' ? document.querySelector('.ir-yrow .ir-yarr--prev') : e.key === 'ArrowRight' ? document.querySelector('.ir-yrow .ir-yarr--next') : null; if (a) location.href = a.href; });
 
   /* "Il tuo anno" nella pagina degli anni */
   document.addEventListener('submit', function (e) {

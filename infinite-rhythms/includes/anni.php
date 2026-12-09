@@ -175,7 +175,11 @@ function ir_render_anno($year) {
 
     $o = ir_open('anni', $page);
     $o .= '<section class="ir-wrap ir-yhead"><a class="ir-line ir-yback" href="' . esc_url(ir_anni_url()) . '">' . ir_icon('left') . ir_t('an_all') . '</a>'
+        . '<div class="ir-yrow">' // 4.26.72: frecce per l'anno prima e dopo, accanto all'anno
+        . ($prev ? '<a class="ir-yarr ir-yarr--prev" href="' . esc_url(ir_anni_url($prev)) . '" title="' . $prev . '" aria-label="Anno precedente: ' . $prev . '" data-snd="click">' . ir_icon('left') . '<small>' . $prev . '</small></a>' : '<span class="ir-yarr is-off" aria-hidden="true"></span>')
         . '<h1 class="ir-ybig" aria-label="' . $year . '">' . $year . '</h1>'
+        . ($next ? '<a class="ir-yarr ir-yarr--next" href="' . esc_url(ir_anni_url($next)) . '" title="' . $next . '" aria-label="Anno successivo: ' . $next . '" data-snd="click">' . ir_icon('right') . '<small>' . $next . '</small></a>' : '<span class="ir-yarr is-off" aria-hidden="true"></span>')
+        . '</div>'
         . ($info['frase'] !== '' ? '<p class="ir-lede">' . esc_html($info['frase']) . '</p>' : '')
         . '%%HPBTN%%'
         . '</section>';

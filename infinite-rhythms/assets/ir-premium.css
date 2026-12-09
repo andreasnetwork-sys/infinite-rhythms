@@ -1068,3 +1068,18 @@ html body #irRoot .ir-yhead .ir-ybig { display: block !important; width: 100% !i
   html body #irRoot.ir-club .ir-resume-card .ir-ttl { font-size: 34px !important; line-height: 1.12 !important; margin: 10px 0 8px !important; }
   html body #irRoot.ir-club .ir-resume-go { grid-column: 2 !important; grid-row: 2 !important; justify-self: center !important; align-self: start !important; margin: 22px 34px 30px !important; }
 }
+
+/* =====================================================================
+   4.26.72 — Amarcord: frecce per l'anno precedente e successivo accanto all'anno (telefono e computer)
+   ===================================================================== */
+html body #irRoot .ir-yrow { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; column-gap: clamp(10px, 3vw, 34px); width: 100%; }
+html body #irRoot .ir-yrow > .ir-ybig { grid-column: 2; width: auto !important; }
+html body #irRoot .ir-yarr { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 50px; height: 50px; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--pm-gold, #c9894a) 45%, transparent); background: rgba(16, 16, 19, .72); color: var(--pm-gold2, #e0a56a); text-decoration: none; box-shadow: 0 8px 22px rgba(0, 0, 0, .4); transition: transform .2s, background .2s, border-color .2s; -webkit-tap-highlight-color: transparent; }
+html body #irRoot .ir-yarr--prev { justify-self: end; }
+html body #irRoot .ir-yarr--next { justify-self: start; }
+html body #irRoot .ir-yarr svg { width: 18px; height: 18px; fill: currentColor; }
+html body #irRoot .ir-yarr small { font-size: 10px; line-height: 1; font-weight: 700; letter-spacing: .04em; opacity: .85; }
+html body #irRoot .ir-yarr.is-off { visibility: hidden; }
+html body #irRoot .ir-yarr:hover, html body #irRoot .ir-yarr:focus-visible { transform: scale(1.08); border-color: var(--pm-gold2, #e0a56a); background: rgba(30, 24, 18, .9); }
+@media (max-width: 760px) { html body #irRoot .ir-yarr { width: 42px; height: 42px; } html body #irRoot .ir-yarr svg { width: 15px; height: 15px; } html body #irRoot .ir-yarr small { font-size: 9px; } }
+@media (min-width: 761px) { html body #irRoot .ir-yarr { width: 64px; height: 64px; } html body #irRoot .ir-yarr svg { width: 22px; height: 22px; } html body #irRoot .ir-yarr small { font-size: 11px; } }
