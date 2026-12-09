@@ -1368,3 +1368,38 @@ html body #irRoot #cassette > .ir-onair--corner #irRadio.ir-btn.ir-oa { height: 
   html body #irRoot .ir-oa .ir-oa-lbl { font-size: 8.5px; }
 }
 @media (prefers-reduced-motion: reduce) { html.ir-radio-live body #irRoot .ir-oa .ir-oa-led { animation: none; } }
+
+/* ===== 4.26.90: tutti i pulsanti come "tasti della piastra" (coerenti con l'insegna ON AIR e la spia REC). I Giochi restano arcade. ===== */
+@keyframes irKeyLed { 0%, 100% { opacity: 1; } 50% { opacity: .5; } }
+html body :is(#irRoot, .ir) :is(.ir-btn, .ir-line):not(.ir-oa):not(.ir-arc):not(.ir-gq *) {
+  display: inline-flex !important; align-items: center !important; justify-content: center !important; gap: 10px !important;
+  height: auto !important; min-height: 44px !important; padding: 10px 20px !important; border-radius: 6px !important;
+  font-family: 'Arial Narrow', 'Roboto Condensed', var(--ir-body), sans-serif !important; font-weight: 700 !important; font-size: 13px !important; line-height: 1.2 !important;
+  letter-spacing: .14em !important; text-transform: uppercase !important; text-align: center !important; text-decoration: none !important;
+  background: linear-gradient(180deg, #1d1517, #0d0909) !important; color: #f3e6cf !important; text-shadow: none !important;
+  border: 1px solid #b87347 !important;
+  box-shadow: inset 0 0 0 2px #0a0708, inset 0 0 0 3px rgba(184,115,71,.35), 0 3px 0 #3a2418, 0 6px 14px rgba(0,0,0,.45) !important;
+  transform: none !important; filter: none !important; animation: none !important; transition: transform .12s, box-shadow .12s, border-color .2s, color .2s !important;
+}
+html body :is(#irRoot, .ir) :is(.ir-btn, .ir-line):not(.ir-oa):not(.ir-arc):not(.ir-gq *)::after { display: none !important; content: none !important; }
+/* spia arancione sui tasti principali (se il tasto non ha gia' un'icona) */
+html body :is(#irRoot, .ir) .ir-btn:not(.ir-oa):not(.ir-arc):not(.ir-btn-ghost):not(.ir-gq *)::before {
+  content: '' !important; display: block !important; position: static !important; inset: auto !important; flex: none !important; opacity: 1 !important;
+  width: 8px !important; height: 8px !important; border-radius: 50% !important; border: 0 !important; transform: none !important;
+  background: #ff8a3c !important; box-shadow: 0 0 6px #ff8a3c, 0 0 12px rgba(255,120,40,.6) !important; animation: irKeyLed 2.4s ease-in-out infinite !important;
+}
+html body :is(#irRoot, .ir) .ir-btn:not(.ir-oa):not(.ir-arc):not(.ir-btn-ghost):not(.ir-gq *):has(svg)::before { display: none !important; content: none !important; }
+html body :is(#irRoot, .ir) :is(.ir-btn, .ir-line):not(.ir-oa):not(.ir-arc):not(.ir-gq *) svg { width: 14px !important; height: 14px !important; flex: none; color: #ff8a3c; fill: currentColor; }
+html body :is(#irRoot, .ir) :is(.ir-btn, .ir-line):not(.ir-oa):not(.ir-arc):not(.ir-gq *):hover { border-color: #e0a070 !important; color: #fff !important; }
+html body :is(#irRoot, .ir) :is(.ir-btn, .ir-line):not(.ir-oa):not(.ir-arc):not(.ir-gq *):active { transform: translateY(2px) !important; box-shadow: inset 0 0 0 2px #0a0708, inset 0 0 0 3px rgba(184,115,71,.35), 0 1px 0 #3a2418, 0 3px 8px rgba(0,0,0,.45) !important; }
+/* tasti secondari: solo il bordo rame, niente spia */
+html body :is(#irRoot, .ir) :is(.ir-line, .ir-btn-ghost):not(.ir-oa):not(.ir-arc):not(.ir-gq *):not(.ir-x) { background: transparent !important; color: #d9a274 !important; box-shadow: none !important; min-height: 40px !important; }
+html body :is(#irRoot, .ir) :is(.ir-line, .ir-btn-ghost):not(.ir-oa):not(.ir-arc):not(.ir-gq *):not(.ir-x)::before { display: none !important; content: none !important; }
+html body :is(#irRoot, .ir) .ir-btn-sm:not(.ir-gq *) { min-height: 38px !important; padding: 8px 14px !important; font-size: 11.5px !important; }
+@media (max-width: 760px) {
+  html body :is(#irRoot, .ir) :is(.ir-btn, .ir-line):not(.ir-oa):not(.ir-arc):not(.ir-gq *) { font-size: 12px !important; letter-spacing: .1em !important; padding: 10px 14px !important; }
+}
+@media (prefers-reduced-motion: reduce) { html body :is(#irRoot, .ir) .ir-btn::before { animation: none !important; } }
+html body :is(#irRoot, .ir) .ir-btn.ir-story-btn.ir-story-btn { font-family: 'Arial Narrow', 'Roboto Condensed', var(--ir-body), sans-serif !important; text-transform: uppercase !important; letter-spacing: .14em !important; font-size: 13px !important; background: transparent !important; color: #d9a274 !important; box-shadow: none !important; }
+html body :is(#irRoot, .ir) :is(.ir-btn, .ir-line):not(.ir-oa):not(.ir-arc):not(.ir-gq *) svg { display: block !important; opacity: 1 !important; visibility: visible !important; color: #ff8a3c !important; fill: #ff8a3c !important; filter: drop-shadow(0 0 4px rgba(255,120,40,.6)) !important; }
+html body :is(#irRoot, .ir) :is(.ir-btn, .ir-line):not(.ir-oa):not(.ir-arc):not(.ir-gq *) > :not(svg) { font: inherit !important; text-transform: inherit !important; letter-spacing: inherit !important; color: inherit !important; }
