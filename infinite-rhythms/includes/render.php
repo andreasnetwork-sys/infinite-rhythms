@@ -438,7 +438,7 @@ function ir_render_chart($key) {
     $artists = count(array_unique(array_map('mb_strtolower', wp_list_pluck($tracks, 'a'))));
     $foot = ir_t('g_deck', ['n' => count($tracks), 'anni' => $years ? min($years) . '–' . max($years) : '', 'artisti' => $artists]);
     $actions = '<button class="ir-btn" id="irPlayAll" type="button" data-snd="play">' . ir_icon('play') . ir_t('g_play') . '</button>'
-        . '<button class="ir-line" id="irShuffleAll" type="button" data-snd="play">' . ir_t('g_shuffle') . '</button><a class="ir-line" href="#brani">' . ir_t('g_link') . '</a>';
+        . '<a class="ir-line" href="#brani">' . ir_t('g_link') . '</a>'; // 4.26.69: tolto "Shuffle" (Andrea: basta Ascolta; per mescolare c'è il tasto del lettore)
     $actions .= ir_spotify_btn($view);
     $compact = $strip !== '' && !($decs && $view === $page);
     if ($compact) {

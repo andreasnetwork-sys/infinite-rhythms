@@ -1,5 +1,5 @@
 {
-  "version": "4.26.68",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.68.zip",
-  "notes": "On Air riparato: dopo il jingle parte la musica (un errore nel codice della Home bloccava il pulsante)."
+  "version": "4.26.69",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.69.zip",
+  "notes": "Pagine dei generi: resta solo \"Ascolta\" (parte dal primo brano); per mescolare c'è il tasto shuffle del lettore. Contiene la riparazione di On Air."
 }
