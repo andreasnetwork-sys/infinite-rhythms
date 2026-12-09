@@ -1113,3 +1113,11 @@ html body #irRoot [id] { scroll-margin-top: 86px; }
   html body #irRoot .ir-ysec .ir-pill-txt { text-align: center !important; }
   html body #irRoot.ir-club .ir-ysec.ir-section { padding-top: 44px !important; padding-bottom: 8px !important; }
 }
+
+/* 4.26.77 — computer: frasi dei decenni a tutta larghezza; Chi sono, capitoli della timeline giustificati e larghi */
+@media (min-width: 761px) {
+  html body #irRoot.ir-club .ir-list-head .ir-lh-txt, html body #irRoot.ir-club .ir-list-head .ir-lh-lede { max-width: none !important; width: 100% !important; }
+  html body #irRoot.ir-club .ir-list-head .ir-lh-lede { text-wrap: balance; }
+  html body #irRoot.ir-club .ir-cs-track .ir-cs-code, html body #irRoot.ir-club .ir-cs-track .ir-cs-t, html body #irRoot.ir-club .ir-cs-track .ir-cs-big, html body #irRoot.ir-club .ir-cs-track .ir-cs-big p { text-align: left !important; margin-left: 0 !important; margin-right: 0 !important; max-width: none !important; }
+  html body #irRoot.ir-club .ir-cs-track .ir-cs-txt, html body #irRoot.ir-club .ir-cs-track .ir-cs-txt p { max-width: none !important; width: auto !important; margin-left: 0 !important; margin-right: 0 !important; text-align: justify !important; text-align-last: left !important; hyphens: auto; -webkit-hyphens: auto; }
+}

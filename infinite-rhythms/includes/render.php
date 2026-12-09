@@ -1043,7 +1043,7 @@ function ir_render_chisono() {
             $o .= '<article class="ir-cs-track" id="' . esc_attr($t['id']) . '"><span class="ir-cs-ring" aria-hidden="true"></span>'
                 . '<p class="ir-cs-code">' . esc_html($t['code']) . '</p><h3 class="ir-cs-t">' . esc_html($t['title']) . '</h3>'
                 . ($t['big'] !== '' ? '<blockquote class="ir-cs-big"><p>' . esc_html($t['big']) . '</p></blockquote>' : '')
-                . '<div class="ir-cs-txt">' . wpautop($t['body']) . '</div></article>';
+                . '<div class="ir-cs-txt" lang="it">' . wpautop($t['body']) . '</div></article>';
         }
         $o .= '<p class="ir-cs-end"><span class="ir-cs-reel" aria-hidden="true"></span><a class="ir-line" href="#cs-tracce">↑ ' . ir_t('cs_top') . '</a></p></div>';
     }

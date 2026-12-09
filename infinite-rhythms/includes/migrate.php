@@ -889,3 +889,50 @@ add_action('init', function () {
     delete_transient('ir_like_ids'); delete_transient('ir_anni_ready');
     if (function_exists('ir_flush_cache')) ir_flush_cache();
 }, 64);
+
+/* Aggiornamento 4.26.77: numeri uno del 2000 completi (Andrea: "mancano i titoli nell'anno 2000 che sono stati al primo posto").
+   Elenco dei 23 singoli al n. 1 in Italia nel 2000 (Wikipedia: List of number-one hits of 2000 (Italy)), in ordine di tempo.
+   Le righe che ci sono già restano come sono (anche quelle scritte da Andrea); si aggiungono solo quelle che mancano, al loro posto,
+   con le settimane al n. 1. Le righe in più scritte da Andrea restano in fondo. Il video si trova col pulsante "Trova i video" o al primo clic. */
+add_action('init', function () {
+    if (get_option('ir_v42677_done')) return;
+    update_option('ir_v42677_done', 1, true);
+    $s = get_option('ir_settings', []); if (!is_array($s)) $s = [];
+    $i = isset($s['anni_info'][2000]) && is_array($s['anni_info'][2000]) ? $s['anni_info'][2000] : [];
+    $ta = ($i['hp_fmt'] ?? 'at') === 'ta';
+    $list = [
+        ['Vasco Rossi', 'La fine del millennio', 1], ['Ronan Keating', 'When You Say Nothing at All', 1], ['Eiffel 65', 'Move Your Body', 1],
+        ['Lene Marlin', 'Where I\'m Headed', 1], ['Aqua', 'Cartoon Heroes', 1], ['Oasis', 'Go Let It Out', 2], ['All Saints', 'Pure Shores', 1],
+        ['Madonna', 'American Pie', 5], ['Renato Zero', 'Tutti gli zeri del mondo', 2], ['Piero Pelù', 'Io ci sarò', 2],
+        ['Bloodhound Gang', 'The Bad Touch', 1], ['Britney Spears', 'Oops!... I Did It Again', 1], ['Bon Jovi', 'It\'s My Life', 6],
+        ['Paola & Chiara', 'Vamos a bailar (Esta vida nueva)', 4], ['Bomfunk MC\'s', 'Freestyler', 4], ['Madonna', 'Music', 6],
+        ['Eros Ramazzotti', 'Fuoco nel fuoco', 1], ['U2', 'Beautiful Day', 4], ['Ricky Martin', 'She Bangs', 1],
+        ['Backstreet Boys', 'Shape of My Heart', 1], ['Lenny Kravitz', 'Again', 3], ['Madonna', 'Don\'t Tell Me', 1], ['Shivaree', 'Goodnight Moon', 3],
+    ];
+    $norm = function ($x) { $x = preg_replace('/[\(\[].*?[\)\]]/', ' ', (string) $x); return trim(preg_replace('~[^a-z0-9]+~', ' ', strtolower(remove_accents(html_entity_decode($x, ENT_QUOTES, 'UTF-8'))))); };
+    $have = []; $rest = [];
+    foreach (preg_split('~\r?\n~', (string) ($i['hp'] ?? '')) as $line) {
+        if (trim($line) === '') continue;
+        $main = trim(explode('|', $line)[0]);
+        $main = preg_replace('/^\s*\d{1,3}\s*(?:[.)\-–:]\s+|\s+(?=\p{Lu}))/u', '', $main);
+        $at = preg_split('/\s+[-–—]\s+/u', $main, 2);
+        $t = count($at) < 2 ? $main : ($ta ? $at[0] : $at[1]);
+        $k = $norm($t);
+        if ($k !== '' && !isset($have[$k])) $have[$k] = $line; else $rest[] = $line;
+    }
+    $out = [];
+    foreach ($list as $r) {
+        $k = $norm($r[1]);
+        if (isset($have[$k])) { $out[] = $have[$k]; unset($have[$k]); continue; }
+        $out[] = ($ta ? $r[1] . ' - ' . $r[0] : $r[0] . ' - ' . $r[1]) . ' | ' . $r[2] . ($r[2] === 1 ? ' settimana' : ' settimane') . ' al n. 1';
+    }
+    foreach ($have as $line) $out[] = $line; // righe in più scritte da Andrea: restano, in fondo
+    foreach ($rest as $line) $out[] = $line;
+    $i['hp'] = implode("\n", $out);
+    if (empty($i['hp_t'])) $i['hp_t'] = 'I numeri uno del 2000';
+    if (!isset($i['hp_num'])) $i['hp_num'] = 0;
+    $s['anni_info'][2000] = $i;
+    update_option('ir_settings', $s);
+    delete_transient('ir_like_ids'); delete_transient('ir_anni_ready');
+    if (function_exists('ir_flush_cache')) ir_flush_cache();
+}, 65);
