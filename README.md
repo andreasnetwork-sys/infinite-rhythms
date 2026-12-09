@@ -13,4 +13,4 @@ Plugin WordPress del sito musicale **Infinite Rhythms** (www.infiniterhythms.it)
    `https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/aggiornamento.json`
 3. Quando esce una versione nuova, in **Plugin** compare **Aggiorna ora**: fai un backup e premilo.
 
-Versione attuale: **4.26.62**
+Versione attuale: **4.26.63**
