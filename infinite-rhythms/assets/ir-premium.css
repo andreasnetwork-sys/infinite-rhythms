@@ -1330,3 +1330,13 @@ html body #irRoot #cassette > .ir-onair { order: 0; }
   html body #irRoot .ir-gq .ir-gq-me details { margin-top: 6px !important; }
   html body #irRoot .ir-gq .ir-gq-me summary { padding-top: 10px !important; padding-bottom: 10px !important; }
 }
+
+/* ===== 4.26.88: il paragrafo "Dito pronto sul tasto REC…" sotto la finestra delle cassette ===== */
+html body #irRoot .ir-home-rest { padding: 26px 0 6px !important; text-align: center; }
+html body #irRoot .ir-home-rest-t { position: relative; max-width: 860px; margin: 0 auto; padding: 18px 8px 0; font-family: Georgia, 'Times New Roman', serif; font-style: italic; font-size: clamp(16px, 1.6vw, 20px); line-height: 1.6; color: #e9dcc6; text-wrap: balance; animation: irUp .8s ease both; }
+html body #irRoot .ir-home-rest-t::before { content: ''; position: absolute; top: 0; left: 50%; width: 90px; height: 2px; transform: translateX(-50%); background: linear-gradient(90deg, transparent, #c98a5a, transparent); }
+@media (max-width: 760px) {
+  html body #irRoot .ir-home-rest { padding: 18px 4px 0 !important; }
+  html body #irRoot .ir-home-rest-t { font-size: 15.5px; padding-top: 14px; }
+}
+@media (prefers-reduced-motion: reduce) { html body #irRoot .ir-home-rest-t { animation: none; } }

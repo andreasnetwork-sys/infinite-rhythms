@@ -215,6 +215,9 @@ function ir_lede_html0($page) {
         // 4.26.79: la seconda metà del titolo (dopo la virgola) ha un suo stile sul computer
         $ah = esc_html($a); $cp = mb_strpos($a, ', ');
         if ($cp !== false) $ah = esc_html(mb_substr($a, 0, $cp + 1)) . ' <span class="ir-pay-b">' . esc_html(mb_substr($a, $cp + 2)) . '</span>';
+        // 4.26.88: il paragrafo va sotto la finestra "Le mie cassette" (se la finestra e' accesa)
+        $hs = ir_home_sections();
+        if ($b !== '' && !empty($hs['cassette'])) { $GLOBALS['ir_home_rest'] = $b; $b = ''; }
         return '<p class="ir-lede ir-lede-pay">' . $ah . '</p>' . ($b !== '' ? '<p class="ir-lede ir-lede-rest">' . esc_html($b) . '</p>' : '');
     }
     return '<p class="ir-lede">' . esc_html($l) . '</p>';
@@ -530,6 +533,7 @@ function ir_render_home($page = null) {
                     $tapes .= ir_page_tape($k, $p, $p['cassetta'] !== '' ? $p['cassetta'] : $p['nome'], $p['desc'], $n ? ir_count_html('h_tapes_n', $n) : '', true);
                 }
                 $o .= $sec('cassette', 'h_tapes', '<div class="ir-tapes ir-tapes-rail">' . $tapes . '</div>', '<p class="ir-intro">' . ir_t('h_tapes_i') . '</p>');
+                if (!empty($GLOBALS['ir_home_rest'])) $o .= '<section class="ir-wrap ir-home-rest"><p class="ir-home-rest-t" lang="it">' . esc_html($GLOBALS['ir_home_rest']) . '</p></section>';
                 break;
             case 'feature':
                 // 4.26.38: "Oggi" = brano del giorno + artista del giorno nello stesso riquadro
