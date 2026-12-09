@@ -470,7 +470,8 @@ add_action('manage_ir_brano_posts_custom_column', function ($col, $id) {
         case 'ir_cover':
             $yt = get_post_meta($id, '_ir_youtube', true);
             if ($yt) printf('<a href="https://www.youtube.com/watch?v=%1$s" target="_blank"><img src="https://i.ytimg.com/vi/%1$s/default.jpg" style="width:80px;border-radius:3px" alt=""></a>', esc_attr($yt));
-            else echo '<span style="color:#d63638">manca il link</span>';
+            else echo '<div class="ir-ytq" data-id="' . (int) $id . '"><span style="color:#d63638">manca il link</span>' // 4.26.91: incolla il link e salva dall'elenco
+                . '<input type="url" class="ir-ytq-in" placeholder="Incolla il link YouTube" aria-label="Link YouTube"><button type="button" class="button button-small ir-ytq-go">Salva</button><em class="ir-ytq-msg"></em></div>';
             break;
         case 'ir_num': // 4.24.26: numero dentro il decennio (1–100) + numero generale nella pagina
             $nn = ir_brano_numbers((string) get_post_meta($id, '_ir_genere', true));
@@ -577,6 +578,35 @@ add_filter('posts_clauses', function ($c, $q) {
     $c['orderby'] = "$e DESC, (CASE WHEN $e THEN {$wpdb->posts}.post_date END) DESC, " . $c['orderby'];
     return $c;
 }, 10, 2);
+/* 4.26.91: nell'elenco dei brani, per quelli senza video, si incolla il link YouTube e si salva subito */
+add_action('wp_ajax_ir_yt_quick', function () {
+    check_ajax_referer('ir_yt_quick', 'nonce');
+    $id = (int) ($_POST['id'] ?? 0);
+    if (!$id || get_post_type($id) !== 'ir_brano' || !current_user_can('edit_post', $id)) wp_send_json_error(['msg' => 'Non puoi modificare questo brano.']);
+    $v = ir_youtube_id(wp_unslash($_POST['url'] ?? ''));
+    if ($v === '') wp_send_json_error(['msg' => 'Link non valido: incolla un link di YouTube.']);
+    update_post_meta($id, '_ir_youtube', $v);
+    delete_post_meta($id, '_ir_yt_prop'); delete_post_meta($id, '_ir_yt_auto');
+    clean_post_cache($id);
+    if (function_exists('ir_flush_cache')) ir_flush_cache();
+    delete_transient('ir_like_ids');
+    wp_send_json_success(['v' => $v]);
+});
+add_action('admin_footer-edit.php', function () {
+    $sc = get_current_screen(); if (!$sc || $sc->post_type !== 'ir_brano') return; ?>
+<style>.ir-ytq{display:flex;flex-direction:column;gap:4px;max-width:170px}.ir-ytq-in{width:100%;font-size:12px}.ir-ytq-go{align-self:flex-start}.ir-ytq-msg{font-size:11px;color:#d63638}.ir-ytq.is-ok img{width:80px;border-radius:3px}</style>
+<script>(function(){var N=<?php echo wp_json_encode(wp_create_nonce('ir_yt_quick')); ?>,U=<?php echo wp_json_encode(admin_url('admin-ajax.php')); ?>;
+function save(box){var inp=box.querySelector('.ir-ytq-in'),btn=box.querySelector('.ir-ytq-go'),msg=box.querySelector('.ir-ytq-msg'),url=inp.value.trim();if(!url){inp.focus();return;}
+btn.disabled=true;msg.style.color='#646970';msg.textContent='Salvo…';var fd=new FormData();fd.append('action','ir_yt_quick');fd.append('nonce',N);fd.append('id',box.getAttribute('data-id'));fd.append('url',url);
+fetch(U,{method:'POST',body:fd,credentials:'same-origin'}).then(function(r){return r.json();}).then(function(j){btn.disabled=false;
+if(!j||!j.success){msg.style.color='#d63638';msg.textContent=(j&&j.data&&j.data.msg)||'Non salvato, riprova.';return;}
+var v=j.data.v;box.classList.add('is-ok');box.innerHTML='<a href="https://www.youtube.com/watch?v='+v+'" target="_blank"><img src="https://i.ytimg.com/vi/'+v+'/default.jpg" alt=""></a><em class="ir-ytq-msg" style="color:#00a32a">✔ salvato</em>';
+var tr=box.closest('tr');if(tr)tr.querySelectorAll('.ir-miss').forEach(function(m){if(/video/.test(m.textContent))m.remove();});
+}).catch(function(){btn.disabled=false;msg.style.color='#d63638';msg.textContent='Errore di rete, riprova.';});}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.ir-ytq-go');if(b)save(b.closest('.ir-ytq'));});
+document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.classList&&e.target.classList.contains('ir-ytq-in')){e.preventDefault();save(e.target.closest('.ir-ytq'));}});
+})();</script>
+<?php });
 /* "Aggiungi brano" mentre si guarda un genere: lo preseleziona */
 add_action('admin_footer-edit.php', function () {
     if (get_current_screen()->post_type !== 'ir_brano' || empty($_GET['ir_genere'])) return;
