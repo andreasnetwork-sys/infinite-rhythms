@@ -229,7 +229,7 @@ function ir_render_anno($year) {
     if ($chart) {
         $hpSec = '<section class="ir-wrap ir-ysec ir-hp-sec" id="hitparade" style="--c:#ffd600"><h2 class="ir-ysec-t">' . esc_html($hpTitle) . '</h2>'
             . '<div class="ir-cards ir-hp-cards" data-queue="' . esc_attr(wp_json_encode($hpQueue)) . '">' . $hpRows . '</div>'
-            . ($info['hp_fonte'] !== '' ? '<p class="ir-hp-src">' . esc_html(ir_t('an_hp_src', ['fonte' => $info['hp_fonte']])) . '</p>' : '') . '</section>';
+            . '</section>'; // 4.26.75: la scritta "Fonte: …" sotto la classifica non si mostra più (richiesta di Andrea); la fonte resta nel pannello
     }
     // 4.26.74: pulsante sotto l'anno che porta dritto alle pillole (richiesta di Andrea)
     $firstCat = ''; foreach ($cats as $k => $c) if (!empty($pills[$k])) { $firstCat = $k; break; }

@@ -1091,3 +1091,16 @@ html body #irRoot [id] { scroll-margin-top: 86px; }
 @media (min-width: 761px) {
   html body #irRoot.ir-club .ir-yhead .ir-lede { max-width: none !important; width: 100% !important; font-size: clamp(15px, 1.35vw, 19px) !important; text-wrap: balance; }
 }
+
+/* 4.26.75 — classifica di Amarcord: "4 settimane al n. 1", "tra 1990 e 1991"… alla stessa altezza in tutte le schede (subito sopra l'anno) */
+@media (min-width: 761px) {
+  html body #irRoot .ir-hp-card { display: flex; flex-direction: column; }
+  html body #irRoot .ir-hp-card > .ir-body { flex: 1 1 auto; display: flex !important; flex-direction: column !important; }
+  html body #irRoot .ir-hp-card > .ir-body > .ir-foot { margin-top: auto !important; }
+  html body #irRoot .ir-hp-card > .ir-body > .ir-hp-note { margin-top: auto !important; padding-top: 8px; }
+  html body #irRoot .ir-hp-card > .ir-body > .ir-hp-note + .ir-foot { margin-top: 10px !important; }
+  /* frasi di Amarcord a tutta larghezza (vanno a capo solo se non ci stanno) */
+  html body #irRoot.ir-club .ir-ymusic { display: flex !important; flex-direction: column !important; align-items: center !important; gap: 18px !important; text-align: center !important; }
+  html body #irRoot.ir-club .ir-ymusic p, html body #irRoot.ir-club .ir-anni .ir-intro, html body #irRoot.ir-club .ir-tuo label, html body #irRoot.ir-club .ir-tuo-msg, html body #irRoot.ir-club .ir-yricordo, html body #irRoot.ir-club .ir-ysec .ir-intro { max-width: none !important; width: auto !important; text-wrap: balance; }
+  html body #irRoot.ir-club .ir-ymusic .ir-actions { justify-content: center !important; margin: 0 !important; }
+}
