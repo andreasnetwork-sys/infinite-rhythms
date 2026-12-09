@@ -952,3 +952,24 @@ html body #irModal .ir-m-text p, html body #irModal .ir-m-text li, html body #ir
   text-align: justify !important; text-justify: inter-word; text-align-last: left;
   -webkit-hyphens: auto; hyphens: auto; hyphenate-limit-chars: 7 3 3; overflow-wrap: break-word; }
 html body #irModal .ir-m-text .ir-m-sub, html body #irModal .ir-m-text h3, html body #irModal .ir-m-text h4 { text-align: left !important; hyphens: manual; }
+
+/* 4.26.67 — "Lo sapevi che…" sul computer: copertina e "Dettagli" in una colonna ferma a sinistra (#irMSide, creata da ir.js),
+   il testo scorre a destra; meno spazio tra titolo, artista, anno e "Lo sapevi che…" */
+@media (min-width: 761px) {
+  html body #irModal .ir-win-body { overflow: visible !important; grid-auto-rows: auto; row-gap: 0 !important; }
+  html body #irModal .ir-m-side { grid-column: 1 !important; grid-row: 1 / span 30 !important; align-self: start !important; position: sticky; top: 78px; height: 0; overflow: visible; z-index: 1; display: flex; flex-direction: column; gap: 20px; }
+  html body #irModal .ir-m-side img { display: block; width: 100% !important; height: auto !important; aspect-ratio: 16 / 10 !important; object-fit: cover !important; margin: 0 !important; border-radius: 14px !important; box-shadow: 0 14px 34px rgba(0, 0, 0, .5); transform: none !important; flex: none; }
+  html body #irModal .ir-m-side img.is-pillar { transform: scale(1.34) !important; clip-path: inset(12.69% round 10px); border-radius: 0 !important; box-shadow: none; }
+  html body #irModal .ir-m-side .ir-m-det { position: static !important; margin: 0 !important; grid-row: auto !important; }
+  html body #irModal .ir-m-head { grid-column: 2 !important; display: block !important; margin: 0 !important; padding: 4px 0 0 !important; }
+  html body #irModal .ir-m-head > div { display: flex !important; flex-direction: column !important; padding: 0 !important; }
+  html body #irModal #irMTitle { margin: 0 !important; }
+  html body #irModal #irMArtist { margin: 6px 0 0 !important; }
+  html body #irModal #irMVer { margin: 2px 0 0 !important; }
+  html body #irModal .ir-win-body > .ir-m-label { margin: 20px 0 14px !important; }
+  html body #irModal .ir-win-body > *:not(.ir-m-side) { grid-column: 2 !important; }
+}
+
+/* 4.26.67 — Amarcord: l'anno scelto (numero grande) al centro */
+html body #irRoot .ir-yhead { text-align: center !important; }
+html body #irRoot .ir-yhead .ir-ybig { display: block !important; width: 100% !important; text-align: center !important; margin-left: auto !important; margin-right: auto !important; padding-left: 0 !important; padding-right: 0 !important; text-indent: 0 !important; justify-self: center !important; align-self: center !important; }

@@ -655,6 +655,24 @@
   /* ================= curiosità ================= */
   var Info = (function () {
     var modal = $('irModal'), list = [], cur = null, lastFocus = null, cache = {};
+    // 4.26.67: sul computer copertina e "Dettagli" in una colonna a sinistra che resta ferma mentre scorre il testo
+    var sideMq = window.matchMedia ? window.matchMedia('(min-width: 761px)') : null;
+    function side() {
+      if (!modal) return;
+      var body = modal.querySelector('.ir-win-body'), head = modal.querySelector('.ir-m-head'), img = $('irMImg'), det = $('irMDet'); if (!body || !head || !img || !det) return;
+      var sd = $('irMSide');
+      if (sideMq && sideMq.matches) {
+        if (!sd) { sd = document.createElement('div'); sd.id = 'irMSide'; sd.className = 'ir-m-side'; }
+        if (sd.parentNode !== body || body.firstChild !== sd) body.insertBefore(sd, body.firstChild);
+        if (img.parentNode !== sd) sd.appendChild(img);
+        if (det.parentNode !== sd) sd.appendChild(det);
+      } else if (sd) {
+        head.insertBefore(img, head.firstChild);
+        body.insertBefore(det, head.nextSibling);
+        if (sd.parentNode) sd.parentNode.removeChild(sd);
+      }
+    }
+    if (sideMq) { var onMq = function () { side(); }; if (sideMq.addEventListener) sideMq.addEventListener('change', onMq); else if (sideMq.addListener) sideMq.addListener(onMq); }
     // 4.26.58: un grassetto è un titoletto solo se sta da solo (sulla sua riga); dentro una frase resta nella frase
     function subs(el) {
       if (!el) return;
@@ -667,6 +685,7 @@
       }, el);
     }
     function fill(t) {
+      side();
       $('irMNum').textContent = t.n ? T('track') + ' ' + pad(t.n) : gen(t).label;
       var mi = $('irMImg'); if (t.m) { mi.classList.remove('is-pillar'); mi.setAttribute('data-tb', '1'); mi.src = t.m; } else { mi.classList.remove('is-pillar'); mi.removeAttribute('data-tb'); mi.src = thumb(t, true); } /* 4.26.66: copertina scelta da Andrea */ $('irMArtist').textContent = t.a; $('irMTitle').textContent = t.t;
       $('irMVer').textContent = (t.v ? t.v + ' · ' : '') + (t.y || '');
@@ -723,7 +742,7 @@
 
   /* ================= jingle della radio ================= */
   var Jingle = (function () {
-    var ctx = null, audioEl = null, voices = [];
+    var ctx = null, audioEl = null, voices = [], unlocking = false;
     function R() { return D.radio || {}; }
     function ac() { if (!ctx) { var C = window.AudioContext || window.webkitAudioContext; if (!C) return null; ctx = new C(); } if (ctx.state === 'suspended') ctx.resume(); return ctx; }
     function note(c, f, t, dur, type, vol) {
@@ -752,7 +771,8 @@
       var f = R().file;
       if (f) {
         if (!audioEl || audioEl.getAttribute('data-src') !== f) { audioEl = new Audio(f); audioEl.setAttribute('data-src', f); audioEl.preload = 'auto'; }
-        try { var p = audioEl.play(); if (p && p.then) p.then(function () { audioEl.pause(); audioEl.currentTime = 0; }).catch(function () {}); } catch (e) {}
+        unlocking = true;
+        try { var p = audioEl.play(); if (p && p.then) p.then(function () { if (unlocking) { audioEl.pause(); audioEl.currentTime = 0; } unlocking = false; }).catch(function () {}); } catch (e) {}
       } else if (window.speechSynthesis) {
         try { var u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch (e) {}
       }
@@ -775,7 +795,9 @@
       var finished = false, fin = function () { if (finished) return; finished = true; if (done) done(); };
       toast('📻 ' + text);
       var f = R().file;
+      if (f && (!audioEl || audioEl.getAttribute('data-src') !== f)) { audioEl = new Audio(f); audioEl.setAttribute('data-src', f); audioEl.preload = 'auto'; } // 4.26.67
       if (f && audioEl) {
+        unlocking = false; // 4.26.67: lo "sblocco" non deve più fermare il jingle appena partito
         audioEl.currentTime = 0; audioEl.volume = 1;
         audioEl.onended = fin; audioEl.onerror = function () { say(text, fin); };
         var p = audioEl.play(); if (p && p.catch) p.catch(function () { say(text, fin); });
@@ -860,6 +882,12 @@
       rampT = setInterval(function () { v = Math.min(100, v + 8); try { player.setVolume(v); } catch (e) {} if (v >= 100) clearInterval(rampT); }, 110);
     }
     function setRadio(r) { radio = r; if (radio) radio.count = 0; }
+    // 4.26.67: On Air — se dopo qualche secondo il video non è partito, lo faccio partire (e rimetto il volume)
+    function kick() {
+      if (!cur) return;
+      if (!player || !ready) { if (!pending) pending = cur.id; loadAPI(); return; }
+      try { var st = player.getPlayerState(); if (st !== 1 && st !== 3) { if (st === -1 || st === 5) player.loadVideoById(cur.id); else player.playVideo(); } if (!duck) player.setVolume(100); } catch (e) {}
+    }
     function next(auto) {
       if (!queue.length) return;
       if (auto && radio && radio.every > 0) {
@@ -908,7 +936,7 @@
       sh.addEventListener('click', function () { shuffle = !shuffle; sh.setAttribute('aria-pressed', shuffle); toast(shuffle ? T('p_shuf_on') : T('p_shuf_off')); });
       prog.addEventListener('click', function (e) { if (!player || !ready) return; var r = prog.getBoundingClientRect(); player.seekTo(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * player.getDuration(), true); });
     }
-    return { current: function () { return cur; }, play: play, setQueue: setQueue, setRadio: setRadio, setDuck: setDuck, stop: stop, toggle: toggle, mark: mark, compactOnMobile: compactOnMobile, active: function () { return !!cur; } };
+    return { current: function () { return cur; }, play: play, setQueue: setQueue, setRadio: setRadio, setDuck: setDuck, kick: kick, stop: stop, toggle: toggle, mark: mark, compactOnMobile: compactOnMobile, active: function () { return !!cur; } };
   })();
 
   var tt;
@@ -1085,8 +1113,10 @@
       P.setQueue(list, true);
       P.setRadio({ every: R.every || 0, mid: R.mid || '' });
       P.setDuck(true);
-      P.play(rnd(list));
-      Jingle.play(text, function () { P.setDuck(false); });
+      var first = rnd((list || []).filter(function (t) { return t && t.id; })); if (!first) { toast('Nessun brano da mettere in onda'); return; }
+      P.play(first);
+      Jingle.play(text, function () { P.setDuck(false); P.kick(); });
+      setTimeout(function () { P.kick(); }, 3500); // 4.26.67: se il video non è partito durante il jingle, parte ora
     };
     var rb = $('irRadio'); if (rb) rb.addEventListener('click', function () { radio(tracks, (D.radio && D.radio.on) || 'Radio Andreasnetwork, benvenuti e buon ascolto!'); });
 
