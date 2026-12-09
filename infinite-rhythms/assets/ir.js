@@ -624,7 +624,7 @@
             info.textContent = L.length ? T('sr_n', { n: r.n > L.length ? L.length + ' / ' + r.n : L.length }) : T('sr_none');
             ul.innerHTML = L.map(function (x) {
               return '<li><button type="button" data-u="' + esc(x.u) + '" data-id="' + esc(x.id) + '" style="--c:' + esc(x.c || 'var(--ir-accent)') + '">' +
-                '<img src="https://i.ytimg.com/vi/' + esc(x.id) + '/mqdefault.jpg" alt="" width="96" height="54" loading="lazy">' +
+                '<i class="ir-srch-th"><img src="https://i.ytimg.com/vi/' + esc(x.id) + '/mqdefault.jpg" alt="" width="96" height="54" loading="lazy"></i>' + /* 4.26.80: miniatura in una cornice fissa */
                 '<span><b>' + esc(x.t) + '</b><small>' + esc(x.a) + (x.y ? ' · ' + esc(x.y) : '') + '</small><em>' + esc(x.g) + '</em></span></button></li>';
             }).join('');
           }).catch(function () { if (my === seq) info.textContent = T('sr_none'); });

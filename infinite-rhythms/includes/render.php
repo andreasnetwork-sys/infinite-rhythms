@@ -983,7 +983,7 @@ function ir_render_dizionario() {
         $aid = isset($letters[$L]) ? '' : ' id="diz-' . esc_attr(strtolower($L)) . '"'; $letters[$L] = 1;
         $items .= '<article class="ir-dz-card"' . $aid . ' data-q="' . esc_attr(mb_strtolower(remove_accents($w . ' ' . $d))) . '">'
             . '<div class="ir-dz-top"><span class="ir-dz-n">' . sprintf('%02d', $i) . '</span><span class="ir-dz-ic" aria-hidden="true">' . ir_diz_icon($w) . '</span></div>'
-            . '<h2 class="ir-dz-w">' . esc_html($w) . '</h2><p class="ir-dz-d">' . esc_html($d) . '</p></article>';
+            . '<h2 class="ir-dz-w">' . esc_html($w) . '</h2><p class="ir-dz-d" lang="it">' . esc_html($d) . '</p></article>';
     }
     ksort($letters);
     $az = '';

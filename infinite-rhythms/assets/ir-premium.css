@@ -1154,3 +1154,52 @@ html body #irRoot [id] { scroll-margin-top: 86px; }
 @media (min-width: 761px) and (prefers-reduced-motion: reduce) {
   html body #irRoot.ir-club .ir-hero--home .ir-eyebrow, html body #irRoot.ir-club .ir-hero--home .ir-lede-pay, html body #irRoot.ir-club .ir-hero--home .ir-pay-b, html body #irRoot.ir-club .ir-hero--home .ir-lede-rest, html body #irRoot.ir-club .ir-hero--home .ir-lede-rest::before, html body #irRoot.ir-club .ir-hero--home .ir-motto, html body #irRoot.ir-club .ir-hero--home .ir-motto::before, html body #irRoot.ir-club .ir-hero--home .ir-motto::after, html body #irRoot.ir-club .ir-hero--home .ir-actions { animation: none !important; }
 }
+
+/* =====================================================================
+   4.26.80 — giro di ritocchi di Andrea (09/12, 11:30)
+   ===================================================================== */
+/* Cerca: miniatura in una cornice fissa (le miniature "ingrandite" uscivano dal riquadro e coprivano barra e testo) — tutti i dispositivi */
+html body .ir-srch-list .ir-srch-th { display: block; width: 96px; height: 54px; overflow: hidden; border-radius: 6px; font-style: normal; flex: none; }
+html body .ir-srch-list .ir-srch-th img { width: 100% !important; height: 100% !important; object-fit: cover !important; border-radius: 0 !important; }
+html body .ir-srch-list button { overflow: hidden; }
+
+@media (min-width: 761px) {
+  /* Home: apertura più compatta, così la finestra delle cassette si vede subito */
+  html body #irRoot.ir-club .ir-hero--home .ir-hero-in { padding-top: 6px !important; padding-bottom: 0 !important; }
+  html body #irRoot.ir-club .ir-hero--home { padding-top: 22px !important; padding-bottom: 8px !important; min-height: 0 !important; }
+  html body #irRoot.ir-club .ir-hero--home .ir-eyebrow { margin-bottom: 12px !important; }
+  html body #irRoot.ir-club .ir-hero--home .ir-lede-pay { max-width: 30ch !important; font-size: clamp(28px, 2.6vw, 44px) !important; line-height: 1.08 !important; margin-bottom: 14px !important; }
+  html body #irRoot.ir-club .ir-hero--home .ir-lede-rest { max-width: 78ch !important; font-size: clamp(15px, 1vw, 17px) !important; line-height: 1.55 !important; }
+  html body #irRoot.ir-club .ir-hero--home .ir-motto { margin: 18px auto 16px !important; padding: 12px 54px !important; font-size: clamp(20px, 1.7vw, 28px) !important; }
+  html body #irRoot.ir-club .ir-hero--home .ir-actions { margin-top: 4px !important; margin-bottom: 0 !important; }
+  html body #irRoot.ir-club .ir-hero--home + .ir-section, html body #irRoot.ir-club .ir-hero--home ~ #cassette { margin-top: 18px !important; }
+
+  /* pulsante "torna su": a destra, sempre sopra a tutto (anche al footer) */
+  html body #irTop.ir-totop { left: auto !important; right: 22px !important; z-index: 2147483000 !important; bottom: 96px !important; }
+  html body #irTop.ir-totop.is-on, html body #irTop.ir-totop.is-end.is-on { opacity: .95 !important; visibility: visible !important; pointer-events: auto !important; transform: none !important; }
+
+  /* "The … Timeline · 1980 – 2010" in corsivo come "The … Timeline · Prologo" */
+  html body #irRoot.ir-club .ir-hero .ir-eyebrow, html body #irRoot.ir-club .ir-list-head .ir-kicker { font-style: italic !important; }
+
+  /* Giochi: cabinato al centro e testi più ariosi */
+  html body #irRoot .ir-gq { text-align: center; }
+  html body #irRoot .ir-gq .ir-cab { margin-left: auto !important; margin-right: auto !important; }
+  html body #irRoot .ir-gq .ir-gq-lv > b { margin-top: 12px !important; }
+  html body #irRoot .ir-gq .ir-gq-lv-d { display: block; margin-top: 6px !important; line-height: 1.45 !important; }
+  html body #irRoot .ir-gq .ir-gq-lv > small { display: block; margin-top: 8px !important; line-height: 1.4 !important; }
+  html body #irRoot .ir-gq .ir-gq-lv > .ir-gq-rec { display: block; margin-top: 6px !important; }
+
+  /* Amarcord: testi delle finestre degli anni al centro */
+  html body #irRoot .ir-ysec .ir-pill, html body #irRoot .ir-ysec .ir-pill h3, html body #irRoot .ir-ysec .ir-pill-txt, html body #irRoot .ir-ysec .ir-pill-txt p, html body #irRoot .ir-hp-card .ir-body, html body #irRoot .ir-hp-card .ir-body * { text-align: center !important; }
+  html body #irRoot .ir-ysec .ir-pill-link { display: inline-block; }
+  html body #irRoot .ir-ysec .ir-pill { display: flex; flex-direction: column; align-items: center; }
+
+  /* Dizionario: testo delle finestre giustificato */
+  html body #irRoot .ir-dz-card .ir-dz-d { text-align: justify !important; text-align-last: left; hyphens: auto; -webkit-hyphens: auto; }
+
+  /* Bentornato: titolo, artista e Riprendi al centro in verticale nella colonna di destra */
+  html body #irRoot.ir-club .ir-resume-card { grid-template-rows: 1fr auto auto 1fr !important; }
+  html body #irRoot.ir-club .ir-resume-card .ir-media { grid-row: 1 / 5 !important; }
+  html body #irRoot.ir-club .ir-resume-card .ir-feature-body { grid-row: 2 !important; align-self: auto !important; padding: 0 34px !important; }
+  html body #irRoot.ir-club .ir-resume-card .ir-resume-go { grid-row: 3 !important; margin: 18px 34px 0 !important; }
+}
