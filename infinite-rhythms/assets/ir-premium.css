@@ -1027,3 +1027,44 @@ html body #irRoot .ir-yhead .ir-ybig { display: block !important; width: 100% !i
 @media (min-width: 761px) and (max-width: 1100px) { html body #irRoot.ir-club .ir-footer::before { opacity: .16; } }
 @media (prefers-reduced-motion: reduce) { html body #irRoot.ir-club .ir-footer::before { opacity: .18; } }
 @media (max-width: 760px) { html body #irRoot .ir-resume-k2, html body #irRoot .ir-resume-go { display: none !important; } } /* 4.26.70: elementi nuovi del "Riprendi" solo sul computer */
+
+/* =====================================================================
+   4.26.71 — computer (≥761px). Il telefono non cambia.
+   ===================================================================== */
+@media (min-width: 761px) {
+  /* spazi: dopo l'intestazione di genere/decennio l'elenco parte subito */
+  html body #irRoot.ir-club .ir-hero:not(.ir-hero--home) ~ .ir-section, html body #irRoot.ir-club .ir-list-head ~ .ir-section, html body #irRoot.ir-club .ir-list-sec, html body #irRoot.ir-club .ir-hero:not(.ir-hero--home) + main > .ir-section:first-child, html body #irRoot.ir-club .ir-hero:not(.ir-hero--home) + main > .ir-wrap:first-child { padding-top: 30px !important; }
+  html body #irRoot.ir-club .ir-hero:not(.ir-hero--home) { padding-bottom: 0 !important; }
+  html body #irRoot.ir-club .ir-list-head { padding-bottom: 0 !important; }
+  /* meno vuoto prima dei riquadri YouTube / PayPal in fondo */
+  html body #irRoot.ir-club main > .ir-section:last-child { padding-bottom: 40px !important; }
+  html body #irRoot.ir-club .ir-support { padding-top: 40px !important; }
+
+  /* titoli al centro: "Ascolta" sta a destra del titolo senza spostarlo */
+  html body #irRoot.ir-club .ir-hero .ir-h1-row { display: grid !important; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) !important; align-items: center !important; column-gap: 22px !important; width: 100% !important; }
+  html body #irRoot.ir-club .ir-hero .ir-h1-row > .ir-h1 { grid-column: 2 !important; }
+  html body #irRoot.ir-club .ir-hero .ir-h1-row > .ir-h1-play { grid-column: 3 !important; justify-self: start !important; }
+  /* decennio: "Italiana '70" — la seconda parte ora si vede (era trasparente e spostava il titolo); via il "·" rimasto */
+  html body #irRoot.ir-club .ir-lh-title em { background: var(--pm-grad) !important; -webkit-background-clip: text !important; background-clip: text !important; -webkit-text-fill-color: transparent !important; font-style: normal !important; }
+  html body #irRoot.ir-club .ir-lh-title small { display: none !important; }
+
+  /* Chi sono: testo largo come le finestre, motto su una riga, timeline nello stile del sito */
+  html body #irRoot.ir-club .ir-chisono { max-width: 1180px !important; }
+  html body #irRoot.ir-club .ir-cs-intro { max-width: none !important; }
+  html body #irRoot.ir-club .ir-cs-intro p:first-child strong { white-space: nowrap; }
+  html body #irRoot.ir-club .ir-cs-chain { background: radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--pm-gold) 12%, transparent), transparent 60%), #101013 !important; border: 1px solid color-mix(in srgb, var(--pm-gold) 28%, rgba(255, 255, 255, .06)) !important; border-radius: 22px !important; padding: 26px 24px 22px !important; box-shadow: 0 20px 50px rgba(0, 0, 0, .45) !important; --c: var(--pm-gold2); }
+  html body #irRoot.ir-club .ir-cs-chain figcaption { color: var(--pm-gold2) !important; font-family: var(--cam-body, inherit) !important; letter-spacing: .14em !important; font-weight: 700 !important; }
+  html body #irRoot.ir-club .ir-cs-chain ol::before { background: var(--pm-grad) !important; opacity: .55; box-shadow: none !important; }
+  html body #irRoot.ir-club .ir-cs-chain li { color: var(--pm-mute) !important; }
+  html body #irRoot.ir-club .ir-cs-chain li b, html body #irRoot.ir-club .ir-cs-chain li strong { color: var(--pm-ink) !important; }
+
+  /* "Bentornato · Riprendi": anteprima del video grande (16:9) a sinistra, testo e pulsante a destra */
+  html body #irRoot.ir-club .ir-resume-card { overflow: hidden !important; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr) !important; grid-template-rows: 1fr auto !important; gap: 0 !important; padding: 0 !important; }
+  html body #irRoot.ir-club .ir-resume-card .ir-media { grid-column: 1 !important; grid-row: 1 / 3 !important; width: 100% !important; height: auto !important; aspect-ratio: 16 / 9 !important; border-radius: 0 !important; box-shadow: none !important; }
+  html body #irRoot.ir-club .ir-resume-card .ir-media img { transform: none !important; object-fit: cover !important; }
+  html body #irRoot.ir-club .ir-resume-card .ir-media img.is-pillar { transform: scale(1.34) !important; }
+  html body #irRoot.ir-club .ir-resume-card .ir-feature-body { grid-column: 2 !important; grid-row: 1 !important; align-self: end !important; padding: 28px 34px 0 !important; text-align: center !important; }
+  html body #irRoot.ir-club .ir-resume-card .ir-feature-body, html body #irRoot.ir-club .ir-resume-card .ir-feature-body * { text-align: center !important; }
+  html body #irRoot.ir-club .ir-resume-card .ir-ttl { font-size: 34px !important; line-height: 1.12 !important; margin: 10px 0 8px !important; }
+  html body #irRoot.ir-club .ir-resume-go { grid-column: 2 !important; grid-row: 2 !important; justify-self: center !important; align-self: start !important; margin: 22px 34px 30px !important; }
+}
