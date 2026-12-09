@@ -862,3 +862,26 @@ add_action('init', function () {
     update_option('ir_texts', $t);
     if (function_exists('ir_flush_cache')) ir_flush_cache();
 }, 62);
+
+/* Aggiornamento 4.26.73: Amarcord fino al 2014 (richiesta di Andrea): frase, pillole e numeri uno FIMI dal 2010 al 2014.
+   Come per gli altri anni, non tocca niente di quello che c'è già (pillole, frase o classifica scritte da Andrea). */
+add_action('init', function () {
+    if (get_option('ir_v42673_done')) return;
+    update_option('ir_v42673_done', 1, true);
+    $s = get_option('ir_settings', []); if (!is_array($s)) $s = [];
+    if (!isset($s['anni_a']) || (int) $s['anni_a'] === 2009) { $s['anni_a'] = 2014; update_option('ir_settings', $s); }
+    $hp = [
+        2010 => ['Waka Waka e i Mondiali in Sudafrica, il triplete dell’Inter, l’iPad, Benvenuti al Sud e i minatori cileni.', ['Bad Romance - Lady Gaga', 'Baciami ancora - Jovanotti', 'Per tutta la vita - Noemi', 'Per tutte le volte che... - Valerio Scanu', 'Each Tear - Mary J. Blige e Tiziano Ferro', 'Di notte - Pierdavide Carone', 'Calore - Emma', 'Un colpo all\'anima - Ligabue', 'Alors on danse - Stromae', 'Quello che dai - Marco Carta', 'Waka Waka (This Time for Africa) - Shakira', 'Love the Way You Lie - Eminem e Rihanna', 'White Knuckle Ride - Jamiroquai', 'Loca - Shakira', 'Only Girl (In the World) - Rihanna', 'The Time (Dirty Bit) - Black Eyed Peas', 'In punta di piedi - Nathalie', 'Tutto l\'amore che ho - Jovanotti']],
+        2011 => ['I 150 anni dell’Italia, Che bella giornata, l’addio a Steve Jobs, Mr. Saxobeat e Ai se eu te pego.', ['Tutto l\'amore che ho - Jovanotti', 'Rolling in the Deep - Adele', 'Eh... già - Vasco Rossi', 'Arriverà - Modà ed Emma', 'On the Floor - Jennifer Lopez e Pitbull', 'Mr. Saxobeat - Alexandra Stan', 'Danza Kuduro - Don Omar e Lucenzo', 'Shimbalaiê - Maria Gadú', 'I soliti - Vasco Rossi', 'Benvenuto - Laura Pausini', 'Someone Like You - Adele', 'Ai se eu te pego! - Michel Teló']],
+        2012 => ['Le Olimpiadi di Londra, i gol di Balotelli agli Europei, il salto dallo spazio e Gangnam Style.', ['Distratto - Francesca Michielin', 'Ai se eu te pego! - Michel Teló', 'Non è l\'inferno - Emma', 'La notte - Arisa', 'Somebody That I Used to Know - Gotye e Kimbra', 'Cercavo amore - Emma', 'Payphone - Maroon 5 e Wiz Khalifa', 'Balada (Tchê tcherere tchê tchê) - Gusttavo Lima', 'Il Pulcino Pio - Il Pulcino Pio', 'One Day / Reckoning Song (Wankelmut Remix) - Asaf Avidan', 'Skyfall - Adele', 'Gangnam Style - Psy', 'Due respiri - Chiara', 'Scream & Shout - will.i.am e Britney Spears']],
+        2013 => ['Papa Francesco, L’essenziale di Mengoni, Sole a catinelle, The Voice e Get Lucky tutta l’estate.', ['Scream & Shout - will.i.am e Britney Spears', 'L\'uomo più semplice - Vasco Rossi', 'I Follow Rivers - Lykke Li', 'L\'essenziale - Marco Mengoni', 'Just Give Me a Reason - P!nk e Nate Ruess', 'Get Lucky - Daft Punk e Pharrell Williams', 'La La La - Naughty Boy e Sam Smith', 'Wake Me Up! - Avicii', 'Limpido - Laura Pausini e Kylie Minogue', 'Cambia-menti - Vasco Rossi', 'Royals - Lorde', 'Burn - Ellie Goulding', 'Stardust - Mika e Chiara', 'Let Her Go - Passenger', 'Ordinary Love - U2', 'La vita e la felicità - Michele Bravi', 'Jubel - Klingande']],
+        2014 => ['L’Oscar alla Grande bellezza, Nibali al Tour, Samantha nello spazio, l’Ice Bucket Challenge e Happy.', ['Jubel - Klingande', 'Happy - Pharrell Williams', 'Controvento - Arisa', 'A Sky Full of Stars - Coldplay', 'Anche se fuori è inverno - Deborah Iurato', 'Weekend - Club Dogo', 'Maracanã - Emis Killa', 'Splendida ostinazione - Marco Carta', 'Hideaway - Kiesza', 'Fragili - Club Dogo e Arisa', 'Il mio giorno più bello nel mondo - Francesco Renga', 'Prayer in C - Lilly Wood and the Prick e Robin Schulz', 'Bailando - Enrique Iglesias', 'Guerriero - Marco Mengoni', 'The Reason Why - Lorenzo Fragola', 'Magnifico - Fedez e Francesca Michielin', 'Take Me to Church - Hozier']],
+    ];
+    foreach ($hp as $y => $d) {
+        $o0 = get_option('ir_settings', []); $had = is_array($o0) ? (string) ($o0['anni_info'][$y]['hp'] ?? '') : '';
+        ir_anni_seed_year($y, $d[0], $d[1]);
+        if ($had === '') { $s = get_option('ir_settings', []); $s['anni_info'][$y]['hp_fonte'] = 'Classifica FIMI dei singoli · da controllare'; update_option('ir_settings', $s); }
+    }
+    delete_transient('ir_like_ids'); delete_transient('ir_anni_ready');
+    if (function_exists('ir_flush_cache')) ir_flush_cache();
+}, 63);
