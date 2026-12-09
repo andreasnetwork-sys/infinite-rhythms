@@ -1105,20 +1105,29 @@
   }
 
   /* ================= home ================= */
+  /* 4.26.68: On Air. Funzione fuori da initHome e clic preso dal documento: parte anche se un altro pezzo della pagina
+     si è bloccato prima. Il video parte nello stesso clic; la musica resta bassa solo mentre parla il jingle. */
+  function onAir(list, text) {
+    if (!Consent.ok()) { Consent.ask(function () { onAir(list, text); }); return; }
+    var R = D.radio || {};
+    var ok = (list || []).filter(function (t) { return t && t.id; });
+    var first = rnd(ok); if (!first) { toast('Nessun brano da mettere in onda'); return; }
+    P.setQueue(ok, true);
+    P.setRadio({ every: R.every || 0, mid: R.mid || '' });
+    P.setDuck(true);
+    P.play(first);
+    var up = false, release = function () { if (up) return; up = true; P.setDuck(false); P.kick(); };
+    try { Jingle.unlock(); Jingle.play(text, release); } catch (e) { release(); }
+    setTimeout(function () { P.kick(); }, 3500);   // se il video non è partito durante il jingle, parte ora
+    setTimeout(release, 12000);                     // in ogni caso dopo 12 secondi la musica torna a volume pieno
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('#irRadio'); if (!b) return;
+    e.preventDefault();
+    onAir(tracks, (D.radio && D.radio.on) || 'Radio Andreasnetwork, benvenuti e buon ascolto!');
+  });
   function initHome() {
-    var radio = function (list, text) {
-      if (!Consent.ok()) { Consent.ask(function () { radio(list, text); }); return; }
-      var R = D.radio || {};
-      Jingle.unlock();
-      P.setQueue(list, true);
-      P.setRadio({ every: R.every || 0, mid: R.mid || '' });
-      P.setDuck(true);
-      var first = rnd((list || []).filter(function (t) { return t && t.id; })); if (!first) { toast('Nessun brano da mettere in onda'); return; }
-      P.play(first);
-      Jingle.play(text, function () { P.setDuck(false); P.kick(); });
-      setTimeout(function () { P.kick(); }, 3500); // 4.26.67: se il video non è partito durante il jingle, parte ora
-    };
-    var rb = $('irRadio'); if (rb) rb.addEventListener('click', function () { radio(tracks, (D.radio && D.radio.on) || 'Radio Andreasnetwork, benvenuti e buon ascolto!'); });
+    var radio = onAir;
 
     var artists = {}, years = [], gs = {};
     tracks.forEach(function (t) { artists[t.a.toLowerCase()] = 1; if (+t.y) years.push(+t.y); gs[t.g] = 1; });
@@ -1193,8 +1202,8 @@
     if (an) {
       var now = new Date().getFullYear(), ages = [50, 40, 30, 25, 20, 10], list = [];
       // 4.26.47: un brano per età a turno (50, 40, 30, 25, 20, 10…), mescolati in modo diverso ogni giorno
-      var seed = Math.floor(Date.now() / 864e5), rnd = function () { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
-      var seen = {}, buckets = ages.map(function (a) { var b = tracks.filter(function (t) { if (+t.y !== now - a || seen[t.id]) return false; seen[t.id] = 1; return true; }); for (var k = b.length - 1; k > 0; k--) { var j = Math.floor(rnd() * (k + 1)), x = b[k]; b[k] = b[j]; b[j] = x; } return b.map(function (t) { return { t: t, a: a }; }); });
+      var seed = Math.floor(Date.now() / 864e5), srnd = function () { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
+      var seen = {}, buckets = ages.map(function (a) { var b = tracks.filter(function (t) { if (+t.y !== now - a || seen[t.id]) return false; seen[t.id] = 1; return true; }); for (var k = b.length - 1; k > 0; k--) { var j = Math.floor(srnd() * (k + 1)), x = b[k]; b[k] = b[j]; b[j] = x; } return b.map(function (t) { return { t: t, a: a }; }); });
       for (var more = true; more;) { more = false; buckets.forEach(function (b) { if (b.length) { list.push(b.shift()); more = true; } }); }
       if (list.length) {
         var shown = list.slice(0, 12);
@@ -2010,10 +2019,13 @@
     fitRoot();
     each('body > .ir-artmodal', function (x) { x.remove(); }); openModal = null; document.documentElement.classList.remove('ir-menu-open'); // finestre della pagina precedente
     onScroll();
-    var seen = {}; each('[data-like]', function (b) { var v = b.getAttribute('data-like'); if (!seen[v]) { seen[v] = 1; Likes.paint(v); } }); stickStrip(); initTopbar(); initEQ(); counter(); mountPanels();
-    if (D.mode === 'chart') { initChart(); openShared(); Dedica.show(); }
-    if (typeof App !== 'undefined') App.pageView();
-    if (D.mode === 'home') initHome();
+    // 4.26.68: ogni pezzo parte da solo: se uno si blocca, gli altri (e i pulsanti della Home) funzionano lo stesso
+    var safe = function (fn) { try { fn(); } catch (err) { if (window.console) console.warn('Infinite Rhythms:', err); } };
+    safe(function () { var seen = {}; each('[data-like]', function (b) { var v = b.getAttribute('data-like'); if (!seen[v]) { seen[v] = 1; Likes.paint(v); } }); });
+    safe(stickStrip); safe(initTopbar); safe(initEQ); safe(counter); safe(mountPanels);
+    if (D.mode === 'chart') { safe(initChart); safe(openShared); safe(function () { Dedica.show(); }); }
+    if (typeof App !== 'undefined') safe(function () { App.pageView(); });
+    if (D.mode === 'home') safe(initHome);
     YearRail.init(); initDiz(); setTimeout(Arrows.init, 50); setTimeout(Thumbs.scan, 60); setTimeout(function () { fitBrand(); fitCards(); }, 80);
     if (D.mode === 'anno') { initYear(); Dedica.show(); }
     P.mark();
