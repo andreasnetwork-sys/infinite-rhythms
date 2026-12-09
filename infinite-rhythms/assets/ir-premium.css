@@ -1104,3 +1104,12 @@ html body #irRoot [id] { scroll-margin-top: 86px; }
   html body #irRoot.ir-club .ir-ymusic p, html body #irRoot.ir-club .ir-anni .ir-intro, html body #irRoot.ir-club .ir-tuo label, html body #irRoot.ir-club .ir-tuo-msg, html body #irRoot.ir-club .ir-yricordo, html body #irRoot.ir-club .ir-ysec .ir-intro { max-width: none !important; width: auto !important; text-wrap: balance; }
   html body #irRoot.ir-club .ir-ymusic .ir-actions { justify-content: center !important; margin: 0 !important; }
 }
+
+/* 4.26.76 — Amarcord, computer: le pillole riempiono la riga (una sola = tutta la larghezza) e il titolo della sezione è centrato con la lineetta sotto */
+@media (min-width: 761px) {
+  html body #irRoot .ir-ysec .ir-pills { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)) !important; }
+  html body #irRoot .ir-ysec .ir-ysec-t { display: block !important; text-align: center !important; }
+  html body #irRoot .ir-ysec .ir-ysec-t::after { margin-left: auto !important; margin-right: auto !important; }
+  html body #irRoot .ir-ysec .ir-pill-txt { text-align: center !important; }
+  html body #irRoot.ir-club .ir-ysec.ir-section { padding-top: 44px !important; padding-bottom: 8px !important; }
+}
