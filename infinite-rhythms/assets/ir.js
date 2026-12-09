@@ -1057,6 +1057,19 @@
     if (wide && b.parentNode !== box) { box.appendChild(b); b.classList.add('ir-onair--corner'); if (hero) hero.classList.add('is-empty'); }
     else if (!wide && onAirHome && b.parentNode !== onAirHome) { onAirHome.insertBefore(b, onAirHome.firstChild); b.classList.remove('ir-onair--corner'); onAirHome.classList.remove('is-empty'); }
   }
+  /* 4.26.85: Giochi, sul computer il frontale del cabinato (schermo e comandi) sta al centro della pagina; il fianco 3D resta a sinistra */
+  function centerCab() {
+    each('.ir-cab', function (cab) {
+      cab.style.left = '';
+      if (!(onAirMq ? onAirMq.matches : window.innerWidth > 760)) return;
+      var front = cab.querySelector('.ir-cab-in'), par = cab.parentElement; if (!front || !par) return;
+      var f = front.getBoundingClientRect(), p = par.getBoundingClientRect(); if (!f.width || !p.width) return;
+      var dx = Math.round((p.left + p.width / 2) - (f.left + f.width / 2));
+      if (Math.abs(dx) > 2) { cab.style.position = 'relative'; cab.style.left = dx + 'px'; }
+    });
+  }
+  window.addEventListener('resize', function () { clearTimeout(centerCab.t); centerCab.t = setTimeout(centerCab, 150); });
+  document.addEventListener('ir:cab', centerCab);
   if (onAirMq) { var oaf = function () { if (D.mode === 'home') placeOnAir(); }; if (onAirMq.addEventListener) onAirMq.addEventListener('change', oaf); else if (onAirMq.addListener) onAirMq.addListener(oaf); }
   /* 4.26.72: Amarcord, frecce della tastiera per l'anno prima e dopo */
   document.addEventListener('keydown', function (e) { if (openModal || e.altKey || e.ctrlKey || e.metaKey || /INPUT|TEXTAREA|SELECT/.test((e.target || {}).tagName || '')) return; var a = e.key === 'ArrowLeft' ? document.querySelector('.ir-yrow .ir-yarr--prev') : e.key === 'ArrowRight' ? document.querySelector('.ir-yrow .ir-yarr--next') : null; if (a) location.href = a.href; });
@@ -1465,7 +1478,7 @@
       });
       var st = $('irGqGo'); if (st) st.classList.toggle('is-lit', state === 'setup');
       var cn = $('irCabCoin'); if (cn) cn.classList.toggle('is-lit', state === 'setup');
-      var ins = document.querySelector('#irCab .ir-cab-insert'); if (ins) ins.classList.toggle('is-lit', state === 'setup');
+      var ins = document.querySelector('#irCab .ir-cab-insert'); if (ins) ins.classList.toggle('is-lit', state === 'setup'); if (typeof centerCab === 'function') setTimeout(centerCab, 60);
     }
     function ticker() {
       var ol = $('irCabHi'); if (!ol || !board) return;
@@ -1550,7 +1563,17 @@
 
     /* ----- partita ----- */
     function start() {
-      if (busy) return; busy = true; msg('irGqMsg', '');
+      if (busy) return;
+      /* 4.26.85: il nome è obbligatorio per giocare (scelta di Andrea) */
+      var np0 = $('irGqNickPre');
+      if (np0 && (np0.value || '').trim().length < 2) {
+        msg('irGqMsg', np0.getAttribute('data-need') || 'Scrivi il tuo nome per giocare.');
+        np0.classList.remove('is-need'); void np0.offsetWidth; np0.classList.add('is-need');
+        sfx('wrong');
+        np0.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'center' }); setTimeout(function () { np0.focus(); }, 350);
+        return;
+      }
+      busy = true; msg('irGqMsg', '');
       lss('audio', audioOn() ? 1 : 0);
       lv = chipVal('lv') || 'facile';
       post('ir_gq_start', { lv: lv, g: chipVal('g'), d: chipVal('d'), n: chipVal('n') || 10 }).then(function (r) {
@@ -2040,6 +2063,7 @@
     if (D.mode === 'chart') { safe(initChart); safe(openShared); safe(function () { Dedica.show(); }); }
     if (typeof App !== 'undefined') safe(function () { App.pageView(); });
     if (D.mode === 'home') { safe(initHome); safe(placeOnAir); }
+    safe(function () { centerCab(); setTimeout(centerCab, 400); if (document.fonts && document.fonts.ready) document.fonts.ready.then(centerCab); });
     YearRail.init(); initDiz(); setTimeout(Arrows.init, 50); setTimeout(Thumbs.scan, 60); setTimeout(function () { fitBrand(); fitCards(); }, 80);
     if (D.mode === 'anno') { initYear(); Dedica.show(); }
     P.mark();

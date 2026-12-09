@@ -914,7 +914,7 @@ function ir_render_giochi() {
         . '<p class="ir-gq-lab"><em>2</em>' . ir_t('gq_genre') . '</p>' . $chips('g', $f['g'])
         . '<p class="ir-gq-lab"><em>3</em>' . ir_t('gq_dec') . '</p>' . $chips('d', $f['d'])
         . '<p class="ir-gq-lab"><em>4</em>' . ir_t('gq_howmany') . '</p>' . str_replace('ir-gq-chips"', 'ir-gq-chips ir-gq-coins"', $chips('n', array_map(function ($n) { return ['k' => $n, 'l' => (string) $n]; }, [5, 10, 15, 20]), false, in_array($nN, [5, 10, 15, 20], true) ? $nN : 10))
-        . '<p class="ir-gq-lab"><em>5</em>' . ir_t('gq_nick_pre') . '</p><div class="ir-gq-pre"><input id="irGqNickPre" maxlength="16" autocomplete="nickname" placeholder="' . ir_t('gq_nick_ph') . '"><small>' . ir_t('gq_nick_pre_i') . '</small></div>'
+        . '<p class="ir-gq-lab"><em>5</em>' . ir_t('gq_nick_pre') . '</p><div class="ir-gq-pre"><input id="irGqNickPre" maxlength="16" required aria-required="true" autocomplete="nickname" placeholder="' . ir_t('gq_nick_ph') . '" data-need="' . esc_attr(ir_t('gq_nick_need')) . '"><small>' . ir_t('gq_nick_pre_i') . '</small></div>'
         . '<button type="button" class="ir-arc ir-arc-start" id="irGqGo"><i class="ir-arc-led"></i>' . ir_t('gq_start') . '</button>'
         . '<p class="ir-gq-msg" id="irGqMsg" role="alert" hidden></p></div>'
         // il cabinato: solo il gioco

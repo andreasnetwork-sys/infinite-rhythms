@@ -1,5 +1,5 @@
 {
-  "version": "4.26.84",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.84.zip",
-  "notes": "Computer: il pulsante On Air (Accendi la radio) è in alto a destra nella finestra \"Le mie cassette\"; l'apertura della Home è ancora più corta. Sul telefono resta dov'era."
+  "version": "4.26.85",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.85.zip",
+  "notes": "Giochi: il nome è obbligatorio per giocare (avviso INSERT NAME se manca); sul computer il cabinato è al centro della pagina. Home (computer): la spia REC lampeggiante è in alto a sinistra nella finestra delle cassette, di fronte a On Air."
 }

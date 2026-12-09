@@ -1234,3 +1234,14 @@ html body .ir-bottombar .ir-bb-motto { display: none; }
   html body #irRoot #cassette > .ir-onair--corner .ir-btn { height: 42px !important; padding: 0 20px !important; font-size: 14px !important; }
   html body #irRoot #cassette > .ir-onair--corner .ir-onair-sub { font-size: 11px !important; }
 }
+
+/* 4.26.85 — computer: la spia "● REC" lampeggiante passa nella finestra "Le mie cassette", in alto a sinistra (simmetrica a On Air);
+   Giochi: avviso se manca il nome */
+@media (min-width: 761px) {
+  html body #irRoot.ir-club .ir-hero--home .ir-lede-rest::before { content: none !important; display: none !important; }
+  html body #irRoot #cassette::after { content: '● REC' !important; position: absolute; top: 30px; left: 24px; z-index: 5; padding: 4px 12px; border: 1px solid rgba(255, 59, 48, .6); border-radius: 999px; background: rgba(255, 59, 48, .08);
+    font: 700 12px/1.4 var(--cam-body, system-ui, sans-serif); letter-spacing: .16em; color: #ff3b30; animation: irRecBlink 1.6s steps(1) infinite; pointer-events: none; }
+}
+@media (min-width: 761px) and (prefers-reduced-motion: reduce) { html body #irRoot #cassette::after { animation: none !important; } }
+@keyframes irNeed { 0%, 100% { transform: none; } 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+html body #irGqNickPre.is-need { animation: irNeed .45s ease; border-color: #ff3b30 !important; box-shadow: 0 0 0 3px rgba(255, 59, 48, .25) !important; }
