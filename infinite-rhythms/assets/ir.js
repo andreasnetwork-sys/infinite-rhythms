@@ -1155,8 +1155,9 @@
       var lt = lastId && tracks.filter(function (t) { return t.id === lastId; })[0];
       if (lt) {
         rs.innerHTML = '<p class="ir-resume-k">' + esc(T('h_res_k')) + ' · ' + esc(T('h_res_t')) + '</p>' +
-          '<div class="ir-feature ir-resume-card" data-vid="' + esc(lt.id) + '"><button class="ir-media" type="button" data-play="' + lt.i + '" data-snd="play" aria-label="Riproduci ' + esc(full(lt)) + '"><img src="' + thumb(lt, true) + '" alt="" loading="lazy" decoding="async"><span class="ir-pbtn">' + ICON.play + '</span><span class="ir-bars"><i></i><i></i><i></i><i></i></span></button>' +
-          '<div class="ir-feature-body"><h3 class="ir-ttl ir-fit">' + esc(full(lt)) + '</h3><div class="ir-artist">' + esc(lt.a) + ' · ' + esc(gen(lt).label) + '</div></div></div>';
+          '<div class="ir-feature ir-resume-card" data-vid="' + esc(lt.id) + '" style="--cv:url(' + thumb(lt, true) + ')"><button class="ir-media" type="button" data-play="' + lt.i + '" data-snd="play" aria-label="Riproduci ' + esc(full(lt)) + '"><img src="' + thumb(lt, true) + '" alt="" loading="lazy" decoding="async"><span class="ir-pbtn">' + ICON.play + '</span><span class="ir-bars"><i></i><i></i><i></i><i></i></span></button>' +
+          '<div class="ir-feature-body"><p class="ir-resume-k2">' + esc(T('h_res_k')) + '</p><h3 class="ir-ttl ir-fit">' + esc(full(lt)) + '</h3><div class="ir-artist">' + esc(lt.a) + ' · ' + esc(gen(lt).label) + '</div></div>' +
+          '<button class="ir-btn ir-resume-go" type="button" data-play="' + lt.i + '" data-snd="play">' + ICON.play + esc(T('h_res_btn') || 'Riprendi') + '</button></div>'; // 4.26.70: sul computer scheda "Riprendi" in stile lettore
         setTimeout(function () { fitAll(); }, 30); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitAll);
         rs.setAttribute('data-queue', JSON.stringify(tracks.filter(function (t) { return t.g === lt.g; }).map(function (t) { return t.i; })));
         rs.hidden = false;
