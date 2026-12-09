@@ -856,6 +856,7 @@ function ir_get_tracks($genre = null) {
             'k'  => (int) get_post_meta($p->ID, '_ir_scelta', true),
             'o'  => (string) get_post_meta($p->ID, '_ir_oggi', true),
             'e'  => (string) get_post_meta($p->ID, '_ir_emozione', true),
+            'm'  => (string) get_post_meta($p->ID, '_ir_cover', true), // 4.26.66: immagine di "Lo sapevi che…" scelta da Andrea
         ];
     }
     set_transient($key, $out, DAY_IN_SECONDS);

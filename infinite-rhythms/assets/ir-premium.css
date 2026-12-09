@@ -946,3 +946,9 @@ html body #irModal .ir-m-text p > .ir-m-sub + br { display: none; }
   html body #irRoot.ir-club .ir-card[data-n]::before { content: attr(data-n) !important; display: block !important; position: absolute !important; left: 0 !important; top: 10px !important; width: 32px !important; height: 64px !important; line-height: 64px !important; text-align: center !important;
     font-family: var(--cam-body, inherit) !important; font-size: 12px !important; font-weight: 600 !important; letter-spacing: 0 !important; color: var(--pm-gold2) !important; opacity: .9; font-variant-numeric: tabular-nums; background: none !important; border: 0 !important; box-shadow: none !important; pointer-events: none; }
 }
+
+/* 4.26.66 — "Lo sapevi che…": testo giustificato (telefono e computer), con sillabazione italiana per non lasciare buchi tra le parole */
+html body #irModal .ir-m-text p, html body #irModal .ir-m-text li, html body #irModal .ir-m-box-t {
+  text-align: justify !important; text-justify: inter-word; text-align-last: left;
+  -webkit-hyphens: auto; hyphens: auto; hyphenate-limit-chars: 7 3 3; overflow-wrap: break-word; }
+html body #irModal .ir-m-text .ir-m-sub, html body #irModal .ir-m-text h3, html body #irModal .ir-m-text h4 { text-align: left !important; hyphens: manual; }

@@ -368,7 +368,7 @@ function ir_player_html() {
         . '<div class="ir-win-bar"><span class="ir-win-dots"><i></i><i></i><i></i></span><span>' . ir_t('c_win') . ' · <span id="irMNum"></span></span><button class="ir-win-x" type="button" data-close data-snd="none" aria-label="Chiudi">' . ir_icon('close') . '</button></div>'
         . '<div class="ir-win-body"><div class="ir-m-head"><img id="irMImg" alt=""><div><div class="ir-artist" id="irMArtist"></div><h3 class="ir-ttl" id="irMTitle" style="font-size:clamp(26px,4vw,38px)"></h3><div class="ir-ver" id="irMVer"></div></div></div>'
         . '<div class="ir-m-det" id="irMDet"></div>' // 4.26.51: dettagli del brano (anno, genere, versione) come una scheda
-        . '<span class="ir-m-label">' . ir_t('c_label') . '</span><div class="ir-m-text" id="irMText"></div>'
+        . '<span class="ir-m-label">' . ir_t('c_label') . '</span><div class="ir-m-text" id="irMText" lang="it"></div>'
         . '<div class="ir-m-box is-emo" id="irMEmo" hidden><span class="ir-m-box-k">' . ir_t('c_emo') . '</span><div class="ir-m-box-t"></div></div>'
         . '<div class="ir-m-box is-oggi" id="irMOggi" hidden><span class="ir-m-box-k">' . ir_t('c_oggi') . '</span><div class="ir-m-box-t"></div></div>'
         . '<div class="ir-m-actions"><button class="ir-arrow" id="irMPrev" type="button" aria-label="Precedente">' . ir_icon('left') . '</button>'

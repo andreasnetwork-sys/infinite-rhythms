@@ -668,7 +668,7 @@
     }
     function fill(t) {
       $('irMNum').textContent = t.n ? T('track') + ' ' + pad(t.n) : gen(t).label;
-      $('irMImg').src = thumb(t, true); $('irMArtist').textContent = t.a; $('irMTitle').textContent = t.t;
+      var mi = $('irMImg'); if (t.m) { mi.classList.remove('is-pillar'); mi.setAttribute('data-tb', '1'); mi.src = t.m; } else { mi.classList.remove('is-pillar'); mi.removeAttribute('data-tb'); mi.src = thumb(t, true); } /* 4.26.66: copertina scelta da Andrea */ $('irMArtist').textContent = t.a; $('irMTitle').textContent = t.t;
       $('irMVer').textContent = (t.v ? t.v + ' · ' : '') + (t.y || '');
       // 4.26.51: in alto il nome dell'artista (come Spotify) e la scheda "Dettagli"
       var wb = document.querySelector('#irModal .ir-win-bar > span:nth-child(2)'); if (wb) { wb.setAttribute('data-t', t.a); }

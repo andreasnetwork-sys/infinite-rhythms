@@ -93,6 +93,25 @@ function ir_metabox($post) {
         <div class="ir-yf-list" id="ir_yf_list" hidden></div>
       </div>
       <div class="full">
+        <?php $cov = (string) get_post_meta($post->ID, '_ir_cover', true); ?>
+        <label for="ir_cover">🖼️ Immagine di “Lo sapevi che…” (facoltativa)</label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <input type="url" inputmode="url" id="ir_cover" name="ir_cover" value="<?php echo esc_attr($cov); ?>" placeholder="Incolla il link di un’immagine oppure caricala" style="flex:1 1 280px">
+          <button type="button" class="button" id="ir_cover_btn">📤 Carica o scegli</button>
+          <button type="button" class="button" id="ir_cover_x"<?php echo $cov ? '' : ' hidden'; ?>>✖ Togli</button>
+        </div>
+        <div class="ir-prev"><img id="ir_cover_img" alt="" src="<?php echo esc_url($cov); ?>"<?php echo $cov ? '' : ' hidden'; ?>><span class="hint">Vuoto = resta la miniatura del video. ⚠ Solo copertine e foto con licenza libera (es. Wikimedia Commons) o tue.</span></div>
+        <script>jQuery(function($){
+          var f=$('#ir_cover'),im=$('#ir_cover_img'),x=$('#ir_cover_x');
+          function show(){var v=$.trim(f.val());im.attr('src',v).prop('hidden',!v);x.prop('hidden',!v);}
+          f.on('input change',show);
+          x.on('click',function(e){e.preventDefault();f.val('');show();});
+          $('#ir_cover_btn').on('click',function(e){e.preventDefault();if(!window.wp||!wp.media){alert('Libreria non disponibile: incolla il link.');return;}
+            var fr=wp.media({title:'Scegli la copertina',button:{text:'Usa questa immagine'},library:{type:'image'},multiple:false});
+            fr.on('select',function(){var a=fr.state().get('selection').first().toJSON();var u=(a.sizes&&a.sizes.large?a.sizes.large.url:a.url);f.val(u);show();});fr.open();});
+        });</script>
+      </div>
+      <div class="full">
         <label for="ir_curiosita" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">💡 Testo (curiosità) <button type="button" class="button button-primary" id="ir_ai_btn">✨ Compila con l’IA</button> <button type="button" class="button" id="ir_wk_btn">📖 Solo Wikipedia</button> <?php $old = (string) get_post_meta($post->ID, '_ir_curiosita_old', true); if (trim(wp_strip_all_tags($old)) !== ''): ?><button type="button" class="button" id="ir_old_btn" title="Rimette il testo che c'era prima che l'IA lo riscrivesse">↩ Rimetti il testo di prima</button><?php endif; ?> <span id="ir_wk_msg" style="font-weight:600"></span></label>
         <input type="hidden" name="ir_ai_done" id="ir_ai_done" value=""><input type="hidden" name="ir_ai_dv" id="ir_ai_dv" value="">
         <?php $dv = array_filter((array) get_post_meta($post->ID, '_ir_ai_check', true)); ?>
@@ -393,6 +412,7 @@ add_action('save_post_ir_brano', function ($post_id) {
     update_post_meta($post_id, '_ir_youtube', ir_youtube_id(wp_unslash($_POST['ir_youtube'] ?? '')));
     update_post_meta($post_id, '_ir_artista', sanitize_text_field(wp_unslash($_POST['ir_artista'] ?? '')));
     update_post_meta($post_id, '_ir_versione', sanitize_text_field(wp_unslash($_POST['ir_versione'] ?? '')));
+    if (isset($_POST['ir_cover'])) { $cv = esc_url_raw(trim(wp_unslash($_POST['ir_cover']))); if ($cv !== '' && preg_match('~^https?://~i', $cv)) update_post_meta($post_id, '_ir_cover', $cv); else delete_post_meta($post_id, '_ir_cover'); } // 4.26.66
     $y = (int) ($_POST['ir_anno'] ?? 0);
     update_post_meta($post_id, '_ir_anno', $y ? (string) $y : '');
     if (isset($_POST['ir_emozione'])) update_post_meta($post_id, '_ir_emozione', wp_kses_post(wp_unslash($_POST['ir_emozione'])));
@@ -599,6 +619,7 @@ add_action('admin_init', function () {
     register_setting('ir_settings_group', 'ir_stile', ['sanitize_callback' => function ($v) { if (function_exists('ir_flush_cache')) ir_flush_cache(); return in_array($v, ['neon', 'noir', 'club'], true) ? $v : 'cam'; }]);
     register_setting('ir_settings_group', 'ir_home', ['sanitize_callback' => 'ir_sanitize_home']);
 });
+add_action('admin_enqueue_scripts', function () { $sc = get_current_screen(); if ($sc && $sc->post_type === 'ir_brano' && $sc->base === 'post') wp_enqueue_media(); }); // 4.26.66: copertina di "Lo sapevi che…"
 add_action('admin_enqueue_scripts', function ($hook) {
     if (strpos($hook, 'ir-impostazioni') === false) return;
     wp_enqueue_media();
