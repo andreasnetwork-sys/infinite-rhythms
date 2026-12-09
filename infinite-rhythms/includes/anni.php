@@ -185,7 +185,7 @@ function ir_render_anno($year) {
         . '</section>';
 
     $o .= '%%HPSEC%%';
-    if ($info['ricordo'] !== '') $o .= '<section class="ir-wrap"><blockquote class="ir-yricordo"><span>' . ir_t('an_ricordo') . '</span>' . wpautop(wp_kses_post($info['ricordo'])) . '</blockquote></section>';
+    // 4.26.78: "Il ricordo di Andrea" non si mostra più sul sito (richiesta di Andrea); il testo resta salvato nel pannello
 
     // classifica dell'anno: i brani già presenti nelle cassette si ascoltano qui, gli altri hanno il link a YouTube
     $chart = ir_anni_chart($info['hp'], $info['hp_fmt']);
