@@ -726,7 +726,7 @@ function ir_colors() {
    SEZIONI DELLA HOME (ordine e visibilità)
    ===================================================================== */
 function ir_home_defs() {
-    return ['resume' => 'Riprendi da dove eri (solo per chi torna)', 'cassette' => 'Le cassette', 'feature' => 'Il brano del giorno', 'artist' => 'L’artista del giorno', 'decades' => 'Radio per decennio',
+    return ['cassette' => 'Le cassette', 'resume' => 'Riprendi da dove eri (solo per chi torna)', 'feature' => 'Il brano del giorno', 'artist' => 'L’artista del giorno', 'decades' => 'Radio per decennio',
         'anniv' => 'Compiono gli anni', 'picks' => 'Le scelte di Andrea', 'loved' => 'I più amati dagli ascoltatori (cuori ❤️)', 'muro' => 'Il muro dei ricordi (commenti)', 'voti' => 'Il voto al sito (stelline e pareri)', 'campioni' => 'I campioni del quiz (Giochi)', 'ricordo' => 'Chi c’è dietro Infinite Rhythms (racconto)'];
 }
 function ir_home_sections() {

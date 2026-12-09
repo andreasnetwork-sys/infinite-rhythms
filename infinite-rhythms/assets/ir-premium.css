@@ -1121,3 +1121,36 @@ html body #irRoot [id] { scroll-margin-top: 86px; }
   html body #irRoot.ir-club .ir-cs-track .ir-cs-code, html body #irRoot.ir-club .ir-cs-track .ir-cs-t, html body #irRoot.ir-club .ir-cs-track .ir-cs-big, html body #irRoot.ir-club .ir-cs-track .ir-cs-big p { text-align: left !important; margin-left: 0 !important; margin-right: 0 !important; max-width: none !important; }
   html body #irRoot.ir-club .ir-cs-track .ir-cs-txt, html body #irRoot.ir-club .ir-cs-track .ir-cs-txt p { max-width: none !important; width: auto !important; margin-left: 0 !important; margin-right: 0 !important; text-align: justify !important; text-align-last: left !important; hyphens: auto; -webkit-hyphens: auto; }
 }
+
+/* =====================================================================
+   4.26.79 — Home, computer: apertura d'impatto (titolo grande, paragrafo con REC, motto come citazione), entrata animata.
+   Il telefono non cambia.
+   ===================================================================== */
+@keyframes irUp { from { opacity: 0; transform: translateY(18px); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes irShine { 0% { background-position: 200% 50%; } 100% { background-position: -200% 50%; } }
+@keyframes irRecBlink { 0%, 55% { opacity: 1; } 56%, 100% { opacity: .25; } }
+@keyframes irRule { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@media (min-width: 761px) {
+  html body #irRoot.ir-club .ir-hero--home .ir-hero-in { padding-top: 28px !important; }
+  html body #irRoot.ir-club .ir-hero--home .ir-eyebrow { margin-bottom: 22px !important; letter-spacing: .32em !important; animation: irUp .7s ease both; }
+  /* il titolo */
+  html body #irRoot.ir-club .ir-hero--home .ir-lede-pay { max-width: 20ch !important; margin: 0 auto 26px !important; padding: 0 !important; border: 0 !important; text-align: center !important;
+    font-family: var(--cam-display, Georgia, serif) !important; font-weight: 700 !important; font-size: clamp(40px, 4.4vw, 70px) !important; line-height: 1.04 !important; letter-spacing: -.02em !important; color: #fff !important; text-wrap: balance;
+    text-shadow: 0 6px 40px rgba(0, 0, 0, .55); animation: irUp .9s .1s ease both; }
+  html body #irRoot.ir-club .ir-hero--home .ir-pay-b { font-style: italic; font-weight: 600; background: linear-gradient(100deg, var(--pm-gold, #c9894a) 0%, #f6d7a8 25%, var(--pm-gold2, #e0a56a) 50%, #f6d7a8 75%, var(--pm-gold, #c9894a) 100%); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; animation: irShine 9s linear infinite; text-shadow: none; }
+  /* il paragrafo, con la spia REC */
+  html body #irRoot.ir-club .ir-hero--home .ir-lede-rest { max-width: 64ch !important; margin: 0 auto !important; text-align: center !important; font-size: clamp(17px, 1.25vw, 20px) !important; line-height: 1.65 !important; color: rgba(236, 230, 220, .82) !important; text-wrap: pretty; animation: irUp .9s .3s ease both; }
+  html body #irRoot.ir-club .ir-hero--home .ir-lede-rest::before { content: '● REC' !important; display: inline-block !important; margin-right: 10px; padding: 2px 9px; border: 1px solid rgba(255, 59, 48, .6); border-radius: 999px; font: 700 11px/1.6 var(--cam-body, system-ui, sans-serif); letter-spacing: .14em; color: #ff3b30; vertical-align: 3px; animation: irRecBlink 1.6s steps(1) infinite; }
+  /* il motto, come una citazione tra due linee */
+  html body #irRoot.ir-club .ir-hero--home .ir-motto { position: relative; display: block !important; width: fit-content; max-width: 100%; margin: 40px auto 34px !important; padding: 22px 64px !important; border: 0 !important; text-align: center !important;
+    font-family: var(--cam-display, Georgia, serif) !important; font-style: italic !important; font-weight: 600 !important; font-size: clamp(26px, 2.5vw, 40px) !important; line-height: 1.2 !important;
+    background: linear-gradient(100deg, #fff 0%, #f3d9b0 30%, var(--pm-gold2, #e0a56a) 55%, #fff 100%); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent !important; color: transparent !important;
+    animation: irUp 1s .5s ease both, irShine 12s 1.5s linear infinite; }
+  html body #irRoot.ir-club .ir-hero--home .ir-motto::before, html body #irRoot.ir-club .ir-hero--home .ir-motto::after { content: '' !important; position: absolute; left: 0; right: 0; height: 1px; margin: 0 !important; display: block !important; background: linear-gradient(90deg, transparent, var(--pm-gold, #c9894a), transparent); transform-origin: center; animation: irRule 1.1s .8s ease both; }
+  html body #irRoot.ir-club .ir-hero--home .ir-motto::before { top: 0; }
+  html body #irRoot.ir-club .ir-hero--home .ir-motto::after { bottom: 0; }
+  html body #irRoot.ir-club .ir-hero--home .ir-actions { animation: irUp .9s .7s ease both; }
+}
+@media (min-width: 761px) and (prefers-reduced-motion: reduce) {
+  html body #irRoot.ir-club .ir-hero--home .ir-eyebrow, html body #irRoot.ir-club .ir-hero--home .ir-lede-pay, html body #irRoot.ir-club .ir-hero--home .ir-pay-b, html body #irRoot.ir-club .ir-hero--home .ir-lede-rest, html body #irRoot.ir-club .ir-hero--home .ir-lede-rest::before, html body #irRoot.ir-club .ir-hero--home .ir-motto, html body #irRoot.ir-club .ir-hero--home .ir-motto::before, html body #irRoot.ir-club .ir-hero--home .ir-motto::after, html body #irRoot.ir-club .ir-hero--home .ir-actions { animation: none !important; }
+}

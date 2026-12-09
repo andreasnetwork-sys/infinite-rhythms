@@ -212,7 +212,10 @@ function ir_lede_html0($page) {
     if ($page['tipo'] === 'home' && strpos($l, 'Le canzoni che ci hanno fatto battere il cuore') === 0) {
         list($a, $b) = ir_split_first($l);
         $b = str_replace('Cassette, radio accese e ritornelli cantati a squarciagola: la musica della mia generazione e le storie dietro ogni brano.', 'Dito pronto sul tasto REC, nastri riavvolti con la biro e ritornelli urlati a squarciagola in macchina: la colonna sonora della mia generazione, tra batticuori, ricordi indelebili e le storie segrete dietro ogni singolo brano.', $b);
-        return '<p class="ir-lede ir-lede-pay">' . esc_html($a) . '</p>' . ($b !== '' ? '<p class="ir-lede ir-lede-rest">' . esc_html($b) . '</p>' : '');
+        // 4.26.79: la seconda metà del titolo (dopo la virgola) ha un suo stile sul computer
+        $ah = esc_html($a); $cp = mb_strpos($a, ', ');
+        if ($cp !== false) $ah = esc_html(mb_substr($a, 0, $cp + 1)) . ' <span class="ir-pay-b">' . esc_html(mb_substr($a, $cp + 2)) . '</span>';
+        return '<p class="ir-lede ir-lede-pay">' . $ah . '</p>' . ($b !== '' ? '<p class="ir-lede ir-lede-rest">' . esc_html($b) . '</p>' : '');
     }
     return '<p class="ir-lede">' . esc_html($l) . '</p>';
 }

@@ -936,3 +936,20 @@ add_action('init', function () {
     delete_transient('ir_like_ids'); delete_transient('ir_anni_ready');
     if (function_exists('ir_flush_cache')) ir_flush_cache();
 }, 65);
+
+/* Aggiornamento 4.26.79: in Home "Le mie cassette" sopra e "Bentornato · Riprendi" sotto (richiesta di Andrea).
+   Sposta solo "Riprendi" subito dopo le cassette nell'ordine salvato; il resto dell'ordine resta com'è (si cambia dal pannello). */
+add_action('init', function () {
+    if (get_option('ir_v42679_done')) return;
+    update_option('ir_v42679_done', 1, true);
+    $rows = get_option('ir_home', []);
+    if (!is_array($rows) || !$rows) return;
+    $ri = $ci = null;
+    foreach ($rows as $i => $r) { if (($r['k'] ?? '') === 'resume') $ri = $i; if (($r['k'] ?? '') === 'cassette') $ci = $i; }
+    if ($ri === null || $ci === null || $ri > $ci) return;
+    $res = $rows[$ri]; unset($rows[$ri]); $rows = array_values($rows);
+    $out = [];
+    foreach ($rows as $r) { $out[] = $r; if (($r['k'] ?? '') === 'cassette') $out[] = $res; }
+    update_option('ir_home', $out);
+    if (function_exists('ir_flush_cache')) ir_flush_cache();
+}, 66);
