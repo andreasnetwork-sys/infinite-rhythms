@@ -1225,3 +1225,12 @@ html body .ir-bottombar .ir-bb-motto { display: none; }
   html body #irRoot.ir-club .ir-hero--home .ir-lede-rest { margin-bottom: 18px !important; }
 }
 @media (min-width: 761px) and (max-width: 1180px) { html body .ir-bottombar .ir-bb-motto { display: none; } }
+
+/* 4.26.84 — computer: On Air in alto a destra nella finestra "Le mie cassette" */
+@media (min-width: 761px) {
+  html body #irRoot .ir-hero--home .ir-actions.is-empty { display: none !important; }
+  html body #irRoot #cassette { position: relative; }
+  html body #irRoot #cassette > .ir-onair--corner { position: absolute !important; top: 22px; right: 24px; z-index: 5; margin: 0 !important; display: inline-flex !important; flex-direction: column; align-items: center; gap: 4px; }
+  html body #irRoot #cassette > .ir-onair--corner .ir-btn { height: 42px !important; padding: 0 20px !important; font-size: 14px !important; }
+  html body #irRoot #cassette > .ir-onair--corner .ir-onair-sub { font-size: 11px !important; }
+}

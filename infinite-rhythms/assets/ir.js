@@ -1047,6 +1047,17 @@
     if (e.target.closest('[data-art-close]')) modal(null);
   });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && openModal) modal(null); });
+  /* 4.26.84: sul computer il pulsante On Air sta in alto a destra nella finestra "Le mie cassette"; sul telefono resta dov'era */
+  var onAirHome = null, onAirMq = window.matchMedia ? window.matchMedia('(min-width: 761px)') : null;
+  function placeOnAir() {
+    var b = document.querySelector('.ir-onair'), box = $('cassette'); if (!b || !box) return;
+    var hero = document.querySelector('.ir-hero--home .ir-actions');
+    if (!onAirHome || !document.body.contains(onAirHome)) onAirHome = hero;
+    var wide = onAirMq ? onAirMq.matches : window.innerWidth > 760;
+    if (wide && b.parentNode !== box) { box.appendChild(b); b.classList.add('ir-onair--corner'); if (hero) hero.classList.add('is-empty'); }
+    else if (!wide && onAirHome && b.parentNode !== onAirHome) { onAirHome.insertBefore(b, onAirHome.firstChild); b.classList.remove('ir-onair--corner'); onAirHome.classList.remove('is-empty'); }
+  }
+  if (onAirMq) { var oaf = function () { if (D.mode === 'home') placeOnAir(); }; if (onAirMq.addEventListener) onAirMq.addEventListener('change', oaf); else if (onAirMq.addListener) onAirMq.addListener(oaf); }
   /* 4.26.72: Amarcord, frecce della tastiera per l'anno prima e dopo */
   document.addEventListener('keydown', function (e) { if (openModal || e.altKey || e.ctrlKey || e.metaKey || /INPUT|TEXTAREA|SELECT/.test((e.target || {}).tagName || '')) return; var a = e.key === 'ArrowLeft' ? document.querySelector('.ir-yrow .ir-yarr--prev') : e.key === 'ArrowRight' ? document.querySelector('.ir-yrow .ir-yarr--next') : null; if (a) location.href = a.href; });
 
@@ -2028,7 +2039,7 @@
     safe(stickStrip); safe(initTopbar); safe(initEQ); safe(counter); safe(mountPanels);
     if (D.mode === 'chart') { safe(initChart); safe(openShared); safe(function () { Dedica.show(); }); }
     if (typeof App !== 'undefined') safe(function () { App.pageView(); });
-    if (D.mode === 'home') safe(initHome);
+    if (D.mode === 'home') { safe(initHome); safe(placeOnAir); }
     YearRail.init(); initDiz(); setTimeout(Arrows.init, 50); setTimeout(Thumbs.scan, 60); setTimeout(function () { fitBrand(); fitCards(); }, 80);
     if (D.mode === 'anno') { initYear(); Dedica.show(); }
     P.mark();
