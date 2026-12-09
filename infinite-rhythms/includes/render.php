@@ -995,8 +995,7 @@ function ir_render_dizionario() {
     foreach (array_keys($letters) as $L) $az .= '<a href="#diz-' . esc_attr(strtolower($L)) . '">' . esc_html($L) . '</a>';
     $o = ir_open('dizionario', $page);
     $o .= '<section class="ir-wrap ir-section ir-dz"><p class="ir-kicker">' . ir_t('dz_k') . '</p><h1 class="ir-h2">' . ir_title('dz_t') . '</h1><p class="ir-intro">' . ir_t('dz_i') . '</p>'
-        . '<div class="ir-dz-tools"><label class="ir-dz-find">' . ir_icon('search') . '<input type="search" id="irDzFind" placeholder="Cerca una parola…" autocomplete="off" aria-label="Cerca una parola"></label>'
-        . '<nav class="ir-dz-az" aria-label="Lettere">' . $az . '</nav></div>'
+        // 4.26.87: tolte la casella di ricerca e le lettere (richiesta di Andrea)
         . '<div class="ir-dz-list" id="irDzList">' . $items . '</div><p class="ir-dz-none" id="irDzNone" hidden>Nessuna parola trovata.</p></section>';
     return $o . ir_close(['mode' => 'page', 'tracks' => []]);
 }

@@ -1299,3 +1299,34 @@ html body #irRoot.ir-club .ir-lh-title small { display: none !important; }
   html body #irRoot .ir-dz-card .ir-dz-d { text-align: justify !important; text-align-last: left; hyphens: auto; -webkit-hyphens: auto; }
 }
 @media (max-width: 760px) and (prefers-reduced-motion: reduce) { html body #irRoot #cassette::after, html body .ir-bottombar::before, html body #irRoot.ir-club .ir-hero--home .ir-lede-pay, html body #irRoot.ir-club .ir-hero--home .ir-pay-b, html body #irRoot.ir-club .ir-hero--home .ir-lede-rest { animation: none !important; } }
+
+/* ===== 4.26.87: Home "Le mie cassette" sotto il carosello · Giochi compatto sul telefono ===== */
+html body #irRoot #cassette { display: flex !important; flex-direction: column !important; }
+html body #irRoot #cassette > .ir-tapes { order: 1; }
+html body #irRoot #cassette > .ir-kicker { order: 2; margin-top: 18px !important; }
+html body #irRoot #cassette > .ir-h2 { order: 3; }
+html body #irRoot #cassette > .ir-intro { order: 4; margin-bottom: 0 !important; }
+html body #irRoot #cassette > .ir-onair { order: 0; }
+@media (max-width: 760px) {
+  /* il setup del quiz: tutto piu' raccolto */
+  html body #irRoot .ir-gq > .ir-intro { margin-bottom: 0 !important; }
+  html body #irRoot .ir-gq .ir-gq-box { margin-top: 14px !important; padding: 12px 12px 14px !important; }
+  html body #irRoot .ir .ir-gq-arcade .ir-gq-lab, html body #irRoot .ir-gq-arcade .ir-gq-lab { margin: 12px auto 8px !important; padding: 4px 10px 4px 5px !important; font-size: 8px !important; }
+  html body #irRoot .ir-gq-arcade .ir-gq-lab em { transform: scale(.8); }
+  html body #irRoot .ir-gq-arcade .ir-gq-lab:first-child { margin-top: 2px !important; }
+  html body #irRoot .ir-gq-arcade .ir-gq-lv { padding: 8px 4px 8px !important; gap: 3px !important; }
+  html body #irRoot .ir-gq-arcade .ir-gq-lv::before { width: 34px !important; }
+  html body #irRoot .ir-gq-arcade .ir-gq-lv b { margin-top: 4px !important; }
+  html body #irRoot .ir-gq-arcade .ir-gq-lv small, html body #irRoot .ir-gq-arcade .ir-gq-lv .ir-gq-rec { display: none !important; }
+  html body #irRoot .ir-gq-arcade .ir-gq-chips { gap: 8px !important; }
+  html body #irRoot .ir-gq-arcade .ir-gq-chip { min-height: 0 !important; padding-top: 6px !important; padding-bottom: 6px !important; }
+  html body #irRoot .ir-gq-arcade .ir-gq-coins .ir-gq-chip { width: 46px !important; height: 46px !important; padding: 0 !important; }
+  html body #irRoot .ir-gq-arcade .ir-gq-pre input { height: 42px !important; min-height: 0 !important; font-size: 16px !important; }
+  html body #irRoot .ir-gq-arcade .ir-gq-pre small { font-size: 11px !important; line-height: 1.35 !important; margin-top: 4px !important; }
+  html body #irRoot .ir-gq-arcade .ir-arc-start { margin-top: 10px !important; min-height: 0 !important; height: 48px !important; }
+  /* il cabinato: da fermo e' piccolo, quando giochi torna grande per leggere bene */
+  html body #irRoot .ir-gq .ir-cab:not(.is-play):not(.is-full) { zoom: .5; margin-top: 30px !important; }
+  html body #irRoot .ir-gq .ir-gq-me { margin-top: 14px !important; padding: 12px !important; }
+  html body #irRoot .ir-gq .ir-gq-me details { margin-top: 6px !important; }
+  html body #irRoot .ir-gq .ir-gq-me summary { padding-top: 10px !important; padding-bottom: 10px !important; }
+}
