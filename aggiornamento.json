@@ -1,5 +1,5 @@
 {
-  "version": "4.26.64",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.64.zip",
-  "notes": "Telefono: accanto a ogni miniatura il numero del brano (#01), piccolo, color oro come \"Esplora\"."
+  "version": "4.26.65",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.65.zip",
+  "notes": "Telefono: il numero del brano (#01) ora sta a sinistra della miniatura del video, piccolo, color oro come \"Esplora\"."
 }
