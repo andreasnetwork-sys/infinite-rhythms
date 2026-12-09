@@ -231,6 +231,9 @@ function ir_render_anno($year) {
             . '<div class="ir-cards ir-hp-cards" data-queue="' . esc_attr(wp_json_encode($hpQueue)) . '">' . $hpRows . '</div>'
             . ($info['hp_fonte'] !== '' ? '<p class="ir-hp-src">' . esc_html(ir_t('an_hp_src', ['fonte' => $info['hp_fonte']])) . '</p>' : '') . '</section>';
     }
+    // 4.26.74: pulsante sotto l'anno che porta dritto alle pillole (richiesta di Andrea)
+    $firstCat = ''; foreach ($cats as $k => $c) if (!empty($pills[$k])) { $firstCat = $k; break; }
+    if ($firstCat !== '') $hpBtn .= '<p class="ir-ypills-go"><a class="ir-btn ir-btn-sm" href="#' . esc_attr($firstCat) . '" data-snd="click">' . esc_html(ir_t('an_pills_btn', ['anno' => $year])) . ' <svg viewBox="0 0 24 24" aria-hidden="true" width="16" height="16"><path d="M12 4v13m0 0-6-6m6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a></p>';
     $o = str_replace('%%HPBTN%%', $hpBtn, $o);
     $o = str_replace('%%HPSEC%%', $hpSec, $o);
     foreach ($cats as $k => $c) {

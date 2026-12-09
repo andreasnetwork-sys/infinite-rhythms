@@ -343,6 +343,7 @@ function ir_text_defs() {
             'an_tuo_btn' => ['Il tuo anno: pulsante', 'Vai'],
             'an_tuo_no' => ['Il tuo anno: anno non ancora pronto', 'Questo anno non è ancora pronto: torna presto!'],
             'an_all' => ['Link a tutti gli anni', 'Tutti gli anni'],
+            'an_pills_btn' => ['Pagina dell’anno: pulsante verso le pillole', 'Le pillole del {anno}'],
             'an_ricordo' => ['Riquadro del tuo ricordo', 'Il ricordo di Andrea'],
             'an_music' => ['Indice: musica', 'Musica'],
             'an_music_t' => ['Titolo della musica dell’anno ({anno})', 'La colonna sonora del {anno}'],

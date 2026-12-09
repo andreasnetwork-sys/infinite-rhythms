@@ -855,3 +855,37 @@ add_action('init', function () {
 
 /* 4.26.17: l'informativa privacy ha la nuova sezione sul quiz → aggiorna la data */
 add_action('init', function () { if (get_option('ir_v42617_done')) return; update_option('ir_v42617_done', 1, true); update_option('ir_privacy_time', time(), false); }, 60);
+
+/* Aggiornamento 4.26.74: video dei numeri uno del 2000 (Andrea: "mancano solo i video nell'anno 2000").
+   L'aggiornamento 4.12 li aggiungeva solo se la classifica del 2000 c'era già: su alcuni siti è arrivata dopo e i video sono rimasti fuori.
+   Ora: se la classifica del 2000 è vuota la crea, poi aggiunge il link alle righe che non ce l'hanno (quelle scritte da Andrea non si toccano). */
+add_action('init', function () {
+    if (get_option('ir_v42674_done')) return;
+    update_option('ir_v42674_done', 1, true);
+    $s = get_option('ir_settings', []); if (!is_array($s)) $s = [];
+    $i = isset($s['anni_info'][2000]) && is_array($s['anni_info'][2000]) ? $s['anni_info'][2000] : [];
+    if (trim((string) ($i['hp'] ?? '')) === '') {
+        $i['hp_t'] = 'I numeri uno del 2000'; $i['hp_num'] = 0; $i['hp_fmt'] = 'at';
+        $i['hp_fonte'] = 'Hit Parade Italia / FIMI (classifica dei singoli)';
+        $i['hp'] = implode("\n", ['Eiffel 65 - Move Your Body | gennaio', 'Lene Marlin - Where I\'m Headed', 'Piero Pelù - Io ci sarò | aprile', 'Bon Jovi - It\'s My Life | primavera', 'Britney Spears - Oops!... I Did It Again | maggio', 'Paola & Chiara - Vamos a bailar (Esta vida nueva) | giugno-luglio', 'Bomfunk MC\'s - Freestyler | estate', 'Ricky Martin - She Bangs | ottobre', 'U2 - Beautiful Day | novembre', 'Backstreet Boys - Shape of My Heart', 'Shivaree - Goodnight Moon | dicembre']);
+    }
+    $links = [
+        'move your body' => 'akxmB8YAMpE', 'where i m headed' => 'gvMPA7v4fzg', 'io ci saro' => 'NYF2t07NTuI', 'it s my life' => '8uYXvEN6nIY',
+        'oops i did it again' => 'CduA0TULnow', 'vamos a bailar' => 'Wzr0Tb81XtE', 'freestyler' => 'ymNFyxvIdaM', 'she bangs' => '5ihtX86JzmA',
+        'beautiful day' => 'co6WMzDOh1o', 'shape of my heart' => 'OT5msu-dap8', 'goodnight moon' => 'waAam2n0kB0',
+    ];
+    $out = [];
+    foreach (preg_split('~\r?\n~', (string) $i['hp']) as $line) {
+        if (trim($line) !== '' && !preg_match('~https?://~i', $line)) {
+            $parts = array_map('trim', explode('|', $line));
+            $n = trim(preg_replace('~[^a-z0-9]+~', ' ', strtolower(remove_accents($parts[0]))));
+            foreach ($links as $k => $v) if (strpos($n, $k) !== false) { $line = rtrim($line) . ' | https://www.youtube.com/watch?v=' . $v; break; }
+        }
+        $out[] = $line;
+    }
+    $i['hp'] = implode("\n", $out);
+    $s['anni_info'][2000] = $i;
+    update_option('ir_settings', $s);
+    delete_transient('ir_like_ids'); delete_transient('ir_anni_ready');
+    if (function_exists('ir_flush_cache')) ir_flush_cache();
+}, 64);
