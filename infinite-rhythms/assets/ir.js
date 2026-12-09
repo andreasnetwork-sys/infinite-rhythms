@@ -920,13 +920,14 @@
     opt = opt || {};
     var g = gen(t);
     var sw = t.g === 'cartoni';
+    var dn = t.n ? ' data-n="#' + (t.n < 10 ? '0' : '') + t.n + '"' : ''; // 4.26.64: numero del brano accanto alla miniatura (telefono)
     return '<article class="ir-card" data-vid="' + esc(t.id) + '" data-g="' + esc(t.g) + '"' + (opt.anchor ? ' id="brano-' + opt.anchor + '"' : '') + '>' +
       '<button class="ir-media" type="button" data-play="' + t.i + '" data-snd="play" aria-label="Riproduci ' + esc(full(t)) + ' di ' + esc(t.a) + '">' +
       '<img src="' + thumb(t) + '" alt="" loading="lazy" decoding="async" width="320" height="180">' +
       (t.n ? '<span class="ir-num">' + esc(T('track')).toUpperCase() + ' <b>' + (document.querySelector('.ir-cam') ? ('00' + t.n).slice(-3) : pad(t.n)) + '</b></span>' : '') +
       '<span class="ir-pbtn">' + ICON.play + '</span><span class="ir-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button>' +
       (opt.genre ? '<span class="ir-chipg" style="--c:' + g.color + '">' + esc(g.label) + '</span>' : '') +
-      '<div class="ir-body">' + (sw ? '<div class="ir-artist ir-swap">' + esc(t.t) + '</div><h3 class="ir-ttl ir-swap">' + artBtn(t) + '</h3>' : '<div class="ir-artist">' + artBtn(t) + '</div><h3 class="ir-ttl">' + esc(t.t) + '</h3>') +
+      '<div class="ir-body">' + (sw ? '<div class="ir-artist ir-swap"' + dn + '>' + esc(t.t) + '</div><h3 class="ir-ttl ir-swap">' + artBtn(t) + '</h3>' : '<div class="ir-artist"' + dn + '>' + artBtn(t) + '</div><h3 class="ir-ttl">' + esc(t.t) + '</h3>') +
       (t.v ? '<div class="ir-ver">' + esc(t.v) + '</div>' : '') +
       '<div class="ir-foot">' + (t.y ? '<span class="ir-year">' + esc(t.y) + '</span>' : '<span></span>') +
       '<span class="ir-foot-r">' + ((t.c || t.p) ? '<button class="ir-mini" type="button" data-info="' + t.i + '" data-snd="open">' + ICON.star + '<span class="ir-mini-t">' + esc(T('c_btn')) + '</span></button>' : '') +

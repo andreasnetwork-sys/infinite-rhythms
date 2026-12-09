@@ -939,3 +939,10 @@ html body #irModal .ir-m-text strong.ir-m-sub.ir-m-sub, html body #irModal .ir-m
 html body #irModal .ir-m-text > :first-child .ir-m-sub.ir-m-sub { margin-top: 0 !important; }
 html body #irModal .ir-m-text p > .ir-m-sub + br { display: none; }
 @media (min-width: 761px) { html body #irModal .ir-m-text strong.ir-m-sub.ir-m-sub, html body #irModal .ir-m-text b.ir-m-sub.ir-m-sub { margin: 32px 0 8px !important; color: var(--pm-gold2) !important; } }
+
+/* 4.26.64 — telefono: accanto alla miniatura il numero del brano (#01), piccolo, color oro come "Esplora" */
+@media (max-width: 760px) {
+  html body #irRoot.ir-club .ir-card .ir-artist[data-n] { display: flex !important; align-items: baseline !important; gap: 7px !important; min-width: 0 !important; }
+  html body #irRoot.ir-club .ir-card .ir-artist[data-n]::before { content: attr(data-n); flex: 0 0 auto; font-family: var(--cam-body, inherit); font-size: 11.5px; font-weight: 600; letter-spacing: .02em; color: var(--pm-gold2); opacity: .9; font-variant-numeric: tabular-nums; }
+  html body #irRoot.ir-club .ir-card .ir-artist[data-n] .ir-artist-btn { flex: 1 1 auto !important; min-width: 0 !important; }
+}

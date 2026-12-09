@@ -693,7 +693,7 @@ function ir_card_html($t, $i, $likes) {
         . '<button class="ir-media" type="button" data-play="' . $i . '" data-snd="play" aria-label="Riproduci ' . esc_attr($full) . ' di ' . esc_attr($t['a']) . '">'
         . '<img src="https://i.ytimg.com/vi/' . esc_attr($t['id']) . '/hqdefault.jpg" alt="' . esc_attr($full . ' – ' . $t['a']) . '" loading="lazy" decoding="async" width="480" height="360">'
         . '<span class="ir-num">' . esc_html(mb_strtoupper(ir_t('track'))) . ' <b>' . sprintf(ir_stile_cam() ? '%03d' : '%02d', $n) . '</b></span><span class="ir-pbtn">' . ir_icon('play') . '</span><span class="ir-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button>'
-        . '<div class="ir-body"><div class="ir-artist">' . (($bid = ir_bio_id($t['a'])) ? '<button type="button" class="ir-artist-btn" data-bio="' . $bid . '" data-snd="open">' . esc_html($t['a']) . '</button>' : esc_html($t['a'])) . '</div><h3 class="ir-ttl">' . esc_html($t['t']) . '</h3>'
+        . '<div class="ir-body"><div class="ir-artist" data-n="#' . sprintf('%02d', $n) . '">' . (($bid = ir_bio_id($t['a'])) ? '<button type="button" class="ir-artist-btn" data-bio="' . $bid . '" data-snd="open">' . esc_html($t['a']) . '</button>' : esc_html($t['a'])) . '</div><h3 class="ir-ttl">' . esc_html($t['t']) . '</h3>'
         . ($t['v'] !== '' ? '<div class="ir-ver">' . esc_html($t['v']) . '</div>' : '')
         . '<div class="ir-foot">' . ($t['y'] !== '' ? '<span class="ir-year">' . esc_html($t['y']) . '</span>' : '<span></span>')
         . '<span class="ir-foot-r">' . ($t['c'] !== '' ? '<button class="ir-mini" type="button" data-info="' . $i . '" data-snd="open">' . ir_icon('star') . ir_t('c_btn') . '</button>' : '')
