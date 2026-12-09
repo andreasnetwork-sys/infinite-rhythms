@@ -1203,3 +1203,15 @@ html body .ir-srch-list button { overflow: hidden; }
   html body #irRoot.ir-club .ir-resume-card .ir-feature-body { grid-row: 2 !important; align-self: auto !important; padding: 0 34px !important; }
   html body #irRoot.ir-club .ir-resume-card .ir-resume-go { grid-row: 3 !important; margin: 18px 34px 0 !important; }
 }
+
+/* 4.26.81 — computer: barra in basso (Giochi · Amarcord · Dizionario) con sfondo sfumato magenta → blu, scritte bianche */
+@media (min-width: 761px) {
+  html body .ir-bottombar { background: linear-gradient(90deg, #b02a8f 0%, #8f4fb8 45%, #6a78dd 75%, #4f8fea 100%) !important; border-top: 0 !important; box-shadow: 0 -8px 30px rgba(0, 0, 0, .45) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  html body .ir-bottombar .ir-bb, html body .ir-bottombar a.ir-bb { background: rgba(255, 255, 255, .1) !important; border: 1px solid rgba(255, 255, 255, .28) !important; color: #fff !important; }
+  html body .ir-bottombar .ir-bb b, html body .ir-bottombar .ir-bb i, html body .ir-bottombar .ir-bb svg { color: #fff !important; }
+  html body .ir-bottombar .ir-bb small { color: rgba(255, 255, 255, .78) !important; }
+  html body .ir-bottombar .ir-bb.is-soon { opacity: .9 !important; filter: none !important; }
+  html body .ir-bottombar .ir-bb:hover { background: rgba(255, 255, 255, .2) !important; border-color: rgba(255, 255, 255, .55) !important; }
+  html body .ir-bottombar .ir-bb.is-on, html body .ir-bottombar .ir-bb[aria-current] { background: #fff !important; border-color: #fff !important; color: #6a3fa8 !important; }
+  html body .ir-bottombar .ir-bb.is-on b, html body .ir-bottombar .ir-bb.is-on svg, html body .ir-bottombar .ir-bb[aria-current] b, html body .ir-bottombar .ir-bb[aria-current] svg { color: #6a3fa8 !important; }
+}
