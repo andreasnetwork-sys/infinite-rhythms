@@ -1515,3 +1515,33 @@ html body :is(#irRoot, .ir) :is(.ir-btn, .ir-line):not(.ir-oa):not(.ir-arc):not(
   html body #irRoot .ir-gq-pod-step { margin-top: 4px !important; font-size: 14px !important; }
   html body #irRoot .ir-gq-hs .ir-gq-list li { padding-top: 6px !important; padding-bottom: 6px !important; }
 }
+
+/* =====================================================================
+   4.26.94 — ritocchi solo per il telefono
+   ===================================================================== */
+@media (max-width: 760px) {
+  /* freccia "torna su": basta aver sceso un po' la pagina e resta lì, sempre premibile */
+  html body #irTop.ir-totop.is-on { opacity: .95 !important; visibility: visible !important; pointer-events: auto !important; transform: none !important; }
+  /* con una finestra aperta la freccia serve alla finestra (e sta più in basso, la barra non c'è) */
+  html.ir-pane-open body #irTop.ir-totop:not(.is-pane) { opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; }
+  html.ir-pane-open body #irTop.ir-totop.is-pane { opacity: .95 !important; visibility: visible !important; pointer-events: auto !important; transform: none !important; bottom: calc(18px + env(safe-area-inset-bottom, 0px)) !important; }
+  /* in fondo alle finestre c'è spazio, così la freccia non copre gli ultimi tasti */
+  html body #irModal .ir-win-body, html body .ir-fixed.ir-artmodal .ir-win-body { padding-bottom: 84px !important; }
+
+  /* scheda del brano: "Com'era il 1983" e "Leggi il testo" interi */
+  html body #irModal .ir-share-btn { padding: 0 8px !important; font-size: 11.5px !important; letter-spacing: .04em !important; gap: 6px !important; }
+  html body #irModal .ir-share-btn > span { overflow: visible !important; text-overflow: clip !important; }
+  html body #irModal #irMShare { flex: 1 1 34% !important; }
+  html body #irModal #irMYear { flex: 1.4 1 52% !important; }
+
+  /* generi: meno spazio tra la frase e "Side A · Side B" */
+  html body #irRoot .ir-hero:not(.ir-hero--home) { padding-bottom: 4px !important; }
+  html body #irRoot .ir-hero:not(.ir-hero--home) .ir-lede { margin-bottom: 0 !important; }
+  html body #irRoot .ir-hero:not(.ir-hero--home) .ir-hero-in, html body #irRoot .ir-hero:not(.ir-hero--home) .ir-hero-in > div { padding-bottom: 0 !important; margin-bottom: 0 !important; }
+  html body #irRoot .ir-hero:not(.ir-hero--home) ~ #brani { padding-top: 14px !important; margin-top: 0 !important; }
+  html body #irRoot .ir-hero:not(.ir-hero--home) ~ #brani > .ir-kicker { margin-top: 0 !important; }
+
+  /* Dizionario: il titolo "Piccolo dizionario del passato" su una riga */
+  html body #irRoot .ir-dz .ir-h2, html body #irRoot .ir-dz h1.ir-h2 { font-size: clamp(18px, 5.6vw, 24px) !important; white-space: nowrap !important; letter-spacing: -.01em !important; }
+  html body #irRoot .ir-dz .ir-h2 br { display: none !important; }
+}

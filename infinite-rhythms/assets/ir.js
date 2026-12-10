@@ -242,7 +242,7 @@
   }
   window.addEventListener('resize', stickStrip);
   var lastY = 0, upT = 0;
-  function onScroll() { tk = false; var y = window.scrollY, bar = $('irTopbar'), top = $('irTop'); if (bar) bar.classList.toggle('is-solid', y > 40); if (top) { var up = y < lastY - 6, dn = y > lastY + 6; if (up) { top.classList.add('is-up'); clearTimeout(upT); upT = setTimeout(function () { top.classList.remove('is-up'); }, 3500); /* 4.26.92: resta un po' di più, così si fa in tempo a premerla */ } else if (dn) { top.classList.remove('is-up'); } lastY = y; top.classList.toggle('is-on', y > 700); var now = Date.now(); if (now - docHt > 1500) { docHt = now; docH = document.documentElement.scrollHeight; winH = window.innerHeight; } top.classList.toggle('is-end', winH + y > docH - 140); } }
+  function onScroll() { tk = false; var y = window.scrollY, bar = $('irTopbar'), top = $('irTop'); if (bar) bar.classList.toggle('is-solid', y > 40); if (top) { var up = y < lastY - 6, dn = y > lastY + 6; if (up) { top.classList.add('is-up'); clearTimeout(upT); upT = setTimeout(function () { top.classList.remove('is-up'); }, 3500); /* 4.26.92: resta un po' di più, così si fa in tempo a premerla */ } else if (dn) { top.classList.remove('is-up'); } lastY = y; top.classList.toggle('is-on', y > 500); var now = Date.now(); if (now - docHt > 1500) { docHt = now; docH = document.documentElement.scrollHeight; winH = window.innerHeight; } top.classList.toggle('is-end', winH + y > docH - 140); } }
   var docH = 1e9, winH = 800, docHt = 0; // 4.26.37: l'altezza della pagina si legge al massimo ogni 1,5 s (leggerla a ogni fotogramma rallentava lo scorrimento)
   window.addEventListener('resize', function () { docHt = 0; }, { passive: true });
   // 4.26.38: pulsanti che aprono e chiudono un riquadro (Muro, pareri)
@@ -256,22 +256,40 @@
   // 4.26.35: mentre si scorre tutte le animazioni decorative si fermano (la pagina scende fluida), ripartono subito dopo
   var scT = 0, root = document.documentElement;
   window.addEventListener('scroll', function () { if (!scT) root.classList.add('ir-scrolling'); clearTimeout(scT); scT = setTimeout(function () { scT = 0; root.classList.remove('ir-scrolling'); }, 220); }, { passive: true });
-  /* 4.26.93: "torna su" con un'animazione nostra a piccoli passi (lo scorrimento "smooth" del browser sul telefono si fermava a metà o non partiva);
-     il tasto si ascolta su tutto il documento, così funziona su ogni pagina anche dopo la navigazione morbida; se tocchi lo schermo si ferma */
+  /* 4.26.94: "torna su" — animazione nostra a piccoli passi (lo scorrimento "smooth" del browser sul telefono si fermava);
+     se è aperta una finestra (scheda del brano, La storia, biografia…) la freccia riporta in cima la finestra, non la pagina dietro */
   var upAnim = 0;
+  var PANES = '#irModal:not([hidden]), .ir-fixed.ir-artmodal:not([hidden]), .ir-fixed[role="dialog"]:not([hidden]):not(.ir-consent)';
+  function openPanes() { return [].slice.call(document.querySelectorAll(PANES)); }
+  function openPane() {
+    var l = openPanes();
+    for (var i = l.length - 1; i >= 0; i--) { var b = l[i].querySelector('.ir-win-body') || l[i]; if (b.scrollHeight > b.clientHeight + 5) return b; }
+    return null;
+  }
+  function paneCheck() {
+    var top = $('irTop'); if (!top) return;
+    var open = openPanes().length > 0, b = open ? openPane() : null;
+    document.documentElement.classList.toggle('ir-pane-open', open);
+    top.classList.toggle('is-pane', !!b && b.scrollTop > 300);
+  }
+  document.addEventListener('scroll', function (e) { var t = e.target; if (t && t.nodeType === 1 && t.closest && t.closest('.ir-fixed') && t.id !== 'irTop') paneCheck(); }, { capture: true, passive: true });
+  document.addEventListener('click', function () { setTimeout(paneCheck, 60); setTimeout(paneCheck, 400); }, true);
+  window.addEventListener('popstate', function () { setTimeout(paneCheck, 60); });
   function toTop() {
-    var y0 = window.pageYOffset || document.documentElement.scrollTop || 0; if (y0 <= 0) return;
+    var pane = openPane();
+    var get = pane ? function () { return pane.scrollTop; } : function () { return window.pageYOffset || document.documentElement.scrollTop || 0; };
+    var set = pane ? function (y) { pane.scrollTop = y; } : function (y) { try { window.scrollTo({ top: y, left: 0, behavior: 'instant' }); } catch (x) { window.scrollTo(0, y); } };
+    var y0 = get(); if (y0 <= 0) return;
     var t0 = 0, dur = Math.min(900, 350 + y0 / 8), id = ++upAnim;
-    var jump = function (y) { try { window.scrollTo({ top: y, left: 0, behavior: 'instant' }); } catch (x) { window.scrollTo(0, y); } };
     var stop = function () { upAnim++; off(); };
-    var off = function () { ['touchstart', 'wheel'].forEach(function (ev) { window.removeEventListener(ev, stop); }); };
-    ['touchstart', 'wheel'].forEach(function (ev) { window.addEventListener(ev, stop, { passive: true }); });
+    var off = function () { ['touchstart', 'wheel'].forEach(function (ev) { window.removeEventListener(ev, stop, true); }); };
+    setTimeout(function () { ['touchstart', 'wheel'].forEach(function (ev) { window.addEventListener(ev, stop, { passive: true, capture: true }); }); }, 120); // il tocco sulla freccia stessa non la ferma
     (function step(t) {
       if (id !== upAnim) return;
       if (!t0) t0 = t;
       var k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
-      jump(Math.round(y0 * (1 - e)));
-      if (k < 1) requestAnimationFrame(step); else { jump(0); off(); }
+      set(Math.round(y0 * (1 - e)));
+      if (k < 1) requestAnimationFrame(step); else { set(0); off(); paneCheck(); }
     })(performance.now());
   }
   document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('#irTop')) { e.preventDefault(); toTop(); } });
