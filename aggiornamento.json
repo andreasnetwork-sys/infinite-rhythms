@@ -1,5 +1,5 @@
 {
-  "version": "4.26.91",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.91.zip",
-  "notes": "4.26.91: nell'elenco dei brani, dove manca il video, incolli il link YouTube e premi Salva (o Invio) senza aprire il brano."
+  "version": "4.26.93",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.93.zip",
+  "notes": "4.26.93: solo telefono: freccia torna su rifatta, I brani/Ascolta/La storia in una riga, Chi sono, Giochi e classifica più compatti, barra in basso staccata. Pannello: Artista del giorno leggibile sul telefono e nuova voce Il brano del giorno."
 }

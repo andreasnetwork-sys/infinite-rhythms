@@ -1403,3 +1403,115 @@ html body :is(#irRoot, .ir) .ir-btn-sm:not(.ir-gq *) { min-height: 38px !importa
 html body :is(#irRoot, .ir) .ir-btn.ir-story-btn.ir-story-btn { font-family: 'Arial Narrow', 'Roboto Condensed', var(--ir-body), sans-serif !important; text-transform: uppercase !important; letter-spacing: .14em !important; font-size: 13px !important; background: transparent !important; color: #d9a274 !important; box-shadow: none !important; }
 html body :is(#irRoot, .ir) :is(.ir-btn, .ir-line):not(.ir-oa):not(.ir-arc):not(.ir-gq *) svg { display: block !important; opacity: 1 !important; visibility: visible !important; color: #ff8a3c !important; fill: #ff8a3c !important; filter: drop-shadow(0 0 4px rgba(255,120,40,.6)) !important; }
 html body :is(#irRoot, .ir) :is(.ir-btn, .ir-line):not(.ir-oa):not(.ir-arc):not(.ir-gq *) > :not(svg) { font: inherit !important; text-transform: inherit !important; letter-spacing: inherit !important; color: inherit !important; }
+
+/* =====================================================================
+   4.26.92 — ritocchi solo per il telefono (richieste di Andrea del 10/12/2026). Il computer resta com'è.
+   ===================================================================== */
+@media (max-width: 760px) {
+  /* 1) Home: la finestra delle cassette un po' più in alto */
+  html body #irRoot.ir-club .ir-hero--home { padding-bottom: 0 !important; }
+  html body #irRoot.ir-club .ir-hero--home .ir-lede-pay { margin-bottom: 4px !important; }
+  html body #irRoot #cassette { margin-top: 6px !important; }
+
+  /* 2) "Installa l'app": mai se il sito è già aperto come app; e il pulsante nascosto resta davvero nascosto */
+  html body #irRoot#irRoot [data-app-install][hidden], html body #irRoot#irRoot [data-app-install][hidden].ir-btn, html body [data-app-install][hidden], html.ir-is-app body #irRoot#irRoot [data-app-install], html.ir-is-app body [data-app-install], html.ir-is-app body .ir-app-install { display: none !important; }
+  html body #irRoot#irRoot :is(.ir-btn, .ir-line)[hidden] { display: none !important; } /* 4.26.93: più forte dello stile dei tasti 4.26.90 */
+
+  /* 3) pagina del genere ("Tutti"): I brani · Ascolta · La storia sulla stessa riga, sotto il titolo */
+  html body #irRoot .ir-hero:not(.ir-hero--home) .ir-hero-play { display: flex !important; flex-direction: row !important; flex-wrap: wrap !important; justify-content: center !important; align-items: stretch !important; column-gap: 8px !important; row-gap: 0 !important; }
+  html body #irRoot .ir-hero:not(.ir-hero--home) .ir-hero-play > * { flex: 0 0 100% !important; order: 10; }
+  html body #irRoot .ir-hero:not(.ir-hero--home) .ir-hero-play > .ir-eyebrow { order: 1; }
+  html body #irRoot .ir-hero:not(.ir-hero--home) .ir-hero-play > .ir-h1-row,
+  html body #irRoot .ir-hero:not(.ir-hero--home) .ir-hero-play > .ir-actions { display: contents !important; }
+  html body #irRoot .ir-hero:not(.ir-hero--home) .ir-hero-play .ir-h1 { order: 2; flex: 0 0 100% !important; margin: 0 !important; text-align: center !important; }
+  html body #irRoot .ir-hero:not(.ir-hero--home) .ir-hero-play .ir-actions > a[href="#brani"] { order: 3; }
+  html body #irRoot .ir-hero:not(.ir-hero--home) .ir-hero-play .ir-h1-play { order: 4; }
+  html body #irRoot .ir-hero:not(.ir-hero--home) .ir-hero-play .ir-st-main { order: 5; }
+  html body #irRoot .ir-hero:not(.ir-hero--home) .ir-hero-play :is(.ir-actions > a[href="#brani"], .ir-h1-play, .ir-st-main) {
+    flex: 0 1 auto !important; width: auto !important; min-width: 0 !important; margin: 16px 0 0 !important; min-height: 44px !important; height: auto !important;
+    padding: 10px 12px !important; letter-spacing: .08em !important; white-space: nowrap !important; }
+  html body #irRoot .ir-hero:not(.ir-hero--home) .ir-hero-play .ir-h1-play { padding: 10px 14px !important; }
+  html body #irRoot .ir-hero:not(.ir-hero--home) .ir-hero-play > .ir-lede { order: 6; margin-top: 18px !important; }
+  html body #irRoot .ir-hero:not(.ir-hero--home) .ir-hero-play .ir-actions > .ir-spot-link { order: 7; flex: 0 0 auto !important; margin: 14px auto 0 !important; }
+  html body #irRoot .ir-st-main .ir-st-full { display: none !important; }
+  html body #irRoot .ir-st-main .ir-st-short { display: inline !important; }
+
+  /* 3b) pagina di un decennio: Ascolta e I brani affiancati, stessa altezza */
+  html body #irRoot .ir-list-head .ir-lh-act { display: flex !important; flex-direction: row !important; flex-wrap: wrap !important; justify-content: center !important; align-items: stretch !important; gap: 10px !important; width: 100% !important; }
+  html body #irRoot .ir-list-head .ir-lh-act > :is(#irPlayAll, a[href="#brani"]) { flex: 0 1 auto !important; width: auto !important; min-width: 0 !important; margin: 0 !important; min-height: 44px !important; white-space: nowrap !important; }
+  html body #irRoot .ir-list-head .ir-lh-act > #irPlayAll { order: 2; padding: 10px 22px !important; }
+  html body #irRoot .ir-list-head .ir-lh-act > a[href="#brani"] { order: 1; }
+  html body #irRoot .ir-list-head .ir-lh-act > .ir-spot-link { order: 3; flex: 0 0 auto !important; }
+
+  /* 4) freccia "torna su": in fondo alla pagina (sul footer) resta visibile e si può premere */
+  html body #irTop.ir-totop.is-on.is-end, html body #irTop.ir-totop.is-on.is-up { opacity: .95 !important; visibility: visible !important; pointer-events: auto !important; transform: none !important; }
+
+  /* 5) barra in basso: i tasti staccati dalla linea luminosa e dal motto */
+  html body .ir-bottombar { padding-top: 30px !important; }
+  html body .ir-bottombar .ir-bb-motto { top: 7px !important; }
+
+  /* 6) scheda "Lo sapevi che…": tutti i tasti come "tasti della piastra" */
+  html body #irModal .ir-m-actions { display: flex !important; flex-wrap: nowrap !important; justify-content: center !important; align-items: stretch !important; gap: 10px !important; padding-top: 18px !important; }
+  html body #irModal :is(#irMPlay, .ir-arrow, .ir-share-btn) {
+    display: inline-flex !important; align-items: center !important; justify-content: center !important; gap: 8px !important;
+    height: 46px !important; min-height: 46px !important; margin: 0 !important; border-radius: 6px !important;
+    font-family: 'Arial Narrow', 'Roboto Condensed', var(--ir-body), sans-serif !important; font-weight: 700 !important; font-size: 12px !important; line-height: 1.2 !important;
+    letter-spacing: .1em !important; text-transform: uppercase !important; text-decoration: none !important; text-shadow: none !important; white-space: nowrap !important;
+    border: 1px solid #b87347 !important; filter: none !important; animation: none !important; transition: transform .12s, box-shadow .12s, border-color .2s !important; }
+  html body #irModal :is(#irMPlay, .ir-arrow) { background: linear-gradient(180deg, #1d1517, #0d0909) !important; color: #f3e6cf !important;
+    box-shadow: inset 0 0 0 2px #0a0708, inset 0 0 0 3px rgba(184,115,71,.35), 0 3px 0 #3a2418, 0 6px 14px rgba(0,0,0,.45) !important; }
+  html body #irModal #irMPlay { flex: 1 1 auto !important; max-width: 220px !important; padding: 0 18px !important; font-size: 13px !important; letter-spacing: .14em !important; }
+  html body #irModal .ir-arrow { flex: 0 0 52px !important; width: 52px !important; padding: 0 !important; }
+  html body #irModal :is(#irMPlay, .ir-arrow):active { transform: translateY(2px) !important; box-shadow: inset 0 0 0 2px #0a0708, inset 0 0 0 3px rgba(184,115,71,.35), 0 1px 0 #3a2418, 0 3px 8px rgba(0,0,0,.45) !important; }
+  html body #irModal :is(#irMPlay, .ir-arrow, .ir-share-btn) svg { width: 15px !important; height: 15px !important; flex: none !important; color: #ff8a3c !important; }
+  html body #irModal #irMPlay svg { fill: #ff8a3c !important; filter: drop-shadow(0 0 4px rgba(255,120,40,.6)) !important; }
+  html body #irModal #irMPlay::before, html body #irModal #irMPlay::after { display: none !important; content: none !important; }
+  html body #irModal .ir-m-share { display: flex !important; flex-wrap: wrap !important; justify-content: center !important; gap: 10px !important; margin-top: 14px !important; }
+  html body #irModal .ir-share-btn { flex: 1 1 40% !important; min-width: 0 !important; padding: 0 12px !important; background: transparent !important; color: #d9a274 !important; box-shadow: none !important; }
+  html body #irModal .ir-share-btn[hidden] { display: none !important; }
+  html body #irModal .ir-share-btn > span { font: inherit !important; letter-spacing: inherit !important; text-transform: inherit !important; color: inherit !important; overflow: hidden; text-overflow: ellipsis; }
+}
+/* 4.26.92: sul computer il pulsante della storia mostra la scritta di sempre */
+@media (min-width: 761px) { html body #irRoot .ir-st-main .ir-st-short { display: none !important; } }
+
+/* =====================================================================
+   4.26.93 — ritocchi solo per il telefono (Chi sono, Giochi, classifica)
+   ===================================================================== */
+@media (max-width: 760px) {
+  /* Chi sono: "La mia storia in 8 tracce" ordinata (titoli a sinistra, righe compatte) */
+  html body #irRoot .ir-cs-idx { padding: 14px 14px 6px !important; margin-bottom: 24px !important; text-align: left !important; }
+  html body #irRoot .ir-cs-idx-h { text-align: center !important; margin-bottom: 6px !important; line-height: 1.35 !important; }
+  html body #irRoot .ir-cs-idx-side { text-align: center !important; margin: 8px 0 2px !important; }
+  html body #irRoot .ir-cs-idx ol { margin-bottom: 2px !important; }
+  html body #irRoot .ir-cs-idx li a { display: grid !important; grid-template-columns: 2.1em minmax(0, 1fr) !important; align-items: baseline !important; gap: 8px !important; padding: 7px 2px !important; font-size: 15.5px !important; line-height: 1.3 !important; text-align: left !important; }
+  html body #irRoot .ir-cs-idx li a b { min-width: 0 !important; text-align: left !important; }
+  html body #irRoot .ir-cs-idx li a span { text-align: left !important; text-wrap: pretty; }
+  html body #irRoot .ir-cs-idx li:last-child a { border-bottom: 0 !important; }
+
+  /* Giochi: la finestra di scelta più corta */
+  html body #irRoot.ir .ir-gq-arcade .ir-gq-lv, html body #irRoot .ir-gq-arcade .ir-gq-lv { padding: 8px 4px 8px !important; gap: 2px !important; }
+  html body #irRoot .ir-gq-arcade .ir-gq-lv::before { width: 30px !important; }
+  html body #irRoot .ir-gq-arcade .ir-gq-lv .ir-gq-lv-d { display: none !important; }
+  html body #irRoot .ir-gq-arcade .ir-gq-lv.is-on .ir-gq-lv-d { display: block !important; font-size: 11px !important; line-height: 1.25 !important; margin-top: 2px !important; }
+  html body #irRoot .ir-gq-arcade .ir-gq-lv b { margin-top: 4px !important; }
+  html body #irRoot .ir-gq-arcade .ir-gq-lv em:not(.ir-gq-rec) { transform: scale(.8); }
+  html body #irRoot .ir-gq-arcade .ir-gq-lab { margin: 10px auto 6px !important; }
+  html body #irRoot .ir-gq-arcade .ir-gq-chips:not(.ir-gq-coins) { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 6px !important; padding: 0 !important; }
+  html body #irRoot .ir-gq-arcade .ir-gq-chips:not(.ir-gq-coins) .ir-gq-chip { min-width: 0 !important; width: 100% !important; min-height: 36px !important; height: 36px !important; padding: 0 4px !important; font-size: 13px !important; gap: 5px !important; white-space: nowrap !important; overflow: hidden; }
+  html body #irRoot.ir .ir-gq-arcade .ir-gq-chips:not(.ir-gq-coins) .ir-gq-chip::before { margin-right: 4px !important; padding: 2px 3px !important; font-size: 7px !important; flex: none; }
+  html body #irRoot .ir-gq-arcade .ir-gq-coins .ir-gq-chip { width: 42px !important; height: 42px !important; font-size: 15px !important; }
+
+  /* classifica High Score più raccolta */
+  html body #irRoot .ir-gq-board .ir-h2 { margin-bottom: 10px !important; }
+  html body #irRoot .ir-gq-hs { padding: 14px 10px 12px !important; }
+  html body #irRoot.ir .ir-gq-hs-t, html body #irRoot .ir-gq-hs-t { font-size: 30px !important; margin-bottom: 8px !important; }
+  html body #irRoot .ir-gq-hs .ir-gq-tabs { display: flex !important; flex-wrap: nowrap !important; justify-content: center !important; gap: 6px !important; padding: 0 0 6px !important; overflow: visible !important; }
+  html body #irRoot .ir-gq-hs .ir-gq-chip { min-height: 32px !important; height: 32px !important; padding: 0 10px !important; font-size: 13px !important; flex: 0 1 auto !important; min-width: 0 !important; }
+  html body #irRoot .ir-gq-hs .ir-gq-prev, html body #irRoot.ir .ir-gq-hs .ir-gq-prev { margin: 6px 0 0 !important; font-size: 10.5px !important; line-height: 1.6 !important; }
+  html body #irRoot.ir .ir-gq-podium, html body #irRoot .ir-gq-podium { margin-top: 12px !important; padding: 14px 10px 0 !important; gap: 8px !important; }
+  html body #irRoot .ir-gq-pod1 .ir-gq-pod-step { height: 80px !important; }
+  html body #irRoot .ir-gq-pod2 .ir-gq-pod-step { height: 58px !important; }
+  html body #irRoot .ir-gq-pod3 .ir-gq-pod-step { height: 44px !important; }
+  html body #irRoot .ir-gq-pod-step { margin-top: 4px !important; font-size: 14px !important; }
+  html body #irRoot .ir-gq-hs .ir-gq-list li { padding-top: 6px !important; padding-bottom: 6px !important; }
+}

@@ -232,7 +232,7 @@ function ir_hero($page, $actions, $deckFoot, $extra = '', $titleBtn = '') {
     return '<section class="ir-hero' . ($deck ? '' : ' ir-hero--plain') . ($page['tipo'] === 'home' ? ' ir-hero--home' : '') . '"><div class="ir-sun" aria-hidden="true"></div><div class="ir-grid" aria-hidden="true"></div>'
         . '<aside class="ir-social" aria-label="Link"><a href="' . esc_url($s['youtube']) . '" target="_blank" rel="noopener" aria-label="YouTube">' . ir_icon('yt') . '</a>'
         . '<a href="' . esc_url($s['paypal']) . '" target="_blank" rel="noopener" aria-label="PayPal">' . ir_icon('heart') . '</a></aside>'
-        . '<div class="ir-wrap ir-hero-in"><div>'
+        . '<div class="ir-wrap ir-hero-in"><div' . ($titleBtn !== '' ? ' class="ir-hero-play"' : '') . '>' // 4.26.92: sul telefono "I brani", "Ascolta" e "La storia" in una riga
         . ($page['eyebrow'] !== '' ? '<p class="ir-eyebrow">' . esc_html($page['eyebrow']) . '</p>' : '')
         . ($titleBtn !== '' ? '<div class="ir-h1-row">' : '') // 4.26.47: "Ascolta" accanto al titolo del genere
         . '<h1 class="ir-h1' . $long . '"><span class="ir-h1-a">' . esc_html($page['a']) . '</span>' . ($page['b'] !== '' ? '<span class="ir-h1-b">' . esc_html($page['b']) . '</span>' : '') . '</h1>'
@@ -464,7 +464,11 @@ function ir_render_chart($key) {
         $o .= '</section>';
         return $o . ir_close(['mode' => 'chart', 'tracks' => $tracks]);
     }
-    $actions .= '<button type="button" class="ir-line ir-st-open" data-modal="irSt-' . esc_attr($key) . '" aria-haspopup="dialog">' . esc_html($page['st_lbl'] !== '' ? $page['st_lbl'] : ir_t('st_link', ['nome' => $page['nome']])) . '</button>';
+    // 4.26.92: sul telefono il pulsante dice sempre "La storia" (uguale in tutti i generi); sul computer resta la scritta scelta
+    $stFull = $page['st_lbl'] !== '' ? $page['st_lbl'] : ir_t('st_link', ['nome' => $page['nome']]);
+    $stShort = ir_t('st_link', ['nome' => $page['nome']]);
+    $actions .= '<button type="button" class="ir-line ir-st-open ir-st-main" data-modal="irSt-' . esc_attr($key) . '" aria-haspopup="dialog">'
+        . ($stShort !== $stFull ? '<span class="ir-st-full">' . esc_html($stFull) . '</span><span class="ir-st-short">' . esc_html($stShort) . '</span>' : esc_html($stFull)) . '</button>';
     // 4.26.47: nella pagina del genere "Ascolta" sta accanto al titolo, gli altri pulsanti sotto
     $playBtn = '<button class="ir-btn" id="irPlayAll" type="button" data-snd="play">' . ir_icon('play') . ir_t('g_play') . '</button>';
     $o = ir_open($key, $page) . $strip . ir_hero($page, str_replace($playBtn, '', $actions), $foot, '', $tracks ? str_replace('class="ir-btn"', 'class="ir-btn ir-h1-play"', $playBtn) : '');
@@ -514,6 +518,8 @@ function ir_render_home($page = null) {
     foreach ($tracks as $i => $t) if ($t['c'] !== '') $with[] = $i;
     $feature = null;
     if ($with) { mt_srand((int) current_time('Ymd')); $feature = $with[mt_rand(0, count($with) - 1)]; mt_srand(); }
+    // 4.26.93: se Andrea ha scelto il brano di oggi (pannello → Il brano del giorno), vale quello
+    if (function_exists('ir_bdg_pick') && ($bp = ir_bdg_pick())) foreach ($tracks as $i => $t) if ((int) $t['p'] === $bp) { $feature = $i; break; }
 
     foreach (ir_home_sections() as $s => $on) {
         if (!$on) continue;

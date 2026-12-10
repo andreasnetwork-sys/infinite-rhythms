@@ -370,6 +370,7 @@ function ir_art_rot_page() {
       </div>
       <form method="post" id="irRotForm"><?php wp_nonce_field('ir_rot', 'ir_rot_nonce'); ?>
         <input type="hidden" name="ir_rot_ids" id="irRotIds" value="<?php echo esc_attr(implode(',', $rot['ids'])); ?>">
+        <p class="ir-rot-note">Le modifiche alla scaletta valgono dopo il salvataggio. Eliminare un artista (🗑️) vale subito.</p>
         <div class="ir-rot-cols">
           <div class="ir-rot-col">
             <h2>🎤 In scaletta <b id="irRotN"><?php echo $n; ?></b><input type="search" id="irRotQin" placeholder="Cerca per nome o cognome…"></h2>
@@ -414,6 +415,24 @@ function ir_art_rot_page() {
       #irRotIn .only-out,#irRotOut .only-in{display:none}
       #irRotOut li{grid-template-columns:0 46px minmax(0,1fr) 0 auto}
       .ir-rot-save{position:sticky;bottom:0;background:#f0f0f1;padding:10px 0;margin:0}
+      .ir-rot-note{display:none}
+      /* 4.26.93: sul telefono ogni artista è una scheda ordinata (foto, nome, data sotto, pulsanti in una riga) e la barra "Salva" è sottile */
+      @media (max-width:782px){
+        .ir-rot-col{padding:10px}
+        .ir-rot-col h2{flex-wrap:wrap}
+        .ir-rot-col h2 input,.ir-rot-col h2 input[type=search]{float:none;margin:6px 0 0 !important;width:100% !important;max-width:none !important;flex-basis:100%}
+        .ir-rot-list li,#irRotOut li{grid-template-columns:22px 52px minmax(0,1fr);grid-template-areas:"n ph name" "n ph date" "b b b";column-gap:10px;row-gap:2px;padding:10px 4px}
+        .ir-rot-n{grid-area:n;align-self:center}.ir-rot-ph{grid-area:ph;width:52px;height:52px}
+        .ir-rot-name{grid-area:name;align-self:end;min-width:0}.ir-rot-name a{display:block;font-size:15px;line-height:1.25;overflow-wrap:anywhere}
+        .ir-rot-date{grid-area:date;align-self:start;font-size:12px}
+        .ir-rot-btns{grid-area:b;justify-content:flex-start;flex-wrap:nowrap;gap:5px;margin-top:8px}
+        .ir-rot-btns .button{min-height:36px;line-height:34px;padding:0 4px;flex:1 1 0;min-width:0;text-align:center;font-size:13px}
+        .ir-rot-btns label{flex:none}
+        .ir-rot-btns label{display:inline-flex;align-items:center;gap:4px;margin-right:4px;font-size:13px}
+        .ir-rot-save{padding:8px 0}.ir-rot-save .button-hero{width:100%;min-height:44px !important;line-height:42px !important;padding:0 12px !important;font-size:15px !important}
+        .ir-rot-save .description{display:none}
+        .ir-rot-note{display:block;margin:0 0 8px;color:#646970;font-size:13px}
+      }
     </style>
     <?php ir_art_wiki_js(); ?>
     <script>

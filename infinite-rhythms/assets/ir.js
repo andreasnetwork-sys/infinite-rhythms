@@ -242,7 +242,7 @@
   }
   window.addEventListener('resize', stickStrip);
   var lastY = 0, upT = 0;
-  function onScroll() { tk = false; var y = window.scrollY, bar = $('irTopbar'), top = $('irTop'); if (bar) bar.classList.toggle('is-solid', y > 40); if (top) { var up = y < lastY - 6, dn = y > lastY + 6; if (up) { top.classList.add('is-up'); clearTimeout(upT); upT = setTimeout(function () { top.classList.remove('is-up'); }, 2200); } else if (dn) { top.classList.remove('is-up'); } lastY = y; top.classList.toggle('is-on', y > 700); var now = Date.now(); if (now - docHt > 1500) { docHt = now; docH = document.documentElement.scrollHeight; winH = window.innerHeight; } top.classList.toggle('is-end', winH + y > docH - 140); } }
+  function onScroll() { tk = false; var y = window.scrollY, bar = $('irTopbar'), top = $('irTop'); if (bar) bar.classList.toggle('is-solid', y > 40); if (top) { var up = y < lastY - 6, dn = y > lastY + 6; if (up) { top.classList.add('is-up'); clearTimeout(upT); upT = setTimeout(function () { top.classList.remove('is-up'); }, 3500); /* 4.26.92: resta un po' di più, così si fa in tempo a premerla */ } else if (dn) { top.classList.remove('is-up'); } lastY = y; top.classList.toggle('is-on', y > 700); var now = Date.now(); if (now - docHt > 1500) { docHt = now; docH = document.documentElement.scrollHeight; winH = window.innerHeight; } top.classList.toggle('is-end', winH + y > docH - 140); } }
   var docH = 1e9, winH = 800, docHt = 0; // 4.26.37: l'altezza della pagina si legge al massimo ogni 1,5 s (leggerla a ogni fotogramma rallentava lo scorrimento)
   window.addEventListener('resize', function () { docHt = 0; }, { passive: true });
   // 4.26.38: pulsanti che aprono e chiudono un riquadro (Muro, pareri)
@@ -256,7 +256,25 @@
   // 4.26.35: mentre si scorre tutte le animazioni decorative si fermano (la pagina scende fluida), ripartono subito dopo
   var scT = 0, root = document.documentElement;
   window.addEventListener('scroll', function () { if (!scT) root.classList.add('ir-scrolling'); clearTimeout(scT); scT = setTimeout(function () { scT = 0; root.classList.remove('ir-scrolling'); }, 220); }, { passive: true });
-  var topBtn = $('irTop'); if (topBtn) topBtn.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  /* 4.26.93: "torna su" con un'animazione nostra a piccoli passi (lo scorrimento "smooth" del browser sul telefono si fermava a metà o non partiva);
+     il tasto si ascolta su tutto il documento, così funziona su ogni pagina anche dopo la navigazione morbida; se tocchi lo schermo si ferma */
+  var upAnim = 0;
+  function toTop() {
+    var y0 = window.pageYOffset || document.documentElement.scrollTop || 0; if (y0 <= 0) return;
+    var t0 = 0, dur = Math.min(900, 350 + y0 / 8), id = ++upAnim;
+    var jump = function (y) { try { window.scrollTo({ top: y, left: 0, behavior: 'instant' }); } catch (x) { window.scrollTo(0, y); } };
+    var stop = function () { upAnim++; off(); };
+    var off = function () { ['touchstart', 'wheel'].forEach(function (ev) { window.removeEventListener(ev, stop); }); };
+    ['touchstart', 'wheel'].forEach(function (ev) { window.addEventListener(ev, stop, { passive: true }); });
+    (function step(t) {
+      if (id !== upAnim) return;
+      if (!t0) t0 = t;
+      var k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+      jump(Math.round(y0 * (1 - e)));
+      if (k < 1) requestAnimationFrame(step); else { jump(0); off(); }
+    })(performance.now());
+  }
+  document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('#irTop')) { e.preventDefault(); toTop(); } });
 
   /* ================= equalizzatore a LED ================= */
   window.IR_LEVEL = 0.55;
@@ -455,7 +473,8 @@
   /* ================= web app: installazione ================= */
   var App = (function () {
     var deferred = null, done = false, box = null;
-    var standalone = function () { return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; };
+    var standalone = function () { /* 4.26.92: anche app a schermo intero e app installate da Android */ return (window.matchMedia && matchMedia('(display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui), (display-mode: window-controls-overlay)').matches) || navigator.standalone === true || /^android-app:/.test(document.referrer || '') || (function () { try { return sessionStorage.getItem('ir_is_app') === '1'; } catch (e) { return false; } })(); };
+    if (standalone()) { document.documentElement.classList.add('ir-is-app'); try { sessionStorage.setItem('ir_is_app', '1'); } catch (e) {} }
     var ios = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     function canShow() { return !standalone() && !done && (deferred || ios); }
     function paint() { each('[data-app-install]', function (b) { b.hidden = !canShow(); }); maybeAsk(); }
