@@ -244,6 +244,8 @@ function ir_text_defs() {
             'sup_yt_s' => ['Riquadro YouTube: sottotitolo', 'Video e playlist su YouTube'],
             'sup_pp_t' => ['Riquadro donazioni: titolo', 'Sostieni il progetto'],
             'sup_pp_s' => ['Riquadro donazioni: sottotitolo', 'Una piccola donazione tramite PayPal'],
+            'sup_sh_t' => ['Riquadro condividi il sito: titolo', 'Condividi il sito'],
+            'sup_sh_s' => ['Riquadro condividi il sito: sottotitolo', 'Mandalo a un amico su WhatsApp'],
             'cnt_tot' => ['Contatore: visitatori', 'Visitatori'],
             'cnt_oggi' => ['Contatore: oggi', 'Oggi'],
             'cnt_pag' => ['Contatore: pagine viste', 'Pagine viste'],

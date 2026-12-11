@@ -1,5 +1,5 @@
 {
-  "version": "4.26.107",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.107.zip",
-  "notes": "4.26.107: nel menu \"Condividi il sito\" (accanto a Il mio canale): apre la condivisione del telefono (WhatsApp ecc.) con il link della Home. Testi in Testi → Generale."
+  "version": "4.26.108",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.108.zip",
+  "notes": "4.26.108: \"Condividi il sito\" è una terza finestra accanto a Canale YouTube e Sostieni il progetto (tolto dal menu)."
 }
