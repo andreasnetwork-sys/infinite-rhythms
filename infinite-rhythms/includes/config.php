@@ -223,6 +223,8 @@ function ir_text_defs() {
         'Generale' => [
             'brand' => ['Nome del sito (in alto e in fondo)', 'Infinite Rhythms'],
             'slogan' => ['Slogan sotto il nome del sito (scrivi solo un trattino - per toglierlo)', 'La musica che non smette di girare'],
+            'sh_site' => ['Menu: pulsante per condividere il sito', 'Condividi il sito'],
+            'sh_site_msg' => ['Messaggio quando qualcuno condivide il sito', 'Infinite Rhythms, la musica che non smette di girare 🎶 Le canzoni che ci hanno fatto battere il cuore, con la storia dietro ogni brano:'],
             'yt_btn' => ['Pulsante YouTube in alto', 'Il mio canale'],
             'menu_btn' => ['Pulsante menu sul telefono', 'Menu'],
             'mn_side' => ['Menu sul telefono: scritta in alto', 'Side A · Tracklist'],

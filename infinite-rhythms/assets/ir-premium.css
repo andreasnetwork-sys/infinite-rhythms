@@ -1707,3 +1707,8 @@ html body #irRoot .ir-home-pay-m { display: none; }
   html body #irRoot .ir-hero.ir-hero--home { padding-top: 14px !important; }
   html body #irRoot .ir-hero--home .ir-eyebrow { margin-bottom: 10px !important; }
 }
+
+/* 4.26.107 — "Condividi il sito" nel menu, accanto al canale YouTube */
+html body .ir-menu .ir-menu-foot { display: flex !important; flex-wrap: wrap !important; align-items: center !important; gap: 8px !important; }
+html body .ir-menu .ir-menu-foot .ir-menu-share { display: inline-flex !important; align-items: center !important; gap: 8px !important; cursor: pointer; font: inherit; color: var(--pm-gold2, #e0a56a) !important; border-color: color-mix(in srgb, var(--pm-gold, #c9894a) 55%, transparent) !important; }
+html body .ir-menu .ir-menu-foot .ir-menu-share svg { width: 16px !important; height: 16px !important; color: var(--pm-gold, #c9894a) !important; }

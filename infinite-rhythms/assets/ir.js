@@ -561,6 +561,12 @@
     if (navigator.share && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) { navigator.share({ title: title, text: msg, url: url }).catch(function () {}); return; }
     window.open('https://wa.me/?text=' + encodeURIComponent(msg + ' ' + url), '_blank', 'noopener');
   }
+  /* 4.26.107: "Condividi il sito" nel menu: condivisione del telefono (WhatsApp ecc.) con il link della Home */
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-share-site]'); if (!b) return;
+    e.preventDefault();
+    sendLink(b.getAttribute('data-msg') || 'Infinite Rhythms', b.getAttribute('data-url') || (location.origin + '/'), 'Infinite Rhythms');
+  });
   function shareLink(t) {
     if (!t) return;
     sendLink(T('sh_msg', { titolo: t.t, artista: t.a }) || ('«' + t.t + '» di ' + t.a), shareUrl(t), t.t);
