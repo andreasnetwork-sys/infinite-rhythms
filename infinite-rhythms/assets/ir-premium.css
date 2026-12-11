@@ -1737,3 +1737,8 @@ html body .ir-player .ir-plabel .ir-pfull svg { width: 16px !important; height: 
 html body .ir-player.is-mini .ir-pfull { display: none !important; }
 html body #irModal .ir-m-head img.is-sq { clip-path: inset(12.69% var(--sqc, 22%) round 9px) !important; }
 html body #irModal .ir-m-side img.is-sq { clip-path: inset(12.69% var(--sqc, 22%) round 10px) !important; }
+
+/* 4.26.110 — lo sfondo ai lati delle copertine quadrate era nitido: una regola generale della grafica
+   ("filter: none" su tutti gli elementi) spegneva la sfocatura. Qui vince, ed è più sfocato e più scuro. */
+html body #irRoot .ir-has-sqbg > span.ir-sqbg.ir-sqbg, html body #irModal .ir-has-sqbg > span.ir-sqbg.ir-sqbg, html body #irPlayer .ir-has-sqbg > span.ir-sqbg.ir-sqbg, html body .ir-has-sqbg > span.ir-sqbg.ir-sqbg {
+  -webkit-filter: blur(30px) brightness(.48) saturate(1.3) !important; filter: blur(30px) brightness(.48) saturate(1.3) !important; inset: -25% !important; background-size: auto 220% !important; opacity: 1 !important; }
