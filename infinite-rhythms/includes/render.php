@@ -279,8 +279,9 @@ function ir_close($data) {
         . '<a class="ir-sup" href="' . esc_url($s['youtube']) . '" target="_blank" rel="noopener" style="--c:#ff0033"><span class="ir-sup-ic">' . ir_icon('yt') . '</span><span><b>' . ir_t('sup_yt_t') . '</b><span>' . ir_t('sup_yt_s') . '</span></span></a>'
         . '<a class="ir-sup" href="' . esc_url($s['paypal']) . '" target="_blank" rel="noopener" style="--c:var(--ir-pink)"><span class="ir-sup-ic ir-sup-pp">' . ($s['paypal_logo'] ? '<img src="' . esc_url($s['paypal_logo']) . '" alt="PayPal" loading="lazy" decoding="async">' : '<span class="ir-pp-word" aria-label="PayPal"><i>Pay</i><i>Pal</i></span>') . '</span><span><b>' . ir_t('sup_pp_t') . '</b><span>' . ir_t('sup_pp_s') . '</span></span></a></section>';
     $o .= '<footer class="ir-footer"><div class="ir-wrap">'
-        . '<a class="ir-brand" href="' . esc_url($home ? $home['url'] : home_url('/')) . '">' . ir_brand_txt() . '</a>'
-        . ir_slogan_html('ir-slogan-foot')
+        . (!empty($s['logo_foot']) // 4.26.98: in fondo il logo a cassetta (con lo slogan sull'etichetta) al posto della scritta
+            ? '<a class="ir-foot-logo" href="' . esc_url($home ? $home['url'] : home_url('/')) . '"><img src="' . esc_url(IR_URL . 'assets/img/logo-cassetta.webp?v=' . IR_VER) . '" width="640" height="' . 522 . '" alt="' . esc_attr(wp_strip_all_tags(ir_brand_txt()) . ' – ' . ir_t('slogan')) . '" loading="lazy" decoding="async"></a>'
+            : '<a class="ir-brand" href="' . esc_url($home ? $home['url'] : home_url('/')) . '">' . ir_brand_txt() . '</a>' . ir_slogan_html('ir-slogan-foot'))
         . (!empty($s['cnt_show'])
             ? '<div class="ir-counter" id="irCounter" aria-label="Contatore visite">'
             . '<div class="ir-cnt"><span class="ir-cnt-label">' . ir_t('cnt_tot') . '</span><span class="ir-digits" data-k="totale" data-w="6"></span></div>'

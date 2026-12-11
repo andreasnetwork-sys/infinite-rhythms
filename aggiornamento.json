@@ -1,5 +1,5 @@
 {
-  "version": "4.26.97",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.97.zip",
-  "notes": "4.26.97: lo slogan \"La musica che non smette di girare\" ora si vede in piccolo anche sul telefono, sotto il nome del sito in alto e in fondo."
+  "version": "4.26.98",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.98.zip",
+  "notes": "4.26.98: il logo a cassetta in fondo a ogni pagina e come immagine quando si condivide la Home (anche con Yoast). Si accendono e spengono in Impostazioni → \"🖼 Il logo\"."
 }

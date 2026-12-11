@@ -73,6 +73,7 @@ add_action('wp_head', function () {
     $url = wp_get_canonical_url() ?: home_url(add_query_arg([]));
     if (is_front_page()) $url = home_url('/');
     $bg = $ctx['page'] && $ctx['page']['bg'] ? ir_bg_src($ctx['page']['bg'], 1280) : '';
+    if (is_front_page() && ($lg = ir_logo_og_url())) $bg = $lg; // 4.26.98: in Home l'anteprima delle condivisioni è il logo
     if (function_exists('ir_dd_og') && ($dd = ir_dd_og())) { $title = $dd['t']; $desc = $dd['d']; $url = $dd['url']; $bg = $dd['img']; } // 4.26.26: link di un brano o di una dedica
     echo "\n<!-- Infinite Rhythms: descrizione e anteprima -->\n";
     if ($desc !== '') echo '<meta name="description" content="' . esc_attr($desc) . '">' . "\n";
@@ -89,3 +90,17 @@ add_action('wp_head', function () {
         echo '<script type="application/ld+json">' . wp_json_encode($ld, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) . "</script>\n";
     }
 }, 2);
+
+/* 4.26.98 — il logo a cassetta come immagine delle condivisioni della Home (WhatsApp, Facebook…).
+   Si spegne in Impostazioni → "Il logo". Funziona anche con Yoast SEO attivo. */
+function ir_logo_og_url() {
+    $s = ir_settings();
+    return !empty($s['logo_og']) ? IR_URL . 'assets/img/logo-condivisione.jpg?v=' . IR_VER : '';
+}
+add_filter('wpseo_opengraph_image', function ($img) { return is_front_page() && ($lg = ir_logo_og_url()) ? $lg : $img; });
+add_filter('wpseo_twitter_image', function ($img) { return is_front_page() && ($lg = ir_logo_og_url()) ? $lg : $img; });
+add_action('wpseo_add_opengraph_images', function ($c) {
+    if (!is_front_page() || !($lg = ir_logo_og_url()) || !is_object($c) || !method_exists($c, 'add_image')) return;
+    if (method_exists($c, 'has_images') && $c->has_images()) return; // se Yoast ha già un'immagine, la cambia il filtro qui sopra
+    $c->add_image(['url' => $lg, 'width' => 1200, 'height' => 630, 'type' => 'image/jpeg', 'alt' => 'Infinite Rhythms – La musica che non smette di girare']);
+});

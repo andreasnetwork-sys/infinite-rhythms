@@ -795,6 +795,8 @@ function ir_settings() {
     $out['app_icon'] = isset($s['app_icon']) ? (string) $s['app_icon'] : '';
     $out['cs_url'] = isset($s['cs_url']) ? (string) $s['cs_url'] : '';
     $out['cs_menu'] = !isset($s['cs_menu']) || !empty($s['cs_menu']);
+    $out['logo_foot'] = !isset($s['logo_foot']) || !empty($s['logo_foot']); // 4.26.98: logo a cassetta in fondo alla pagina
+    $out['logo_og'] = !isset($s['logo_og']) || !empty($s['logo_og']); // 4.26.98: logo come anteprima delle condivisioni della Home
     $out['velo_on'] = !isset($s['velo_on']) || !empty($s['velo_on']); // 4.26.14: velatura scura sulle foto di sfondo (stile "club": colori vivi, scritte bianche leggibili)
     $out['velo_k'] = isset($s['velo_k']) && $s['velo_k'] !== '' ? max(0, min(95, (int) $s['velo_k'])) : 62;
     $out['velo_c'] = isset($s['velo_c']) && preg_match('~^#[0-9a-fA-F]{6}$~', (string) $s['velo_c']) ? (string) $s['velo_c'] : '#140a2e';

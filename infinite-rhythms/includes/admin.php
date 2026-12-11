@@ -672,6 +672,8 @@ function ir_sanitize_settings($in) {
     $out['chi_sono'] = wp_kses_post($in['chi_sono'] ?? '');
     $out['generazione'] = wp_kses_post($in['generazione'] ?? '');
     $out['cs_storia'] = wp_kses_post($in['cs_storia'] ?? '');
+    $out['logo_foot'] = !empty($in['logo_foot']) ? 1 : 0;
+    $out['logo_og'] = !empty($in['logo_og']) ? 1 : 0;
     $out['velo_on'] = !empty($in['velo_on']) ? 1 : 0;
     $out['velo_k'] = max(0, min(95, (int) ($in['velo_k'] ?? 62)));
     $out['velo_c'] = sanitize_hex_color($in['velo_c'] ?? '') ?: '#140a2e';
@@ -1392,6 +1394,12 @@ function ir_settings_page() {
             <p class="description">Usa “Titolo 3” (menu Paragrafo) per i sottotitoli: il primo blocco si vede subito, il resto dopo “Leggi tutta la storia”.</p>
             <?php wp_editor($s['storia'], 'ir_storia', ['textarea_name' => 'ir_settings[storia]', 'textarea_rows' => 16, 'media_buttons' => false]); ?>
 </div><?php endif; ?>
+<div class="card">
+<h2>🖼 Il logo</h2>
+            <p><label><input type="checkbox" name="ir_settings[logo_foot]" value="1" <?php checked(!empty($s['logo_foot'])); ?>> Metti il logo a cassetta <strong>in fondo a ogni pagina</strong> (al posto della scritta “Infinite Rhythms”)</label></p>
+            <p><label><input type="checkbox" name="ir_settings[logo_og]" value="1" <?php checked(!empty($s['logo_og'])); ?>> Usa il logo come <strong>immagine quando qualcuno condivide la Home</strong> (WhatsApp, Facebook…)</label></p>
+            <p><img src="<?php echo esc_url(IR_URL . 'assets/img/logo-cassetta.webp?v=' . IR_VER); ?>" alt="" style="width:160px;height:auto;border-radius:8px;background:#161a1d"></p>
+</div>
 <div class="card">
 <h2>Visibilità delle foto di sfondo</h2>
             <p><input type="number" min="10" max="100" step="5" style="width:80px" name="ir_settings[bg_op]" value="<?php echo (int) ($s['bg_op'] ?? 100); ?>"> % — 100 = foto ben visibile, 30 = molto sfumata (più scura). Vale per tutte le pagine; ogni pagina e ogni decennio può avere il suo valore nella scheda di ogni pagina.</p>
