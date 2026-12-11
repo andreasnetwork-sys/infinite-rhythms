@@ -1,5 +1,5 @@
 {
-  "version": "4.26.108",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.108.zip",
-  "notes": "4.26.108: \"Condividi il sito\" è una terza finestra accanto a Canale YouTube e Sostieni il progetto (tolto dal menu)."
+  "version": "4.26.109",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.109.zip",
+  "notes": "4.26.109: anteprime senza spazi ai lati (video 4:3 ingranditi, copertine quadrate con sfondo sfocato); tasto schermo intero nel player."
 }

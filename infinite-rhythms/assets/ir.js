@@ -561,6 +561,16 @@
     if (navigator.share && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) { navigator.share({ title: title, text: msg, url: url }).catch(function () {}); return; }
     window.open('https://wa.me/?text=' + encodeURIComponent(msg + ' ' + url), '_blank', 'noopener');
   }
+  /* 4.26.109: tasto "schermo intero" del player (il video di YouTube a tutto schermo, con i suoi comandi) */
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('#irPFull'); if (!b) return;
+    e.preventDefault();
+    var f = document.querySelector('.ir-player .ir-video iframe') || document.querySelector('.ir-player .ir-video');
+    if (!f) return;
+    var go = f.requestFullscreen || f.webkitRequestFullscreen || f.webkitEnterFullscreen || f.msRequestFullscreen;
+    if (go) { try { var r = go.call(f); if (r && r.catch) r.catch(function () { toast('Usa il tasto ⛶ in basso a destra nel video'); }); } catch (x) { toast('Usa il tasto ⛶ in basso a destra nel video'); } }
+    else toast('Usa il tasto ⛶ in basso a destra nel video');
+  });
   /* 4.26.107: "Condividi il sito" nel menu: condivisione del telefono (WhatsApp ecc.) con il link della Home */
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-share-site]'); if (!b) return;
@@ -870,9 +880,9 @@
       player = new YT.Player('irYT', {
         host: 'https://www.youtube-nocookie.com',
         width: '100%', height: '100%', videoId: pending,
-        playerVars: { autoplay: 1, rel: 0, modestbranding: 1, playsinline: 1 },
+        playerVars: { autoplay: 1, rel: 0, modestbranding: 1, playsinline: 1, fs: 1 }, // 4.26.109: fs = tasto schermo intero di YouTube
         events: {
-          onReady: function (e) { ready = true; if (cur && cur.id !== pending) e.target.loadVideoById(cur.id); else e.target.playVideo(); },
+          onReady: function (e) { try { var fr = e.target.getIframe(); fr.setAttribute('allowfullscreen', ''); if ((fr.getAttribute('allow') || '').indexOf('fullscreen') < 0) fr.setAttribute('allow', (fr.getAttribute('allow') ? fr.getAttribute('allow') + '; ' : '') + 'fullscreen'); } catch (x) {} ready = true; if (cur && cur.id !== pending) e.target.loadVideoById(cur.id); else e.target.playVideo(); },
           onStateChange: function (e) { if (e.data === 1) { if (duck) try { player.setVolume(15); } catch (x) {} setPlaying(true); tick(); } else if (e.data === 2) setPlaying(false); else if (e.data === 0) { setPlaying(false); next(true); } },
           onError: function () { toast(T('p_err', { titolo: cur ? cur.t : 'Video' })); setTimeout(function () { next(true); }, 1600); }
         }
@@ -1995,21 +2005,42 @@
   /* 4.26.47: miniature YouTube senza bande nere. Le bande sopra/sotto le toglie il CSS (ritaglio); se il video ha
      le bande ai lati dentro l'immagine, qui si controlla l'immagine e la si ingrandisce quanto basta. */
   var Thumbs = (function () {
+    /* 4.26.109: le bande ai lati dentro l'anteprima si misurano davvero (nere, grigie o colorate):
+       - video 4:3 o simili (bande strette) -> l'immagine si ingrandisce quanto basta e riempie la finestra;
+       - copertina quadrata (bande larghe) -> copertina intera al centro e ai lati la stessa immagine ingrandita e sfocata. */
     var done = {};
+    function measure(t) {
+      var w = 96, h = 72, c = document.createElement('canvas'); c.width = w; c.height = h; var x = c.getContext('2d'); x.drawImage(t, 0, 0, w, h);
+      var px = x.getImageData(0, 0, w, h).data, y0 = Math.round(h * .22), y1 = Math.round(h * .78);
+      function col(cx) { var r = 0, g = 0, b = 0, n = 0, v = 0, k, yy; for (yy = y0; yy < y1; yy++) { k = (yy * w + cx) * 4; r += px[k]; g += px[k + 1]; b += px[k + 2]; n++; } r /= n; g /= n; b /= n; for (yy = y0; yy < y1; yy++) { k = (yy * w + cx) * 4; v += Math.abs(px[k] - r) + Math.abs(px[k + 1] - g) + Math.abs(px[k + 2] - b); } return { r: r, g: g, b: b, v: v / n / 3 }; }
+      function near(a, b) { return Math.abs(a.r - b.r) + Math.abs(a.g - b.g) + Math.abs(a.b - b.b) < 30; }
+      var eL = col(0), eR = col(w - 1);
+      if (eL.v > 7 || eR.v > 7 || !near(eL, eR)) return null;
+      function run(from, step) { var n = 0, cx = from, cc; while (n < w / 2 - 4) { cc = col(cx); if (cc.v > 7 || !near(cc, from === 0 ? eL : eR)) break; n++; cx += step; } return n; }
+      var bL = run(0, 1), bR = run(w - 1, -1), lo = Math.min(bL, bR), hi = Math.max(bL, bR);
+      if (hi < w * .07 || lo < 1) return null;
+      var b = Math.min(hi, w * .3) / w, cw = 1 - 2 * b;       // parte di larghezza occupata dal video vero
+      if (cw * 16 / 9 <= 1.25) return { sq: true, b: b };     // copertina (quasi) quadrata
+      return { sq: false, s: Math.min(1.6, 1 / cw) };          // video 4:3 & simili: si ingrandisce
+    }
+    function apply(img, r) {
+      if (!r) return;
+      if (!r.sq) { img.classList.add('is-pillar'); img.style.setProperty('--pz', r.s.toFixed(3)); return; }
+      var p = img.parentElement; if (!p || img.classList.contains('is-sq')) return;
+      img.classList.add('is-sq'); img.style.setProperty('--sqc', (r.b * 100).toFixed(2) + '%');
+      if (!p.querySelector(':scope > .ir-sqbg')) { var bg = document.createElement('span'); bg.className = 'ir-sqbg'; bg.setAttribute('aria-hidden', 'true'); bg.style.backgroundImage = 'url("' + (img.currentSrc || img.src) + '")'; p.insertBefore(bg, p.firstChild); p.classList.add('ir-has-sqbg'); }
+    }
     function check(img) {
       var src = img.currentSrc || img.src || ''; if (src.indexOf('i.ytimg.com') < 0 || img.getAttribute('data-tb')) return;
       img.setAttribute('data-tb', '1');
-      if (done[src] !== undefined) { if (done[src]) img.classList.add('is-pillar'); return; }
+      if (done[src] !== undefined) { if (done[src] !== 0) apply(img, done[src]); return; }
+      done[src] = 0;
       var t = new Image(); t.crossOrigin = 'anonymous';
       t.onload = function () {
-        try {
-          var c = document.createElement('canvas'), w = 48, h = 36; c.width = w; c.height = h; var x = c.getContext('2d'); x.drawImage(t, 0, 0, w, h);
-          var px = x.getImageData(0, 0, w, h).data, dark = function (cx) { var s = 0, n = 0; for (var yy = 6; yy < 30; yy++) { var k = (yy * w + cx) * 4; s += px[k] + px[k + 1] + px[k + 2]; n++; } return s / (n * 3) < 22; };
-          var pil = dark(1) && dark(3) && dark(w - 2) && dark(w - 4) && !dark(Math.floor(w / 2));
-          done[src] = pil; if (pil) each('img[src="' + src + '"]', function (im) { im.classList.add('is-pillar'); });
-        } catch (e) { done[src] = false; }
+        var r = null; try { r = measure(t); } catch (e) { r = null; }
+        done[src] = r || null; if (r) each('img[src="' + src + '"]', function (im) { apply(im, r); });
       };
-      t.onerror = function () { done[src] = false; };
+      t.onerror = function () { done[src] = null; };
       t.src = src;
     }
     document.addEventListener('load', function (e) { if (e.target && e.target.tagName === 'IMG') check(e.target); }, true);

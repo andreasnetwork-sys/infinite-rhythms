@@ -373,7 +373,7 @@ html body #irRoot.ir-club .ir-tapes.ir-tapes-rail > .ir-tape-wrap:has(+ .is-cent
 /* miniature dei video tutte uguali: niente bande nere (ritaglio al centro; se il video ha le bande dentro, si ingrandisce) */
 html body .ir-media, html body .ir-ann-img, html body .ir-dd-song > img, html body .ir-feature .ir-media { overflow: hidden !important; }
 html body img[src*="i.ytimg.com"] { object-fit: cover !important; object-position: center !important; }
-html body img[src*="i.ytimg.com"].is-pillar { transform: scale(1.34) !important; }
+html body img[src*="i.ytimg.com"].is-pillar { transform: scale(var(--pz, 1.34)) !important; }
 html body #irRoot.ir-club .ir-feature .ir-media { aspect-ratio: 16 / 9 !important; height: auto !important; }
 html body #irRoot.ir-club .ir-feature .ir-media img { width: 100% !important; height: 100% !important; }
 html body .ir-dd-song > img { aspect-ratio: 16 / 9; object-fit: cover; }
@@ -677,7 +677,7 @@ html body #irRoot.ir-club .ir-pill-link { color: var(--pm-gold) !important; bord
   html body #irRoot.ir-club .ir-card .ir-foot-r .ir-mini { min-height: 38px !important; height: 38px !important; font-size: 14px !important; }
   html body #irRoot.ir-club .ir-card .ir-foot-r .ir-like, html body #irRoot.ir-club .ir-card .ir-foot-r .ir-mini-sh { flex: 0 0 38px !important; width: 38px !important; min-width: 38px !important; }
   html body #irRoot.ir-club .ir-card.is-open { background: transparent !important; }
-  html body #irRoot.ir-club .ir-card .ir-media img { transform: scale(1.34) !important; }
+  html body #irRoot.ir-club .ir-card .ir-media img { transform: scale(var(--pz, 1.34)) !important; }
 }
 
 /* 4.26.53 — lista: prima l'artista poi il titolo, tasto play sulla copertina, anno color oro come "Esplora"; barra del genere centrata */
@@ -856,7 +856,7 @@ html body #irRoot .ir-cas-box > svg { display: block; width: 100%; height: auto;
   /* la foto resta nella sua colonna (prima usciva sopra il titolo); le bande nere si tagliano senza allargarla */
   html body #irModal .ir-m-head { align-items: center !important; }
   html body #irModal .ir-m-head img { transform: none !important; }
-  html body #irModal .ir-m-head img.is-pillar { transform: scale(1.34) !important; clip-path: inset(12.69% round 9px); border-radius: 0 !important; }
+  html body #irModal .ir-m-head img.is-pillar { transform: scale(var(--pz, 1.34)) !important; clip-path: inset(12.69% round 9px); border-radius: 0 !important; }
   html body #irModal .ir-m-head > div { min-width: 0; padding: 0 !important; }
   html body #irModal #irMTitle { overflow-wrap: anywhere; }
   /* testo su una sola colonna, leggibile, niente pezzi spezzati */
@@ -959,7 +959,7 @@ html body #irModal .ir-m-text .ir-m-sub, html body #irModal .ir-m-text h3, html 
   html body #irModal .ir-win-body { overflow: visible !important; grid-auto-rows: auto; row-gap: 0 !important; }
   html body #irModal .ir-m-side { grid-column: 1 !important; grid-row: 1 / span 30 !important; align-self: start !important; position: sticky; top: 78px; height: 0; overflow: visible; z-index: 1; display: flex; flex-direction: column; gap: 20px; }
   html body #irModal .ir-m-side img { display: block; width: 100% !important; height: auto !important; aspect-ratio: 16 / 10 !important; object-fit: cover !important; margin: 0 !important; border-radius: 14px !important; box-shadow: 0 14px 34px rgba(0, 0, 0, .5); transform: none !important; flex: none; }
-  html body #irModal .ir-m-side img.is-pillar { transform: scale(1.34) !important; clip-path: inset(12.69% round 10px); border-radius: 0 !important; box-shadow: none; }
+  html body #irModal .ir-m-side img.is-pillar { transform: scale(var(--pz, 1.34)) !important; clip-path: inset(12.69% round 10px); border-radius: 0 !important; box-shadow: none; }
   html body #irModal .ir-m-side .ir-m-det { position: static !important; margin: 0 !important; grid-row: auto !important; }
   html body #irModal .ir-m-head { grid-column: 2 !important; display: block !important; margin: 0 !important; padding: 4px 0 0 !important; }
   html body #irModal .ir-m-head > div { display: flex !important; flex-direction: column !important; padding: 0 !important; }
@@ -998,7 +998,7 @@ html body #irRoot .ir-yhead .ir-ybig { display: block !important; width: 100% !i
   html body #irRoot.ir-club .ir-resume-card::before { content: ''; position: absolute; inset: -40px; z-index: -1; background: var(--cv) center / cover no-repeat; filter: blur(46px) saturate(1.5); opacity: .38; pointer-events: none; }
   html body #irRoot.ir-club .ir-resume-card::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(10, 10, 14, .35), rgba(10, 10, 14, .82)); pointer-events: none; }
   html body #irRoot.ir-club .ir-resume-card .ir-media { width: 170px !important; height: 170px !important; aspect-ratio: 1 / 1 !important; border-radius: 12px !important; overflow: hidden !important; box-shadow: 0 14px 30px rgba(0, 0, 0, .55); }
-  html body #irRoot.ir-club .ir-resume-card .ir-media img { width: 100% !important; height: 100% !important; object-fit: cover !important; transform: scale(1.34) !important; }
+  html body #irRoot.ir-club .ir-resume-card .ir-media img { width: 100% !important; height: 100% !important; object-fit: cover !important; transform: scale(var(--pz, 1.34)) !important; }
   html body #irRoot.ir-club .ir-resume-card .ir-feature-body { text-align: left !important; padding: 0 !important; min-width: 0; }
   html body #irRoot.ir-club .ir-resume-card .ir-ttl, html body #irRoot.ir-club .ir-resume-card .ir-artist { text-align: left !important; }
   html body #irRoot.ir-club .ir-resume-card .ir-ttl { font-size: 30px !important; margin: 4px 0 6px !important; }
@@ -1062,7 +1062,7 @@ html body #irRoot .ir-yhead .ir-ybig { display: block !important; width: 100% !i
   html body #irRoot.ir-club .ir-resume-card { overflow: hidden !important; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr) !important; grid-template-rows: 1fr auto !important; gap: 0 !important; padding: 0 !important; }
   html body #irRoot.ir-club .ir-resume-card .ir-media { grid-column: 1 !important; grid-row: 1 / 3 !important; width: 100% !important; height: auto !important; aspect-ratio: 16 / 9 !important; border-radius: 0 !important; box-shadow: none !important; }
   html body #irRoot.ir-club .ir-resume-card .ir-media img { transform: none !important; object-fit: cover !important; }
-  html body #irRoot.ir-club .ir-resume-card .ir-media img.is-pillar { transform: scale(1.34) !important; }
+  html body #irRoot.ir-club .ir-resume-card .ir-media img.is-pillar { transform: scale(var(--pz, 1.34)) !important; }
   html body #irRoot.ir-club .ir-resume-card .ir-feature-body { grid-column: 2 !important; grid-row: 1 !important; align-self: end !important; padding: 28px 34px 0 !important; text-align: center !important; }
   html body #irRoot.ir-club .ir-resume-card .ir-feature-body, html body #irRoot.ir-club .ir-resume-card .ir-feature-body * { text-align: center !important; }
   html body #irRoot.ir-club .ir-resume-card .ir-ttl { font-size: 34px !important; line-height: 1.12 !important; margin: 10px 0 8px !important; }
@@ -1720,3 +1720,20 @@ html body #irRoot .ir-sup-share .ir-sup-ic svg { color: #fff !important; width: 
 @media (min-width: 761px) {
   html body #irRoot.ir-club .ir-support { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; max-width: 1100px !important; }
 }
+
+/* =====================================================================
+   4.26.109 — anteprime senza spazi ai lati
+   is-pillar: video 4:3 con bande dentro l'immagine -> ingrandita quanto serve (--pz, calcolato da ir.js)
+   is-sq: copertina quadrata -> copertina intera al centro, ai lati la stessa immagine ingrandita e sfocata
+   ===================================================================== */
+html body .ir-has-sqbg { position: relative !important; overflow: hidden !important; isolation: isolate; }
+html body .ir-has-sqbg > .ir-sqbg { position: absolute; inset: -14%; z-index: 0; pointer-events: none; background-position: center; background-repeat: no-repeat; background-size: auto 175%;
+  filter: blur(18px) brightness(.62) saturate(1.25); transform: scale(1.05); }
+html body .ir-has-sqbg > img.is-sq, html body img.is-sq { position: relative; z-index: 1; transform: none !important; clip-path: inset(0 var(--sqc, 22%) 0 var(--sqc, 22%)) !important; box-shadow: none !important; }
+html body .ir-has-sqbg > :not(.ir-sqbg):not(img) { z-index: 2; }
+/* tasto schermo intero nel player, a destra della riga "In ascolto" */
+html body .ir-player .ir-plabel .ir-pfull { margin-left: auto !important; width: 28px !important; height: 28px !important; min-width: 0 !important; padding: 0 !important; display: inline-flex !important; align-items: center; justify-content: center; border-radius: 8px !important; }
+html body .ir-player .ir-plabel .ir-pfull svg { width: 16px !important; height: 16px !important; }
+html body .ir-player.is-mini .ir-pfull { display: none !important; }
+html body #irModal .ir-m-head img.is-sq { clip-path: inset(12.69% var(--sqc, 22%) round 9px) !important; }
+html body #irModal .ir-m-side img.is-sq { clip-path: inset(12.69% var(--sqc, 22%) round 10px) !important; }

@@ -5,6 +5,7 @@ function ir_icon($n) {
     $s = function ($d) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' . $d . '</svg>'; };
     $l = function ($d) use ($s) { return $s('<path d="' . $d . '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'); };
     switch ($n) {
+        case 'full': return $l('M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'); // 4.26.109: schermo intero
         case 'play': return $s('<path d="M7 4.5v15l13-7.5z" fill="currentColor"/>');
         case 'search': return $l('M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM15.5 15.5 20 20');
         case 'pause': return $s('<path d="M6 4h4.5v16H6zM13.5 4H18v16h-4.5z" fill="currentColor"/>');
@@ -382,7 +383,7 @@ function ir_close($data) {
 
 function ir_player_html() {
     return '<div class="ir-fixed ir-player" id="irPlayer" hidden><button class="ir-pclose" id="irPClose" type="button" aria-label="Rimpicciolisci il video" data-snd="close">' . ir_icon('minus') . '</button><div class="ir-video"><div id="irYT"></div><button class="ir-pexpand" id="irPExpand" type="button" aria-label="Ingrandisci il video">' . ir_icon('expand') . '</button></div><div class="ir-pbody">'
-        . '<div class="ir-plabel">' . ir_t('p_now') . ' · <span id="irNowNum"></span></div><div class="ir-ptitle" id="irNowTitle"></div><div class="ir-partist" id="irNowArtist"></div>'
+        . '<div class="ir-plabel">' . ir_t('p_now') . ' · <span id="irNowNum"></span><button class="ir-ic ir-pfull" id="irPFull" type="button" aria-label="Guarda il video a schermo intero" title="Schermo intero">' . ir_icon('full') . '</button></div><div class="ir-ptitle" id="irNowTitle"></div><div class="ir-partist" id="irNowArtist"></div>'
         . '<div class="ir-progress" id="irProg" title="Vai a un punto del brano"><i></i></div><div class="ir-ctrls">'
         . '<button class="ir-ic" id="irShuffle" type="button" aria-label="Shuffle" aria-pressed="false">' . ir_icon('shuffle') . '</button>'
         . '<button class="ir-ic" id="irPrev" type="button" aria-label="Brano precedente">' . ir_icon('prev') . '</button>'
