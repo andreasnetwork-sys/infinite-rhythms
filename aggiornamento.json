@@ -1,5 +1,5 @@
 {
-  "version": "4.26.99",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.99.zip",
-  "notes": "4.26.99: insegna ON AIR con una scritta sola; Home sul telefono più compatta (meno spazio tra titolo, cassette e \"Le mie cassette\")."
+  "version": "4.26.100",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.100.zip",
+  "notes": "4.26.100: footer del computer basso e su una riga (logo piccolo, contatori e copyright, privacy); niente \"Installa l'app\" sul computer; logo più piccolo in fondo anche sul telefono."
 }
