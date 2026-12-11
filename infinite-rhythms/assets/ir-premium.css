@@ -1742,3 +1742,7 @@ html body #irModal .ir-m-side img.is-sq { clip-path: inset(12.69% var(--sqc, 22%
    ("filter: none" su tutti gli elementi) spegneva la sfocatura. Qui vince, ed è più sfocato e più scuro. */
 html body #irRoot .ir-has-sqbg > span.ir-sqbg.ir-sqbg, html body #irModal .ir-has-sqbg > span.ir-sqbg.ir-sqbg, html body #irPlayer .ir-has-sqbg > span.ir-sqbg.ir-sqbg, html body .ir-has-sqbg > span.ir-sqbg.ir-sqbg {
   -webkit-filter: blur(30px) brightness(.48) saturate(1.3) !important; filter: blur(30px) brightness(.48) saturate(1.3) !important; inset: -25% !important; background-size: auto 220% !important; opacity: 1 !important; }
+/* 4.26.111 — ai lati si vede la copertina vera (a colori), sfocata: niente più bande grigie dell'anteprima nello sfondo */
+html body #irRoot .ir-has-sqbg > span.ir-sqbg.ir-sqbg, html body #irModal .ir-has-sqbg > span.ir-sqbg.ir-sqbg, html body #irPlayer .ir-has-sqbg > span.ir-sqbg.ir-sqbg, html body .ir-has-sqbg > span.ir-sqbg.ir-sqbg {
+  inset: -8% !important; background-position: center !important; background-repeat: no-repeat !important;
+  -webkit-filter: blur(9px) brightness(.9) saturate(1.4) !important; filter: blur(9px) brightness(.9) saturate(1.4) !important; transform: none !important; }

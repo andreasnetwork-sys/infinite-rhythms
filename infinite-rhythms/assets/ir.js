@@ -2027,8 +2027,8 @@
       if (!r) return;
       if (!r.sq) { img.classList.add('is-pillar'); img.style.setProperty('--pz', r.s.toFixed(3)); return; }
       var p = img.parentElement; if (!p || img.classList.contains('is-sq')) return;
-      img.classList.add('is-sq'); img.style.setProperty('--sqc', (r.b * 100).toFixed(2) + '%');
-      if (!p.querySelector(':scope > .ir-sqbg')) { var bg = document.createElement('span'); bg.className = 'ir-sqbg'; bg.setAttribute('aria-hidden', 'true'); bg.style.backgroundImage = 'url("' + (img.currentSrc || img.src) + '")'; p.insertBefore(bg, p.firstChild); p.classList.add('ir-has-sqbg'); }
+      img.classList.add('is-sq'); img.style.setProperty('--sqc', (r.b * 100 + .8).toFixed(2) + '%');
+      if (!p.querySelector(':scope > .ir-sqbg')) { var bg = document.createElement('span'); bg.className = 'ir-sqbg'; bg.setAttribute('aria-hidden', 'true'); bg.style.backgroundImage = 'url("' + (img.currentSrc || img.src) + '")'; bg.style.backgroundSize = (100 / (1 - 2 * r.b) * 1.08).toFixed(1) + '% auto'; /* 4.26.111: si ingrandisce solo la copertina, le bande grigie dell'anteprima restano fuori */ p.insertBefore(bg, p.firstChild); p.classList.add('ir-has-sqbg'); }
     }
     function check(img) {
       var src = img.currentSrc || img.src || ''; if (src.indexOf('i.ytimg.com') < 0 || img.getAttribute('data-tb')) return;

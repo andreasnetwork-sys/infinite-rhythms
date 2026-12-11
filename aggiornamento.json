@@ -1,5 +1,5 @@
 {
-  "version": "4.26.110",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.110.zip",
-  "notes": "4.26.110: ai lati delle copertine quadrate lo sfondo ora è davvero sfocato e più scuro."
+  "version": "4.26.111",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.111.zip",
+  "notes": "4.26.111: ai lati delle copertine quadrate ora si vede la copertina vera ingrandita e sfocata (prima lo sfondo prendeva le bande grigie dell'anteprima)."
 }
