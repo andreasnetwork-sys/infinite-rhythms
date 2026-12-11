@@ -1,5 +1,5 @@
 {
-  "version": "4.26.98",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.98.zip",
-  "notes": "4.26.98: il logo a cassetta in fondo a ogni pagina e come immagine quando si condivide la Home (anche con Yoast). Si accendono e spengono in Impostazioni → \"🖼 Il logo\"."
+  "version": "4.26.99",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.99.zip",
+  "notes": "4.26.99: insegna ON AIR con una scritta sola; Home sul telefono più compatta (meno spazio tra titolo, cassette e \"Le mie cassette\")."
 }

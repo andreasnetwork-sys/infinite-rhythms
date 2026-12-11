@@ -1593,3 +1593,14 @@ html body #irRoot .ir-footer .ir-foot-logo img { display: block; width: 100%; he
   filter: drop-shadow(0 10px 28px rgba(0, 0, 0, .55)); transition: transform .4s ease; }
 @media (hover: hover) { html body #irRoot .ir-footer .ir-foot-logo:hover img { transform: rotate(-1.5deg) scale(1.02); } }
 @media (min-width: 761px) { html body #irRoot .ir-footer .ir-foot-logo { width: 380px; } }
+
+/* 4.26.99 — Home sul telefono più compatta (richiesta di Andrea): meno spazio tra titolo, carosello e "Le mie cassette",
+   così la spiegazione sotto non finisce sul bordo della barra in basso. Il computer resta com'è. */
+@media (max-width: 760px) {
+  html body #irRoot .ir-hero.ir-hero--home { padding-top: 16px !important; }
+  html body #irRoot .ir-hero--home .ir-eyebrow { margin-bottom: 12px !important; }
+  html body #irRoot #cassette.ir-section { padding-bottom: 18px !important; }
+  html body #irRoot #cassette .ir-tapes.ir-tapes-rail { padding-top: 22px !important; padding-bottom: 18px !important; }
+  html body #irRoot #cassette > .ir-kicker { margin-top: 8px !important; }
+  html body #irRoot #cassette > .ir-h2 { margin-bottom: 8px !important; }
+}
