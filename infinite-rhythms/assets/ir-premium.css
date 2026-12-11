@@ -1622,3 +1622,27 @@ html body #irRoot .ir-footer .ir-foot-logo img { display: block; width: 100%; he
 }
 /* sul telefono il logo in fondo più piccolo (era 340px) */
 @media (max-width: 760px) { html body #irRoot.ir-club .ir-footer .ir-foot-logo { width: 190px !important; } }
+
+/* =====================================================================
+   4.26.101 — prima schermata del telefono più pulita (richiesta di Andrea; il computer resta com'è)
+   Via "100 Tracks · One Soul", titolo più piccolo, cassetta più vicina a REC/ON AIR,
+   un titolo solo sopra la spiegazione, barra in basso più sottile e senza le due frasi.
+   ===================================================================== */
+@media (max-width: 760px) {
+  html body #irRoot.ir-club .ir-hero.ir-hero--home p.ir-eyebrow, html body #irRoot .ir-hero.ir-hero--home .ir-hero-in p.ir-eyebrow { display: none !important; }
+  html body #irRoot .ir-hero.ir-hero--home { padding-top: 14px !important; }
+  html body #irRoot.ir-club .ir-hero--home .ir-lede, html body #irRoot.ir-club .ir-hero--home .ir-lede-pay { font-size: clamp(21px, 6.2vw, 26px) !important; line-height: 1.18 !important; margin-bottom: 0 !important; }
+  html body #irRoot.ir-club .ir-hero--home .ir-lede .ir-pay-b, html body #irRoot.ir-club .ir-hero--home .ir-pay-b { font-size: inherit !important; }
+  html body #irRoot #cassette.ir-section { padding-top: 60px !important; margin-top: 4px !important; }
+  html body #irRoot #cassette .ir-tapes.ir-tapes-rail { padding-top: 20px !important; margin-top: 0 !important; padding-bottom: 26px !important; }
+  html body #irRoot #cassette > .ir-kicker { display: none !important; }
+  html body #irRoot #cassette > .ir-h2 { margin-top: 6px !important; }
+  /* barra in basso: più bassa, icona e nome sulla stessa riga, niente frasi sopra */
+  html body .ir-bottombar { padding-top: 7px !important; padding-bottom: calc(7px + env(safe-area-inset-bottom, 0px)) !important; }
+  html body .ir-bottombar .ir-bb-motto { display: none !important; }
+  html body .ir-bottombar .ir-bb, html body .ir-bottombar a.ir-bb { flex-direction: row !important; align-items: center !important; justify-content: center !important; gap: 6px !important; height: 42px !important; min-height: 0 !important; padding: 0 6px !important; }
+  html body .ir-bottombar .ir-bb i { margin: 0 !important; line-height: 0 !important; }
+  html body .ir-bottombar .ir-bb svg { width: 18px !important; height: 18px !important; }
+  html body .ir-bottombar .ir-bb b { font-size: 13px !important; letter-spacing: .01em !important; }
+  html body .ir-bottombar .ir-bb small { display: none !important; }
+}

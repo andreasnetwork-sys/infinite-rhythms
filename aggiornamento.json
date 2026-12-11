@@ -1,5 +1,5 @@
 {
-  "version": "4.26.100",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.100.zip",
-  "notes": "4.26.100: footer del computer basso e su una riga (logo piccolo, contatori e copyright, privacy); niente \"Installa l'app\" sul computer; logo più piccolo in fondo anche sul telefono."
+  "version": "4.26.101",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.101.zip",
+  "notes": "4.26.101: prima schermata del telefono più pulita: via \"100 Tracks · One Soul\", titolo più piccolo, cassetta più vicina, un titolo solo, barra in basso più sottile senza frasi. Il computer resta com'è."
 }
