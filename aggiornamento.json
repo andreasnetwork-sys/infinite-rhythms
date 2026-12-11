@@ -1,5 +1,5 @@
 {
-  "version": "4.26.111",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.111.zip",
-  "notes": "4.26.111: ai lati delle copertine quadrate ora si vede la copertina vera ingrandita e sfocata (prima lo sfondo prendeva le bande grigie dell'anteprima)."
+  "version": "4.26.112",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.112.zip",
+  "notes": "4.26.112: avvisi con il pallino rosso nel menu (Infinite Rhythms, Muro dei ricordi, nuova voce Voti al sito) e nella barra nera in alto quando ci sono ricordi o voti da approvare."
 }
