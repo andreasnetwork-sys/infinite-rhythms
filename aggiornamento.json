@@ -1,5 +1,5 @@
 {
-  "version": "4.26.104",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.104.zip",
-  "notes": "4.26.104 (computer): con il video aperto la freccia \"torna su\" va a sinistra e non copre più il player; footer più stretto e più basso."
+  "version": "4.26.105",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.105.zip",
+  "notes": "4.26.105 (computer): in \"Riprendi da dov'eri\" la foto ha la stessa grafica dell'artista del giorno (margine, angoli arrotondati, bordo e ombra)."
 }

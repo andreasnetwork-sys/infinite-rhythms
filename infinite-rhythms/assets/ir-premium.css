@@ -1693,3 +1693,11 @@ html body #irRoot .ir-home-pay-m { display: none; }
   html body #irRoot.ir-club .ir-footer .ir-wrap > .ir-copy { font-size: 12.5px !important; }
   html body #irRoot.ir-club .ir-footer .ir-wrap > .ir-legal-links { gap: 2px !important; font-size: 13px !important; }
 }
+
+/* 4.26.105 — computer: in "Riprendi da dov'eri" la foto come quella dell'artista del giorno
+   (dentro la finestra con un margine, angoli arrotondati, bordo sottile e ombra) */
+@media (min-width: 761px) {
+  html body #irRoot.ir-club .ir-resume-card { padding: 22px !important; column-gap: 8px !important; }
+  html body #irRoot.ir-club .ir-resume-card .ir-media { border-radius: 18px !important; overflow: hidden !important; border: 1px solid var(--pm-line2, rgba(255, 255, 255, .14)) !important; box-shadow: 0 18px 40px rgba(0, 0, 0, .45) !important; }
+  html body #irRoot.ir-club .ir-resume-card .ir-media img { border-radius: 18px !important; }
+}
