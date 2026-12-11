@@ -1682,3 +1682,14 @@ html body #irRoot .ir-home-pay-m { display: none; }
   html body #irRoot .ir-hpm-t { margin: 0 auto; max-width: 26ch; font-family: var(--cam-display, inherit); font-weight: 700; font-size: clamp(19px, 5.6vw, 23px); line-height: 1.2; color: #f4efe6; text-wrap: balance; }
   html body #irRoot .ir-hpm-t .ir-pay-b { font-style: italic; font-weight: 600; color: var(--pm-gold2, #e0a56a); }
 }
+
+/* 4.26.104 — computer: con il player aperto la freccia "torna su" va a sinistra (non copre mai il video);
+   footer più stretto e più basso, con gli elementi raccolti al centro */
+@media (min-width: 761px) {
+  html.ir-pl-on body #irTop.ir-totop { right: auto !important; left: 22px !important; }
+  html body #irRoot.ir-club .ir-footer { padding-top: 12px !important; padding-bottom: 12px !important; } /* lo spazio per la barra in basso lo tiene già la pagina */
+  html body #irRoot.ir-club .ir-footer .ir-wrap, html.ir-pl-on body #irRoot.ir-club .ir-footer .ir-wrap { max-width: 760px !important; grid-template-columns: auto 1fr auto !important; column-gap: 28px !important; row-gap: 2px !important; }
+  html body #irRoot.ir-club .ir-footer .ir-foot-logo { width: 88px !important; }
+  html body #irRoot.ir-club .ir-footer .ir-wrap > .ir-copy { font-size: 12.5px !important; }
+  html body #irRoot.ir-club .ir-footer .ir-wrap > .ir-legal-links { gap: 2px !important; font-size: 13px !important; }
+}
