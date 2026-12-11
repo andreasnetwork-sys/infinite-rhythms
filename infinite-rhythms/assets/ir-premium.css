@@ -1664,3 +1664,21 @@ html body #irRoot .ir-footer .ir-foot-logo img { display: block; width: 100%; he
   html body .ir-bottombar .ir-bb b { font-size: 12.5px !important; }
   html body .ir-bottombar .ir-bb svg { width: 16px !important; height: 16px !important; }
 }
+
+/* =====================================================================
+   4.26.103 — Home: sul telefono in alto c'è subito la cassetta; "100 Tracks · One Soul" e il titolo
+   vanno sotto "Le mie cassette", prima di "Dito pronto…". Sul computer la frase "Dito pronto…" usa tutta la larghezza.
+   ===================================================================== */
+html body #irRoot .ir-home-pay-m { display: none; }
+@media (min-width: 761px) {
+  html body #irRoot .ir-home-rest-t { max-width: 1100px !important; padding-left: 22px !important; padding-right: 22px !important; box-sizing: border-box; text-align: justify !important; text-align-last: center; text-wrap: wrap; hyphens: manual; }
+}
+@media (max-width: 760px) {
+  html body #irRoot .ir-hero.ir-hero--home .ir-lede-pay, html body #irRoot.ir-club .ir-hero.ir-hero--home .ir-lede-pay { display: none !important; }
+  html body #irRoot .ir-hero.ir-hero--home { padding-top: 6px !important; padding-bottom: 0 !important; min-height: 0 !important; }
+  html body #irRoot .ir-home-pay-m { display: block; margin: 4px 0 14px; text-align: center; }
+  html body #irRoot .ir-hpm-e { display: inline-flex; align-items: center; gap: 12px; margin: 0 0 10px; font-family: var(--cam-display, Georgia, serif); font-style: italic; font-size: 12.5px; letter-spacing: .16em; color: var(--pm-gold, #c9894a); }
+  html body #irRoot .ir-hpm-e::before, html body #irRoot .ir-hpm-e::after { content: ''; width: 28px; height: 1px; background: currentColor; opacity: .7; }
+  html body #irRoot .ir-hpm-t { margin: 0 auto; max-width: 26ch; font-family: var(--cam-display, inherit); font-weight: 700; font-size: clamp(19px, 5.6vw, 23px); line-height: 1.2; color: #f4efe6; text-wrap: balance; }
+  html body #irRoot .ir-hpm-t .ir-pay-b { font-style: italic; font-weight: 600; color: var(--pm-gold2, #e0a56a); }
+}
