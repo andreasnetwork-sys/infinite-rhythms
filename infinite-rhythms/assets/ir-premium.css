@@ -1646,3 +1646,21 @@ html body #irRoot .ir-footer .ir-foot-logo img { display: block; width: 100%; he
   html body .ir-bottombar .ir-bb b { font-size: 13px !important; letter-spacing: .01em !important; }
   html body .ir-bottombar .ir-bb small { display: none !important; }
 }
+
+/* 4.26.102 — ritocchi del telefono (richiesta di Andrea; computer invariato) */
+@media (max-width: 760px) {
+  /* titolo della Home ancora più piccolo */
+  html body #irRoot.ir-club .ir-hero--home .ir-lede, html body #irRoot.ir-club .ir-hero--home .ir-lede-pay { font-size: clamp(17px, 5vw, 21px) !important; line-height: 1.2 !important; }
+  /* REC e ON AIR sulla stessa linea: ON AIR alto 36px a 16px dal bordo, REC alto 26px centrato sulla stessa riga */
+  html body #irRoot #cassette > .ir-onair--corner { top: 16px !important; }
+  html body #irRoot #cassette > .ir-onair--corner #irRadio.ir-btn.ir-oa { height: 36px !important; padding: 0 14px !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; box-sizing: border-box !important; }
+  html body #irRoot #cassette::after { top: 21px !important; height: 26px !important; line-height: 24px !important; padding-top: 0 !important; padding-bottom: 0 !important; box-sizing: border-box !important; }
+  /* "Le mie cassette" e la frase sotto più piccoli */
+  html body #irRoot #cassette > .ir-h2 { font-size: clamp(22px, 6.6vw, 26px) !important; line-height: 1.1 !important; }
+  html body #irRoot #cassette > .ir-intro, html body #irRoot.ir-club #cassette > p.ir-intro { font-size: 13.5px !important; line-height: 1.5 !important; }
+  /* pulsanti in basso più bassi */
+  html body .ir-bottombar { padding-top: 6px !important; padding-bottom: calc(6px + env(safe-area-inset-bottom, 0px)) !important; }
+  html body .ir-bottombar .ir-bb, html body .ir-bottombar a.ir-bb { height: 36px !important; border-radius: 10px !important; }
+  html body .ir-bottombar .ir-bb b { font-size: 12.5px !important; }
+  html body .ir-bottombar .ir-bb svg { width: 16px !important; height: 16px !important; }
+}
