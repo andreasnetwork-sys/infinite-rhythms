@@ -1746,3 +1746,63 @@ html body #irRoot .ir-has-sqbg > span.ir-sqbg.ir-sqbg, html body #irModal .ir-ha
 html body #irRoot .ir-has-sqbg > span.ir-sqbg.ir-sqbg, html body #irModal .ir-has-sqbg > span.ir-sqbg.ir-sqbg, html body #irPlayer .ir-has-sqbg > span.ir-sqbg.ir-sqbg, html body .ir-has-sqbg > span.ir-sqbg.ir-sqbg {
   inset: -8% !important; background-position: center !important; background-repeat: no-repeat !important;
   -webkit-filter: blur(9px) brightness(.9) saturate(1.4) !important; filter: blur(9px) brightness(.9) saturate(1.4) !important; transform: none !important; }
+
+/* =====================================================================
+   4.26.113 — rifinitura della Home sul telefono (richiesta di Andrea; il computer resta com'è)
+   1) tasti in basso come i tasti di una piastra anni '80: icone tutte a linea sottile, 19px, color rame
+   2) stessa griglia laterale di 16px per barra in alto, finestra delle cassette e barra in basso; niente scorrimento di lato
+   3) più respiro tra "Le mie cassette" e il titolo sotto, paragrafo "Dito pronto…" più leggibile,
+      foto della folla che sfuma nel nero in alto e in basso
+   ===================================================================== */
+@media (max-width: 760px) {
+  :root { --ir-m-gut: 16px; --ir-m-rame: rgba(212, 163, 115, 1); }
+
+  /* ---------- 2) griglia laterale comune (16px) ---------- */
+  html, body { overflow-x: hidden; }
+  @supports (overflow: clip) { html, body { overflow-x: clip; } } /* "clip" non rompe la barra in alto che resta ferma */
+  html body #irRoot.ir { overflow-x: clip; max-width: 100vw; }
+  html body #irTopbar.ir-topbar > .ir-topbar-in { padding-left: var(--ir-m-gut) !important; padding-right: var(--ir-m-gut) !important; box-sizing: border-box !important; }
+  html body #irRoot:has(.ir-hero--home) > .ir-wrap.ir-section,
+  html body #irRoot:has(.ir-hero--home) > div > .ir-wrap.ir-section,
+  html body #irRoot:has(.ir-hero--home) > .ir-resume { margin-left: var(--ir-m-gut) !important; margin-right: var(--ir-m-gut) !important; width: auto !important; max-width: none !important; box-sizing: border-box !important; }
+  html body #irRoot #cassette.ir-section { margin-left: var(--ir-m-gut) !important; margin-right: var(--ir-m-gut) !important; overflow-x: clip; }
+  html body #irRoot .ir-hero.ir-hero--home { padding-left: var(--ir-m-gut) !important; padding-right: var(--ir-m-gut) !important; box-sizing: border-box !important; }
+
+  /* ---------- 3) respiro e leggibilità del blocco "Le canzoni che ci hanno fatto battere il cuore…" ---------- */
+  html body #irRoot .ir-home-rest { padding: 32px var(--ir-m-gut) 0 !important; box-sizing: border-box !important; }
+  html body #irRoot .ir-home-pay-m { margin-top: 0 !important; }
+  /* 24px dal bordo (16px della griglia + 8px): righe più corte del resto, ma senza allungare troppo la Home */
+  html body #irRoot .ir-home-rest-t { max-width: none !important; margin-left: 0 !important; margin-right: 0 !important; padding-left: 8px !important; padding-right: 8px !important;
+    line-height: 1.55 !important; text-wrap: pretty; }
+
+  /* foto della folla: sfuma nel nero della pagina in alto e in basso, il centro resta visibile ma sempre scuro sotto il testo */
+  html body .ir-bg-shade, html body .ir-bg-shade.ir-velo {
+    background:
+      linear-gradient(180deg, var(--pm-bg, #070708) 0%, rgba(7, 7, 8, .72) 9%, rgba(7, 7, 8, 0) 26%, rgba(7, 7, 8, 0) 58%, rgba(7, 7, 8, .78) 82%, var(--pm-bg, #070708) 100%),
+      radial-gradient(120% 90% at 50% 30%, rgba(10, 10, 12, .55), rgba(7, 7, 8, .92)) !important; }
+
+  /* ---------- 1) barra in basso: tre tasti di una piastra ---------- */
+  html body #irBottomBar.ir-bottombar {
+    padding: 10px var(--ir-m-gut) calc(12px + env(safe-area-inset-bottom, 0px)) !important;
+    gap: 10px !important; box-sizing: border-box !important;
+    background: linear-gradient(180deg, rgba(12, 9, 10, .9), rgba(6, 5, 6, .97)) !important; }
+  html body #irBottomBar.ir-bottombar .ir-bb, html body #irBottomBar.ir-bottombar a.ir-bb {
+    height: 40px !important; min-height: 0 !important; padding: 0 8px !important; gap: 7px !important; border-radius: 10px !important;
+    background: linear-gradient(180deg, rgba(34, 26, 22, .62), rgba(12, 10, 10, .72)) !important;
+    -webkit-backdrop-filter: blur(8px) !important; backdrop-filter: blur(8px) !important;
+    border: 1px solid rgba(212, 163, 115, .16) !important; border-top-color: rgba(212, 163, 115, .35) !important; border-style: solid !important;
+    box-shadow: inset 0 1px 0 rgba(255, 236, 214, .06), 0 2px 0 rgba(0, 0, 0, .55), 0 6px 14px rgba(0, 0, 0, .45) !important;
+    color: #f1e6d6 !important; opacity: 1 !important; transition: transform .12s, box-shadow .12s, border-color .2s !important; }
+  html body #irBottomBar.ir-bottombar a.ir-bb:active { transform: translateY(1px) !important; box-shadow: inset 0 1px 0 rgba(255, 236, 214, .04), 0 1px 0 rgba(0, 0, 0, .55), 0 3px 8px rgba(0, 0, 0, .45) !important; }
+  html body #irBottomBar.ir-bottombar .ir-bb.is-on, html body #irBottomBar.ir-bottombar .ir-bb[aria-current] {
+    background: linear-gradient(180deg, rgba(70, 44, 28, .7), rgba(24, 16, 12, .78)) !important; border-color: rgba(212, 163, 115, .5) !important; border-top-color: rgba(233, 180, 138, .75) !important; }
+  html body #irBottomBar.ir-bottombar .ir-bb.is-soon { border-style: solid !important; opacity: 1 !important; }
+  /* icone: tutte a linea sottile, stessa misura, color rame */
+  html body #irBottomBar.ir-bottombar .ir-bb i { display: inline-flex !important; align-items: center; justify-content: center; width: 19px; height: 19px; margin: 0 !important; line-height: 0 !important; color: var(--ir-m-rame) !important; }
+  html body #irBottomBar.ir-bottombar .ir-bb i svg, html body #irBottomBar.ir-bottombar .ir-bb svg { width: 19px !important; height: 19px !important; color: var(--ir-m-rame) !important; fill: none !important; filter: none !important; }
+  html body #irBottomBar.ir-bottombar .ir-bb svg path { fill: none !important; stroke: currentColor !important; stroke-width: 1.6 !important; vector-effect: non-scaling-stroke; }
+  html body #irBottomBar.ir-bottombar .ir-bb.is-on i, html body #irBottomBar.ir-bottombar .ir-bb[aria-current] i,
+  html body #irBottomBar.ir-bottombar .ir-bb.is-on svg, html body #irBottomBar.ir-bottombar .ir-bb[aria-current] svg { color: #f3c9a2 !important; }
+  html body #irBottomBar.ir-bottombar .ir-bb b { font-size: 12.5px !important; letter-spacing: .02em !important; color: #f1e6d6 !important; }
+  html body #irBottomBar.ir-bottombar .ir-bb.is-on b, html body #irBottomBar.ir-bottombar .ir-bb[aria-current] b { color: #f3c9a2 !important; }
+}

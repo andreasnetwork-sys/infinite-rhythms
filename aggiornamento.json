@@ -1,5 +1,5 @@
 {
-  "version": "4.26.112",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.112.zip",
-  "notes": "4.26.112: avvisi con il pallino rosso nel menu (Infinite Rhythms, Muro dei ricordi, nuova voce Voti al sito) e nella barra nera in alto quando ci sono ricordi o voti da approvare."
+  "version": "4.26.113",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.113.zip",
+  "notes": "4.26.113: Home sul telefono più curata: tasti Giochi, Amarcord e Dizionario come tasti di una piastra (icone uguali color rame, più distanti dal bordo), stessa griglia di 16px ai lati, più respiro sotto Le mie cassette, paragrafo più leggibile e foto della folla che sfuma nel nero."
 }
