@@ -1545,3 +1545,27 @@ html body :is(#irRoot, .ir) :is(.ir-btn, .ir-line):not(.ir-oa):not(.ir-arc):not(
   html body #irRoot .ir-dz .ir-h2, html body #irRoot .ir-dz h1.ir-h2 { font-size: clamp(18px, 5.6vw, 24px) !important; white-space: nowrap !important; letter-spacing: -.01em !important; }
   html body #irRoot .ir-dz .ir-h2 br { display: none !important; }
 }
+
+/* =====================================================================
+   4.26.96 — slogan "La musica che non smette di girare" (solo computer)
+   Sotto il nome del sito in alto e in fondo, con una piccola bobina che gira piano.
+   Sul telefono resta nascosto (la barra in alto è già piena).
+   ===================================================================== */
+.ir-slogan { display: none; }
+@media (min-width: 761px) {
+  html body #irRoot.ir-club .ir-slogan { display: inline-flex; align-items: center; gap: 7px; pointer-events: none; white-space: nowrap;
+    font-family: var(--cam-display, inherit); font-style: italic; font-weight: 500; letter-spacing: .02em; color: rgba(255, 255, 255, .72); }
+  html body #irRoot.ir-club .ir-slogan-reel { flex: none; width: 11px; height: 11px; border-radius: 50%; box-sizing: border-box;
+    border: 1.5px solid var(--ir-accent, #d9924a);
+    background: radial-gradient(circle, var(--ir-accent, #d9924a) 0 1.4px, transparent 1.6px),
+      conic-gradient(from 0deg, var(--ir-accent, #d9924a) 0 12%, transparent 12% 33.3%, var(--ir-accent, #d9924a) 33.3% 45.3%, transparent 45.3% 66.6%, var(--ir-accent, #d9924a) 66.6% 78.6%, transparent 78.6%);
+    -webkit-mask: radial-gradient(circle, #000 0 2.6px, transparent 2.8px 3.4px, #000 3.6px); mask: radial-gradient(circle, #000 0 2.6px, transparent 2.8px 3.4px, #000 3.6px);
+    animation: irSloganReel 3.2s linear infinite; }
+  @keyframes irSloganReel { to { transform: rotate(360deg); } }
+  /* in alto: il nome sale un poco e lo slogan sta sotto, allineato a sinistra */
+  html body #irRoot.ir-club .ir-topbar .ir-brand { transform: translateY(-7px); }
+  html body #irRoot.ir-club .ir-slogan-top { position: absolute; left: clamp(16px, 4vw, 48px); top: 40px; font-size: 12px; line-height: 1; }
+  /* in fondo: sotto il nome grande */
+  html body #irRoot.ir-club .ir-slogan-foot { display: flex; justify-content: center; margin: 6px auto 8px; font-size: 14px; color: rgba(255, 255, 255, .8); }
+}
+@media (min-width: 761px) and (prefers-reduced-motion: reduce) { html body #irRoot.ir-club .ir-slogan-reel { animation: none; } }

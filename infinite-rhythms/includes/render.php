@@ -159,6 +159,7 @@ function ir_topbar($active) {
     $home = ir_home_page();
     return '<div class="ir-topbar" id="irTopbar"><div class="ir-wrap ir-topbar-in">'
         . '<a class="ir-brand" href="' . esc_url($home ? $home['url'] : home_url('/')) . '">' . ir_brand_txt() . '</a>'
+        . ir_slogan_html('ir-slogan-top')
         . '<span class="ir-hdr-neon" aria-hidden="true"></span>'
         . '<button type="button" class="ir-hdr-tick" id="irTick" hidden aria-label="' . esc_attr(ir_t('p_now')) . '"><span class="ir-np-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="ir-tick-win"><span class="ir-tick-t"></span></span></button>'
         . '<nav class="ir-nav" aria-label="Menu">' . $links . '</nav>'
@@ -248,6 +249,12 @@ function ir_hero($page, $actions, $deckFoot, $extra = '', $titleBtn = '') {
 }
 
 /** 4.25.2: nome del sito sempre "Infinite Rhythms" (con la S finale) in alto e in fondo, anche se nelle Scritte è rimasto "Infinite Rhythm". */
+/** 4.26.96: lo slogan sotto il nome del sito, con una bobina che gira piano (si cambia in Testi → Generale; un trattino = niente). */
+function ir_slogan_html($cls = '') {
+    $t = ir_t('slogan');
+    if (in_array($t, ['', '-', 'slogan'], true)) return '';
+    return '<span class="ir-slogan' . ($cls !== '' ? ' ' . $cls : '') . '"><i class="ir-slogan-reel" aria-hidden="true"></i><span>' . $t . '</span></span>';
+}
 function ir_brand_txt() {
     $b = trim((string) ir_t('brand'));
     return preg_match('/^infinite\s+rhythm$/i', wp_strip_all_tags($b)) ? $b . 's' : $b;
@@ -273,6 +280,7 @@ function ir_close($data) {
         . '<a class="ir-sup" href="' . esc_url($s['paypal']) . '" target="_blank" rel="noopener" style="--c:var(--ir-pink)"><span class="ir-sup-ic ir-sup-pp">' . ($s['paypal_logo'] ? '<img src="' . esc_url($s['paypal_logo']) . '" alt="PayPal" loading="lazy" decoding="async">' : '<span class="ir-pp-word" aria-label="PayPal"><i>Pay</i><i>Pal</i></span>') . '</span><span><b>' . ir_t('sup_pp_t') . '</b><span>' . ir_t('sup_pp_s') . '</span></span></a></section>';
     $o .= '<footer class="ir-footer"><div class="ir-wrap">'
         . '<a class="ir-brand" href="' . esc_url($home ? $home['url'] : home_url('/')) . '">' . ir_brand_txt() . '</a>'
+        . ir_slogan_html('ir-slogan-foot')
         . (!empty($s['cnt_show'])
             ? '<div class="ir-counter" id="irCounter" aria-label="Contatore visite">'
             . '<div class="ir-cnt"><span class="ir-cnt-label">' . ir_t('cnt_tot') . '</span><span class="ir-digits" data-k="totale" data-w="6"></span></div>'

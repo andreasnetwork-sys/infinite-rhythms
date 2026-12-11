@@ -953,3 +953,15 @@ add_action('init', function () {
     update_option('ir_home', $out);
     if (function_exists('ir_flush_cache')) ir_flush_cache();
 }, 66);
+
+/* Aggiornamento 4.26.96: lo slogan scelto da Andrea diventa anche il "Motto" di WordPress
+   (Impostazioni → Generali), che si vede nel titolo della scheda del browser e su Google.
+   Una volta sola: il motto di prima resta salvato in ir_blogdescription_old e da lì si può cambiare quando si vuole. */
+add_action('init', function () {
+    if (get_option('ir_v42696_done')) return;
+    update_option('ir_v42696_done', 1, true);
+    $old = (string) get_option('blogdescription', '');
+    if ($old !== '') update_option('ir_blogdescription_old', $old, false);
+    update_option('blogdescription', 'La musica che non smette di girare');
+    if (function_exists('ir_flush_cache')) ir_flush_cache();
+}, 67);
