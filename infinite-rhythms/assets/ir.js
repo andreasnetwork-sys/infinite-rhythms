@@ -250,7 +250,22 @@
     var b = e.target.closest && e.target.closest('[data-fold]'); if (!b) return;
     var box = document.getElementById(b.getAttribute('data-fold')); if (!box) return;
     var open = box.style.display === 'none'; box.style.display = open ? '' : 'none'; b.setAttribute('aria-expanded', open ? 'true' : 'false');
-    if (open) { var f = box.querySelector('input:not([type=hidden]):not([tabindex="-1"]), textarea'); if (f && b.getAttribute('data-fold') === 'irMuroFold') setTimeout(function () { try { f.focus({ preventScroll: true }); } catch (x) {} }, 50); box.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+    if (open) {
+      var f = box.querySelector('input:not([type=hidden]):not([tabindex="-1"]), textarea'), isMuro = b.getAttribute('data-fold') === 'irMuroFold';
+      var phone = window.matchMedia && window.matchMedia('(max-width: 760px)').matches;
+      if (isMuro && phone) {
+        // 4.26.114: sul telefono il modulo sale fin sotto la barra in alto, così con la tastiera aperta si vedono sia "Il tuo nome" sia "Il tuo ricordo"
+        var frm = box.querySelector('form') || box;
+        var align = function (smooth) { var tb = $('irTopbar'), off = (tb ? Math.max(0, tb.getBoundingClientRect().bottom) : 0) + 10; var y = frm.getBoundingClientRect().top + (window.pageYOffset || 0) - off; window.scrollTo({ top: Math.max(0, y), behavior: smooth ? 'smooth' : 'auto' }); };
+        align(true);
+        if (f) setTimeout(function () { try { f.focus({ preventScroll: true }); } catch (x) {} }, 350);
+        var vv = window.visualViewport, t0 = Date.now();
+        if (vv) { var onVv = function () { if (Date.now() - t0 > 2500) { vv.removeEventListener('resize', onVv); return; } align(false); }; vv.addEventListener('resize', onVv); setTimeout(function () { vv.removeEventListener('resize', onVv); }, 2600); }
+      } else {
+        if (f && isMuro) setTimeout(function () { try { f.focus({ preventScroll: true }); } catch (x) {} }, 50);
+        box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
   });
   window.addEventListener('scroll', function () { if (!tk) { tk = true; requestAnimationFrame(onScroll); } }, { passive: true });
   // 4.26.35: mentre si scorre tutte le animazioni decorative si fermano (la pagina scende fluida), ripartono subito dopo
@@ -724,6 +739,15 @@
         body.insertBefore(det, head.nextSibling);
         if (sd.parentNode) sd.parentNode.removeChild(sd);
       }
+      // 4.26.114: sul telefono l'immagine sta in una cornice orizzontale (16:9) più bassa; lo sfondo sfocato resta dentro la cornice
+      var fr = $('irMMedia');
+      if (!(sideMq && sideMq.matches)) {
+        if (!fr) { fr = document.createElement('figure'); fr.id = 'irMMedia'; fr.className = 'ir-m-media'; }
+        if (img.parentNode !== fr) { (img.parentNode || head).insertBefore(fr, img); fr.appendChild(img); }
+        [].forEach.call(head.querySelectorAll(':scope > .ir-sqbg'), function (x) { x.parentNode.removeChild(x); });
+      } else if (fr) {
+        fr.parentNode.insertBefore(img, fr); fr.parentNode.removeChild(fr);
+      }
     }
     if (sideMq) { var onMq = function () { side(); }; if (sideMq.addEventListener) sideMq.addEventListener('change', onMq); else if (sideMq.addListener) sideMq.addListener(onMq); }
     // 4.26.58: un grassetto è un titoletto solo se sta da solo (sulla sua riga); dentro una frase resta nella frase
@@ -740,7 +764,8 @@
     function fill(t) {
       side();
       $('irMNum').textContent = t.n ? T('track') + ' ' + pad(t.n) : gen(t).label;
-      var mi = $('irMImg'); if (t.m) { mi.classList.remove('is-pillar'); mi.setAttribute('data-tb', '1'); mi.src = t.m; } else { mi.classList.remove('is-pillar'); mi.removeAttribute('data-tb'); mi.src = thumb(t, true); } /* 4.26.66: copertina scelta da Andrea */ $('irMArtist').textContent = t.a; $('irMTitle').textContent = t.t;
+      var mi = $('irMImg'), mf = $('irMMedia'); mi.classList.remove('is-sq'); mi.style.removeProperty('--sqc'); mi.style.removeProperty('--pz'); if (mf) { [].forEach.call(mf.querySelectorAll('.ir-sqbg'), function (x) { x.parentNode.removeChild(x); }); mf.style.setProperty('--mimg', 'url("' + String(t.m || thumb(t, true)).replace(/"/g, '%22') + '")'); mf.classList.toggle('is-cover', !!t.m); }
+      if (t.m) { mi.classList.remove('is-pillar'); mi.setAttribute('data-tb', '1'); mi.src = t.m; } else { mi.classList.remove('is-pillar'); mi.removeAttribute('data-tb'); mi.src = thumb(t, true); } /* 4.26.66: copertina scelta da Andrea */ $('irMArtist').textContent = t.a; $('irMTitle').textContent = t.t;
       $('irMVer').textContent = (t.v ? t.v + ' · ' : '') + (t.y || '');
       // 4.26.51: in alto il nome dell'artista (come Spotify) e la scheda "Dettagli"
       var wb = document.querySelector('#irModal .ir-win-bar > span:nth-child(2)'); if (wb) { wb.setAttribute('data-t', t.a); }
@@ -772,6 +797,7 @@
     function open(t, l) {
       if (!t || !modal) return;
       list = (l || [t]).filter(function (x) { return x.c || x.p; }); cur = t; fill(t);
+      setTimeout(fitCards, 60);
       if (modal.hidden) { lastFocus = document.activeElement; modal.hidden = false; document.documentElement.style.overflow = 'hidden'; setTimeout(function () { try { $('irMPlay').focus({ preventScroll: true }); } catch (e) {} var bx = modal.querySelector('.ir-win-body'); if (bx) bx.scrollTop = 0; }, 50); }
     }
     function close() { modal.hidden = true; document.documentElement.style.overflow = ''; if (lastFocus && document.body.contains(lastFocus)) lastFocus.focus(); }
@@ -2100,12 +2126,28 @@
   });
   /* 4.26.50: nomi su una riga sola nelle schede dei brani (il carattere si rimpicciolisce quanto basta) e nome del sito
      in alto grande fino al pulsante Cerca. Prima si legge tutto, poi si scrive: una sola misura per pagina. */
+  /* 4.26.114 (richiesta di Andrea): sul telefono titoli e nomi degli artisti non vanno a capo: se sono troppo lunghi il carattere
+     si rimpicciolisce da solo quanto basta (fino a meno della metà; oltre, i puntini). Sul computer resta come prima (puntini). */
+  var FIT_SEL = '#irRoot .ir-card .ir-ttl, #irRoot .ir-card .ir-artist, #irRoot .ir-feature .ir-ttl, #irRoot .ir-feature .ir-artist, #irModal #irMTitle, #irModal #irMArtist, .ir-artmodal .ir-art-name, #irRoot .ir-art-name';
+  var fitMq = window.matchMedia ? window.matchMedia('(max-width: 760px)') : null;
   function fitCards() {
-    return; // 4.26.51: con la lista come Spotify i nomi lunghi finiscono con "…" (niente più rimpicciolimento)
-    var els = [].slice.call(document.querySelectorAll('#irRoot .ir-card .ir-artist, #irRoot .ir-card .ir-ttl'));
-    els.forEach(function (el) { el.style.removeProperty('font-size'); });
+    var els = [].slice.call(document.querySelectorAll(FIT_SEL));
+    els.forEach(function (el) {
+      if (el.getAttribute('data-fs0') === null) el.setAttribute('data-fs0', el.style.getPropertyValue('font-size') + '|' + el.style.getPropertyPriority('font-size'));
+      var o = el.getAttribute('data-fs0').split('|'); if (o[0]) el.style.setProperty('font-size', o[0], o[1]); else el.style.removeProperty('font-size');
+    });
+    if (!fitMq || !fitMq.matches) return;
     var m = els.map(function (el) { return el.clientWidth ? { el: el, fs: parseFloat(getComputedStyle(el).fontSize) || 16, w: el.clientWidth, sw: el.scrollWidth } : null; });
-    m.forEach(function (x) { if (x && x.sw > x.w + 1) x.el.style.setProperty('font-size', Math.max(11, Math.floor(x.fs * (x.w - 2) / x.sw * 2) / 2) + 'px', 'important'); });
+    m.forEach(function (x) { if (x && x.sw > x.w + 1) x.el.style.setProperty('font-size', Math.max(10, x.fs * .45, Math.floor(x.fs * (x.w - 2) / x.sw * 2) / 2) + 'px', 'important'); });
+  }
+  if (window.MutationObserver) { // liste, finestre e biografie che arrivano dopo
+    var fitT = 0;
+    new MutationObserver(function (ms) {
+      if (!fitMq || !fitMq.matches) return;
+      for (var i = 0; i < ms.length; i++) { var mm = ms[i], tg = mm.target; var hit = tg.nodeType === 1 && tg.closest && tg.closest(FIT_SEL);
+        if (!hit) for (var j = 0; j < mm.addedNodes.length; j++) { var n = mm.addedNodes[j]; if (n.nodeType === 1 && (n.matches(FIT_SEL) || n.querySelector(FIT_SEL))) { hit = true; break; } }
+        if (hit) { clearTimeout(fitT); fitT = setTimeout(fitCards, 80); return; } }
+    }).observe(document.body, { childList: true, subtree: true });
   }
   function fitBrand() {
     var b = document.querySelector('#irTopbar .ir-brand'); if (!b) return;

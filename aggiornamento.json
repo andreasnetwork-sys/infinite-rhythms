@@ -1,5 +1,5 @@
 {
-  "version": "4.26.113",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.113.zip",
-  "notes": "4.26.113: Home sul telefono più curata: tasti Giochi, Amarcord e Dizionario come tasti di una piastra (icone uguali color rame, più distanti dal bordo), stessa griglia di 16px ai lati, più respiro sotto Le mie cassette, paragrafo più leggibile e foto della folla che sfuma nel nero."
+  "version": "4.26.114",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.114.zip",
+  "notes": "4.26.114: rifiniture del telefono: Riprendi largo come le altre finestre, titoli e artisti lunghi che si rimpiccioliscono invece di andare a capo, biografia ordinata (foto in griglia, Ascolta i suoi brani su una riga, testo giustificato), Muro staccato dai bordi e modulo che sale sotto la barra, immagine di Lo sapevi che orizzontale, scelta del gioco compatta."
 }
