@@ -1977,3 +1977,13 @@ html body #irRoot #irGqSetup .ir-arc-start { font-weight: 800 !important; letter
   html body #irRoot #irGqSetup .ir-gq-coins { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)) !important; justify-items: center !important; align-items: center !important; gap: 0 !important; width: 100% !important; }
   html body #irRoot #irGqSetup .ir-gq-coins .ir-gq-chip, html body #irRoot #irGqSetup .ir-gq-coins .ir-gq-chip.is-on { transform: none !important; animation: none !important; margin: 0 !important; display: inline-grid !important; place-items: center !important; line-height: 1 !important; font-weight: 800 !important; font-size: 14px !important; }
 }
+/* 4.26.117 — scheda del quiz più curata sul computer; nella pagina del quiz in alto solo "← Tutti i giochi" */
+@media (min-width: 761px) {
+  html body #irRoot #irGqHub a.ir-gq-card { grid-template-columns: 112px minmax(0, 1fr); gap: 26px; padding: 26px 30px 26px 26px; }
+  html body #irRoot #irGqHub .ir-gq-card-art { width: 112px; height: 136px; border-radius: 16px; }
+  html body #irRoot #irGqHub .ir-gq-card-art svg { width: 72px; height: 72px; }
+  html body #irRoot #irGqHub .ir-gq-card-t { font-size: 30px; }
+  html body #irRoot #irGqHub .ir-gq-card-i { font-size: 16px; max-width: 46ch; }
+}
+html body #irRoot #irGq > .ir-gq-backrow { margin: 0 0 16px !important; }
+html body #irRoot #irGq > .ir-gq-backrow { max-width: 820px; margin-left: auto !important; margin-right: auto !important; }

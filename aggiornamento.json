@@ -1,5 +1,5 @@
 {
-  "version": "4.26.116",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.116.zip",
-  "notes": "4.26.116: nuovo genere Latina (cassetta verde tropicale, foto di un caffè dell'Avana, pagina /musica-latina/ con decenni dal '60 al 2000), nel menu, nel carosello della Home, nella ricerca e nel quiz appena ha almeno 12 brani."
+  "version": "4.26.117",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.117.zip",
+  "notes": "4.26.117: scheda del quiz più curata sul computer; nella pagina del quiz non si ripete la presentazione; dopo un aggiornamento del plugin le pagine si ricaricano per intero (niente pagine senza grafica). Contiene anche il genere Latina della 4.26.116."
 }

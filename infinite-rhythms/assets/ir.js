@@ -127,6 +127,9 @@
       var doc = new DOMParser().parseFromString(html, 'text/html');
       var root = doc.getElementById('irRoot'), m = html.match(/window\.IR_DATA=(\{[\s\S]*?\});<\/script>/);
       if (!root || !m) { location.href = url; return; }
+      // 4.26.117: se nel frattempo il plugin è stato aggiornato, la pagina nuova va caricata per intero (con i fogli di stile nuovi)
+      var nv = html.match(/assets\/ir\.js\?ver=([\w.\-]+)/), cs = document.querySelector('script[src*="assets/ir.js"]'), cv = cs && /[?&]ver=([\w.\-]+)/.exec(cs.getAttribute('src') || '');
+      if (nv && cv && nv[1] !== cv[1]) { location.href = url; return; }
       var data = JSON.parse(m[1]);
       var acc = html.match(/--ir-accent:(#[0-9a-fA-F]{3,8})/);
       if (acc) document.documentElement.style.setProperty('--ir-accent', acc[1]);

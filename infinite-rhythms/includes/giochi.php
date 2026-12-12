@@ -923,7 +923,8 @@ function ir_render_giochi() {
     }
     $o .= '<section class="ir-wrap ir-section ir-gq" id="irGq">'
         . '<p class="ir-gq-backrow"><a class="ir-line ir-gq-back" href="' . esc_url($gBase) . '">← ' . ir_t('gq_back') . '</a></p>'
-        . '<p class="ir-kicker">' . ir_t('gq_k') . '</p><h1 class="ir-h2">' . ir_title('gq_t') . '</h1><p class="ir-intro">' . ir_t('gq_i') . '</p>'
+        // 4.26.117: la presentazione sta già nella pagina Giochi: qui niente titolo grande e niente testo ripetuto (titolo solo per i lettori di schermo)
+        . '<h1 class="ir-sr">' . ir_t('gq_t') . '</h1>'
         // scelta (fuori dal cabinato)
         . '<div class="ir-gq-box ir-gq-setup ir-gq-arcade" id="irGqSetup">'
         . '<p class="ir-gq-lab"><em>1</em>' . ir_t('gq_lev') . '</p><div class="ir-gq-lvs" role="radiogroup" data-f="lv">' . $lvh . '</div>'
