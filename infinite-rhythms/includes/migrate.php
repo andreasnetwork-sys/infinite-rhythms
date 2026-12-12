@@ -1005,3 +1005,22 @@ add_action('init', function () {
     $GLOBALS['ir_pages_dirty'] = true;
     if (function_exists('ir_flush_cache')) ir_flush_cache();
 }, 69);
+
+/* 4.26.118 (scelta di Andrea del 12/12/2026): la Latina è UNA sola cassetta dal 1960 al 2009, senza le cassette dei decenni.
+   Una volta sola, e solo se i decenni sono ancora quelli messi dalla 4.26.116 (se li hai cambiati tu, restano i tuoi). */
+add_action('init', function () {
+    if (get_option('ir_v426118_done')) return;
+    update_option('ir_v426118_done', 1, true);
+    $list = array_values(ir_pages()); $ch = false;
+    foreach ($list as &$p) {
+        if ($p['key'] !== 'latina') continue;
+        if (preg_replace('/\s+/', '', (string) ($p['decenni'] ?? '')) === '60,70,80,90,2000') { $p['decenni'] = ''; $ch = true; }
+        if (strpos((string) $p['lede'], 'Salsa, samba, merengue, lambada') === 0) { $p['lede'] = ir_latina_page()['lede']; $ch = true; }
+        if ((string) $p['eyebrow'] === '100 Tracks · One Soul') { $p['eyebrow'] = ir_latina_page()['eyebrow']; $ch = true; }
+    }
+    unset($p);
+    if (!$ch) return;
+    update_option('ir_pages', $list);
+    $GLOBALS['ir_pages_dirty'] = true;
+    if (function_exists('ir_flush_cache')) ir_flush_cache();
+}, 70);

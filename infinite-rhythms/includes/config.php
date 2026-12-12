@@ -188,12 +188,12 @@ function ir_rock_alltime() {
     return ['nome' => 'Rock All Time', 'b' => 'All Time', 'cassetta' => 'All Time Rock Mix', 'eyebrow' => "The Rock Timeline · Anni '60 e '70",
         'lede' => "All Time: le radici del rock, dagli anni '60 della British Invasion agli anni '70 di hard rock, progressive e prime leggende degli stadi."];
 }
-/** 4.26.116 (richiesta di Andrea del 12/12/2026): genere "Latina", con la sua cassetta verde tropicale e la foto di un caffè dell'Avana
+/** 4.26.116 (richiesta di Andrea del 12/12/2026): genere "Latina" (4.26.118: una sola cassetta dal 1960 al 2009, senza decenni), con la sua cassetta verde tropicale e la foto di un caffè dell'Avana
     (Pexels, licenza libera: foto di Mehmet Turgut Kirkgoz, https://www.pexels.com/photo/11362556/). */
 function ir_latina_page() {
-    return array_merge(ir_page_fields(), ['key' => 'latina', 'tipo' => 'genere', 'decenni' => '60,70,80,90,2000', 'nome' => 'Latina', 'cassetta' => 'Latina Mix', 'url' => home_url('/musica-latina/'),
+    return array_merge(ir_page_fields(), ['key' => 'latina', 'tipo' => 'genere', 'decenni' => '', 'nome' => 'Latina', 'cassetta' => 'Latina Mix', 'url' => home_url('/musica-latina/'),
         'a' => 'Musica', 'b' => 'Latina', 'color' => '#21e07a', 'ink' => '#0b6b3a', 'num' => '60', 'bg' => ir_px(11362556),
-        'eyebrow' => '100 Tracks · One Soul', 'lede' => 'Salsa, samba, merengue, lambada e tormentoni dell’estate: i ritmi latini che ci hanno fatto ballare, dalle spiagge alle discoteche.',
+        'eyebrow' => 'The Latina Timeline · 1960 – 2009', 'lede' => 'Salsa, son, merengue, bachata, timba e reggaeton: dal 1960 al 2009, i ritmi latini che ci hanno fatto ballare, dalle spiagge alle discoteche.',
         'desc' => 'I ritmi caldi che ci hanno fatto ballare.', 'msub' => '', 'menu' => 1, 'home' => 1]);
 }
 /** Pagina "Electronic": raccoglie Dance e House. */

@@ -113,7 +113,7 @@ function ir_menu_sub($key, $p) {
     if (trim((string) ($p['msub'] ?? '')) !== '') return trim($p['msub']);
     $def = ['pop' => 'I successi che cantavamo tutti', 'rock' => 'Chitarre, stadi e leggende', 'italiana' => 'Le canzoni di casa nostra',
         'dance' => 'Da ballare, dagli anni ’80 al 2000', 'house' => 'Da Chicago alle nostre discoteche', 'electronic' => 'Dance e House',
-        'cartoni' => 'Le sigle della nostra infanzia', 'latina' => 'Salsa, samba e tormentoni dell’estate'];
+        'cartoni' => 'Le sigle della nostra infanzia', 'latina' => 'Salsa, merengue, bachata e reggaeton'];
     if (isset($def[$key])) return $def[$key];
     return trim((string) ($p['desc'] ?? ''));
 }

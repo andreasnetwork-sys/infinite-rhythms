@@ -1,5 +1,5 @@
 {
-  "version": "4.26.117",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.117.zip",
-  "notes": "4.26.117: scheda del quiz più curata sul computer; nella pagina del quiz non si ripete la presentazione; dopo un aggiornamento del plugin le pagine si ricaricano per intero (niente pagine senza grafica). Contiene anche il genere Latina della 4.26.116."
+  "version": "4.26.118",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.118.zip",
+  "notes": "4.26.118: la Latina diventa una sola cassetta dal 1960 al 2009 (niente cassette dei decenni)."
 }
