@@ -1986,3 +1986,12 @@ html.ir-gq-fs,html.ir-gq-fs body{overflow:hidden}
 .ir .ir-tape-wrap .ir-cap-side .ir-go,.ir.ir-club .ir-tape-wrap .ir-cap-side{display:none!important}
 .ir-cas-worn .ir-cas-play{transition:opacity .25s}
 .ir-tape-wrap:hover .ir-cas-worn .ir-cas-play,.ir-tape-wrap:focus-visible .ir-cas-worn .ir-cas-play{opacity:1}
+/* 4.26.119: "Ascolta in auto" (rosso YouTube, come il tasto Spotify) */
+.ir-auto-link{color:#ff4e45}
+.ir-auto-link svg{width:20px;height:20px;flex:none}
+.ir-auto-link::before{background:#ff4e45}
+#irRoot .ir-auto-link svg{color:#ff4e45}
+@media (max-width:760px){
+  html body #irRoot .ir-hero:not(.ir-hero--home) .ir-hero-play .ir-actions > .ir-auto-link { order: 8; flex: 0 0 auto !important; margin: 10px auto 0 !important; }
+  html body #irRoot .ir-list-head .ir-lh-act > .ir-auto-link { order: 4; flex: 0 0 auto !important; }
+}

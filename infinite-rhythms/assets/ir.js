@@ -2225,6 +2225,15 @@
     }, { passive: true });
     document.addEventListener('pointerleave', function () { reset(last); last = null; });
   })();
+  /* 4.26.119: "Ascolta in auto": a ogni tocco 50 brani a caso della cassetta (YouTube ne accetta al massimo 50) */
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest ? e.target.closest('.ir-auto-link') : null;
+    if (!a) return;
+    var ids = (a.getAttribute('data-ids') || '').split(',').filter(Boolean);
+    if (ids.length < 2) return;
+    for (var i = ids.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = ids[i]; ids[i] = ids[j]; ids[j] = t; }
+    a.href = 'https://www.youtube.com/watch_videos?video_ids=' + ids.slice(0, 50).join(',');
+  }, true);
   function boot() { setData(window.IR_DATA); initPage(); Consent.init(); App.init(); setTimeout(freshCheck, 1500); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 

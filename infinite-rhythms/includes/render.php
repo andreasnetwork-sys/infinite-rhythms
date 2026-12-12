@@ -25,6 +25,7 @@ function ir_icon($n) {
         case 'expand': return $l('M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7');
         case 'mini': return $l('M5 19h14M8 15l4 4 4-4M12 5v14');
         case 'spotify': return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M7 9.6c3.5-1 7.2-.7 10.2 1M7.6 12.6c2.9-.8 5.9-.5 8.4.9M8.2 15.4c2.3-.6 4.6-.4 6.5.7" fill="none" stroke="#07050d" stroke-width="1.6" stroke-linecap="round"/></svg>';
+        case 'car': return $l('M5 16v3M19 16v3M3 16h18v-4l-2-5H5l-2 5zM3 12h18M7 14h.01M17 14h.01');
         case 'share': return $l('M18 8a3 3 0 1 0-2.8-4M6 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM18 22a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM8.6 13.5l6.8 4M15.4 6.5l-6.8 4');
         case 'phone': return $l('M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM11 18h2M12 7v7M9 11l3 3 3-3');
         case 'radio': return $l('M4 9h16v11H4zM8 9l9-5M8 15h.01M14 13h4M14 17h4');
@@ -472,6 +473,7 @@ function ir_render_chart($key) {
     $actions = '<button class="ir-btn" id="irPlayAll" type="button" data-snd="play">' . ir_icon('play') . ir_t('g_play') . '</button>'
         . '<a class="ir-line" href="#brani">' . ir_t('g_link') . '</a>'; // 4.26.69: tolto "Shuffle" (Andrea: basta Ascolta; per mescolare c'è il tasto del lettore)
     $actions .= ir_spotify_btn($view);
+    if (function_exists('ir_auto_btn')) $actions .= ir_auto_btn(($decs && !empty($dec)) ? $key . ':' . $dec : $key, $tracks); // 4.26.119: "Ascolta in auto"
     $compact = $strip !== '' && !($decs && $view === $page);
     if ($compact) {
         // un decennio (es. Dance '80) o una pagina collegata: cassette in alto e subito l'elenco dei brani
