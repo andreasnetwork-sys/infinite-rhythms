@@ -83,6 +83,7 @@ function ir_decade_ledes() {
         'pop'      => ['60' => 'Motown, Merseybeat e le prime grandi voci: gli anni ’60 in cui nascono le hit di tutto il mondo.', '70' => 'Disco, glam e grandi voci: gli anni ’70 in cui il pop diventa una festa.', '80' => 'Videoclip, MTV e sintetizzatori: le hit che hanno inventato il pop moderno.', '90' => 'Boy band, dive e tormentoni: il pop che passava ogni ora in radio.', '2000' => 'Il pop del nuovo millennio, tra R&B, talent e ritornelli globali.'],
         'rock'     => ['60' => 'Dove tutto comincia: surf, British Invasion, beat, psichedelia e le prime chitarre distorte degli anni ’60.', '70' => 'Gli anni ’70: hard rock, progressive e le prime leggende degli stadi.', '80' => 'Gli stadi degli anni ’80: chitarre, assoli e leggende.', '90' => 'Grunge, britpop e alternative: il decennio in cui il rock cambia faccia.', '2000' => 'Il rock del nuovo millennio, tra garage revival e grandi ritorni.'],
         'cartoni'  => ['60' => 'Gli inizi: i primi cartoni e le prime sigle degli anni ’60, quando la TV dei ragazzi era ancora in bianco e nero.', '70' => 'Arrivano i robot e le eroine giapponesi: le sigle degli anni ’70, quelle che hanno aperto la strada.', '80' => 'Il decennio d’oro dei cartoni: robot, maghette e sigle cantate a squarciagola dopo la scuola.'],
+        'latina'   => ['60' => 'Bossa nova, mambo e cha cha cha: gli anni ’60 in cui i ritmi latini fanno il giro del mondo.', '70' => 'Salsa, samba e sole: gli anni ’70 in cui la musica latina conquista le piste e le radio.', '80' => 'Lambada, merengue e primi tormentoni: l’estate degli anni ’80 parla spagnolo e portoghese.', '90' => 'Macarena, Latin pop e grandi voci: gli anni ’90 del boom latino in tutto il mondo.', '2000' => 'Reggaeton, bachata e duetti globali: il nuovo millennio balla a ritmo latino.'],
         'italiana' => ['60' => 'Gli anni del boom: urlatori, beat, Sanremo e i primi cantautori. La canzone italiana degli anni ’60.', '70' => 'Cantautori, rock progressivo e prime hit: gli anni ’70 della musica italiana.', '80' => 'Festival, cantautori e Italo pop: gli anni ’80 di casa nostra.', '90' => 'Le canzoni italiane degli anni ’90, da cantare a squarciagola.', '2000' => 'Il nuovo millennio della musica italiana, tra band, cantautori e tormentoni.'],
     ];
 }
@@ -127,6 +128,7 @@ function ir_default_pages() {
             'eyebrow' => '100 Tracks · One Soul', 'lede' => 'Chitarre, palchi e leggende: cento brani che hanno fatto la storia del rock.', 'desc' => 'Chitarre, palchi e leggende senza tempo.']),
         $p(['key' => 'italiana', 'tipo' => 'raccolta', 'nome' => 'Italiana', 'cassetta' => 'Italiana Mix', 'url' => home_url('/italiana/'), 'a' => 'Musica', 'b' => 'Italiana', 'color' => '#3d8bff', 'ink' => '#1e7b34', 'num' => '60', 'bg' => ir_px(1763067),
             'eyebrow' => '100 Tracks · One Soul', 'lede' => 'La musica di casa nostra: cento canzoni italiane da cantare a squarciagola.', 'desc' => 'La musica di casa nostra.']),
+        $p(ir_latina_page()),
         $p(['key' => 'cartoni', 'decenni' => '60,70,80', 'nome' => 'Cartoni', 'cassetta' => 'Cartoni Mix', 'url' => home_url('/cartoni-animati/'), 'a' => 'Cartoni', 'b' => 'Animati', 'color' => '#ffd600', 'ink' => '#7b2cbf', 'num' => '60', 'bg' => ir_px(1047442),
             'eyebrow' => '100 Tracks · One Soul', 'lede' => 'Le sigle che ci hanno cresciuto, dai robot giapponesi ai cartoni del pomeriggio.', 'desc' => 'Le sigle che ci hanno cresciuto.']),
     ];
@@ -185,6 +187,14 @@ function ir_genres() {
 function ir_rock_alltime() {
     return ['nome' => 'Rock All Time', 'b' => 'All Time', 'cassetta' => 'All Time Rock Mix', 'eyebrow' => "The Rock Timeline · Anni '60 e '70",
         'lede' => "All Time: le radici del rock, dagli anni '60 della British Invasion agli anni '70 di hard rock, progressive e prime leggende degli stadi."];
+}
+/** 4.26.116 (richiesta di Andrea del 12/12/2026): genere "Latina", con la sua cassetta verde tropicale e la foto di un caffè dell'Avana
+    (Pexels, licenza libera: foto di Mehmet Turgut Kirkgoz, https://www.pexels.com/photo/11362556/). */
+function ir_latina_page() {
+    return array_merge(ir_page_fields(), ['key' => 'latina', 'tipo' => 'genere', 'decenni' => '60,70,80,90,2000', 'nome' => 'Latina', 'cassetta' => 'Latina Mix', 'url' => home_url('/musica-latina/'),
+        'a' => 'Musica', 'b' => 'Latina', 'color' => '#21e07a', 'ink' => '#0b6b3a', 'num' => '60', 'bg' => ir_px(11362556),
+        'eyebrow' => '100 Tracks · One Soul', 'lede' => 'Salsa, samba, merengue, lambada e tormentoni dell’estate: i ritmi latini che ci hanno fatto ballare, dalle spiagge alle discoteche.',
+        'desc' => 'I ritmi caldi che ci hanno fatto ballare.', 'msub' => '', 'menu' => 1, 'home' => 1]);
 }
 /** Pagina "Electronic": raccoglie Dance e House. */
 function ir_electronic_page() {

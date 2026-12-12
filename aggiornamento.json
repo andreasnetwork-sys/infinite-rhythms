@@ -1,5 +1,5 @@
 {
-  "version": "4.26.115",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.115.zip",
-  "notes": "4.26.115: la pagina Giochi diventa una pagina di scelta con la finestra Il quiz del Juke Box (il quiz si apre a parte); il quiz usa i caratteri del sito; sul telefono livelli e gettoni perfettamente allineati, descrizioni brevi dei livelli."
+  "version": "4.26.116",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.116.zip",
+  "notes": "4.26.116: nuovo genere Latina (cassetta verde tropicale, foto di un caffè dell'Avana, pagina /musica-latina/ con decenni dal '60 al 2000), nel menu, nel carosello della Home, nella ricerca e nel quiz appena ha almeno 12 brani."
 }

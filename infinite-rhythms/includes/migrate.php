@@ -976,3 +976,32 @@ add_action('init', function () {
     foreach ($map as $k => $v) if (isset($t[$k]) && trim((string) $t[$k]) === $v[0]) { $t[$k] = $v[1]; $ch = true; }
     if ($ch) { update_option('ir_texts', $t); if (function_exists('ir_flush_cache')) ir_flush_cache(); }
 }, 68);
+
+/* 4.26.116 (richiesta di Andrea del 12/12/2026): nuovo genere "Latina". Una volta sola: aggiunge la pagina (prima di Cartoni,
+   altrimenti in fondo), crea la pagina WordPress /musica-latina/ con lo shortcode e la mette nel menu e nel carosello della Home.
+   Se esiste già una pagina con chiave "latina" non tocca niente. Nome, colori, foto, decenni e ordine si cambiano dal pannello (Pagine e menu). */
+add_action('init', function () {
+    if (get_option('ir_v426116_done')) return;
+    update_option('ir_v426116_done', 1, true);
+    $list = array_values(ir_pages());
+    if (!$list || in_array('latina', array_column($list, 'key'), true)) return;
+    $lat = ir_latina_page();
+    $wp = ir_make_wp_page('musica-latina', 'Musica Latina', '[infinite_rhythms pagina="latina"]');
+    if ($wp) {
+        $lat['url'] = get_permalink($wp);
+        // stesso modello di pagina delle altre pagine dei generi (es. Italiana), così la grafica è identica
+        foreach (['italiana', 'cartoni', 'pop', 'rock'] as $rk) {
+            $ref = ir_page($rk); $rid = ($ref && $ref['url']) ? url_to_postid($ref['url']) : 0;
+            if (!$rid) continue;
+            $tpl = (string) get_post_meta($rid, '_wp_page_template', true);
+            if ($tpl !== '' && $tpl !== 'default') update_post_meta($wp->ID, '_wp_page_template', $tpl);
+            break;
+        }
+    }
+    $pos = null;
+    foreach ($list as $i => $p) if ($p['key'] === 'cartoni') { $pos = $i; break; }
+    array_splice($list, $pos === null ? count($list) : $pos, 0, [$lat]);
+    update_option('ir_pages', $list);
+    $GLOBALS['ir_pages_dirty'] = true;
+    if (function_exists('ir_flush_cache')) ir_flush_cache();
+}, 69);
