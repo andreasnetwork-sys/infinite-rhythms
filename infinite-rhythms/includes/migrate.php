@@ -965,3 +965,14 @@ add_action('init', function () {
     update_option('blogdescription', 'La musica che non smette di girare');
     if (function_exists('ir_flush_cache')) ir_flush_cache();
 }, 67);
+
+/* 4.26.115 (richiesta di Andrea): descrizioni brevi dei livelli del quiz. Una volta sola, e solo se il testo salvato è ancora quello di prima. */
+add_action('init', function () {
+    if (get_option('ir_v426115_done')) return;
+    update_option('ir_v426115_done', 1, true);
+    $t = get_option('ir_texts', []); if (!is_array($t)) return;
+    $ch = false;
+    $map = ['gq_lv_medio_d' => ['Chi canta e in che anno', 'Chi canta? Anno?'], 'gq_lv_difficile_d' => ['Tutto mischiato: numeri uno, biografie, curiosità…', 'Tutto mischiato']];
+    foreach ($map as $k => $v) if (isset($t[$k]) && trim((string) $t[$k]) === $v[0]) { $t[$k] = $v[1]; $ch = true; }
+    if ($ch) { update_option('ir_texts', $t); if (function_exists('ir_flush_cache')) ir_flush_cache(); }
+}, 68);

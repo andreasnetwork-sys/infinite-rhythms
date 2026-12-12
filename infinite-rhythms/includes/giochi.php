@@ -906,7 +906,23 @@ function ir_render_giochi() {
     }
     $nN = (int) $s['gq_n'];
     $o = ir_open('giochi', $page);
+    // 4.26.115: la pagina Giochi è una pagina di scelta (poi arriveranno altri giochi); il quiz si apre con ?gioco=jukebox
+    $gBase = (string) ($s['giochi_url'] ?: get_permalink());
+    if (empty($_GET['gioco'])) {
+        $soon = ir_t('gq_hub_soon');
+        $art = '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M12 60V26a20 20 0 0 1 40 0v34z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>'
+            . '<path d="M19 60V27a13 13 0 0 1 26 0v33" fill="none" stroke="currentColor" stroke-width="1.6" opacity=".6"/>'
+            . '<rect x="22" y="31" width="20" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M25 35h14M25 38.5h9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>'
+            . '<circle cx="32" cy="51" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="32" cy="51" r="1.2" fill="currentColor"/><path d="M8 60h48" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
+        $o .= '<section class="ir-wrap ir-section ir-gq-hub" id="irGqHub"><p class="ir-kicker">' . ir_t('gq_k') . '</p><h1 class="ir-h2">' . ir_title('gq_hub_t') . '</h1>'
+            . '<div class="ir-gq-games"><a class="ir-gq-card" href="' . esc_url(add_query_arg('gioco', 'jukebox', $gBase)) . '" data-snd="play">'
+            . '<span class="ir-gq-card-art">' . $art . '</span><span class="ir-gq-card-body"><span class="ir-gq-card-t">' . ir_title('gq_hub_quiz') . '</span>'
+            . '<span class="ir-gq-card-i">' . ir_t('gq_i') . '</span><span class="ir-btn ir-gq-card-go">' . ir_icon('play') . ir_t('gq_hub_go') . '</span></span></a></div>'
+            . ($soon !== '' && $soon !== '-' ? '<p class="ir-gq-soon">' . $soon . '</p>' : '') . '</section>';
+        return $o . ir_close(['mode' => 'giochi', 'tracks' => []]);
+    }
     $o .= '<section class="ir-wrap ir-section ir-gq" id="irGq">'
+        . '<p class="ir-gq-backrow"><a class="ir-line ir-gq-back" href="' . esc_url($gBase) . '">← ' . ir_t('gq_back') . '</a></p>'
         . '<p class="ir-kicker">' . ir_t('gq_k') . '</p><h1 class="ir-h2">' . ir_title('gq_t') . '</h1><p class="ir-intro">' . ir_t('gq_i') . '</p>'
         // scelta (fuori dal cabinato)
         . '<div class="ir-gq-box ir-gq-setup ir-gq-arcade" id="irGqSetup">'

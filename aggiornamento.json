@@ -1,5 +1,5 @@
 {
-  "version": "4.26.114",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.114.zip",
-  "notes": "4.26.114: rifiniture del telefono: Riprendi largo come le altre finestre, titoli e artisti lunghi che si rimpiccioliscono invece di andare a capo, biografia ordinata (foto in griglia, Ascolta i suoi brani su una riga, testo giustificato), Muro staccato dai bordi e modulo che sale sotto la barra, immagine di Lo sapevi che orizzontale, scelta del gioco compatta."
+  "version": "4.26.115",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.115.zip",
+  "notes": "4.26.115: la pagina Giochi diventa una pagina di scelta con la finestra Il quiz del Juke Box (il quiz si apre a parte); il quiz usa i caratteri del sito; sul telefono livelli e gettoni perfettamente allineati, descrizioni brevi dei livelli."
 }
