@@ -441,6 +441,8 @@ function ir_dec_strip($hub, $decs, $on, $all) {
 function ir_render_chart($key) {
     $page = ir_page($key);
     $tracks = ir_full_titles($key, ir_get_tracks($key)); // 4.26.124: titoli interi in Live Party
+    $lrHtml = ''; $lrCur = null; $nAll = count($tracks);
+    if (ir_is_live_page($key) && function_exists('ir_lr_view')) list($lrHtml, $tracks, $lrCur) = ir_lr_view($page, $tracks); // 4.26.125: raccolte
     $view = $page; $strip = '';
     $decs = ir_page_decs($page);
     $hub = ($page['parent'] !== '') ? ir_page($page['parent']) : null;
@@ -479,11 +481,11 @@ function ir_render_chart($key) {
         // un decennio (es. Dance '80) o una pagina collegata: cassette in alto e subito l'elenco dei brani
         $o = ir_open($key, $view) . $strip;
         $o .= '<main class="ir-wrap ir-list-head" id="brani"><div class="ir-lh-txt"><p class="ir-kicker">' . esc_html($view['eyebrow'] !== '' ? $view['eyebrow'] : ir_t('g_kicker')) . '</p>'
-            . '<h1 class="ir-lh-title">' . esc_html($view['a']) . ($view['b'] !== '' ? ' <em>' . esc_html($view['b']) . '</em>' : '') . ' <small>· ' . esc_html(ir_t('r_n', ['n' => count($tracks)])) . '</small></h1>'
+            . '<h1 class="ir-lh-title">' . esc_html($view['a']) . ($view['b'] !== '' ? ' <em>' . esc_html($view['b']) . '</em>' : '') . ' <small>· ' . esc_html(ir_t('r_n', ['n' => ($lrHtml !== '' && !$lrCur) ? $nAll : count($tracks)])) . '</small></h1>'
             . ($view['lede'] !== '' ? '<p class="ir-lh-lede">' . esc_html($view['lede']) . '</p>' : '') . '</div>'
             . ($tracks ? '<div class="ir-actions ir-lh-act">' . $actions . '</div>' : '') . '</main>';
-        $o .= '<section class="ir-wrap ir-section ir-list-sec">';
-        $o .= $tracks ? '<div class="ir-cards" id="irList">' . ir_cards_html($tracks) . '</div>' . ir_playlist_ld($view, $tracks) : '<p class="ir-intro">' . ir_t('g_empty') . '</p>';
+        $o .= $lrHtml . '<section class="ir-wrap ir-section ir-list-sec">';
+        $o .= $tracks ? '<div class="ir-cards" id="irList">' . ir_cards_html($tracks) . '</div>' . ir_playlist_ld($view, $tracks) : ($lrHtml !== '' && !$lrCur ? '' : '<p class="ir-intro">' . ir_t('g_empty') . '</p>');
         $o .= '</section>';
         return $o . ir_close(['mode' => 'chart', 'tracks' => $tracks]);
     }
@@ -765,6 +767,7 @@ function ir_full_titles($key, $tracks) {
             if ($t['v'] !== '' && mb_stripos($f, $t['v']) === false) $f .= ' (' . $t['v'] . ')';
         }
         $t['f'] = $f; $t['c'] = ''; // niente "Lo sapevi che…" nei live set
+        $t['r'] = !empty($t['p']) ? (string) get_post_meta($t['p'], '_ir_live_grp', true) : ''; // 4.26.125: raccolta (es. Angels of Love)
     }
     unset($t);
     return $tracks;

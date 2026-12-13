@@ -22,6 +22,7 @@ add_action('wp_ajax_ir_ch_add', function () {
     $have = array_flip($wpdb->get_col("SELECT meta_value FROM {$wpdb->postmeta} m JOIN {$wpdb->posts} p ON p.ID=m.post_id WHERE m.meta_key='_ir_youtube' AND p.post_status NOT IN ('trash','auto-draft')"));
     $max = (int) $wpdb->get_var($wpdb->prepare("SELECT MAX(p.menu_order) FROM {$wpdb->posts} p JOIN {$wpdb->postmeta} m ON m.post_id=p.ID AND m.meta_key='_ir_genere' WHERE p.post_type='ir_brano' AND p.post_status NOT IN ('trash','auto-draft') AND m.meta_value=%s", $g));
     $out = [];
+    $lr = (ir_is_live_page($g) && function_exists('ir_lr_from_post')) ? ir_lr_from_post() : ''; // 4.26.125: raccolta di Live Party
     foreach (array_slice($rows, 0, 100) as $r) {
         $v = preg_replace('/[^A-Za-z0-9_-]/', '', (string) ($r['v'] ?? ''));
         $t = sanitize_text_field((string) ($r['t'] ?? ''));
@@ -32,6 +33,7 @@ add_action('wp_ajax_ir_ch_add', function () {
             '_ir_youtube' => $v, '_ir_versione' => '', '_ir_curiosita' => '', '_ir_gen_ok' => 'andrea',
             '_ir_ai_check' => ir_is_live_page($g) ? '' : ['Scheda da fare: ✨ Compila con l’IA (o “Aggiorna schede con l’IA”)']]], true);
         if (is_wp_error($id) || !$id) continue;
+        if ($lr !== '') update_post_meta($id, '_ir_live_grp', $lr);
         $have[$v] = 1;
         $out[] = ['id' => $id, 't' => $t, 'edit' => get_edit_post_link($id, 'raw')];
     }
@@ -59,6 +61,7 @@ function ir_ch_page() {
       <p>Cerca tra i video pubblici del tuo canale e aggiungi quelli che vuoi a una pagina del sito. Prima di aggiungere puoi correggere titolo, artisti e anno. I video che sono già sul sito non compaiono.</p>
       <p><label>Cerca nel titolo<br><input type="text" id="irChQ" value="Angels" class="regular-text"></label></p>
       <p><label>Aggiungi alla pagina<br><select id="irChG"><?php foreach ($pages as $k => $n) printf('<option value="%s"%s>%s</option>', esc_attr($k), selected($k, $def, false), esc_html($n)); ?></select></label></p>
+      <?php if (function_exists('ir_lr_picker')) echo ir_lr_picker('irChG'); // 4.26.125: raccolta di Live Party ?>
       <p><label>Canale (codice) <small>— lascialo così se è il tuo</small><br><input type="text" id="irChC" value="<?php echo esc_attr(IR_CH_DEFAULT); ?>" class="regular-text"></label></p>
       <p><button type="button" class="button button-primary" id="irChGo">🔎 Cerca nel mio canale</button> <span id="irChMsg"></span></p>
     </div>
@@ -109,12 +112,13 @@ function ir_ch_page() {
         var rows=[]; $('irChList').querySelectorAll('.row').forEach(function(r){if(!r.querySelector('.ck').checked) return; var x=found[+r.getAttribute('data-i')];
           rows.push({v:x.v,t:r.querySelector('.t').value,a:r.querySelector('.a').value,y:r.querySelector('.y').value});});
         var m=$('irChAddMsg'); if(!rows.length){m.textContent='Non hai spuntato niente.';return;}
+        if(window.irLrCheck&&!irLrCheck()) return;
         m.textContent='Aggiungo '+rows.length+' video…'; var b=this; b.disabled=true;
-        var fd=new FormData(); fd.append('action','ir_ch_add'); fd.append('n',N); fd.append('g',$('irChG').value); fd.append('rows',JSON.stringify(rows));
+        var fd=new FormData(); fd.append('action','ir_ch_add'); fd.append('n',N); fd.append('g',$('irChG').value); if(window.irLrValue) fd.append('lr',irLrValue()); fd.append('rows',JSON.stringify(rows));
         fetch(ajaxurl,{method:'POST',credentials:'same-origin',body:fd}).then(function(r){return r.json()}).then(function(j){
           if(!j.success) throw new Error(j.data||'errore');
           rows.forEach(function(r){HAVE.push(r.v);});
-          m.innerHTML='✅ Aggiunti '+j.data.length+' video. Ora apri ogni scheda e premi ✨ Compila con l’IA, oppure usa “Aggiorna schede con l’IA”.';
+          m.innerHTML=$('irLrPick')&&!$('irLrPick').hidden?'✅ Aggiunti '+j.data.length+' video a Live Party.':'✅ Aggiunti '+j.data.length+' video. Ora apri ogni scheda e premi ✨ Compila con l’IA, oppure usa “Aggiorna schede con l’IA”.';
           $('irChList').querySelectorAll('.row').forEach(function(r){if(r.querySelector('.ck').checked) r.remove();});
         }).catch(function(e){m.textContent='Errore: '+e.message;}).then(function(){b.disabled=false;});
       });

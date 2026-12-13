@@ -1,5 +1,5 @@
 {
-  "version": "4.26.125",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.125.zip",
-  "notes": "4.26.125: il limite di 100 brani per decennio vale solo per Hit, Rock e Italiana. In Dance, House, Cartoni e Latina non c'è limite: \"🎵 Importa una playlist\" non segna più in rosso quei generi."
+  "version": "4.26.126",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.126.zip",
+  "notes": "4.26.126: House → Live Party diviso in raccolte (es. Angels of Love): pulsanti con copertina, nome, numero di party e descrizione; nuovo pannello \"🎉 Raccolte Live Party\" (crea, modifica, elimina, sposta i live); nell'importazione scegli o crei la raccolta."
 }

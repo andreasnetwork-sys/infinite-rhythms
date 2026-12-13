@@ -98,6 +98,7 @@ add_action('wp_ajax_ir_pl_add', function () {
     $max = (int) $wpdb->get_var($wpdb->prepare("SELECT MAX(p.menu_order) FROM {$wpdb->posts} p JOIN {$wpdb->postmeta} m ON m.post_id=p.ID AND m.meta_key='_ir_genere' WHERE p.post_type='ir_brano' AND p.post_status NOT IN ('trash','auto-draft') AND m.meta_value=%s", $g));
     $gl = function_exists('ir_genre_path') ? ir_genre_path($g) : $page['nome'];
     $out = []; $skip = 0;
+    $lr = (ir_is_live_page($g) && function_exists('ir_lr_from_post')) ? ir_lr_from_post() : ''; // 4.26.125: raccolta di Live Party
     foreach (array_slice($rows, 0, 300) as $r) {
         $v = preg_replace('/[^A-Za-z0-9_-]/', '', (string) ($r['v'] ?? ''));
         $t = sanitize_text_field((string) ($r['t'] ?? '')); $a = sanitize_text_field((string) ($r['a'] ?? ''));
@@ -110,6 +111,7 @@ add_action('wp_ajax_ir_pl_add', function () {
             '_ir_imp' => 'ir_imp_playlist', '_ir_yt_t' => wp_slash(sanitize_text_field((string) ($r['raw'] ?? ''))), // 4.26.124: titolo intero del video
             '_ir_ai_check' => ir_is_live_page($g) ? '' : ['Scheda da fare: ✨ Compila con l’IA (o “Aggiorna schede con l’IA”)']]], true);
         if (is_wp_error($id) || !$id) { $skip++; continue; }
+        if ($lr !== '') update_post_meta($id, '_ir_live_grp', $lr);
         $vid[$v] = ['t' => $t, 'a' => $a, 'g' => $g, 'y' => $y]; $ta[ir_pl_key($t, $a)] = $vid[$v];
         $out[] = ['i' => (int) ($r['i'] ?? -1), 'id' => (int) $id, 't' => $t, 'a' => $a, 'gl' => $gl, 'edit' => get_edit_post_link($id, 'raw')];
     }
@@ -119,7 +121,7 @@ add_action('wp_ajax_ir_pl_add', function () {
     $log = get_option('ir_pl_log', []); if (!is_array($log)) $log = [];
     array_unshift($log, current_time('d/m H:i') . ' · ' . sanitize_text_field((string) ($_POST['pl'] ?? 'playlist')) . ' → ' . $page['nome'] . ': aggiunti ' . count($out) . ($skip ? ', saltati ' . $skip : ''));
     update_option('ir_pl_log', array_slice($log, 0, 15), false);
-    wp_send_json_success(['added' => $out, 'skip' => $skip, 'counts' => ir_pl_counts()]);
+    wp_send_json_success(['added' => $out, 'skip' => $skip, 'counts' => ir_pl_counts(), 'lr' => $lr, 'lrn' => $lr !== '' ? (ir_lr_all()[$lr]['nome'] ?? '') : '']);
 });
 
 /* a fine "Lo sapevi che…": la pagina in ordine di anno (gli anni scritti dall'IA spostano i brani) */
@@ -170,6 +172,7 @@ function ir_pl_page() {
       <label>Playlist del canale<br><select id="irPlSel"><option value="">Carico le playlist…</option></select></label>
       <label>oppure incolla il link della playlist<br><input type="text" id="irPlUrl" class="regular-text" placeholder="https://www.youtube.com/playlist?list=…"></label>
       <label>Genere dove vanno i brani<br><select id="irPlG"><?php foreach ($pages as $k => $n) printf('<option value="%s"%s>%s</option>', esc_attr($k), selected($k, $def, false), esc_html($n)); ?></select></label>
+      <?php if (function_exists('ir_lr_picker')) echo ir_lr_picker('irPlG'); // 4.26.125: raccolta di Live Party ?>
       <label><input type="checkbox" id="irPlYear" <?php checked((bool) $dt); ?> <?php disabled(!$dt); ?>> Trova gli anni che mancano su Discogs<?php echo $dt ? '' : ' <small>(manca il codice Discogs nelle Impostazioni: l’anno lo scriverà l’IA)</small>'; ?></label>
       <label><input type="checkbox" id="irPlAi" <?php checked((bool) $gk); ?> <?php disabled(!$gk); ?>> Dopo l’aggiunta scrivi i “Lo sapevi che…” con l’IA</label>
       <p class="go"><button type="button" class="button button-primary" id="irPlGo" <?php disabled(!$key); ?>>🔎 Leggi la playlist</button></p>
@@ -306,10 +309,12 @@ function ir_pl_page() {
           rows.push({i:+r.getAttribute('data-i'),v:list[+r.getAttribute('data-i')].v,raw:list[+r.getAttribute('data-i')].raw,a:r.querySelector('.a').value.trim(),t:r.querySelector('.t').value.trim(),ver:r.querySelector('.ver').value.trim(),y:r.querySelector('.y').value});});
         if(!rows.length){m.textContent='Non hai spuntato niente.';return;}
         if(rows.some(function(x){return !x.a||!x.t;})&&!confirm('Qualche brano non ha artista o titolo: l’IA non saprà cosa cercare. Aggiungo lo stesso?')) return;
+        if(window.irLrCheck&&!irLrCheck()) return;
         if(!confirm('Aggiungo '+rows.length+' brani a '+(PAGES[g]||g)+'?')) return;
         b.disabled=true; m.textContent='Aggiungo '+rows.length+' brani…';
-        post({action:'ir_pl_add',n:N,g:g,pl:plName,rows:JSON.stringify(rows)}).then(function(r){
+        post({action:'ir_pl_add',n:N,g:g,pl:plName,lr:window.irLrValue?irLrValue():'',rows:JSON.stringify(rows)}).then(function(r){
           if(!r||!r.success) throw new Error((r&&r.data)||'errore');
+          if(r.data.lr&&window.irLrAdded) irLrAdded(r.data.lr,r.data.lrn);
           counts=r.data.counts; var ad=r.data.added;
           ad.forEach(function(x){ list[x.i].dup='brano'; list[x.i].where=(PAGES[g]||g)+' · aggiunto ora'; });
           render(); m.textContent='✅ Aggiunti '+ad.length+' brani'+(r.data.skip?' (saltati '+r.data.skip+' doppioni)':'')+'.';
