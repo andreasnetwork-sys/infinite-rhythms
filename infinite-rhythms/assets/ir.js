@@ -720,7 +720,18 @@
     var m = location.search.match(/[?&]brano=([A-Za-z0-9_-]{11})/); if (!m) return;
     var el = document.querySelector('#irRoot .ir-card[data-vid="' + m[1] + '"]'); if (!el) return;
     var hs = el.closest('.ir-hp-sec'); if (hs && hs.hidden) { hs.hidden = false; var hb = document.querySelector('.ir-hp-toggle[aria-controls="' + hs.id + '"]'); if (hb) { hb.setAttribute('aria-expanded', 'true'); hb.classList.add('is-open'); } }
-    setTimeout(function () { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.classList.add('is-flash'); setTimeout(function () { el.classList.remove('is-flash'); }, 2600); }, 400);
+    // 4.26.122: le schede lontane non sono ancora disegnate (content-visibility: auto) e la loro altezza è stimata:
+    // lo scorrimento finiva troppo in alto o troppo in basso. Prima si disegnano davvero, poi si scorre e si corregge.
+    var cv = [].slice.call(document.querySelectorAll('#irRoot .ir-card, #irRoot .ir-section, #irRoot .ir-support'));
+    cv.forEach(function (c) { c.style.contentVisibility = 'visible'; });
+    var mid = function () { var r = el.getBoundingClientRect(), top = 0; ['irTopbar', 'irSibs'].forEach(function (k) { var b = $(k), q = b && b.getBoundingClientRect(); if (q && q.height && q.top <= top + 4 && q.bottom > top) top = q.bottom; }); /* sotto la barra in alto (e le cassette, se restano ferme) */ return top + (window.innerHeight - top - r.height) / 2 - r.top; };
+    var place = function (smooth) { var d = mid(); if (Math.abs(d) > 8) window.scrollTo({ top: Math.max(0, window.pageYOffset - d), behavior: smooth ? 'smooth' : 'auto' }); };
+    setTimeout(function () {
+      place(true);
+      el.classList.add('is-flash');
+      [700, 1300, 2000].forEach(function (ms) { setTimeout(function () { if (Math.abs(mid()) > 40) place(false); }, ms); }); // se qualcosa sopra ha cambiato altezza, si corregge
+      setTimeout(function () { el.classList.remove('is-flash'); cv.forEach(function (c) { c.style.contentVisibility = ''; }); }, 3600);
+    }, 150);
   }
 
   /* ================= curiosità ================= */

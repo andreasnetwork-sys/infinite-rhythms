@@ -1995,3 +1995,6 @@ html.ir-gq-fs,html.ir-gq-fs body{overflow:hidden}
   html body #irRoot .ir-hero:not(.ir-hero--home) .ir-hero-play .ir-actions > .ir-auto-link { order: 8; flex: 0 0 auto !important; margin: 10px auto 0 !important; }
   html body #irRoot .ir-list-head .ir-lh-act > .ir-auto-link { order: 4; flex: 0 0 auto !important; }
 }
+
+/* 4.26.122: brano trovato con la ricerca (o link condiviso): cornice luminosa ben visibile in tutte le grafiche, anche dove le animazioni sono spente */
+#irRoot .ir-card.is-flash{outline:3px solid var(--ir-accent,#ff2a8a)!important;outline-offset:4px!important;box-shadow:0 0 0 7px rgba(255,255,255,.08),0 0 28px 6px var(--ir-accent,#ff2a8a)!important;transition:outline-color .3s,box-shadow .3s;position:relative;z-index:2}
