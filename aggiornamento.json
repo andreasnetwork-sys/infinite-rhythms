@@ -1,5 +1,5 @@
 {
-  "version": "4.26.131",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.131.zip",
-  "notes": "4.26.131: telefono, la finestra \"Bentornato · Riprendi\" sta tutta dentro lo schermo (video intero, titolo su una riga che si rimpicciolisce, pulsante dentro e bordo continuo)."
+  "version": "4.26.132",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.132.zip",
+  "notes": "4.26.132: nel lettore la barra del brano si tocca o si trascina col dito per andare avanti o indietro (con pallino e tempo); sul telefono, col lettore aperto, la freccia \"torna su\" sta dentro il lettore e non copre più i pulsanti dei brani."
 }

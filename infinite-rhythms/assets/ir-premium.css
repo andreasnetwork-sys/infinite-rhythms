@@ -2109,3 +2109,25 @@ html body #irRoot .ir-lr-btn > img { width: 100%; height: 100%; max-width: 100%;
   /* pulsante RIPRENDI staccato dal bordo, così la cornice della finestra resta intera tutto intorno */
   html body #irRoot .ir-resume-card > .ir-btn { width: auto !important; justify-self: stretch !important; margin: 4px 14px 14px !important; }
 }
+
+/* 4.26.132 — barra del brano nel lettore: si tocca o si trascina col dito (zona di tocco alta, pallino, tempo sopra il dito) */
+html body .ir-player .ir-progress { position: relative !important; height: 30px !important; margin: 2px 0 0 !important; cursor: pointer; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; outline: none; }
+html body .ir-player .ir-progress::before { top: 13px !important; height: 4px !important; border-radius: 4px; background: rgba(255, 255, 255, .16) !important; }
+html body .ir-player .ir-progress > i { top: 13px !important; height: 4px !important; border-radius: 4px; pointer-events: none; }
+html body .ir-player .ir-progress::after { content: ''; position: absolute; top: 15px; left: calc(var(--ir-prog-f, 0) * 100%); width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: #fff; pointer-events: none; transition: transform .12s ease; }
+html body .ir-player .ir-progress.is-drag::before, html body .ir-player .ir-progress.is-drag > i { height: 6px !important; top: 12px !important; }
+html body .ir-player .ir-progress.is-drag::after { transform: scale(1.4); }
+html body .ir-player .ir-progress:focus-visible::after { outline: 2px solid var(--ir-accent, #ff2a8a); outline-offset: 2px; }
+html body .ir-player .ir-prog-tip { position: absolute; bottom: 30px; left: clamp(44px, calc(var(--ir-prog-f, 0) * 100%), calc(100% - 44px)); transform: translateX(-50%); padding: 4px 9px; border-radius: 8px; background: rgba(0, 0, 0, .88); color: #fff; font: 600 13px/1.2 system-ui, sans-serif; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .12s ease; z-index: 5; }
+html body .ir-player .ir-progress.is-drag .ir-prog-tip { opacity: 1; }
+html body .ir-player .ir-progress.is-drag .ir-prog-tip:empty { opacity: 0; }
+
+/* 4.26.132 — "torna su" dentro il lettore: sul telefono, col lettore aperto, la freccia volante non copre più i pulsanti dei brani */
+html body .ir-player .ir-ptop { display: none !important; }
+@media (max-width: 760px) {
+  html.ir-pl-on body #irTop.ir-totop:not(.is-pane) { opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; }
+  html.ir-pl-on.ir-scrolled body .ir-player:not(.is-mini) .ir-plabel .ir-ptop { display: inline-flex !important; align-items: center; justify-content: center; margin-left: auto !important; width: 28px !important; height: 28px !important; min-width: 0 !important; padding: 0 !important; color: var(--ir-accent, #ff2a8a) !important; }
+  html.ir-pl-on.ir-scrolled body .ir-player:not(.is-mini) .ir-plabel .ir-ptop + .ir-pfull { margin-left: 10px !important; }
+  html body .ir-player:not(.is-mini) .ir-plabel .ir-ptop svg { width: 18px !important; height: 18px !important; }
+  html.ir-pl-on.ir-scrolled body .ir-player.is-mini .ir-ctrls .ir-ptop-mini { display: inline-flex !important; align-items: center; justify-content: center; color: var(--ir-accent, #ff2a8a) !important; }
+}

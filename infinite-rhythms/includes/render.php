@@ -384,7 +384,7 @@ function ir_close($data) {
 
 function ir_player_html() {
     return '<div class="ir-fixed ir-player" id="irPlayer" hidden><button class="ir-pclose" id="irPClose" type="button" aria-label="Rimpicciolisci il video" data-snd="close">' . ir_icon('minus') . '</button><div class="ir-video"><div id="irYT"></div><button class="ir-pexpand" id="irPExpand" type="button" aria-label="Ingrandisci il video">' . ir_icon('expand') . '</button></div><div class="ir-pbody">'
-        . '<div class="ir-plabel">' . ir_t('p_now') . ' · <span id="irNowNum"></span><button class="ir-ic ir-pfull" id="irPFull" type="button" aria-label="Guarda il video a schermo intero" title="Schermo intero">' . ir_icon('full') . '</button></div><div class="ir-ptitle" id="irNowTitle"></div><div class="ir-partist" id="irNowArtist"></div>'
+        . '<div class="ir-plabel">' . ir_t('p_now') . ' · <span id="irNowNum"></span><button class="ir-ic ir-ptop" id="irPTop" type="button" aria-label="Torna su" title="Torna su">' . ir_icon('up') . '</button><button class="ir-ic ir-pfull" id="irPFull" type="button" aria-label="Guarda il video a schermo intero" title="Schermo intero">' . ir_icon('full') . '</button></div><div class="ir-ptitle" id="irNowTitle"></div><div class="ir-partist" id="irNowArtist"></div>'
         . '<div class="ir-progress" id="irProg" title="Vai a un punto del brano"><i></i></div><div class="ir-ctrls">'
         . '<button class="ir-ic" id="irShuffle" type="button" aria-label="Shuffle" aria-pressed="false">' . ir_icon('shuffle') . '</button>'
         . '<button class="ir-ic" id="irPrev" type="button" aria-label="Brano precedente">' . ir_icon('prev') . '</button>'
@@ -395,6 +395,7 @@ function ir_player_html() {
         . '<button class="ir-ic" id="irPShare" type="button" aria-label="' . ir_t('sh_btn') . '" title="' . ir_t('sh_btn') . '">' . ir_icon('share') . '</button>'
         . '<a class="ir-ic ir-ic-spot" id="irPSpot" href="#" target="_blank" rel="noopener" hidden aria-label="' . esc_attr(ir_t('sp_btn')) . '" title="' . esc_attr(ir_t('sp_btn')) . '">' . ir_icon('spotify') . '</a>'
         . '<button class="ir-ic" id="irMini" type="button" aria-label="Riduci il player" aria-pressed="false"><span class="ir-i-min">' . ir_icon('minus') . '</span><span class="ir-i-max">' . ir_icon('expand') . '</span></button>'
+        . '<button class="ir-ic ir-ptop ir-ptop-mini" type="button" aria-label="Torna su" title="Torna su">' . ir_icon('up') . '</button>'
         . '<button class="ir-ic" id="irClose" type="button" aria-label="Ferma la musica e chiudi" data-snd="close">' . ir_icon('close') . '</button>'
         . '</div></div></div>'
         . '<div class="ir-fixed ir-modal" id="irModal" hidden role="dialog" aria-modal="true" aria-labelledby="irMTitle"><div class="ir-modal-back" data-close></div><div class="ir-win">'

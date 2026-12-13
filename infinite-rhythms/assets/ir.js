@@ -245,7 +245,7 @@
   }
   window.addEventListener('resize', stickStrip);
   var lastY = 0, upT = 0;
-  function onScroll() { tk = false; var y = window.scrollY, bar = $('irTopbar'), top = $('irTop'); if (bar) bar.classList.toggle('is-solid', y > 40); if (top) { var up = y < lastY - 6, dn = y > lastY + 6; if (up) { top.classList.add('is-up'); clearTimeout(upT); upT = setTimeout(function () { top.classList.remove('is-up'); }, 3500); /* 4.26.92: resta un po' di più, così si fa in tempo a premerla */ } else if (dn) { top.classList.remove('is-up'); } lastY = y; top.classList.toggle('is-on', y > 500); var now = Date.now(); if (now - docHt > 1500) { docHt = now; docH = document.documentElement.scrollHeight; winH = window.innerHeight; } top.classList.toggle('is-end', winH + y > docH - 140); } }
+  function onScroll() { tk = false; var y = window.scrollY, bar = $('irTopbar'), top = $('irTop'); if (bar) bar.classList.toggle('is-solid', y > 40); if (top) { var up = y < lastY - 6, dn = y > lastY + 6; if (up) { top.classList.add('is-up'); clearTimeout(upT); upT = setTimeout(function () { top.classList.remove('is-up'); }, 3500); /* 4.26.92: resta un po' di più, così si fa in tempo a premerla */ } else if (dn) { top.classList.remove('is-up'); } lastY = y; top.classList.toggle('is-on', y > 500); document.documentElement.classList.toggle('ir-scrolled', y > 500); /* 4.26.132: la freccia dentro il lettore */ var now = Date.now(); if (now - docHt > 1500) { docHt = now; docH = document.documentElement.scrollHeight; winH = window.innerHeight; } top.classList.toggle('is-end', winH + y > docH - 140); } }
   var docH = 1e9, winH = 800, docHt = 0; // 4.26.37: l'altezza della pagina si legge al massimo ogni 1,5 s (leggerla a ogni fotogramma rallentava lo scorrimento)
   window.addEventListener('resize', function () { docHt = 0; }, { passive: true });
   // 4.26.38: pulsanti che aprono e chiudono un riquadro (Muro, pareri)
@@ -310,7 +310,7 @@
       if (k < 1) requestAnimationFrame(step); else { set(0); off(); paneCheck(); }
     })(performance.now());
   }
-  document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('#irTop')) { e.preventDefault(); toTop(); } });
+  document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('#irTop, .ir-ptop')) { e.preventDefault(); toTop(); } });
 
   /* ================= equalizzatore a LED ================= */
   window.IR_LEVEL = 0.55;
@@ -933,7 +933,7 @@
       tg.innerHTML = on ? ICON.pause : ICON.play; tg.setAttribute('aria-label', on ? 'Pausa' : 'Riproduci');
       window.IR_LEVEL = on ? 0.85 : 0.55; mark();
     }
-    function tick() { clearInterval(timer); timer = setInterval(function () { if (!player || !player.getDuration) return; var d = player.getDuration() || 0, c = player.getCurrentTime() || 0; prog.firstElementChild.style.width = d ? (c / d * 100) + '%' : '0'; }, 400); }
+    function tick() { clearInterval(timer); timer = setInterval(function () { if (!player || !player.getDuration || prog.classList.contains('is-drag')) return; var d = player.getDuration() || 0, c = player.getCurrentTime() || 0; var f = d ? c / d : 0; prog.firstElementChild.style.width = (f * 100) + '%'; prog.style.setProperty('--ir-prog-f', f); }, 400); }
     /* evidenzia il brano in ascolto e aggiorna il comando in alto (anche dopo un cambio pagina) */
     function mark() {
       each('.is-playing', function (c) { c.classList.remove('is-playing', 'is-paused'); });
@@ -961,7 +961,7 @@
       $('irNowNum').textContent = t.n ? T('track') + ' ' + pad(t.n) : gen(t).label;
       $('irNowTitle').textContent = full(t); var na = $('irNowArtist'); na.textContent = t.a; if (t.y) { var ny = document.createElement('span'); ny.className = 'ir-pyear'; ny.textContent = ' · ' + t.y; na.appendChild(ny); }
       fitName(na);
-      prog.firstElementChild.style.width = '0';
+      prog.firstElementChild.style.width = '0'; prog.style.setProperty('--ir-prog-f', 0);
       pl.hidden = false; document.documentElement.classList.add('ir-pl-on'); padBody(); mark(); // 4.26.55: sul computer il sito si stringe per non finire sotto il lettore
       if (auto) { var el = document.querySelector('#irRoot [data-vid="' + t.id + '"]'); if (el) { var b = el.getBoundingClientRect(); if (b.top < 90 || b.bottom > window.innerHeight - 40) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } }
       if (ready) player.loadVideoById(t.id); else { pending = t.id; loadAPI(); }
@@ -1032,7 +1032,32 @@
       $('irNowTitle').addEventListener('click', function () { if (pl.classList.contains('is-mini')) setMini(false); });
       $('irPInfo').addEventListener('click', function () { if (cur) Info.open(cur, queue); });
       sh.addEventListener('click', function () { shuffle = !shuffle; sh.setAttribute('aria-pressed', shuffle); toast(shuffle ? T('p_shuf_on') : T('p_shuf_off')); });
-      prog.addEventListener('click', function (e) { if (!player || !ready) return; var r = prog.getBoundingClientRect(); player.seekTo(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * player.getDuration(), true); });
+      // 4.26.132: barra del brano trascinabile col dito (e col mouse): si tocca o si trascina, il brano salta lì (seekTo di YouTube)
+      (function () {
+        var drag = false, pid = null, tip = document.createElement('b'); tip.className = 'ir-prog-tip'; tip.setAttribute('aria-hidden', 'true'); prog.appendChild(tip);
+        prog.setAttribute('role', 'slider'); prog.setAttribute('aria-label', 'Posizione nel brano'); prog.setAttribute('tabindex', '0'); prog.setAttribute('aria-valuemin', '0'); prog.setAttribute('aria-valuemax', '100');
+        var mmss = function (s) { s = Math.max(0, Math.floor(s || 0)); var h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return (h ? h + ':' + (m < 10 ? '0' : '') : '') + m + ':' + (x < 10 ? '0' : '') + x; };
+        var dur = function () { try { return (player && ready && player.getDuration && player.getDuration()) || 0; } catch (e) { return 0; } };
+        var frac = function (x) { var r = prog.getBoundingClientRect(); return r.width ? Math.max(0, Math.min(1, (x - r.left) / r.width)) : 0; };
+        var show = function (f) { prog.firstElementChild.style.width = (f * 100) + '%'; prog.style.setProperty('--ir-prog-f', f); var d = dur(); tip.textContent = d ? mmss(f * d) + ' / ' + mmss(d) : ''; prog.setAttribute('aria-valuenow', Math.round(f * 100)); };
+        var go = function (f) { var d = dur(); if (!d) return; try { player.seekTo(f * d, true); } catch (e) {} };
+        prog.addEventListener('pointerdown', function (e) {
+          if (!dur() || (e.pointerType === 'mouse' && e.button !== 0)) return;
+          drag = true; pid = e.pointerId; prog.classList.add('is-drag'); clearInterval(timer);
+          try { prog.setPointerCapture(pid); } catch (x) {}
+          show(frac(e.clientX)); e.preventDefault();
+        });
+        prog.addEventListener('pointermove', function (e) { if (drag && e.pointerId === pid) { show(frac(e.clientX)); e.preventDefault(); } });
+        var end = function (e, ok) {
+          if (!drag || e.pointerId !== pid) return;
+          drag = false; prog.classList.remove('is-drag'); try { prog.releasePointerCapture(pid); } catch (x) {}
+          if (ok) go(frac(e.clientX));
+          if (playing) tick();
+        };
+        prog.addEventListener('pointerup', function (e) { end(e, true); });
+        prog.addEventListener('pointercancel', function (e) { end(e, false); });
+        prog.addEventListener('keydown', function (e) { var d = dur(); if (!d) return; var c = player.getCurrentTime() || 0, k = e.key; if (k === 'ArrowRight' || k === 'ArrowLeft') { e.preventDefault(); go(Math.max(0, Math.min(1, (c + (k === 'ArrowRight' ? 10 : -10)) / d))); } });
+      })();
     }
     return { current: function () { return cur; }, play: play, setQueue: setQueue, setRadio: setRadio, setDuck: setDuck, kick: kick, stop: stop, toggle: toggle, mark: mark, compactOnMobile: compactOnMobile, active: function () { return !!cur; } };
   })();
