@@ -1,5 +1,5 @@
 {
-  "version": "4.26.128",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.128.zip",
-  "notes": "4.26.128: in \"🎵 Importa una playlist\" le playlist già importate sono in verde con ✅ \"già importata\", e diventano verdi subito dopo ogni importazione."
+  "version": "4.26.129",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.129.zip",
+  "notes": "4.26.129: Live Party: pulsanti delle raccolte con la sola copertina intera; nella raccolta subito il logo del party e i brani, con \"La storia\" accanto a \"I brani\"; parti dello stesso live (parte 1, parte 2…) in fila; sul telefono la freccia \"torna su\" non copre più il lettore."
 }

@@ -1005,9 +1005,13 @@
       player = null; ready = false; pending = null;
       var box = pl.querySelector('.ir-video');
       if (box) { var old = $('irYT'); if (old) old.remove(); each('.ir-video iframe', function (f) { f.remove(); }); var d = document.createElement('div'); d.id = 'irYT'; box.insertBefore(d, box.firstChild); }
-      cur = null; playing = false; setPlaying(false); pl.classList.remove('is-mini'); pl.hidden = true; document.documentElement.classList.remove('ir-pl-on'); var r = $('irRoot'); if (r) r.style.paddingBottom = ''; mark();
+      cur = null; playing = false; setPlaying(false); pl.classList.remove('is-mini'); pl.hidden = true; document.documentElement.classList.remove('ir-pl-on'); document.documentElement.style.removeProperty('--ir-pl-b'); var r = $('irRoot'); if (r) r.style.paddingBottom = ''; mark();
     }
-    function padBody() { requestAnimationFrame(function () { var r = $('irRoot'); if (r) r.style.paddingBottom = (!pl.hidden && window.matchMedia('(max-width:640px)').matches) ? pl.offsetHeight + 'px' : ''; }); }
+    function padBody() { requestAnimationFrame(function () { var r = $('irRoot'); if (r) r.style.paddingBottom = (!pl.hidden && window.matchMedia('(max-width:640px)').matches) ? pl.offsetHeight + 'px' : '';
+      // 4.26.129: sul telefono la freccia "torna su" sale sopra il lettore (non lo copre più)
+      plB(); setTimeout(plB, 450); }); }
+    function plB() { var de = document.documentElement; if (!pl.hidden) de.style.setProperty('--ir-pl-b', Math.max(0, Math.round(window.innerHeight - pl.getBoundingClientRect().top)) + 'px'); else de.style.removeProperty('--ir-pl-b'); }
+    window.addEventListener('resize', function () { if (!pl.hidden) plB(); }, { passive: true });
     function setMini(on) {
       pl.classList.toggle('is-mini', on); setTimeout(function () { fitName($('irNowArtist')); }, 60);
       var b = $('irMini'); if (b) { b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', on ? 'Ingrandisci il video' : 'Riduci il player'); }

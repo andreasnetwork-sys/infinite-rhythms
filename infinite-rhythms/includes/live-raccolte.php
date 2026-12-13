@@ -183,19 +183,18 @@ function ir_lr_view($page, $tracks) {
     $cur = isset($_GET['raccolta']) ? sanitize_title(wp_unslash((string) $_GET['raccolta'])) : '';
     if ($cur !== '' && isset($all[$cur])) {
         $r = $all[$cur]; $img = ir_lr_img($r, 'large');
-        $h = '<section class="ir-wrap ir-lr-head"><a class="ir-lr-back" href="' . esc_url($base) . '">← Tutte le raccolte</a><div class="ir-lr-hero">'
-            . ($img ? '<img src="' . esc_url($img) . '" alt="' . esc_attr($r['nome']) . '" loading="eager" decoding="async">' : '')
-            . '<div><h2 class="ir-lr-name">' . esc_html($r['nome']) . '</h2><p class="ir-lr-n">' . esc_html(count($by[$cur] ?? []) . ' party') . '</p>'
-            . ($r['desc'] !== '' ? '<p class="ir-lr-desc">' . nl2br(esc_html($r['desc'])) . '</p>' : '') . '</div></div></section>';
+        // 4.26.129 (Andrea): subito il logo del party e poi i brani; la descrizione si apre con "La storia" accanto ai brani
+        $h = '<section class="ir-wrap ir-lr-head"><a class="ir-lr-back" href="' . esc_url($base) . '">← Tutte le raccolte</a>'
+            . ($img ? '<div class="ir-lr-logo"><img src="' . esc_url($img) . '" alt="' . esc_attr($r['nome']) . '" loading="eager" decoding="async"></div>' : '<h2 class="ir-lr-name">' . esc_html($r['nome']) . '</h2>')
+            . '</section>';
         return [$h, $by[$cur] ?? [], $r];
     }
     $h = '<section class="ir-wrap ir-lr-sec" aria-label="Raccolte"><div class="ir-lr-grid">';
     foreach ($all as $s => $r) {
         $img = ir_lr_img($r);
-        $h .= '<a class="ir-lr-btn" href="' . esc_url(add_query_arg('raccolta', $s, $base)) . '">'
-            . '<span class="ir-lr-cov">' . ($img ? '<img src="' . esc_url($img) . '" alt="" loading="lazy" decoding="async">' : '<i aria-hidden="true">🎉</i>') . '</span>'
-            . '<span class="ir-lr-txt"><b>' . esc_html($r['nome']) . '</b><small>' . esc_html(count($by[$s] ?? []) . ' party') . '</small>'
-            . ($r['desc'] !== '' ? '<em>' . esc_html($r['desc']) . '</em>' : '') . '</span></a>';
+        // 4.26.129 (Andrea): solo la copertina, intera, senza scritte sotto
+        $h .= '<a class="ir-lr-btn' . ($img ? '' : ' no-img') . '" href="' . esc_url(add_query_arg('raccolta', $s, $base)) . '" aria-label="' . esc_attr($r['nome'] . ' · ' . count($by[$s] ?? []) . ' party') . '">'
+            . ($img ? '<img src="' . esc_url($img) . '" alt="' . esc_attr($r['nome']) . '" loading="lazy" decoding="async">' : '<b>' . esc_html($r['nome']) . '</b>') . '</a>';
     }
     $h .= '</div></section>';
     if ($rest) $h .= '<h2 class="ir-wrap ir-lr-other">Altri live</h2>';

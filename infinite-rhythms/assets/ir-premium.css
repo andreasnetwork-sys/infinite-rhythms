@@ -2074,3 +2074,20 @@ html body #irRoot .ir-lr-desc { margin: 10px 0 0 !important; color: rgba(255, 25
   html body #irRoot .ir-lr-name { font-size: 24px; }
   html body #irRoot .ir-lr-desc { font-size: 15px; }
 }
+
+/* 4.26.129 — telefono: con il lettore aperto la freccia "torna su" sta sopra il lettore, non lo copre */
+@media (max-width: 760px) {
+  html.ir-pl-on body #irTop.ir-totop, html.ir-pl-on body #irTop.ir-totop.is-pane { bottom: calc(var(--ir-pl-b, 300px) + 12px) !important; right: 14px !important; left: auto !important; }
+}
+
+/* 4.26.129 — raccolte: pulsanti con la sola copertina, intera (si adatta alla finestra, niente ritagli);
+   nella pagina della raccolta subito il logo del party e poi i brani */
+html body #irRoot .ir-lr-grid { align-items: start; }
+html body #irRoot .ir-lr-btn { background: #fff !important; padding: 0 !important; }
+html body #irRoot .ir-lr-btn > img { display: block; width: 100%; height: auto; object-fit: contain; }
+html body #irRoot .ir-lr-btn.no-img { background: linear-gradient(160deg, rgba(255, 42, 138, .25), rgba(20, 18, 26, .95)) !important; aspect-ratio: 1 / 1; display: grid !important; place-items: center; padding: 14px !important; text-align: center; }
+html body #irRoot .ir-lr-btn.no-img b { font-family: var(--cam-display, inherit); font-size: 20px; color: #fff; }
+html body #irRoot .ir-lr-head { text-align: center; }
+html body #irRoot .ir-lr-logo { display: flex; justify-content: center; }
+html body #irRoot .ir-lr-logo img { display: block; width: auto; height: auto; max-width: min(100%, 320px); max-height: 320px; object-fit: contain; border-radius: 14px; background: #fff; }
+@media (max-width: 760px) { html body #irRoot .ir-lr-logo img { max-width: 70%; max-height: 260px; } }

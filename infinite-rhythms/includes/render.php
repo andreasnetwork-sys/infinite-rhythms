@@ -474,6 +474,11 @@ function ir_render_chart($key) {
     $foot = ir_t('g_deck', ['n' => count($tracks), 'anni' => $years ? min($years) . '–' . max($years) : '', 'artisti' => $artists]);
     $actions = '<button class="ir-btn" id="irPlayAll" type="button" data-snd="play">' . ir_icon('play') . ir_t('g_play') . '</button>'
         . '<a class="ir-line" href="#brani">' . ir_t('g_link') . '</a>'; // 4.26.69: tolto "Shuffle" (Andrea: basta Ascolta; per mescolare c'è il tasto del lettore)
+    $lrModal = '';
+    if ($lrCur && trim((string) ($lrCur['desc'] ?? '')) !== '') { // 4.26.129: "La storia" della raccolta accanto ai brani
+        $actions .= '<button type="button" class="ir-line ir-st-open" data-modal="irSt-lr" aria-haspopup="dialog">' . esc_html(ir_t('st_link', ['nome' => $lrCur['nome']])) . '</button>';
+        $lrModal = ir_story_modal(array_merge($page, ['key' => 'lr', 'nome' => $lrCur['nome'], 'storia' => esc_html($lrCur['desc']), 'storia_t' => $lrCur['nome']]), 'irSt-lr');
+    }
     $actions .= ir_spotify_btn($view);
     if (function_exists('ir_auto_btn')) $actions .= ir_auto_btn(($decs && !empty($dec)) ? $key . ':' . $dec : $key, $tracks); // 4.26.119: "Ascolta in auto"
     $compact = $strip !== '' && !($decs && $view === $page);
@@ -486,7 +491,7 @@ function ir_render_chart($key) {
             . ($tracks ? '<div class="ir-actions ir-lh-act">' . $actions . '</div>' : '') . '</main>';
         $o .= $lrHtml . '<section class="ir-wrap ir-section ir-list-sec">';
         $o .= $tracks ? '<div class="ir-cards" id="irList">' . ir_cards_html($tracks) . '</div>' . ir_playlist_ld($view, $tracks) : ($lrHtml !== '' && !$lrCur ? '' : '<p class="ir-intro">' . ir_t('g_empty') . '</p>');
-        $o .= '</section>';
+        $o .= '</section>' . $lrModal;
         return $o . ir_close(['mode' => 'chart', 'tracks' => $tracks]);
     }
     // 4.26.92: sul telefono il pulsante dice sempre "La storia" (uguale in tutti i generi); sul computer resta la scritta scelta
@@ -770,7 +775,31 @@ function ir_full_titles($key, $tracks) {
         $t['r'] = !empty($t['p']) ? (string) get_post_meta($t['p'], '_ir_live_grp', true) : ''; // 4.26.125: raccolta (es. Angels of Love)
     }
     unset($t);
-    return $tracks;
+    return ir_live_parts_order($tracks);
+}
+
+/** 4.26.129 (Andrea): le parti dello stesso live (parte 1, parte 2…) una dopo l'altra, anche se i DJ cambiano.
+    Stesso live = stessa serata: il testo dopo "live @" (o tutto il titolo) senza "parte N". Il gruppo resta dove c'era la sua prima parte. */
+function ir_live_parts_order($tracks) {
+    $rx = '~[\s\-–—,(\[]*\b(?:parte|part|pt\.?)\s*(\d+)\b[\)\]]?~iu';
+    $grp = []; $first = [];
+    foreach (array_values($tracks) as $i => $t) {
+        $f = (string) ($t['f'] ?? $t['t']);
+        if (!preg_match($rx, $f, $m)) { $grp['#' . $i] = [[$t, 0, $i]]; $first['#' . $i] = $i; continue; }
+        $ev = preg_replace($rx, ' ', $f);
+        if (preg_match('~\blive\s*@\s*(.+)$~iu', $ev, $mm)) $ev = $mm[1];
+        $k = 'p:' . trim(preg_replace('~[^\p{L}\p{N}]+~u', ' ', mb_strtolower($ev)));
+        if (!isset($grp[$k])) { $grp[$k] = []; $first[$k] = $i; }
+        $grp[$k][] = [$t, (int) $m[1], $i];
+    }
+    asort($first);
+    $out = [];
+    foreach (array_keys($first) as $k) {
+        $g = $grp[$k];
+        usort($g, function ($a, $b) { return $a[1] <=> $b[1] ?: $a[2] <=> $b[2]; });
+        foreach ($g as $x) $out[] = $x[0];
+    }
+    return $out;
 }
 
 /** Scheda di un brano già scritta nella pagina (uguale a quella disegnata da ir.js). */
