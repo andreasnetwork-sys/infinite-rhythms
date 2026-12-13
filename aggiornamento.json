@@ -1,5 +1,5 @@
 {
-  "version": "4.26.130",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.130.zip",
-  "notes": "4.26.130: Live Party: le finestre delle copertine delle raccolte sono tutte uguali (quadrate), con la copertina intera al centro."
+  "version": "4.26.131",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.131.zip",
+  "notes": "4.26.131: telefono, la finestra \"Bentornato · Riprendi\" sta tutta dentro lo schermo (video intero, titolo su una riga che si rimpicciolisce, pulsante dentro e bordo continuo)."
 }
