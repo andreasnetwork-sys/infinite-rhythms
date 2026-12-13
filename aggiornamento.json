@@ -1,5 +1,5 @@
 {
-  "version": "4.26.122",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.122.zip",
-  "notes": "4.26.122: la ricerca ora porta davvero al brano: la pagina si apre e scorre fino alla canzone trovata (telefono e computer), che si accende con una cornice luminosa. Vale anche per i link condivisi."
+  "version": "4.26.123",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.123.zip",
+  "notes": "4.26.123: nuovo strumento \"🎵 Importa una playlist\": scegli una playlist del tuo canale e il genere, il sito legge i brani, trova gli anni (Discogs), salta quelli già presenti e quelli non guardabili, mette ogni brano nel decennio giusto e poi scrive i \"Lo sapevi che…\" con l'IA."
 }
