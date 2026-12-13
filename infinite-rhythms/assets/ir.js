@@ -1043,16 +1043,16 @@
     var g = gen(t);
     var sw = t.g === 'cartoni';
     var dn = t.n ? ' data-n="#' + (t.n < 10 ? '0' : '') + t.n + '"' : ''; // 4.26.64: numero del brano a sinistra della miniatura (telefono)
-    return '<article class="ir-card" data-vid="' + esc(t.id) + '" data-g="' + esc(t.g) + '"' + (opt.anchor ? ' id="brano-' + opt.anchor + '"' : '') + dn + '>' +
+    return '<article class="ir-card' + (t.f ? ' ir-card-full' : '') + '" data-vid="' + esc(t.id) + '" data-g="' + esc(t.g) + '"' + (opt.anchor ? ' id="brano-' + opt.anchor + '"' : '') + dn + '>' +
       '<button class="ir-media" type="button" data-play="' + t.i + '" data-snd="play" aria-label="Riproduci ' + esc(full(t)) + ' di ' + esc(t.a) + '">' +
       '<img src="' + thumb(t) + '" alt="" loading="lazy" decoding="async" width="320" height="180">' +
       (t.n ? '<span class="ir-num">' + esc(T('track')).toUpperCase() + ' <b>' + (document.querySelector('.ir-cam') ? ('00' + t.n).slice(-3) : pad(t.n)) + '</b></span>' : '') +
       '<span class="ir-pbtn">' + ICON.play + '</span><span class="ir-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button>' +
       (opt.genre ? '<span class="ir-chipg" style="--c:' + g.color + '">' + esc(g.label) + '</span>' : '') +
-      '<div class="ir-body">' + (sw ? '<div class="ir-artist ir-swap">' + esc(t.t) + '</div><h3 class="ir-ttl ir-swap">' + artBtn(t) + '</h3>' : '<div class="ir-artist">' + artBtn(t) + '</div><h3 class="ir-ttl">' + esc(t.t) + '</h3>') +
-      (t.v ? '<div class="ir-ver">' + esc(t.v) + '</div>' : '') +
+      '<div class="ir-body">' + (t.f ? '<h3 class="ir-ttl ir-full">' + esc(t.f) + '</h3>' : sw ? '<div class="ir-artist ir-swap">' + esc(t.t) + '</div><h3 class="ir-ttl ir-swap">' + artBtn(t) + '</h3>' : '<div class="ir-artist">' + artBtn(t) + '</div><h3 class="ir-ttl">' + esc(t.t) + '</h3>') +
+      (t.v && !t.f ? '<div class="ir-ver">' + esc(t.v) + '</div>' : '') +
       '<div class="ir-foot">' + (t.y ? '<span class="ir-year">' + esc(t.y) + '</span>' : '<span></span>') +
-      '<span class="ir-foot-r">' + ((t.c || t.p) ? '<button class="ir-mini" type="button" data-info="' + t.i + '" data-snd="open">' + ICON.star + '<span class="ir-mini-t">' + esc(T('c_btn')) + '</span></button>' : '') +
+      '<span class="ir-foot-r">' + ((t.c || t.p) && !t.f ? '<button class="ir-mini" type="button" data-info="' + t.i + '" data-snd="open">' + ICON.star + '<span class="ir-mini-t">' + esc(T('c_btn')) + '</span></button>' : '') +
       '<button class="ir-mini ir-like' + (Likes.has(t.id) ? ' is-on' : '') + '" type="button" data-like="' + esc(t.id) + '" data-snd="click" aria-label="' + esc(T('lk_btn') || 'Mi piace') + '" aria-pressed="' + Likes.has(t.id) + '">' + ICON.heart + '<span>' + (Likes.n(t.id) || '') + '</span></button>' +
       '<button class="ir-mini ir-mini-sh" type="button" data-share="' + t.i + '" data-snd="click" aria-label="' + esc(T('sh_btn') || 'Condividi') + '" title="' + esc(T('sh_btn') || 'Condividi') + '">' + ICON.share + '</button></span>' +
       '<button class="ir-more" type="button" data-more aria-label="Altre azioni" data-snd="click"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button></div></div></article>';
@@ -2142,7 +2142,7 @@
      in alto grande fino al pulsante Cerca. Prima si legge tutto, poi si scrive: una sola misura per pagina. */
   /* 4.26.114 (richiesta di Andrea): sul telefono titoli e nomi degli artisti non vanno a capo: se sono troppo lunghi il carattere
      si rimpicciolisce da solo quanto basta (fino a meno della metà; oltre, i puntini). Sul computer resta come prima (puntini). */
-  var FIT_SEL = '#irRoot .ir-card .ir-ttl, #irRoot .ir-card .ir-artist, #irRoot .ir-feature .ir-ttl, #irRoot .ir-feature .ir-artist, #irModal #irMTitle, #irModal #irMArtist, .ir-artmodal .ir-art-name, #irRoot .ir-art-name';
+  var FIT_SEL = '#irRoot .ir-card .ir-ttl:not(.ir-full), #irRoot .ir-card .ir-artist, #irRoot .ir-feature .ir-ttl, #irRoot .ir-feature .ir-artist, #irModal #irMTitle, #irModal #irMArtist, .ir-artmodal .ir-art-name, #irRoot .ir-art-name';
   var fitMq = window.matchMedia ? window.matchMedia('(max-width: 760px)') : null;
   function fitCards() {
     var els = [].slice.call(document.querySelectorAll(FIT_SEL));

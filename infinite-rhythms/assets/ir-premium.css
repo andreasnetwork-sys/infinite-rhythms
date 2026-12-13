@@ -2018,3 +2018,20 @@ html body #irRoot #irGq > .ir-gq-backrow { max-width: 820px; margin-left: auto !
 @media (max-width: 760px) and (max-height: 620px) {
   html body .ir-menu .ir-menu-foot { display: none !important; }
 }
+
+/* =====================================================================
+   4.26.124 — House → Live Party: titolo intero come su YouTube (anche su più righe), niente artista/titolo separati.
+   Solo le schede con .ir-card-full; il resto del sito resta "una riga che si rimpicciolisce".
+   ===================================================================== */
+html body #irRoot .ir-card.ir-card-full .ir-ttl.ir-full {
+  white-space: normal !important; text-wrap: wrap !important; overflow: visible !important; text-overflow: clip !important;
+  overflow-wrap: anywhere !important; word-break: normal !important; -webkit-line-clamp: unset !important; line-clamp: none !important;
+  display: block !important; max-height: none !important; height: auto !important; min-width: 0 !important; max-width: 100% !important;
+  font-family: var(--cam-body, var(--cam-sans, inherit)) !important; font-weight: 600 !important; color: #fff !important;
+  font-size: 15px !important; line-height: 1.32 !important; letter-spacing: 0 !important; }
+@media (max-width: 760px) {
+  html body #irRoot.ir-club .ir-card.ir-card-full .ir-ttl.ir-full { grid-row: 1 / span 2 !important; align-self: center !important; padding: 0 !important; margin: 0 !important; text-align: left !important; }
+}
+@media (min-width: 761px) {
+  html body #irRoot .ir-card.ir-card-full .ir-ttl.ir-full { font-size: 16px !important; }
+}

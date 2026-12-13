@@ -856,6 +856,10 @@ function ir_settings() {
 /* =====================================================================
    BRANI
    ===================================================================== */
+/** 4.26.124: pagine dei live set (House → Live Party): titolo intero come su YouTube, niente "Lo sapevi che…",
+    niente controlli (anni su Discogs, IA, Controlla i video). */
+function ir_full_title_pages() { return apply_filters('ir_full_title_pages', ['house-live']); }
+function ir_is_live_page($g) { return in_array((string) $g, ir_full_title_pages(), true); }
 function ir_get_tracks($genre = null) {
     $key = 'ir_tr_' . get_option('ir_cache_ver', 1) . '_' . ($genre ? (is_array($genre) ? md5(implode(',', $genre)) : $genre) : 'all');
     $cached = get_transient($key);

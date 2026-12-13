@@ -104,8 +104,8 @@ add_action('wp_ajax_ir_pl_add', function () {
         $id = wp_insert_post(['post_type' => 'ir_brano', 'post_status' => 'publish', 'post_title' => wp_slash($t), 'menu_order' => ++$max, 'meta_input' => [
             '_ir_genere' => $g, '_ir_artista' => wp_slash($a), '_ir_anno' => ($y >= 1950 && $y <= 2100) ? (string) $y : '',
             '_ir_youtube' => $v, '_ir_versione' => wp_slash(sanitize_text_field((string) ($r['ver'] ?? ''))), '_ir_curiosita' => '', '_ir_gen_ok' => 'andrea',
-            '_ir_imp' => 'ir_imp_playlist',
-            '_ir_ai_check' => ['Scheda da fare: ✨ Compila con l’IA (o “Aggiorna schede con l’IA”)']]], true);
+            '_ir_imp' => 'ir_imp_playlist', '_ir_yt_t' => wp_slash(sanitize_text_field((string) ($r['raw'] ?? ''))), // 4.26.124: titolo intero del video
+            '_ir_ai_check' => ir_is_live_page($g) ? '' : ['Scheda da fare: ✨ Compila con l’IA (o “Aggiorna schede con l’IA”)']]], true);
         if (is_wp_error($id) || !$id) { $skip++; continue; }
         $vid[$v] = ['t' => $t, 'a' => $a, 'g' => $g, 'y' => $y]; $ta[ir_pl_key($t, $a)] = $vid[$v];
         $out[] = ['i' => (int) ($r['i'] ?? -1), 'id' => (int) $id, 't' => $t, 'a' => $a, 'gl' => $gl, 'edit' => get_edit_post_link($id, 'raw')];
@@ -181,7 +181,7 @@ function ir_pl_page() {
     <script>
     (function(){
       var KEY=<?php echo wp_json_encode($key); ?>, CH=<?php echo wp_json_encode($ch); ?>, DEF=<?php echo wp_json_encode(IR_PL_DEFAULT); ?>, N=<?php echo wp_json_encode(wp_create_nonce('ir_pl')); ?>,
-          NAI=<?php echo wp_json_encode(wp_create_nonce('ir_ai_bulk')); ?>, DEFS=<?php echo wp_json_encode($defs); ?>, PAGES=<?php echo wp_json_encode($pages); ?>, B='https://www.googleapis.com/youtube/v3/';
+          NAI=<?php echo wp_json_encode(wp_create_nonce('ir_ai_bulk')); ?>, DEFS=<?php echo wp_json_encode($defs); ?>, PAGES=<?php echo wp_json_encode($pages); ?>, B='https://www.googleapis.com/youtube/v3/', LIVE=<?php echo wp_json_encode(ir_full_title_pages()); ?>;
       var $=function(i){return document.getElementById(i)}, esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
       var list=[], counts={}, plName='', run=false, wake=null;
       function wait(ms){return new Promise(function(ok){setTimeout(ok,ms)})}
@@ -285,7 +285,7 @@ function ir_pl_page() {
 
       /* anni mancanti da Discogs (prima uscita nel mondo), uno al secondo per stare nei limiti */
       function years(){
-        if(!window.IRAI||!IRAI.dfacts) return Promise.resolve();
+        if(!window.IRAI||!IRAI.dfacts||LIVE.indexOf($('irPlG').value)>=0) return Promise.resolve(); // 4.26.124: i live set non si cercano su Discogs
         var todo=[]; $('irPlOut').querySelectorAll('.row').forEach(function(r){var x=list[+r.getAttribute('data-i')]; if(!x.y&&x.a) todo.push({r:r,x:x});});
         var m=$('irPlYMsg'), i=0, got=0;
         function nx(){ if(i>=todo.length){ m.textContent=todo.length?'📅 Anni trovati su Discogs: '+got+' su '+todo.length+'. Controllali se vuoi, poi premi “Aggiungi”.':''; upd(); return Promise.resolve(); }
@@ -300,7 +300,7 @@ function ir_pl_page() {
       $('irPlAdd').addEventListener('click',function(){
         var g=$('irPlG').value, rows=[], m=$('irPlAddMsg'), b=this;
         $('irPlOut').querySelectorAll('.row').forEach(function(r){ if(!r.querySelector('.ck').checked) return;
-          rows.push({i:+r.getAttribute('data-i'),v:list[+r.getAttribute('data-i')].v,a:r.querySelector('.a').value.trim(),t:r.querySelector('.t').value.trim(),ver:r.querySelector('.ver').value.trim(),y:r.querySelector('.y').value});});
+          rows.push({i:+r.getAttribute('data-i'),v:list[+r.getAttribute('data-i')].v,raw:list[+r.getAttribute('data-i')].raw,a:r.querySelector('.a').value.trim(),t:r.querySelector('.t').value.trim(),ver:r.querySelector('.ver').value.trim(),y:r.querySelector('.y').value});});
         if(!rows.length){m.textContent='Non hai spuntato niente.';return;}
         if(rows.some(function(x){return !x.a||!x.t;})&&!confirm('Qualche brano non ha artista o titolo: l’IA non saprà cosa cercare. Aggiungo lo stesso?')) return;
         if(!confirm('Aggiungo '+rows.length+' brani a '+(PAGES[g]||g)+'?')) return;
@@ -310,7 +310,7 @@ function ir_pl_page() {
           counts=r.data.counts; var ad=r.data.added;
           ad.forEach(function(x){ list[x.i].dup='brano'; list[x.i].where=(PAGES[g]||g)+' · aggiunto ora'; });
           render(); m.textContent='✅ Aggiunti '+ad.length+' brani'+(r.data.skip?' (saltati '+r.data.skip+' doppioni)':'')+'.';
-          if(ad.length&&$('irPlAi').checked) schede(ad,g);
+          if(ad.length&&$('irPlAi').checked&&LIVE.indexOf(g)<0) schede(ad,g); // 4.26.124: niente "Lo sapevi che…" nei live set
         }).catch(function(e){m.textContent='Errore: '+e.message;}).then(function(){b.disabled=false;});
       });
       $('irPlStop').addEventListener('click',function(){run=false;this.disabled=true;$('irPlNow').textContent='Mi fermo dopo il brano in corso…';});

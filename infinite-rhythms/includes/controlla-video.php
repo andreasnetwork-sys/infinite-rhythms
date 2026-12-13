@@ -32,6 +32,7 @@ function ir_cv_rows() {
         ORDER BY g.meta_value, p.menu_order, p.ID", ARRAY_A);
     $pages = ir_pages(); $out = [];
     foreach ($rows as $r) {
+        if (function_exists('ir_is_live_page') && ir_is_live_page($r['g'])) continue; // 4.26.124: i live set non si controllano
         $vid = ir_youtube_id((string) $r['yt']);
         if ($vid === '') continue;
         $an = (int) $r['anno'];

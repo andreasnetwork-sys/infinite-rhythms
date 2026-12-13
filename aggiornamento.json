@@ -1,5 +1,5 @@
 {
-  "version": "4.26.123",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.123.zip",
-  "notes": "4.26.123: nuovo strumento \"🎵 Importa una playlist\": scegli una playlist del tuo canale e il genere, il sito legge i brani, trova gli anni (Discogs), salta quelli già presenti e quelli non guardabili, mette ogni brano nel decennio giusto e poi scrive i \"Lo sapevi che…\" con l'IA."
+  "version": "4.26.124",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.124.zip",
+  "notes": "4.26.124: House → Live Party: il titolo si vede tutto, uguale al titolo del video su YouTube (anche su più righe); sotto ogni live set solo cuore e condividi; niente \"Lo sapevi che…\", niente anni da Discogs e niente controlli per i live set (anche nell'importazione)."
 }

@@ -30,7 +30,7 @@ add_action('wp_ajax_ir_ch_add', function () {
         $id = wp_insert_post(['post_type' => 'ir_brano', 'post_status' => 'publish', 'post_title' => wp_slash($t), 'menu_order' => ++$max, 'meta_input' => [
             '_ir_genere' => $g, '_ir_artista' => wp_slash(sanitize_text_field((string) ($r['a'] ?? ''))), '_ir_anno' => ($y >= 1950 && $y <= 2100) ? (string) $y : '',
             '_ir_youtube' => $v, '_ir_versione' => '', '_ir_curiosita' => '', '_ir_gen_ok' => 'andrea',
-            '_ir_ai_check' => ['Scheda da fare: ✨ Compila con l’IA (o “Aggiorna schede con l’IA”)']]], true);
+            '_ir_ai_check' => ir_is_live_page($g) ? '' : ['Scheda da fare: ✨ Compila con l’IA (o “Aggiorna schede con l’IA”)']]], true);
         if (is_wp_error($id) || !$id) continue;
         $have[$v] = 1;
         $out[] = ['id' => $id, 't' => $t, 'edit' => get_edit_post_link($id, 'raw')];

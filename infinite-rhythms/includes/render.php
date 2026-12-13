@@ -440,7 +440,7 @@ function ir_dec_strip($hub, $decs, $on, $all) {
 }
 function ir_render_chart($key) {
     $page = ir_page($key);
-    $tracks = ir_get_tracks($key);
+    $tracks = ir_full_titles($key, ir_get_tracks($key)); // 4.26.124: titoli interi in Live Party
     $view = $page; $strip = '';
     $decs = ir_page_decs($page);
     $hub = ($page['parent'] !== '') ? ir_page($page['parent']) : null;
@@ -729,8 +729,55 @@ function ir_story_modal($page, $id) {
         . '<div class="ir-win-body ir-artmodal-body"><p class="ir-art-today">' . esc_html($page['nome']) . '</p><h3 class="ir-art-name">' . esc_html($title) . '</h3><div class="ir-artmodal-text">' . $body . '</div></div></div></div>';
 }
 
+/** 4.26.124 (richiesta di Andrea): in House → Live Party il titolo si vede tutto, uguale al titolo del video su YouTube
+    (anche su più righe, senza dividerlo in artista e titolo). Il titolo vero si chiede a YouTube con la chiave delle Impostazioni
+    e si tiene nel brano (_ir_yt_t); si riaggiorna una volta a settimana. Se YouTube non risponde: artista - titolo. */
+function ir_full_titles($key, $tracks) {
+    if (!$tracks || !in_array($key, ir_full_title_pages(), true)) return $tracks;
+    $pids = array_values(array_filter(array_map('intval', wp_list_pluck($tracks, 'p'))));
+    if ($pids) update_meta_cache('post', $pids);
+    $have = []; $miss = [];
+    foreach ($tracks as $t) { $f = !empty($t['p']) ? (string) get_post_meta($t['p'], '_ir_yt_t', true) : ''; if ($f !== '') $have[$t['id']] = $f; else $miss[] = $t; }
+    $key_yt = trim((string) (ir_settings()['yt_key'] ?? ''));
+    $fresh = (bool) get_transient('ir_ytt_ok_' . $key);
+    $ask = $fresh ? $miss : $tracks; // nuovi brani subito, tutti gli altri una volta a settimana (se cambi il titolo su YouTube)
+    if ($key_yt !== '' && $ask && !get_transient('ir_ytt_wait')) {
+        $ok = true; $byv = [];
+        foreach ($ask as $t) if (!empty($t['p'])) $byv[$t['id']][] = (int) $t['p'];
+        foreach (array_slice(array_chunk(array_keys($byv), 50), 0, 6) as $ids) {
+            $r = wp_remote_get('https://www.googleapis.com/youtube/v3/videos?' . http_build_query(['part' => 'snippet', 'id' => implode(',', $ids), 'fields' => 'items(id,snippet/title)', 'key' => $key_yt]), ['timeout' => 8]);
+            $j = is_wp_error($r) ? null : json_decode(wp_remote_retrieve_body($r), true);
+            if (!is_array($j) || !isset($j['items'])) { $ok = false; break; }
+            foreach ($j['items'] as $it) {
+                $v = (string) ($it['id'] ?? ''); $tt = trim(sanitize_text_field((string) ($it['snippet']['title'] ?? '')));
+                if ($tt === '' || empty($byv[$v])) continue;
+                foreach ($byv[$v] as $pid) update_post_meta($pid, '_ir_yt_t', wp_slash($tt));
+                $have[$v] = $tt;
+            }
+        }
+        if ($ok) set_transient('ir_ytt_ok_' . $key, 1, WEEK_IN_SECONDS); else set_transient('ir_ytt_wait', 1, 6 * HOUR_IN_SECONDS);
+    }
+    foreach ($tracks as &$t) {
+        $f = $have[$t['id']] ?? '';
+        if ($f === '') { // di riserva: artista - titolo (versione)
+            $a = trim((string) $t['a']); $tt = trim((string) $t['t']);
+            $f = ($a === '' || mb_stripos($tt, $a) !== false) ? $tt : $a . ' - ' . $tt;
+            if ($t['v'] !== '' && mb_stripos($f, $t['v']) === false) $f .= ' (' . $t['v'] . ')';
+        }
+        $t['f'] = $f; $t['c'] = ''; // niente "Lo sapevi che…" nei live set
+    }
+    unset($t);
+    return $tracks;
+}
+
 /** Scheda di un brano già scritta nella pagina (uguale a quella disegnata da ir.js). */
 function ir_card_html($t, $i, $likes) {
+    if (!empty($t['f'])) { // 4.26.124: titolo intero (House → Live Party)
+        $tmp = ir_card_html(array_merge($t, ['f' => '', 'a' => '', 't' => '', 'v' => '', 'c' => '']), $i, $likes);
+        $tmp = str_replace('<article class="ir-card"', '<article class="ir-card ir-card-full"', $tmp);
+        $tmp = preg_replace('~<div class="ir-artist">.*?</div><h3 class="ir-ttl"></h3>~s', '<h3 class="ir-ttl ir-full">' . esc_html($t['f']) . '</h3>', $tmp, 1);
+        return str_replace(['aria-label="Riproduci  di "', 'alt=" – "'], ['aria-label="Riproduci ' . esc_attr($t['f']) . '"', 'alt="' . esc_attr($t['f']) . '"'], $tmp);
+    }
     $n = $i + 1; $full = $t['t'] . ($t['v'] !== '' ? ' (' . $t['v'] . ')' : '');
     $lk = isset($likes[$t['id']]) ? (int) $likes[$t['id']] : 0;
     return '<article class="ir-card" data-vid="' . esc_attr($t['id']) . '" id="brano-' . $n . '" data-n="#' . sprintf('%02d', $n) . '">'
