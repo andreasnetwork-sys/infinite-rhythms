@@ -23,6 +23,20 @@ add_action('admin_enqueue_scripts', function ($hook) {
     wp_add_inline_script('ir-ai', 'window.IRAI_CFG=' . wp_json_encode(['gkey' => (string) $s['gemini_key'], 'dtoken' => (string) $s['discogs_token'], 'duse' => !empty($s['ai_discogs'])]) . ';', 'before');
 });
 
+/** 4.26.128 (Andrea, 13/12/2026): playlist già importate, in verde nell'elenco. [ ID playlist => [ 't' => titolo, 'd' => data, 'n' => brani aggiunti ] ] */
+function ir_pl_done_list() { $d = get_option('ir_pl_done', []); return is_array($d) ? $d : []; }
+function ir_pl_mark_done($id, $t, $n) {
+    $id = preg_replace('/[^A-Za-z0-9_-]/', '', (string) $id); if (strlen($id) < 10) return;
+    $d = ir_pl_done_list(); $old = $d[$id] ?? ['n' => 0];
+    $d[$id] = ['t' => sanitize_text_field((string) $t), 'd' => current_time('d/m/Y'), 'n' => (int) $old['n'] + (int) $n];
+    update_option('ir_pl_done', $d, false);
+}
+add_action('wp_ajax_ir_pl_mark', function () {
+    if (!current_user_can('edit_posts') || !check_ajax_referer('ir_pl', 'n', false)) wp_send_json_error('permesso');
+    ir_pl_mark_done(wp_unslash((string) ($_POST['plid'] ?? '')), wp_unslash((string) ($_POST['pl'] ?? '')), 0);
+    wp_send_json_success();
+});
+
 /** Chiave per i doppioni (come i pacchetti): titolo normalizzato + inizio dell'artista. */
 function ir_pl_key($t, $a) { return ir_norm($t) . '|' . substr(ir_norm($a, true), 0, 5); }
 
@@ -121,6 +135,7 @@ add_action('wp_ajax_ir_pl_add', function () {
     $log = get_option('ir_pl_log', []); if (!is_array($log)) $log = [];
     array_unshift($log, current_time('d/m H:i') . ' · ' . sanitize_text_field((string) ($_POST['pl'] ?? 'playlist')) . ' → ' . $page['nome'] . ': aggiunti ' . count($out) . ($skip ? ', saltati ' . $skip : ''));
     update_option('ir_pl_log', array_slice($log, 0, 15), false);
+    ir_pl_mark_done(wp_unslash((string) ($_POST['plid'] ?? '')), wp_unslash((string) ($_POST['pl'] ?? '')), count($out));
     wp_send_json_success(['added' => $out, 'skip' => $skip, 'counts' => ir_pl_counts(), 'lr' => $lr, 'lrn' => $lr !== '' ? (ir_lr_all()[$lr]['nome'] ?? '') : '']);
 });
 
@@ -169,7 +184,7 @@ function ir_pl_page() {
     <?php if (!$gk): ?><div class="notice notice-warning"><p>Manca la <strong>chiave Gemini</strong>: i brani si aggiungono lo stesso, ma i “Lo sapevi che…” non si possono scrivere. <a href="<?php echo esc_url($set); ?>">Inseriscila nelle Impostazioni</a>.</p></div><?php endif; ?>
     <div class="card">
       <p><b>1.</b> Scegli la playlist e il genere. <b>2.</b> Il sito legge i brani, trova gli anni e salta quelli che ci sono già. <b>3.</b> Controlli l’elenco e premi “Aggiungi”: ogni brano va nel decennio del suo anno e poi l’IA scrive i “Lo sapevi che…”.</p>
-      <label>Playlist del canale<br><select id="irPlSel"><option value="">Carico le playlist…</option></select></label>
+      <label>Playlist del canale <small style="color:#1a7f37;font-weight:600">(✅ in verde = già importata)</small><br><select id="irPlSel"><option value="">Carico le playlist…</option></select></label>
       <label>oppure incolla il link della playlist<br><input type="text" id="irPlUrl" class="regular-text" placeholder="https://www.youtube.com/playlist?list=…"></label>
       <label>Genere dove vanno i brani<br><select id="irPlG"><?php foreach ($pages as $k => $n) printf('<option value="%s"%s>%s</option>', esc_attr($k), selected($k, $def, false), esc_html($n)); ?></select></label>
       <?php if (function_exists('ir_lr_picker')) echo ir_lr_picker('irPlG'); // 4.26.125: raccolta di Live Party ?>
@@ -187,7 +202,7 @@ function ir_pl_page() {
     <script>
     (function(){
       var KEY=<?php echo wp_json_encode($key); ?>, CH=<?php echo wp_json_encode($ch); ?>, DEF=<?php echo wp_json_encode(IR_PL_DEFAULT); ?>, N=<?php echo wp_json_encode(wp_create_nonce('ir_pl')); ?>,
-          NAI=<?php echo wp_json_encode(wp_create_nonce('ir_ai_bulk')); ?>, DEFS=<?php echo wp_json_encode($defs); ?>, PAGES=<?php echo wp_json_encode($pages); ?>, B='https://www.googleapis.com/youtube/v3/', LIVE=<?php echo wp_json_encode(ir_full_title_pages()); ?>;
+          NAI=<?php echo wp_json_encode(wp_create_nonce('ir_ai_bulk')); ?>, DONE=<?php echo wp_json_encode((object) ir_pl_done_list()); ?>, DONEN=<?php $dn = []; foreach ((array) get_option('ir_pl_log', []) as $l) if (preg_match('/^.*? · (.+) → /u', (string) $l, $mm)) $dn[] = $mm[1]; echo wp_json_encode(array_values(array_unique($dn))); ?>, plId='', DEFS=<?php echo wp_json_encode($defs); ?>, PAGES=<?php echo wp_json_encode($pages); ?>, B='https://www.googleapis.com/youtube/v3/', LIVE=<?php echo wp_json_encode(ir_full_title_pages()); ?>;
       var $=function(i){return document.getElementById(i)}, esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
       var list=[], counts={}, plName='', run=false, wake=null;
       function wait(ms){return new Promise(function(ok){setTimeout(ok,ms)})}
@@ -213,6 +228,14 @@ function ir_pl_page() {
       }
       function decOf(y,decs){y=+y; if(y<1900||!decs.length) return ''; var w=y<1970?'60':(y<1980?'70':(y<1990?'80':(y<2000?'90':'2000'))); if(decs.indexOf(w)>=0) return w; return (+w<+decs[0])?decs[0]:decs[decs.length-1];}
 
+      /* 4.26.128: playlist già importate in verde (con ✅, perché sul telefono i colori dell'elenco a volte non si vedono) */
+      function isDone(id,t){return !!DONE[id]||DONEN.indexOf(String(t||'').trim())>=0;}
+      function opt(x,sel){var d=isDone(x.id,x.t); return '<option value="'+esc(x.id)+'" data-t="'+esc(x.t)+'" data-n="'+x.n+'"'+(sel?' selected':'')+(d?' style="color:#1a7f37;font-weight:700"':'')+'>'+(d?'✅ ':'')+esc(x.t)+' ('+x.n+')'+(d?' · già importata':'')+'</option>';}
+      function paint(){var s=$('irPlSel'), o=s.selectedOptions[0], d=o&&o.value&&isDone(o.value,o.getAttribute('data-t')); s.style.color=d?'#1a7f37':''; s.style.fontWeight=d?'700':''; s.style.borderColor=d?'#1a7f37':'';}
+      function markDone(id,t,n){ if(!id) return; var o=DONE[id]||{n:0}; DONE[id]={t:t,n:(+o.n||0)+(+n||0)};
+        var op=$('irPlSel').querySelector('option[value="'+id+'"]'); if(op){ var x={id:id,t:op.getAttribute('data-t'),n:op.getAttribute('data-n')}; var w=document.createElement('select'); w.innerHTML=opt(x,op.selected); var nw=w.firstChild; op.parentNode.replaceChild(nw,op); if(nw.selected) $('irPlSel').value=id; } paint(); }
+      $('irPlSel').addEventListener('change',paint);
+
       /* 1) le playlist del canale */
       (function loadLists(){
         var sel=$('irPlSel'), all=[];
@@ -223,7 +246,7 @@ function ir_pl_page() {
         page('').then(function(){
           all.sort(function(x,y){return x.t.localeCompare(y.t);});
           var d=nm(DEF), best=all.filter(function(x){return nm(x.t)===d;})[0]||all.filter(function(x){return nm(x.t).indexOf('historyofhousemusic')>=0&&nm(x.t).indexOf('2007')>=0;})[0];
-          sel.innerHTML='<option value="">— scegli —</option>'+all.map(function(x){return '<option value="'+esc(x.id)+'"'+(best&&best.id===x.id?' selected':'')+'>'+esc(x.t)+' ('+x.n+')</option>';}).join('');
+          sel.innerHTML='<option value="">— scegli —</option>'+all.map(function(x){return opt(x,best&&best.id===x.id);}).join(''); paint();
           if(!all.length) sel.innerHTML='<option value="">Nessuna playlist pubblica trovata: incolla il link qui sotto</option>';
         }).catch(function(e){sel.innerHTML='<option value="">Non riesco a leggere le playlist: '+esc(e.message)+'</option>';});
       })();
@@ -232,7 +255,7 @@ function ir_pl_page() {
       $('irPlGo').addEventListener('click',function(){
         var url=$('irPlUrl').value.trim(), m=url.match(/[?&]list=([A-Za-z0-9_-]{10,64})/), id=m?m[1]:(/^[A-Za-z0-9_-]{10,64}$/.test(url)?url:$('irPlSel').value), msg=$('irPlMsg'), btn=this, items=[];
         if(!id){msg.textContent='Scegli una playlist o incolla il link.';return;}
-        plName=m||url?'playlist '+id:$('irPlSel').selectedOptions[0].textContent.replace(/\s\(\d+\)$/,'');
+        plId=id; plName=(m||url)?'playlist '+id:($('irPlSel').selectedOptions[0].getAttribute('data-t')||'');
         btn.disabled=true; msg.textContent='Leggo i brani della playlist…'; $('irPlOut').hidden=true; $('irPlBar').hidden=true;
         function page(tok){return get('playlistItems?part=snippet,status&maxResults=50&playlistId='+encodeURIComponent(id)+(tok?'&pageToken='+tok:'')).then(function(j){
           (j.items||[]).forEach(function(it){var s=it.snippet; if(!s||!s.resourceId||!s.resourceId.videoId) return; if(/^(Deleted|Private) video$/i.test(s.title)){items.push({v:s.resourceId.videoId,raw:s.title,gone:1});return;}
@@ -254,6 +277,7 @@ function ir_pl_page() {
             if(!r||!r.success) throw new Error('il sito non risponde, ricarica la pagina');
             counts=r.data.counts; items.forEach(function(x,i){var c=r.data.rows[i]||{}; x.dup=c.d||''; x.where=c.w||'';});
             list=items; render();
+            if(!list.filter(isNew).length&&plId&&!DONE[plId]){ post({action:'ir_pl_mark',n:N,plid:plId,pl:plName}); markDone(plId,plName,0); } // tutta già sul sito = importata
             if($('irPlYear').checked) return years();
           });
         }).then(function(){ msg.textContent=''; }).catch(function(e){msg.textContent='Errore: '+e.message;}).then(function(){btn.disabled=false;});
@@ -312,10 +336,10 @@ function ir_pl_page() {
         if(window.irLrCheck&&!irLrCheck()) return;
         if(!confirm('Aggiungo '+rows.length+' brani a '+(PAGES[g]||g)+'?')) return;
         b.disabled=true; m.textContent='Aggiungo '+rows.length+' brani…';
-        post({action:'ir_pl_add',n:N,g:g,pl:plName,lr:window.irLrValue?irLrValue():'',rows:JSON.stringify(rows)}).then(function(r){
+        post({action:'ir_pl_add',n:N,g:g,pl:plName,plid:plId,lr:window.irLrValue?irLrValue():'',rows:JSON.stringify(rows)}).then(function(r){
           if(!r||!r.success) throw new Error((r&&r.data)||'errore');
           if(r.data.lr&&window.irLrAdded) irLrAdded(r.data.lr,r.data.lrn);
-          counts=r.data.counts; var ad=r.data.added;
+          counts=r.data.counts; var ad=r.data.added; markDone(plId,plName,ad.length);
           ad.forEach(function(x){ list[x.i].dup='brano'; list[x.i].where=(PAGES[g]||g)+' · aggiunto ora'; });
           render(); m.textContent='✅ Aggiunti '+ad.length+' brani'+(r.data.skip?' (saltati '+r.data.skip+' doppioni)':'')+'.';
           if(ad.length&&$('irPlAi').checked&&LIVE.indexOf(g)<0) schede(ad,g); // 4.26.124: niente "Lo sapevi che…" nei live set

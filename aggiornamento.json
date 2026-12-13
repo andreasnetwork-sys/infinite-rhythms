@@ -1,5 +1,5 @@
 {
-  "version": "4.26.127",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.127.zip",
-  "notes": "4.26.127: i \"Lo sapevi che…\" scritti dall'IA contengono solo dati certi, in tutti i generi: niente più avvisi gialli \"Da verificare\"; quello che è incerto resta fuori (schede anche più corte). Se IA e Discogs danno anni diversi, vale Discogs."
+  "version": "4.26.128",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.128.zip",
+  "notes": "4.26.128: in \"🎵 Importa una playlist\" le playlist già importate sono in verde con ✅ \"già importata\", e diventano verdi subito dopo ogni importazione."
 }
