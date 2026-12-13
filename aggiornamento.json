@@ -1,5 +1,5 @@
 {
-  "version": "4.26.126",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.126.zip",
-  "notes": "4.26.126: House → Live Party diviso in raccolte (es. Angels of Love): pulsanti con copertina, nome, numero di party e descrizione; nuovo pannello \"🎉 Raccolte Live Party\" (crea, modifica, elimina, sposta i live); nell'importazione scegli o crei la raccolta."
+  "version": "4.26.127",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.127.zip",
+  "notes": "4.26.127: i \"Lo sapevi che…\" scritti dall'IA contengono solo dati certi, in tutti i generi: niente più avvisi gialli \"Da verificare\"; quello che è incerto resta fuori (schede anche più corte). Se IA e Discogs danno anni diversi, vale Discogs."
 }

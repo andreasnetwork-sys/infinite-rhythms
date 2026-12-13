@@ -89,7 +89,7 @@ function ir_ai_bulk_page() {
         <p>Per ogni brano il sito cerca i fatti su <strong>Wikipedia</strong><?php echo $dt ? ' e su <strong>Discogs</strong>' : ''; ?>, poi Gemini scrive la scheda nuova (<em>Di cosa parla</em> o <em>La storia</em> + <em>Curiosità</em>) e la salva da sola. Se l’anno manca, lo scrive.</p>
         <p>🛟 <strong>Il testo di prima non si perde</strong>: in ogni scheda troverai il pulsante “↩ Rimetti il testo di prima”.</p>
         <p>📱 Tieni <strong>questa pagina aperta e lo schermo acceso</strong> (il sito prova a tenerlo acceso da solo). Puoi mettere in pausa quando vuoi: alla ripresa riparte dai brani non ancora fatti.</p>
-        <p>⚠ I fatti da controllare restano salvati: li ritrovi nell’elenco dei brani con il filtro <strong>“⚠ Da verificare”</strong> e dentro ogni scheda, sopra il testo.</p>
+        <p>✅ Nelle schede l’IA scrive <strong>solo dati certi</strong>: quello di cui non è sicura lo lascia fuori (meglio una scheda corta che una sbagliata). Se l’IA e Discogs danno anni diversi, vale Discogs.</p>
         <p>⏱ Ci vogliono circa 20-30 secondi a brano. Gemini gratuito ha un limite al giorno: se lo raggiunge, il lavoro si ferma e <strong>riprendi il giorno dopo</strong> dal punto in cui si è fermato.</p>
         <div class="ir-bk-stats">
           <div class="ir-bk-stat"><b id="irBkTot"><?php echo (int) $c['tot']; ?></b><span>brani in tutto</span></div>

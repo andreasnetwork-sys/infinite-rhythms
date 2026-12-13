@@ -233,7 +233,7 @@
           + (fonte ? 'FONTE SULLA CANZONE (Wikipedia):\n<<<\n' + fonte + '\n>>>\n\n' : '')
           + (op ? 'FONTE SULL\'OPERA "' + op.title + '" (Wikipedia):\n<<<\n' + op.text + '\n>>>\n\n' : '')
           + (dc ? 'FONTE DISCOGS (dati del disco, attenzione: potrebbe essere una ristampa o un disco con lo stesso titolo; usali solo se sono coerenti con artista e canzone):\n<<<\n' + dc.text + '\n>>>\n\n' : '')
-          + (any ? 'Usa i fatti delle FONTI. Se aggiungi un fatto che nelle FONTI non c\'è, scrivilo anche in "da_verificare".\n' : 'Non c\'è una fonte: usa solo ciò che sai con certezza; ogni fatto di cui non sei sicuro va in "da_verificare" e NON nel testo.\n')
+          + (any ? 'Usa SOLO i fatti delle FONTI. Un fatto che nelle FONTI non c\'è lo puoi aggiungere solo se è notissimo e sicuro al 100%; se hai anche un minimo dubbio NON scriverlo e non segnalarlo: lascialo fuori in silenzio.\n' : 'Non c\'è una fonte: scrivi SOLO fatti notissimi e sicuri al 100%. Ogni fatto di cui non sei sicuro va lasciato fuori in silenzio, senza segnalarlo. Meglio una scheda corta con dati certi che una lunga con dati incerti.\n')
           + (dc ? 'Dalla FONTE DISCOGS ricava 1-3 punti delle curiosità con i dettagli del disco: etichetta, formato (es. 12" in vinile), produttori, autori, remixer e versioni uscite' + (dance ? ' — per la musica dance e house sono i dettagli più preziosi per gli appassionati e i DJ' : '') + '.\n' : '')
           + '\nRegole: scrivi in italiano, tono caldo e coinvolgente ma preciso, frasi brevi. NON riportare il testo della canzone, nemmeno un verso (diritti d\'autore). Non inventare date, classifiche o aneddoti.\n'
           + 'Stile (importante): scrivi come un giornalista musicale che racconta a un amico, con fatti concreti e non con aggettivi. La PRIMA frase deve contenere un fatto preciso (chi, quando, dove, come è nata). '
@@ -242,10 +242,10 @@
           + 'Non parlare del sito né del lettore. Non chiudere con una frase a effetto.\n'
           + 'Rispondi SOLO con un oggetto JSON con queste chiavi:\n'
           + '"anno": anno della PRIMA pubblicazione del brano in assoluto, in qualunque paese del mondo (non ristampe, non compilation, non l\'uscita successiva in Italia o in altri paesi), 4 cifre oppure "" se non sei sicuro;\n'
-          + (op ? '"trama": HTML con 2 o 3 paragrafi <p> che raccontano LA TRAMA dell\'opera "' + op.title + '" (protagonisti, cattivi, ambientazione, come funziona ogni episodio), poi una frase su come la sigla la accompagnava;\n'
-                : '"trama": HTML con 2 o 3 paragrafi <p>: come è nato il brano (chi l\'ha scritto, quando, come) e di cosa parla (il significato, con parole tue);\n')
-          + '"curiosita": HTML con un elenco <ul> di ' + (dc ? '5-8' : '3-6') + ' <li> brevi e interessanti, con <strong> sulle parole chiave: ' + (op ? 'curiosità vere sulla sigla (autori, interpreti, 45 giri, storia) E sull\'opera (produzione, arrivo e trasmissione in Italia, personaggi, frasi celebri, remake)' : (dc ? 'come è nata, autori e produzione, il disco (etichetta, formato), video, classifiche, cover o remix famosi, legame con l\'epoca' : 'aneddoti, autori, video, successo, cover o remix famosi, legame con l\'epoca. NON mettere dati tecnici del disco (etichette, numeri di catalogo, formati, tracce, elenchi di crediti, ristampe)')) + ';\n'
-          + '"da_verificare": elenco di stringhe con i fatti incerti (vuoto se nessuno).';
+          + (op ? '"trama": HTML con da 1 a 3 paragrafi <p> che raccontano LA TRAMA dell\'opera "' + op.title + '" (protagonisti, cattivi, ambientazione, come funziona ogni episodio), poi una frase su come la sigla la accompagnava;\n'
+                : '"trama": HTML con da 1 a 3 paragrafi <p>: come è nato il brano (chi l\'ha scritto, quando, come) e di cosa parla (il significato, con parole tue);\n')
+          + '"curiosita": HTML con un elenco <ul> di ' + (dc ? 'al massimo 8' : 'al massimo 6') + ' <li> brevi e interessanti, con <strong> sulle parole chiave: ' + (op ? 'curiosità vere sulla sigla (autori, interpreti, 45 giri, storia) E sull\'opera (produzione, arrivo e trasmissione in Italia, personaggi, frasi celebri, remake)' : (dc ? 'come è nata, autori e produzione, il disco (etichetta, formato), video, classifiche, cover o remix famosi, legame con l\'epoca' : 'aneddoti, autori, video, successo, cover o remix famosi, legame con l\'epoca. NON mettere dati tecnici del disco (etichette, numeri di catalogo, formati, tracce, elenchi di crediti, ristampe)')) + ';\n'
+          + 'Se i fatti certi sono pochi, scrivi meno paragrafi e meno punti (anche 1 paragrafo e 2 punti vanno bene): non riempire mai con fatti incerti.';
         return gAsk(prompt).then(function (g) {
           var srcs = [];
           if (src) srcs.push('Wikipedia – <a href="' + src.url + '" target="_blank" rel="noopener">' + esc(src.title) + '</a>');
@@ -255,11 +255,12 @@
           if (dc) foot.push('dati del disco: <a href="' + dc.url + '" target="_blank" rel="noopener">Discogs</a>');
           var html = '<h4>' + (op || !dc ? 'La storia' : 'Di cosa parla') + '</h4>\n' + clean(g.trama) + '\n<h4>Curiosità</h4>\n' + clean(g.curiosita)
             + (foot.length ? '\n<p><em>' + foot.join(' · ') + '.</em></p>' : '');
-          var y = String(g.anno || '').match(/\d{4}/), dvl = (g.da_verificare || []).filter(Boolean).map(String);
+          // 4.26.127 (Andrea, 13/12/2026): niente più avvisi "da verificare": nella scheda solo dati certi, quelli incerti restano fuori
+          var y = String(g.anno || '').match(/\d{4}/), dvl = [];
           y = y ? y[0] : '';
           if (dc && dc.year) {
             if (!y) y = dc.year;
-            else if (y !== dc.year) dvl.push('Anno: l’IA indica ' + y + ', Discogs indica come prima uscita nel mondo il ' + dc.year);
+            else if (y !== dc.year) y = dc.year; // se non sono d'accordo vale Discogs (prima uscita nel mondo)
           }
           return { html: html, anno: y, dv: dvl, src: src, op: op, dc: dc, dcErr: dcErr, secs: Math.round((Date.now() - t0) / 1000) };
         });
