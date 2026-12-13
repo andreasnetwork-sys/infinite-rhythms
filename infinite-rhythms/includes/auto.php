@@ -247,7 +247,7 @@ register_deactivation_hook(IR_DIR . 'infinite-rhythms.php', function () { wp_cle
 
 /* "Sincronizza adesso" dal pannello: giri successivi via ajax finché c'è da fare (e ci sono punti) */
 add_action('wp_ajax_ir_auto_sync', function () {
-    if (!current_user_can('edit_posts') || !check_ajax_referer('ir_auto_ajax', 'n', false)) wp_send_json_error();
+    if (!current_user_can('manage_options') || !check_ajax_referer('ir_auto_ajax', 'n', false)) wp_send_json_error();
     list($ops, $todo) = ir_auto_sync_run();
     $q = ir_auto_quota();
     wp_send_json_success(['ops' => $ops, 'todo' => $todo, 'left' => ir_auto_left(), 'stop' => !empty($q['stop']), 'log' => array_slice((array) get_option('ir_auto_log', []), 0, 6)]);
@@ -256,7 +256,7 @@ add_action('wp_ajax_ir_auto_sync', function () {
 /* ------------------------------------------------------------------ pannello */
 
 add_action('admin_menu', function () {
-    add_submenu_page('infinite-rhythms', 'Ascolta in auto e playlist del canale', '🚗 Ascolta in auto', 'edit_posts', 'ir-auto', 'ir_auto_page');
+    add_submenu_page('infinite-rhythms', 'Ascolta in auto e playlist del canale', '🚗 Ascolta in auto', 'manage_options', 'ir-auto', 'ir_auto_page');
 });
 
 /** Ritorno da Google dopo "Collega il canale" (e azioni del modulo): prima che la pagina parta. */
@@ -305,7 +305,7 @@ add_action('admin_init', function () {
 });
 
 function ir_auto_page() {
-    if (!current_user_can('edit_posts')) return;
+    if (!current_user_can('manage_options')) return; // 4.26.120: chiavi di Google e canale solo per l'amministratore
     $saved = ir_auto_saved(); $msg = ''; $err = '';
     $slots = ir_auto_slots();
     if (isset($_POST['ir_auto_save']) && check_admin_referer('ir_auto', 'ir_auto_nonce')) {

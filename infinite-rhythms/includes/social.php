@@ -35,6 +35,9 @@ function ir_ricordo_add() {
     $fp = 'ir_mu_' . md5((isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : '') . wp_salt('nonce'));
     if (get_transient($fp)) wp_send_json_error(['msg' => ir_t('mu_err_wait')]);
     set_transient($fp, 1, 60);
+    $day = 'ir_md_' . md5((isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : '') . wp_salt('nonce')); $n = (int) get_transient($day); // 4.26.120
+    if ($n >= 5) wp_send_json_error(['msg' => ir_t('mu_err_wait')]);
+    set_transient($day, $n + 1, DAY_IN_SECONDS);
     $id = wp_insert_comment([
         'comment_post_ID' => ir_muro_id(), 'comment_author' => $name, 'comment_author_email' => '', 'comment_author_url' => '',
         'comment_content' => $text, 'comment_type' => 'comment', 'comment_approved' => 0, 'comment_author_IP' => '', 'comment_agent' => '',
@@ -205,6 +208,14 @@ function ir_like() {
     $ok = get_transient('ir_like_ids');
     if (!is_array($ok)) { $ok = []; foreach (array_keys(ir_genres()) as $g) foreach (ir_get_tracks($g) as $t) $ok[$t['id']] = 1; if (function_exists('ir_hp_video_ids')) $ok += ir_hp_video_ids(); set_transient('ir_like_ids', $ok, HOUR_IN_SECONDS); }
     if (!isset($ok[$vid])) wp_send_json_error();
+    // 4.26.120: niente cuori "a raffica" da programmi automatici: un cuore per brano per dispositivo, al massimo 120 tocchi l'ora
+    $dev = md5((isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : '') . wp_salt('nonce'));
+    $rl = 'ir_lk_rl_' . substr($dev, 0, 16); $c = (int) get_transient($rl);
+    if ($c >= 120) wp_send_json_error();
+    set_transient($rl, $c + 1, HOUR_IN_SECONDS);
+    $mk = 'ir_lk_' . substr(md5($dev . $vid), 0, 20); $had = (bool) get_transient($mk); $on = !empty($_POST['on']);
+    if ($on === $had) { $l = ir_likes_all(); wp_send_json_success(['n' => isset($l[$vid]) ? (int) $l[$vid] : 0]); } // già messo / già tolto: non conta di nuovo
+    if ($on) set_transient($mk, 1, 30 * DAY_IN_SECONDS); else delete_transient($mk);
     $l = ir_likes_all();
     $n = isset($l[$vid]) ? (int) $l[$vid] : 0;
     $n = !empty($_POST['on']) ? $n + 1 : max(0, $n - 1);

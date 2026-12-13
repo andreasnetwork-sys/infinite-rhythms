@@ -386,6 +386,7 @@ function ir_hp_find() {
     if ($c['link'] && ($id = ir_youtube_id($c['link']))) wp_send_json_success(['id' => $id]);
     if ($set['yt_key'] === '') wp_send_json_error(['msg' => 'chiave']);
     $lock = 'ir_hpf_' . md5($year . '|' . $i); if (get_transient($lock)) wp_send_json_error(['msg' => 'attendi']); set_transient($lock, 1, 30);
+    $hc = (int) get_transient('ir_hpf_hour'); if ($hc >= 40) wp_send_json_error(['msg' => 'attendi']); set_transient('ir_hpf_hour', $hc + 1, HOUR_IN_SECONDS); // 4.26.120: protegge i punti della chiave YouTube
     $r = wp_remote_get('https://www.googleapis.com/youtube/v3/search?' . http_build_query(['part' => 'snippet', 'type' => 'video', 'videoEmbeddable' => 'true', 'maxResults' => 1, 'q' => $c['a'] . ' ' . $c['t'], 'key' => $set['yt_key']]), ['timeout' => 12]);
     if (is_wp_error($r)) wp_send_json_error(['msg' => 'rete']);
     $j = json_decode(wp_remote_retrieve_body($r), true);

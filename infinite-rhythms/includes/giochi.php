@@ -450,8 +450,8 @@ function ir_gq_merge_local(&$x, $local, $import_totals = false) {
     $l = is_array($local) ? $local : json_decode(wp_unslash((string) $local), true);
     if (!is_array($l)) return;
     foreach ((array) ($l['ach'] ?? []) as $id) if (in_array($id, ir_gq_ach_ids(), true) && empty($x['ach'][$id])) $x['ach'][$id] = time();
-    foreach ((array) ($l['rec'] ?? []) as $lv => $v) if (isset(ir_gq_levels()[$lv])) $x['rec'][$lv] = max((int) ($x['rec'][$lv] ?? 0), min(100000, (int) $v));
-    if ($import_totals) { $x['tot'] = max((int) $x['tot'], min(2000000, (int) ($l['tot'] ?? 0))); $x['games'] = max((int) $x['games'], min(100000, (int) ($l['games'] ?? 0))); }
+    foreach ((array) ($l['rec'] ?? []) as $lv => $v) if (isset(ir_gq_levels()[$lv])) $x['rec'][$lv] = max((int) ($x['rec'][$lv] ?? 0), min(9000, max(0, (int) $v))); // 4.26.120: una partita non supera ~8.300 punti
+    if ($import_totals) { $x['tot'] = max((int) $x['tot'], min(30000, max(0, (int) ($l['tot'] ?? 0)))); $x['games'] = max((int) $x['games'], min(500, max(0, (int) ($l['games'] ?? 0)))); } // 4.26.120: tetto ai punti dichiarati dal telefono
 }
 /** Aggiunge la partita finita al giocatore (una volta sola per partita). */
 function ir_gq_add_game(&$x, &$st) {
@@ -581,6 +581,9 @@ function ir_gq_save() {
     if ($pn !== '' && $pn !== $pk) ir_gq_send(false, ['msg' => 'Questo nome è già di un altro giocatore. Se è tuo, premi “Ho già un nome” e usa il codice di recupero.', 'taken' => 1]);
     $out = []; $reg = ir_gq_reg_clean($_POST['reg'] ?? '');
     if ($pk === '') { // giocatore nuovo: il nome diventa suo
+        $rn = 'ir_gq_np_' . substr(md5(wp_salt('nonce') . ($_SERVER['REMOTE_ADDR'] ?? '')), 0, 16); $cn = (int) get_transient($rn); // 4.26.120: niente iscrizioni a raffica
+        if ($cn >= 6) ir_gq_send(false, ['msg' => 'Troppi nomi nuovi da questo telefono: riprova tra un’ora.']);
+        set_transient($rn, $cn + 1, HOUR_IN_SECONDS);
         do { $pk = strtolower(wp_generate_password(10, false, false)); } while (isset($P[$pk]));
         $key = wp_generate_password(24, false, false); $code = ir_gq_code();
         $P[$pk] = ['n' => $nick, 'nk' => ir_gq_nk($nick), 'h' => ir_gq_hash($key), 'rc' => ir_gq_hash($code), 'reg' => $reg, 'tot' => 0, 'games' => 0, 'ach' => [], 'rec' => [], 't0' => time(), 't' => time()];
