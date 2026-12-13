@@ -1,5 +1,5 @@
 {
-  "version": "4.26.120",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.120.zip",
-  "notes": "4.26.120: controllo di sicurezza. Cuori, muro dei ricordi, giochi e classifiche del Numero uno protetti dagli invii a raffica; pannello 🚗 Ascolta in auto solo per l’amministratore."
+  "version": "4.26.121",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.121.zip",
+  "notes": "4.26.121: sul telefono il menu Esplora sta tutto in una schermata, anche con il tasto Installa l’app (righe che si adattano all’altezza dello schermo). Computer invariato."
 }

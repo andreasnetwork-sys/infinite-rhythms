@@ -1987,3 +1987,34 @@ html body #irRoot #irGqSetup .ir-arc-start { font-weight: 800 !important; letter
 }
 html body #irRoot #irGq > .ir-gq-backrow { margin: 0 0 16px !important; }
 html body #irRoot #irGq > .ir-gq-backrow { max-width: 820px; margin-left: auto !important; margin-right: auto !important; }
+
+/* 4.26.121 — telefono: il menu Esplora sta tutto in una schermata, anche con il tasto "Installa l'app" (richiesta di Andrea).
+   L'altezza delle righe si adatta allo schermo: (altezza visibile − barra in basso − parti fisse) diviso le 9 voci. Computer invariato. */
+@media (max-width: 760px) {
+  html body .ir-menu { --irM-r: clamp(34px, calc((100dvh - var(--ir-bb-h, 64px) - 268px) / 9), 52px); }
+  html body .ir-menu .ir-menu-card { margin-top: 4px !important; margin-bottom: calc(var(--ir-bb-h, 64px) + 6px) !important; padding-bottom: 6px !important; }
+  html body .ir-menu .ir-menu-head { padding: 4px 2px 4px !important; font-size: 10.5px !important; line-height: 1.2 !important; }
+  html body .ir-menu .ir-menu-app { height: 38px !important; margin: 4px 0 4px !important; border-radius: 12px !important; font-size: 14px !important; gap: 8px !important; }
+  html body .ir-menu .ir-menu-app svg { width: 16px !important; height: 16px !important; }
+  html body .ir-menu .ir-mnav { gap: 3px !important; padding: 4px 0 0 !important; }
+  html body .ir-menu .ir-mlist { gap: 3px !important; }
+  html body .ir-menu .ir-msec { margin: 3px 2px 0 !important; font-size: 10px !important; line-height: 1.2 !important; }
+  html body .ir-menu .ir-mlist-cs { margin-top: 4px !important; padding-top: 5px !important; }
+  html body .ir-menu .ir-mr { height: var(--irM-r) !important; min-height: 0 !important; grid-template-columns: 46px minmax(0, 1fr) 12px !important; gap: 10px !important;
+    padding: 2px 10px 2px 6px !important; border-radius: 11px !important; }
+  html body .ir-menu .ir-mr[aria-current] { padding: 1px 9px 1px 5px !important; }
+  html body .ir-menu .ir-mr-c, html body .ir-menu .ir-mr-c .ir-cassette { width: 46px !important; }
+  html body .ir-menu .ir-mr-tx { gap: 1px !important; }
+  html body .ir-menu .ir-mr-t { font-size: clamp(13px, 3.7vw, 15px) !important; line-height: 1.1 !important; }
+  html body .ir-menu .ir-mr-s { font-size: clamp(10.5px, 3vw, 12px) !important; line-height: 1.2 !important; }
+  html body .ir-menu .ir-mr-go { font-size: 18px !important; }
+  html body .ir-menu .ir-menu-foot { margin-top: 5px !important; padding-top: 5px !important; gap: 6px !important; }
+  html body .ir-menu .ir-menu-foot .ir-menu-yt { padding: 5px 10px !important; }
+}
+/* schermi molto bassi: righe con il solo titolo */
+@media (max-width: 760px) and (max-height: 640px) {
+  html body .ir-menu .ir-mr-s { display: none !important; }
+}
+@media (max-width: 760px) and (max-height: 620px) {
+  html body .ir-menu .ir-menu-foot { display: none !important; }
+}
