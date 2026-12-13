@@ -6,7 +6,7 @@ if (!defined('ABSPATH')) exit;
    1) scegli la playlist del canale (o incolli il link) e il genere  2) il plugin legge i brani con la chiave YouTube delle Impostazioni,
    ricava artista, titolo, versione e anno dal titolo del video, cerca gli anni mancanti su Discogs e salta i doppioni
    (stesso video, oppure stesso titolo + stesso artista in qualunque pagina, come per i pacchetti) e i video non guardabili in Italia
-   o non incorporabili  3) anteprima con i conti dei decenni (avviso se un decennio supera 100)  4) aggiunge gli spuntati e poi scrive
+   o non incorporabili  3) anteprima con i conti dei decenni (avviso se un decennio supera 100: solo Hit, Rock e Italiana, regola di Andrea del 13/12)  4) aggiunge gli spuntati e poi scrive
    da solo i "Lo sapevi che…" con l'IA (stesso motore di "✨ Aggiorna schede con l'IA"); il decennio lo decide l'anno e la pagina si
    rimette in ordine di anno (tranne Hit e Rock, in ordine sparso). Tutto il lavoro con YouTube, Discogs e Gemini lo fa il browser. */
 
@@ -52,6 +52,9 @@ function ir_pl_where($r) {
     return $lbl . ' · ' . html_entity_decode((string) $r['t'], ENT_QUOTES, 'UTF-8') . ' – ' . (string) $r['a'];
 }
 
+/** 4.26.125 (Andrea, 13/12/2026): il limite di 100 brani per decennio vale solo per Hit, Rock e Italiana; Dance, House, Cartoni, Latina e le altre pagine non hanno limite. 0 = nessun limite. */
+function ir_dec_limit($g) { return (int) apply_filters('ir_dec_limit', in_array($g, ['pop', 'rock', 'italiana'], true) ? 100 : 0, $g); }
+
 /** Brani per decennio di ogni genere: [ g => [ 'decs' => [...], 'n' => [ dec => n ], 'tot' => n ] ]. */
 function ir_pl_counts() {
     $out = [];
@@ -59,7 +62,7 @@ function ir_pl_counts() {
         if (($p['tipo'] ?? '') !== 'genere') continue;
         $decs = ir_page_decs($p); $n = [];
         if ($decs && function_exists('ir_fix_count')) foreach (ir_fix_count($k) as $d => $ids) $n[$d] = count($ids);
-        $out[$k] = ['decs' => array_values($decs), 'n' => $n, 'tot' => count(ir_get_tracks($k))];
+        $out[$k] = ['decs' => array_values($decs), 'n' => $n, 'tot' => count(ir_get_tracks($k)), 'lim' => ir_dec_limit($k)];
     }
     return $out;
 }
@@ -276,9 +279,9 @@ function ir_pl_page() {
         $('irPlOut').querySelectorAll('.row').forEach(function(r){var y=r.querySelector('.y').value, d=decOf(y,c.decs); r.querySelector('.dc').value=c.decs.length?(d?DEFS[d]:'— (manca l’anno)'):'—';
           var x=list[+r.getAttribute('data-i')]; r.querySelector('.ys').textContent=x.ys&&String(x.y)===String(y)?'anno da '+x.ys+' ·':'';
           if(!r.querySelector('.ck').checked) return; tot++; if(c.decs.length){ if(d) add[d]=(add[d]||0)+1; else noY++; }});
-        box.innerHTML='<p><b>'+esc(PAGES[g]||g)+'</b> con i '+tot+' brani spuntati:</p><div class="decs">'+(c.decs.length?c.decs.map(function(d){var n=c.n[d]||0, a=add[d]||0, over=n+a>100;
-          return '<span'+(over?' class="over"':'')+'>'+esc(DEFS[d])+': '+n+(a?' → <b>'+(n+a)+'</b>':'')+(over?' ⚠':'')+'</span>';}).join('')+(noY?'<span class="warn">senza anno: '+noY+'</span>':''):'<span>'+c.tot+' → <b>'+(c.tot+tot)+'</b></span>')+'</div>'+
-          (c.decs.some(function(d){return (c.n[d]||0)+(add[d]||0)>100;})?'<p class="warn">⚠ Un decennio supera 100 brani: togli la spunta a qualcuno, oppure aggiungili lo stesso e scegli dopo quali togliere.</p>':'')+
+        box.innerHTML='<p><b>'+esc(PAGES[g]||g)+'</b> con i '+tot+' brani spuntati:</p><div class="decs">'+(c.decs.length?c.decs.map(function(d){var n=c.n[d]||0, a=add[d]||0, over=c.lim&&n+a>c.lim;
+          return '<span'+(over?' class="over"':'')+'>'+esc(DEFS[d])+': '+n+(a?' → <b>'+(n+a)+'</b>':'')+(over?' ⚠':'')+'</span>';}).join('')+(noY?'<span class="warn">senza anno: '+noY+'</span>':''):'<span>'+c.tot+' → <b>'+(c.tot+tot)+'</b></span>')+'</div>'+(c.lim?'<p><small>In '+esc(PAGES[g]||g)+' il limite è '+c.lim+' brani per decennio.</small></p>':'<p><small>In '+esc(PAGES[g]||g)+' non c’è un limite di brani.</small></p>')+
+          (c.lim&&c.decs.some(function(d){return (c.n[d]||0)+(add[d]||0)>c.lim;})?'<p class="warn">⚠ Un decennio supera '+c.lim+' brani: togli la spunta a qualcuno, oppure aggiungili lo stesso e scegli dopo quali togliere.</p>':'')+
           (noY?'<p class="maybe">I brani senza anno compaiono solo in “Tutti i brani” finché l’IA non scrive l’anno.</p>':'');
       }
       $('irPlG').addEventListener('change',upd);
