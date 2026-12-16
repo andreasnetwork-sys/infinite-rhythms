@@ -1,5 +1,5 @@
 {
-  "version": "4.26.138",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.138.zip",
-  "notes": "4.26.138: in \"📅 Anno dalle copertine\" c'è il nuovo riquadro \"🐍 Con il programma sul computer\": scarichi il programma e l'elenco dei brani, il computer legge da solo l'anno su tutte le copertine (senza limiti) e, se non c'è, trova l'anno della prima uscita del brano. Poi carichi i risultati, controlli e premi \"Metti questi anni\"."
+  "version": "4.26.139",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.139.zip",
+  "notes": "4.26.139: il programma \"Anno dalle copertine\" ora funziona anche se sul computer c'è Python 3.15: AVVIA.bat installa da solo Python 3.13 accanto (serve al lettore di testo). Riscarica il programma dal riquadro 🐍."
 }
