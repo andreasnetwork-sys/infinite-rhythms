@@ -80,7 +80,9 @@ function ir_dash_page() {
         foreach ($links as $l) $o .= '<a class="button' . (!empty($l[2]) ? ' button-primary' : '') . '" href="' . esc_url($l[1]) . '">' . esc_html($l[0]) . '</a>';
         return $o . '</div></div>';
     };
-    echo '<div class="wrap ir-dash"><h1>📼 Infinite Rhythms</h1><p class="ir-dash-sub">Tutto il sito da qui. <a href="' . esc_url($home ? $home['url'] : home_url('/')) . '" target="_blank">Apri il sito ↗</a></p><div class="ir-dash-grid">';
+    echo '<div class="wrap ir-dash"><h1>📼 Infinite Rhythms</h1><p class="ir-dash-sub">Tutto il sito da qui. <a href="' . esc_url($home ? $home['url'] : home_url('/')) . '" target="_blank">Apri il sito ↗</a></p>';
+    if (function_exists('ir_mo_finder')) ir_mo_finder(); // 4.26.136: cerca uno strumento + le cartelle
+    echo '<h2 class="ir-dash-h2">📊 Il sito oggi</h2><div class="ir-dash-grid">';
     echo $tile('🎵', 'Brani musicali', number_format_i18n($brani), ($noCur ? '<b>' . $noCur . '</b> senza curiosità · ' : '') . ($noVid ? '<b>' . $noVid . '</b> senza video · ' : '') . ($dup ? '<b>' . $dup . '</b> doppioni' : ($noCur || $noVid ? '' : '✔ tutto completo')),
         [['➕ Aggiungi brano', admin_url('post-new.php?post_type=ir_brano'), 1], ['Tutti i brani', admin_url('edit.php?post_type=ir_brano')], ['Senza curiosità', admin_url('edit.php?post_type=ir_brano&ir_manca=cur')], ['Senza video', admin_url('edit.php?post_type=ir_brano&ir_manca=video')]], $noCur + $noVid + $dup > 0);
     echo $tile('⭐', 'Artista del giorno', $today ? esc_html($today->post_title) : '—', count($rot['ids']) ? count($rot['ids']) . ' artisti in scaletta' : 'scaletta vuota: ogni giorno uno a caso',
@@ -102,6 +104,7 @@ function ir_dash_page() {
     ?>
     <style>
       .ir-dash-sub{font-size:14px;margin-top:-4px}
+      .ir-dash-h2{margin:28px 0 0}
       .ir-dash-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;max-width:1300px;margin-top:14px}
       .ir-dt{background:#14111c;color:#e9e4f5;border-radius:8px;padding:16px 18px;border-left:6px solid #ff2a8a;box-shadow:0 4px 18px rgba(0,0,0,.12)}
       .ir-dt.is-warn{border-left-color:#ffd600}

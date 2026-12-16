@@ -1,5 +1,5 @@
 {
-  "version": "4.26.135",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.135.zip",
-  "notes": "4.26.135: nell'elenco dei Brani (tutti i generi) si modificano direttamente, senza aprire la scheda: titolo, artista, versione, anno, pagina (genere) e link del video. Si salva con il tasto Salva della riga (o Invio) oppure tutto insieme con \"💾 Salva tutte le modifiche\" in alto; le caselle cambiate e non salvate diventano gialle. Per la curiosità c'è il tasto \"✏️ Curiosità\" che apre una finestrella dove scriverla e salvarla (non nei brani House e Live Party)."
+  "version": "4.26.136",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.136.zip",
+  "notes": "4.26.136: menu di Infinite Rhythms riordinato. Da circa 25 voci a 10: gli strumenti stanno in 3 cartelle (📺 YouTube e importa, 🛠️ Sistema i brani, 🌟 Contenuti del sito) con pulsanti grandi e una riga di spiegazione. Nella Panoramica c'è \"🔎 Cerca uno strumento\": scrivi una parola (es. playlist) e trovi subito lo strumento. In cima a ogni strumento c'è \"← Torna a…\". Nessuno strumento è stato tolto."
 }
