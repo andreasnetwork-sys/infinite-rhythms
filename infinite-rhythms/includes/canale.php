@@ -76,7 +76,7 @@ function ir_ch_page() {
       function get(u){return fetch(B+u+'&key='+encodeURIComponent(KEY)).then(function(r){return r.json()}).then(function(j){if(j.error) throw new Error(j.error.message||'errore YouTube'); return j;});}
       /* "[Angels Of Love] Lil Louis "Woman's Day" live @ Ennenneci 1998" -> artisti "Lil Louis", anno 1998 */
       function guess(title){
-        var t=title.replace(/^\s*\[[^\]]*\]\s*/,''), a=t.split(/\s*["“”«]|\s+live\b|\s*@|\s+-\s+|\s+\|\s+/i)[0].trim(), ys=title.match(/\b(19[5-9]\d|20[0-3]\d)\b/g);
+        var t=title.replace(/^\s*\[[^\]]*\]\s*/,''), a=t.split(/\s*["“”«]|\s+live\b|\s*@|\s+[-–—]\s+|\s+\|\s+/i)[0].trim(), ys=title.match(/\b(19[5-9]\d|20[0-3]\d)\b/g);
         if(!ys){var d=title.match(/\b\d{1,2}[-./]\d{1,2}[-./](\d{2,4})\b/); if(d){var y=+d[1]; ys=[y<100?(y>50?1900+y:2000+y):y];}}
         return {a:a, y:ys?+ys[ys.length-1]:''};
       }

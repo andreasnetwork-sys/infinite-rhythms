@@ -1,5 +1,5 @@
 {
-  "version": "4.26.133",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.133.zip",
-  "notes": "4.26.133: niente \"Lo sapevi che…\" nei brani House e in House Live Party (né nelle schede, né nel lettore, né nei giochi); l'IA non li scrive più per House. I testi già scritti restano salvati nel pannello."
+  "version": "4.26.134",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.134.zip",
+  "notes": "4.26.134: artista e titolo separati da soli. Quando nel campo Artista c'era anche il titolo (es. \"Frankie Knuckles - Your Love\") il plugin mette l'artista in Artista e la canzone nel Titolo, toglie \"Official Video\"/\"HQ\" e sposta la versione (es. Original Mix) in Versione. Live Party non si tocca. Nuovo pannello \"✂️ Artista e titolo\" con l'elenco dei brani sistemati e il tasto per rimetterli com'erano."
 }
