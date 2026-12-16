@@ -467,11 +467,13 @@ add_filter('manage_ir_brano_posts_columns', function () {
 });
 add_action('manage_ir_brano_posts_custom_column', function ($col, $id) {
     switch ($col) {
-        case 'ir_cover':
+        case 'ir_cover': // 4.26.135: il link del video si cambia (o si incolla) dall'elenco
             $yt = get_post_meta($id, '_ir_youtube', true);
-            if ($yt) printf('<a href="https://www.youtube.com/watch?v=%1$s" target="_blank"><img src="https://i.ytimg.com/vi/%1$s/default.jpg" style="width:80px;border-radius:3px" alt=""></a>', esc_attr($yt));
-            else echo '<div class="ir-ytq" data-id="' . (int) $id . '"><span style="color:#d63638">manca il link</span>' // 4.26.91: incolla il link e salva dall'elenco
-                . '<input type="url" class="ir-ytq-in" placeholder="Incolla il link YouTube" aria-label="Link YouTube"><button type="button" class="button button-small ir-ytq-go">Salva</button><em class="ir-ytq-msg"></em></div>';
+            echo '<div class="ir-rq-vbox">';
+            if ($yt) printf('<a href="https://www.youtube.com/watch?v=%1$s" target="_blank" class="ir-rq-thumb"><img src="https://i.ytimg.com/vi/%1$s/default.jpg" style="width:80px;border-radius:3px" alt=""></a>', esc_attr($yt));
+            else echo '<span class="ir-rq-nov" style="color:#d63638">manca il link</span>';
+            if (current_user_can('edit_post', $id)) { $u = $yt ? 'https://www.youtube.com/watch?v=' . $yt : ''; printf('<input type="url" class="ir-rq-v" value="%1$s" data-old="%1$s" placeholder="link YouTube" aria-label="Link YouTube">', esc_attr($u)); }
+            echo '</div>';
             break;
         case 'ir_num': // 4.24.26: numero dentro il decennio (1–100) + numero generale nella pagina
             $nn = ir_brano_numbers((string) get_post_meta($id, '_ir_genere', true));
@@ -480,10 +482,26 @@ add_action('manage_ir_brano_posts_custom_column', function ($col, $id) {
             if ($x['dec'] !== '') echo '<b class="ir-n-dec">' . (int) $x['dn'] . '</b><small class="ir-n-sub">' . esc_html($x['dlab']) . ' · gen. ' . (int) $x['gn'] . '</small>';
             else echo '<b class="ir-n-dec">' . (int) $x['gn'] . '</b><small class="ir-n-sub">gen. · senza anno</small>';
             break;
-        case 'ir_artista': echo esc_html(get_post_meta($id, '_ir_artista', true)); break;
-        case 'ir_anno': echo esc_html(get_post_meta($id, '_ir_anno', true)); break;
+        case 'ir_artista': // 4.26.135: artista modificabile dall'elenco
+            $a = (string) get_post_meta($id, '_ir_artista', true);
+            if (!current_user_can('edit_post', $id)) { echo esc_html($a); break; }
+            printf('<input type="text" class="ir-rq-a" value="%1$s" data-old="%1$s" placeholder="artista" aria-label="Artista">', esc_attr($a));
+            $ve = (string) get_post_meta($id, '_ir_versione', true);
+            printf('<input type="text" class="ir-rq-ve" value="%1$s" data-old="%1$s" placeholder="versione (es. Original Mix)" aria-label="Versione">', esc_attr($ve));
+            break;
+        case 'ir_anno': // 4.26.135: anno (con titolo e artista) si scrive e si salva dall'elenco
+            $y = (string) get_post_meta($id, '_ir_anno', true);
+            if (!current_user_can('edit_post', $id)) { echo esc_html($y); break; }
+            printf('<div class="ir-rq%s" data-id="%d"><input type="number" class="ir-rq-y" min="1900" max="2100" step="1" inputmode="numeric" value="%s" data-old="%s" placeholder="anno" aria-label="Anno"><button type="button" class="button button-small ir-rq-go">Salva</button><em class="ir-rq-msg"></em></div>',
+                $y === '' ? ' is-empty' : '', (int) $id, esc_attr($y), esc_attr($y));
+            break;
         case 'ir_genere':
             $g = get_post_meta($id, '_ir_genere', true); $all = ir_genres();
+            if (current_user_can('edit_post', $id)) { // 4.26.135: la pagina si cambia dall'elenco
+                echo '<select class="ir-rq-g" data-old="' . esc_attr($g) . '" aria-label="Pagina">' . (isset($all[$g]) ? '' : '<option value="' . esc_attr($g) . '" selected>' . ($g ? 'pagina inesistente: ' . esc_html($g) : '— nessuna pagina —') . '</option>') . ir_genre_options($g) . '</select>';
+                if (isset($all[$g])) printf('<a class="ir-rq-glink" href="%s">solo questa pagina ›</a>', esc_url(admin_url('edit.php?post_type=ir_brano&ir_genere=' . $g)));
+                break;
+            }
             if (isset($all[$g])) printf('<a href="%s"><strong>%s</strong></a>', esc_url(admin_url('edit.php?post_type=ir_brano&ir_genere=' . $g)), esc_html($all[$g]['label']));
             elseif ($g) echo '<span style="color:#d63638">pagina inesistente: ' . esc_html($g) . '</span>';
             else echo '<span style="color:#d63638">nessuna pagina</span>';
@@ -497,7 +515,9 @@ add_action('manage_ir_brano_posts_custom_column', function ($col, $id) {
             echo $miss ? implode(' ', array_map(function ($m) { return '<span class="ir-miss">manca ' . esc_html($m) . '</span>'; }, $miss)) : '<span class="ir-ok">✔ completo</span>';
             if (array_filter((array) get_post_meta($id, '_ir_ai_check', true))) echo '<div><span class="ir-dv-tag">⚠ da verificare</span></div>';
             if (!in_array('curiosità', $miss, true)) echo get_post_meta($id, '_ir_ai', true) ? '<div><span class="ir-ai-tag">✨ scheda IA</span></div>' : '<div><span class="ir-old-tag">vecchia maniera</span></div>';
-            if (get_post_meta($id, '_ir_scelta', true)) echo '<div title="Tra le scelte di Andrea" style="color:#ffb300">⭐ scelta</div>'; break;
+            if (get_post_meta($id, '_ir_scelta', true)) echo '<div title="Tra le scelte di Andrea" style="color:#ffb300">⭐ scelta</div>';
+            if (current_user_can('edit_post', $id) && !(function_exists('ir_no_cur') && ir_no_cur(get_post_meta($id, '_ir_genere', true)))) echo '<div><button type="button" class="button button-small ir-cq-open" data-id="' . (int) $id . '">✏️ Curiosità</button></div>'; // 4.26.135
+            break;
         case 'ir_dup':
             $d = ir_dupes();
             if (empty($d[$id])) { echo '<span style="color:#00a32a">✔ unico</span>'; break; }
@@ -605,6 +625,125 @@ var tr=box.closest('tr');if(tr)tr.querySelectorAll('.ir-miss').forEach(function(
 }).catch(function(){btn.disabled=false;msg.style.color='#d63638';msg.textContent='Errore di rete, riprova.';});}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.ir-ytq-go');if(b)save(b.closest('.ir-ytq'));});
 document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.classList&&e.target.classList.contains('ir-ytq-in')){e.preventDefault();save(e.target.closest('.ir-ytq'));}});
+})();</script>
+<?php });
+/* 4.26.135: titolo, artista e anno scritti nell'elenco dei brani e salvati subito (senza aprire la scheda) */
+add_action('wp_ajax_ir_row_quick', function () {
+    check_ajax_referer('ir_row_quick', 'nonce');
+    $id = (int) ($_POST['id'] ?? 0);
+    if (!$id || get_post_type($id) !== 'ir_brano' || !current_user_can('edit_post', $id)) wp_send_json_error(['msg' => 'Non puoi modificare questo brano.']);
+    $raw = trim((string) wp_unslash($_POST['anno'] ?? ''));
+    if ($raw !== '' && !preg_match('/^\d{4}$/', $raw)) wp_send_json_error(['msg' => 'Scrivi l\'anno con 4 cifre (es. 1987).']);
+    $y = (int) $raw;
+    if ($raw !== '' && ($y < 1900 || $y > (int) gmdate('Y') + 1)) wp_send_json_error(['msg' => 'Anno non valido.']);
+    $t = sanitize_text_field(wp_unslash($_POST['titolo'] ?? ''));
+    $art = sanitize_text_field(wp_unslash($_POST['artista'] ?? ''));
+    if (isset($_POST['titolo']) && $t === '') wp_send_json_error(['msg' => 'Il titolo non può restare vuoto.']);
+    $v = null;
+    if (isset($_POST['video'])) { $vr = trim((string) wp_unslash($_POST['video'])); $v = $vr === '' ? '' : ir_youtube_id($vr); if ($vr !== '' && $v === '') wp_send_json_error(['msg' => 'Link del video non valido: incolla un link di YouTube.']); }
+    $ng = isset($_POST['genere']) ? sanitize_key(wp_unslash($_POST['genere'])) : '';
+    if ($ng !== '' && !array_key_exists($ng, ir_genres())) $ng = '';
+    $GLOBALS['ir_manual_edit'] = true; // scritto a mano: la divisione automatica artista/titolo non lo tocca
+    if (isset($_POST['artista'])) update_post_meta($id, '_ir_artista', $art);
+    if (isset($_POST['versione'])) update_post_meta($id, '_ir_versione', sanitize_text_field(wp_unslash($_POST['versione'])));
+    if ($v !== null && $v !== (string) get_post_meta($id, '_ir_youtube', true)) {
+        if ($v === '') delete_post_meta($id, '_ir_youtube'); else update_post_meta($id, '_ir_youtube', $v);
+        delete_post_meta($id, '_ir_yt_prop'); delete_post_meta($id, '_ir_yt_auto'); delete_transient('ir_like_ids');
+    }
+    $prevG = (string) get_post_meta($id, '_ir_genere', true);
+    if ($ng !== '' && $ng !== $prevG) { // come dalla scheda: il brano va in fondo alla nuova pagina e il genere vale come "controllato"
+        global $wpdb;
+        $max = (int) $wpdb->get_var($wpdb->prepare("SELECT MAX(p.menu_order) FROM {$wpdb->posts} p JOIN {$wpdb->postmeta} m ON m.post_id=p.ID AND m.meta_key='_ir_genere' WHERE p.post_type='ir_brano' AND p.post_status NOT IN ('trash','auto-draft') AND m.meta_value=%s", $ng));
+        update_post_meta($id, '_ir_genere', $ng);
+        wp_update_post(['ID' => $id, 'menu_order' => $max + 1]);
+        if (function_exists('ir_ro_where')) { $pw = ir_ro_where($prevG); $nw = ir_ro_where($ng); if ($prevG !== '' && (!$pw || !$nw || $pw[0] !== $nw[0])) update_post_meta($id, '_ir_gen_ok', 'andrea'); }
+        if (function_exists('ir_ro_renumber') && $prevG !== '') ir_ro_renumber($prevG);
+    }
+    if ($raw === '') delete_post_meta($id, '_ir_anno'); else update_post_meta($id, '_ir_anno', (string) $y);
+    if (isset($_POST['titolo']) && $t !== get_post_field('post_title', $id, 'raw')) wp_update_post(['ID' => $id, 'post_title' => wp_slash($t)]);
+    if (function_exists('ir_ro_auto') && ir_ro_auto() && function_exists('ir_ro_fix_one')) ir_ro_fix_one($id); // riordino automatico acceso: come dalla scheda
+    clean_post_cache($id);
+    if (function_exists('ir_flush_cache')) ir_flush_cache();
+    if (function_exists('ir_auto_connected') && ir_auto_connected() && !wp_next_scheduled('ir_auto_cron_once')) wp_schedule_single_event(time() + 120, 'ir_auto_cron_once');
+    $yt = (string) get_post_meta($id, '_ir_youtube', true);
+    wp_send_json_success(['y' => $raw === '' ? '' : (string) $y, 't' => get_post_field('post_title', $id, 'raw'), 'a' => (string) get_post_meta($id, '_ir_artista', true),
+        've' => (string) get_post_meta($id, '_ir_versione', true), 'v' => $yt, 'g' => (string) get_post_meta($id, '_ir_genere', true)]);
+});
+/* 4.26.135: "✏️ Curiosità" dall'elenco: si apre una finestrella col testo, si modifica e si salva */
+add_action('wp_ajax_ir_cur_quick', function () {
+    check_ajax_referer('ir_row_quick', 'nonce');
+    $id = (int) ($_POST['id'] ?? 0);
+    if (!$id || get_post_type($id) !== 'ir_brano' || !current_user_can('edit_post', $id)) wp_send_json_error(['msg' => 'Non puoi modificare questo brano.']);
+    if (!isset($_POST['html'])) wp_send_json_success(['html' => ir_cur_html(get_post_meta($id, '_ir_curiosita', true)), 't' => get_the_title($id), 'a' => (string) get_post_meta($id, '_ir_artista', true)]);
+    update_post_meta($id, '_ir_curiosita', ir_cur_clean(wp_unslash($_POST['html'])));
+    clean_post_cache($id);
+    if (function_exists('ir_flush_cache')) ir_flush_cache();
+    wp_send_json_success(['empty' => trim(wp_strip_all_tags((string) get_post_meta($id, '_ir_curiosita', true))) === '']);
+});
+add_action('admin_footer-edit.php', function () {
+    $sc = get_current_screen(); if (!$sc || $sc->post_type !== 'ir_brano') return; ?>
+<style>.ir-rq{display:flex;flex-wrap:wrap;align-items:center;gap:4px;max-width:150px}.ir-rq-y{width:78px;font-size:13px}.ir-rq.is-empty .ir-rq-y{border-color:#d63638}.ir-rq-msg{flex-basis:100%;font-size:11px;font-style:normal;color:#d63638}.ir-rq.is-ok .ir-rq-msg{color:#00a32a}
+.ir-rq-a,.ir-rq-t,.ir-rq-ve,.ir-rq-g{width:100%;max-width:280px;font-size:13px}.ir-rq-ve{margin-top:4px;font-size:12px}.ir-rq-v{width:100%;max-width:170px;font-size:11px;margin-top:4px}.ir-rq-glink{display:block;font-size:11px;margin-top:3px}
+#ir-cq{position:fixed;inset:0;z-index:100100;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:12px}#ir-cq[hidden]{display:none}
+#ir-cq .ir-cq-box{background:#fff;border-radius:8px;width:min(720px,100%);max-height:92vh;display:flex;flex-direction:column;gap:8px;padding:14px;box-sizing:border-box}
+#ir-cq h3{margin:0;font-size:15px}#ir-cq .ir-cq-ed{flex:1;min-height:220px;overflow:auto;border:1px solid #8c8f94;border-radius:4px;padding:10px;font-size:14px;line-height:1.5;background:#fff}#ir-cq .ir-cq-ed:focus{outline:2px solid #2271b1}
+#ir-cq .ir-cq-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}#ir-cq .ir-cq-msg{font-size:12px}.ir-rq-t{display:block;margin:4px 0 2px}.ir-rq-dirty{border-color:#dba617!important;box-shadow:0 0 0 1px #dba617}#ir-rq-all{margin-left:6px}
+@media (max-width:782px){.ir-rq-y,.ir-rq-a,.ir-rq-t,.ir-rq-ve,.ir-rq-v,.ir-rq-g{font-size:16px}.ir-rq-y{width:96px}.ir-rq-a,.ir-rq-t,.ir-rq-ve,.ir-rq-v,.ir-rq-g{max-width:none}#ir-cq{padding:0}#ir-cq .ir-cq-box{max-height:100vh;height:100%;border-radius:0}.ir-rq{max-width:none}
+.wp-list-table.posts tr:not(.inline-edit-row):not(.no-items) td.column-ir_artista,.wp-list-table.posts tr:not(.inline-edit-row):not(.no-items) td.column-ir_anno,.wp-list-table.posts tr:not(.inline-edit-row):not(.no-items) td.column-ir_genere,.wp-list-table.posts tr:not(.inline-edit-row):not(.no-items) td.column-ir_cur,.wp-list-table.posts tr:not(.inline-edit-row):not(.no-items) td.column-ir_cover{display:block!important}}</style>
+<script>(function(){var N=<?php echo wp_json_encode(wp_create_nonce('ir_row_quick')); ?>,U=<?php echo wp_json_encode(admin_url('admin-ajax.php')); ?>;
+/* casella del titolo sotto il titolo di ogni riga (il testo vero viene dai dati della Modifica rapida) */
+document.querySelectorAll('.ir-rq').forEach(function(box){var tr=box.closest('tr'),id=box.getAttribute('data-id');if(!tr)return;var cell=tr.querySelector('td.column-title'),raw=document.querySelector('#inline_'+id+' .post_title');if(!cell||!raw)return;
+var i=document.createElement('input');i.type='text';i.className='ir-rq-t';i.placeholder='titolo';i.setAttribute('aria-label','Titolo');i.value=raw.textContent;i.setAttribute('data-old',raw.textContent);var st=cell.querySelector('strong');(st||cell.firstChild).after?(st||cell.firstChild).after(i):cell.insertBefore(i,cell.firstChild);});
+function parts(box){var tr=box.closest('tr'),q=function(c){return tr&&tr.querySelector(c);};return {y:box.querySelector('.ir-rq-y'),a:q('.ir-rq-a'),t:q('.ir-rq-t'),ve:q('.ir-rq-ve'),v:q('.ir-rq-v'),g:q('.ir-rq-g')};}
+var FIELDS=['y','a','t','ve','v','g'];
+function isDirty(i){return !!i&&i.value.trim()!==(i.getAttribute('data-old')||'').trim();}
+function rowDirty(box){var p=parts(box);return FIELDS.some(function(k){return isDirty(p[k]);});}
+function save(box,done){var p=parts(box),btn=box.querySelector('.ir-rq-go'),msg=box.querySelector('.ir-rq-msg'),y=p.y.value.trim();
+if(y!==''&&!/^\d{4}$/.test(y)){msg.style.color='#d63638';msg.textContent='Scrivi 4 cifre (es. 1987).';p.y.focus();if(done)done(false);return;}
+if(p.t&&p.t.value.trim()===''){msg.style.color='#d63638';msg.textContent='Il titolo non può restare vuoto.';p.t.focus();if(done)done(false);return;}
+btn.disabled=true;box.classList.remove('is-ok');msg.style.color='#646970';msg.textContent='Salvo…';var fd=new FormData();fd.append('action','ir_row_quick');fd.append('nonce',N);fd.append('id',box.getAttribute('data-id'));fd.append('anno',y);
+if(p.a)fd.append('artista',p.a.value.trim());if(p.t)fd.append('titolo',p.t.value.trim());if(p.ve)fd.append('versione',p.ve.value.trim());if(p.v)fd.append('video',p.v.value.trim());if(p.g)fd.append('genere',p.g.value);
+fetch(U,{method:'POST',body:fd,credentials:'same-origin'}).then(function(r){return r.json();}).then(function(j){btn.disabled=false;
+if(!j||!j.success){msg.style.color='#d63638';msg.textContent=(j&&j.data&&j.data.msg)||'Non salvato, riprova.';if(done)done(false);return;}
+var d=j.data;p.y.value=d.y;p.y.setAttribute('data-old',d.y);if(p.a){p.a.value=d.a;p.a.setAttribute('data-old',d.a);}
+if(p.t){p.t.value=d.t;p.t.setAttribute('data-old',d.t);var tr=box.closest('tr'),lk=tr.querySelector('a.row-title'),raw=document.querySelector('#inline_'+box.getAttribute('data-id')+' .post_title');if(lk)lk.textContent=d.t;if(raw)raw.textContent=d.t;}
+if(p.ve){p.ve.value=d.ve;p.ve.setAttribute('data-old',d.ve);}if(p.g){p.g.value=d.g;p.g.setAttribute('data-old',d.g);}
+if(p.v){var u=d.v?'https://www.youtube.com/watch?v='+d.v:'';p.v.value=u;p.v.setAttribute('data-old',u);var vb=p.v.closest('.ir-rq-vbox'),th=vb.querySelector('.ir-rq-thumb,.ir-rq-nov'),n;
+if(d.v){n=document.createElement('a');n.className='ir-rq-thumb';n.target='_blank';n.href=u;n.innerHTML='<img src="https://i.ytimg.com/vi/'+d.v+'/default.jpg" style="width:80px;border-radius:3px" alt="">';}else{n=document.createElement('span');n.className='ir-rq-nov';n.style.color='#d63638';n.textContent='manca il link';}if(th)th.replaceWith(n);else vb.insertBefore(n,vb.firstChild);}
+FIELDS.forEach(function(k){if(p[k])p[k].classList.remove('ir-rq-dirty');});
+box.classList.toggle('is-empty',d.y==='');box.classList.add('is-ok');msg.style.color='';msg.textContent='✔ salvato';
+var row=box.closest('tr');if(row)row.querySelectorAll('.ir-miss').forEach(function(m){if((d.y!==''&&/anno/.test(m.textContent))||(d.a!==''&&/artista/.test(m.textContent)))m.remove();else if(d.v!==''&&/video/.test(m.textContent))m.remove();});
+if(done)done(true);}).catch(function(){btn.disabled=false;msg.style.color='#d63638';msg.textContent='Errore di rete, riprova.';if(done)done(false);});}
+function boxOf(el){var tr=el.closest('tr');return tr&&tr.querySelector('.ir-rq');}
+function isF(t){var c=t.classList;return !!c&&['ir-rq-y','ir-rq-a','ir-rq-t','ir-rq-ve','ir-rq-v','ir-rq-g'].some(function(k){return c.contains(k);});}
+function mark(e){if(isF(e.target))e.target.classList.toggle('ir-rq-dirty',isDirty(e.target));}
+document.addEventListener('input',mark);document.addEventListener('change',mark);
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.ir-rq-go');if(b)save(b.closest('.ir-rq'));});
+document.addEventListener('keydown',function(e){var c=e.target.classList;if(e.key!=='Enter'||!isF(e.target)||e.target.tagName==='SELECT')return;e.preventDefault();var box=boxOf(e.target);if(box)save(box);
+if(c.contains('ir-rq-y')){var all=Array.prototype.slice.call(document.querySelectorAll('.ir-rq-y')),k=all.indexOf(e.target);if(all[k+1])all[k+1].focus();}});
+/* tasto "Salva tutte le modifiche" sopra l'elenco */
+if(document.querySelector('.ir-rq')){var bar=document.querySelector('.tablenav.top .actions:not(.bulkactions)')||document.querySelector('.tablenav.top');if(bar){var a=document.createElement('button'),L='💾 Salva tutte le modifiche';a.type='button';a.id='ir-rq-all';a.className='button button-primary';a.textContent=L;
+a.addEventListener('click',function(){var list=Array.prototype.filter.call(document.querySelectorAll('.ir-rq'),rowDirty);if(!list.length){a.textContent='Niente di nuovo da salvare';setTimeout(function(){a.textContent=L;},2500);return;}
+a.disabled=true;var ok=0,i=0;(function next(){if(i>=list.length){a.disabled=false;a.textContent='✔ Salvati '+ok+' di '+list.length;setTimeout(function(){a.textContent=L;},4000);return;}
+a.textContent='Salvo '+(i+1)+' di '+list.length+'…';save(list[i++],function(r){if(r)ok++;next();});})();});bar.appendChild(a);}}
+/* finestrella "✏️ Curiosità": testo con grassetti e paragrafi, si scrive direttamente */
+var cq=document.createElement('div');cq.id='ir-cq';cq.hidden=true;cq.innerHTML='<div class="ir-cq-box" role="dialog" aria-modal="true"><h3 class="ir-cq-h"></h3><div class="ir-cq-bar"><button type="button" class="button button-small" data-c="bold"><b>G</b> grassetto</button><button type="button" class="button button-small" data-c="italic"><i>C</i> corsivo</button><button type="button" class="button button-small" data-c="insertUnorderedList">• elenco</button></div><div class="ir-cq-ed" contenteditable="true"></div><div class="ir-cq-bar"><button type="button" class="button button-primary ir-cq-save">💾 Salva</button><button type="button" class="button ir-cq-close">Chiudi</button><a class="ir-cq-full" href="#">apri la scheda completa (IA, Wikipedia) ›</a><em class="ir-cq-msg"></em></div></div>';
+document.body.appendChild(cq);var cqId=0,cqOld='',ed=cq.querySelector('.ir-cq-ed'),cmsg=cq.querySelector('.ir-cq-msg');
+function cqClose(){if(ed.innerHTML!==cqOld&&!confirmClose())return;cq.hidden=true;cqId=0;}
+function confirmClose(){cmsg.style.color='#d63638';if(cq.getAttribute('data-warn')==='1'){cq.removeAttribute('data-warn');return true;}cq.setAttribute('data-warn','1');cmsg.textContent='Non hai salvato: premi di nuovo Chiudi per uscire senza salvare.';return false;}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.ir-cq-open');if(!b)return;cqId=b.getAttribute('data-id');cq.removeAttribute('data-warn');ed.innerHTML='';cqOld='';ed.setAttribute('contenteditable','false');
+cq.querySelector('.ir-cq-h').textContent='Carico…';cmsg.textContent='';var lk=b.closest('tr').querySelector('a.row-title');cq.querySelector('.ir-cq-full').href=lk?lk.href:'#';cq.hidden=false;
+var fd=new FormData();fd.append('action','ir_cur_quick');fd.append('nonce',N);fd.append('id',cqId);fetch(U,{method:'POST',body:fd,credentials:'same-origin'}).then(function(r){return r.json();}).then(function(j){
+if(!j||!j.success){cmsg.style.color='#d63638';cmsg.textContent=(j&&j.data&&j.data.msg)||'Non riesco a caricare il testo.';return;}
+cq.querySelector('.ir-cq-h').textContent='💡 '+j.data.t+(j.data.a?' — '+j.data.a:'');ed.innerHTML=j.data.html||'<p><br></p>';cqOld=ed.innerHTML;ed.setAttribute('contenteditable','true');ed.focus();}).catch(function(){cmsg.style.color='#d63638';cmsg.textContent='Errore di rete, riprova.';});});
+cq.addEventListener('click',function(e){var c=e.target.closest('[data-c]');if(c){e.preventDefault();document.execCommand(c.getAttribute('data-c'));ed.focus();return;}
+if(e.target.closest('.ir-cq-close')||e.target===cq){cqClose();return;}
+if(e.target.closest('.ir-cq-save')&&cqId){var sb=e.target.closest('.ir-cq-save');sb.disabled=true;cmsg.style.color='#646970';cmsg.textContent='Salvo…';var fd=new FormData();fd.append('action','ir_cur_quick');fd.append('nonce',N);fd.append('id',cqId);fd.append('html',ed.innerHTML);
+fetch(U,{method:'POST',body:fd,credentials:'same-origin'}).then(function(r){return r.json();}).then(function(j){sb.disabled=false;if(!j||!j.success){cmsg.style.color='#d63638';cmsg.textContent=(j&&j.data&&j.data.msg)||'Non salvato, riprova.';return;}
+cqOld=ed.innerHTML;cmsg.style.color='#00a32a';cmsg.textContent='✔ salvato';var ob=document.querySelector('.ir-cq-open[data-id="'+cqId+'"]'),row=ob&&ob.closest('tr');if(row&&!j.data.empty)row.querySelectorAll('.ir-miss').forEach(function(m){if(/curiosit/.test(m.textContent))m.remove();});
+}).catch(function(){sb.disabled=false;cmsg.style.color='#d63638';cmsg.textContent='Errore di rete, riprova.';});}});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!cq.hidden)cqClose();});
+window.addEventListener('beforeunload',function(e){if(Array.prototype.some.call(document.querySelectorAll('.ir-rq'),rowDirty)){e.preventDefault();e.returnValue='';}});
 })();</script>
 <?php });
 /* "Aggiungi brano" mentre si guarda un genere: lo preseleziona */

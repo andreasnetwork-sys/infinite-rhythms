@@ -1,5 +1,5 @@
 {
-  "version": "4.26.134",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.134.zip",
-  "notes": "4.26.134: artista e titolo separati da soli. Quando nel campo Artista c'era anche il titolo (es. \"Frankie Knuckles - Your Love\") il plugin mette l'artista in Artista e la canzone nel Titolo, toglie \"Official Video\"/\"HQ\" e sposta la versione (es. Original Mix) in Versione. Live Party non si tocca. Nuovo pannello \"✂️ Artista e titolo\" con l'elenco dei brani sistemati e il tasto per rimetterli com'erano."
+  "version": "4.26.135",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.135.zip",
+  "notes": "4.26.135: nell'elenco dei Brani (tutti i generi) si modificano direttamente, senza aprire la scheda: titolo, artista, versione, anno, pagina (genere) e link del video. Si salva con il tasto Salva della riga (o Invio) oppure tutto insieme con \"💾 Salva tutte le modifiche\" in alto; le caselle cambiate e non salvate diventano gialle. Per la curiosità c'è il tasto \"✏️ Curiosità\" che apre una finestrella dove scriverla e salvarla (non nei brani House e Live Party)."
 }

@@ -115,6 +115,7 @@ add_action('admin_init', function () {
 add_action('wp_after_insert_post', function ($id, $post) {
     if (!$post || $post->post_type !== 'ir_brano' || in_array($post->post_status, ['trash', 'auto-draft', 'inherit'], true)) return;
     if (!wp_doing_ajax()) return; // l'editor del brano resta com'è scritto a mano
+    if (!empty($GLOBALS['ir_manual_edit'])) return; // 4.26.135: scritto a mano dall'elenco dei brani
     ir_sep_fix([(int) $id]);
 }, 20, 2);
 
