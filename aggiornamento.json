@@ -1,5 +1,5 @@
 {
-  "version": "4.26.136",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.136.zip",
-  "notes": "4.26.136: menu di Infinite Rhythms riordinato. Da circa 25 voci a 10: gli strumenti stanno in 3 cartelle (📺 YouTube e importa, 🛠️ Sistema i brani, 🌟 Contenuti del sito) con pulsanti grandi e una riga di spiegazione. Nella Panoramica c'è \"🔎 Cerca uno strumento\": scrivi una parola (es. playlist) e trovi subito lo strumento. In cima a ogni strumento c'è \"← Torna a…\". Nessuno strumento è stato tolto."
+  "version": "4.26.137",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.137.zip",
+  "notes": "4.26.137: nuovo strumento \"📅 Anno dalle copertine\" (in 🛠️ Sistema i brani). L'IA (Gemini) legge l'anno scritto sulla copertina del video dei brani House e Live Party (o delle pagine che scegli) e ti mostra solo quelli con un anno diverso dal brano: spunti e premi \"Metti questi anni\". L'anno di prima resta salvato e si può rimettere."
 }

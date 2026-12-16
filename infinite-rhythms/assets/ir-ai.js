@@ -166,7 +166,7 @@
       return GM;
     });
   }
-  function gAsk(prompt) {
+  function gAsk(prompt, temp) { // 4.26.137: prompt può essere anche un elenco di parti (testo + immagini)
     return gModels().then(function (list) {
       var last = ''; try { last = localStorage.getItem('ir-gem-model') || ''; } catch (e) {}
       if (last && list.indexOf(last) > 0) list = [last].concat(list.filter(function (m) { return m !== last; }));
@@ -176,7 +176,7 @@
         var ctl = window.AbortController ? new AbortController() : null, tmo = setTimeout(function () { if (ctl) ctl.abort(); }, 40000);
         return fetch('https://generativelanguage.googleapis.com/v1beta/' + list[i] + ':generateContent?key=' + encodeURIComponent(C.gkey), {
           method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ctl ? ctl.signal : undefined,
-          body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: { temperature: 0.4, maxOutputTokens: 4096, responseMimeType: 'application/json' } })
+          body: JSON.stringify({ contents: [{ role: 'user', parts: typeof prompt === 'string' ? [{ text: prompt }] : prompt }], generationConfig: { temperature: temp == null ? 0.4 : temp, maxOutputTokens: 4096, responseMimeType: 'application/json' } })
         })
           .then(function (r) { clearTimeout(tmo); return r.json().then(function (j) { return { st: r.status, j: j }; }, function () { return { st: r.status, j: { error: { message: 'risposta non leggibile' } } }; }); })
           .catch(function (e) {
