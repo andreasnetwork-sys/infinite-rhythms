@@ -1,5 +1,5 @@
 {
-  "version": "4.26.132",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.132.zip",
-  "notes": "4.26.132: nel lettore la barra del brano si tocca o si trascina col dito per andare avanti o indietro (con pallino e tempo); sul telefono, col lettore aperto, la freccia \"torna su\" sta dentro il lettore e non copre più i pulsanti dei brani."
+  "version": "4.26.133",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.133.zip",
+  "notes": "4.26.133: niente \"Lo sapevi che…\" nei brani House e in House Live Party (né nelle schede, né nel lettore, né nei giochi); l'IA non li scrive più per House. I testi già scritti restano salvati nel pannello."
 }

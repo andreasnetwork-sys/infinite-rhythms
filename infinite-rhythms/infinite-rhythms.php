@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Infinite Rhythms
  * Description: Le pagine musicali di Infinite Rhythms in stile anni '80: 100 brani per genere, player YouTube, curiosità e contatore visite. I brani si gestiscono dal menu "Brani musicali", senza toccare il codice.
- * Version: 4.26.132
+ * Version: 4.26.133
  * Author: Andrea
  * Requires at least: 5.8
  * Requires PHP: 7.4
@@ -11,7 +11,7 @@
 
 if (!defined('ABSPATH')) exit;
 
-define('IR_VER', '4.26.132');
+define('IR_VER', '4.26.133');
 define('IR_FILE', __FILE__);
 define('IR_DIR', plugin_dir_path(__FILE__));
 define('IR_URL', plugin_dir_url(__FILE__));
@@ -128,7 +128,7 @@ add_action('wp_ajax_nopriv_ir_cur', 'ir_cur');
 function ir_cur() {
     $id = (int) ($_POST['id'] ?? 0);
     $p = $id ? get_post($id) : null;
-    if (!$p || $p->post_type !== 'ir_brano' || $p->post_status !== 'publish') wp_send_json(['c' => '']);
+    if (!$p || $p->post_type !== 'ir_brano' || $p->post_status !== 'publish' || (function_exists('ir_no_cur') && ir_no_cur(get_post_meta($id, '_ir_genere', true)))) wp_send_json(['c' => '']);
     wp_send_json(['c' => (string) get_post_meta($id, '_ir_curiosita', true), 'e' => (string) get_post_meta($id, '_ir_emozione', true), 'o' => (string) get_post_meta($id, '_ir_oggi', true)]);
 }
 

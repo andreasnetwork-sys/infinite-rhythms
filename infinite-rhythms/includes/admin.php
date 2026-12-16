@@ -491,7 +491,7 @@ add_action('manage_ir_brano_posts_custom_column', function ($col, $id) {
         case 'ir_cur':
             $miss = [];
             if (!get_post_meta($id, '_ir_youtube', true)) $miss[] = 'video';
-            if (trim(wp_strip_all_tags((string) get_post_meta($id, '_ir_curiosita', true))) === '') $miss[] = 'curiosità';
+            if (!(function_exists('ir_no_cur') && ir_no_cur(get_post_meta($id, '_ir_genere', true))) && trim(wp_strip_all_tags((string) get_post_meta($id, '_ir_curiosita', true))) === '') $miss[] = 'curiosità'; // 4.26.133: House senza curiosità
             if (!get_post_meta($id, '_ir_anno', true)) $miss[] = 'anno';
             if (trim((string) get_post_meta($id, '_ir_artista', true)) === '') $miss[] = 'artista';
             echo $miss ? implode(' ', array_map(function ($m) { return '<span class="ir-miss">manca ' . esc_html($m) . '</span>'; }, $miss)) : '<span class="ir-ok">✔ completo</span>';

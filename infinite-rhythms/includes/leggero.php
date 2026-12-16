@@ -10,7 +10,7 @@ if (!defined('ABSPATH')) exit;
 function ir_cur_ajax() {
     $id = (int) ($_POST['id'] ?? $_GET['id'] ?? 0);
     $p = $id ? get_post($id) : null;
-    if (!$p || $p->post_type !== 'ir_brano' || $p->post_status !== 'publish') wp_send_json(['c' => '', 'e' => '', 'o' => '']);
+    if (!$p || $p->post_type !== 'ir_brano' || $p->post_status !== 'publish' || ir_no_cur(get_post_meta($id, '_ir_genere', true))) wp_send_json(['c' => '', 'e' => '', 'o' => '']); // 4.26.133: House e Live Party senza curiosità
     header('Cache-Control: public, max-age=600');
     wp_send_json([
         'c' => (string) get_post_meta($id, '_ir_curiosita', true),

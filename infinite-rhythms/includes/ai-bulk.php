@@ -201,7 +201,7 @@ add_action('wp_ajax_ir_ai_list', function () {
         $a = trim((string) get_post_meta($id, '_ir_artista', true)); $t = trim(get_the_title($id));
         if ($a === '' || $t === '') continue; // senza titolo o artista l'IA non sa cosa cercare
         $k = (string) get_post_meta($id, '_ir_genere', true);
-        if (function_exists('ir_is_live_page') && ir_is_live_page($k)) continue; // 4.26.124: i live set non hanno "Lo sapevi che…"
+        if (function_exists('ir_no_cur') && ir_no_cur($k)) continue; // 4.26.124/133: House e Live Party non hanno "Lo sapevi che…"
         if (!isset($paths[$k])) $paths[$k] = ir_genre_path($k);
         $out[] = ['id' => (int) $id, 't' => html_entity_decode($t, ENT_QUOTES, 'UTF-8'), 'a' => $a, 'gl' => $paths[$k], 'g' => $k,
             'ai' => get_post_meta($id, '_ir_ai', true) ? 1 : 0, 'edit' => get_edit_post_link($id, 'raw')];

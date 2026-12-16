@@ -809,8 +809,8 @@
       }).catch(function () { $('irMText').textContent = T('c_none'); });
     }
     function open(t, l) {
-      if (!t || !modal) return;
-      list = (l || [t]).filter(function (x) { return x.c || x.p; }); cur = t; fill(t);
+      if (!t || !modal || t.nc) return; // 4.26.133: House e Live Party senza "Lo sapevi che…"
+      list = (l || [t]).filter(function (x) { return (x.c || x.p) && !x.nc; }); cur = t; fill(t);
       setTimeout(fitCards, 60);
       if (modal.hidden) { lastFocus = document.activeElement; modal.hidden = false; document.documentElement.style.overflow = 'hidden'; setTimeout(function () { try { $('irMPlay').focus({ preventScroll: true }); } catch (e) {} var bx = modal.querySelector('.ir-win-body'); if (bx) bx.scrollTop = 0; }, 50); }
     }
@@ -958,6 +958,7 @@
       try { Likes.paint(t.id); } catch (e) {}
       if (window.matchMedia('(max-width:640px)').matches) { if (!pl.classList.contains('is-mini')) setMini(true); } // 4.25.3: sul telefono il player parte già compatto
       else if (!auto && pl.classList.contains('is-mini')) setMini(false); // stesso player per ogni brano scelto
+      var pin = $('irPInfo'); if (pin) pin.style.display = t.nc ? 'none' : ''; // 4.26.133: niente stella "Lo sapevi che…" per House e Live Party
       $('irNowNum').textContent = t.n ? T('track') + ' ' + pad(t.n) : gen(t).label;
       $('irNowTitle').textContent = full(t); var na = $('irNowArtist'); na.textContent = t.a; if (t.y) { var ny = document.createElement('span'); ny.className = 'ir-pyear'; ny.textContent = ' · ' + t.y; na.appendChild(ny); }
       fitName(na);
@@ -1081,7 +1082,7 @@
       '<div class="ir-body">' + (t.f ? '<h3 class="ir-ttl ir-full">' + esc(t.f) + '</h3>' : sw ? '<div class="ir-artist ir-swap">' + esc(t.t) + '</div><h3 class="ir-ttl ir-swap">' + artBtn(t) + '</h3>' : '<div class="ir-artist">' + artBtn(t) + '</div><h3 class="ir-ttl">' + esc(t.t) + '</h3>') +
       (t.v && !t.f ? '<div class="ir-ver">' + esc(t.v) + '</div>' : '') +
       '<div class="ir-foot">' + (t.y ? '<span class="ir-year">' + esc(t.y) + '</span>' : '<span></span>') +
-      '<span class="ir-foot-r">' + ((t.c || t.p) && !t.f ? '<button class="ir-mini" type="button" data-info="' + t.i + '" data-snd="open">' + ICON.star + '<span class="ir-mini-t">' + esc(T('c_btn')) + '</span></button>' : '') +
+      '<span class="ir-foot-r">' + ((t.c || t.p) && !t.f && !t.nc ? '<button class="ir-mini" type="button" data-info="' + t.i + '" data-snd="open">' + ICON.star + '<span class="ir-mini-t">' + esc(T('c_btn')) + '</span></button>' : '') +
       '<button class="ir-mini ir-like' + (Likes.has(t.id) ? ' is-on' : '') + '" type="button" data-like="' + esc(t.id) + '" data-snd="click" aria-label="' + esc(T('lk_btn') || 'Mi piace') + '" aria-pressed="' + Likes.has(t.id) + '">' + ICON.heart + '<span>' + (Likes.n(t.id) || '') + '</span></button>' +
       '<button class="ir-mini ir-mini-sh" type="button" data-share="' + t.i + '" data-snd="click" aria-label="' + esc(T('sh_btn') || 'Condividi') + '" title="' + esc(T('sh_btn') || 'Condividi') + '">' + ICON.share + '</button></span>' +
       '<button class="ir-more" type="button" data-more aria-label="Altre azioni" data-snd="click"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button></div></div></article>';

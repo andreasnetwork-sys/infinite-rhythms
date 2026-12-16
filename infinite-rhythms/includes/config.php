@@ -860,8 +860,12 @@ function ir_settings() {
     niente controlli (anni su Discogs, IA, Controlla i video). */
 function ir_full_title_pages() { return apply_filters('ir_full_title_pages', ['house-live']); }
 function ir_is_live_page($g) { return in_array((string) $g, ir_full_title_pages(), true); }
+/** 4.26.133 (Andrea): niente "Lo sapevi che…" nei brani House e in House → Live Party. I testi già scritti restano salvati
+    nel brano (pannello), ma sul sito non si vedono e l'IA non li scrive più. */
+function ir_no_cur_pages() { return array_values(array_unique(apply_filters('ir_no_cur_pages', array_merge(['house'], ir_full_title_pages())))); }
+function ir_no_cur($g) { return in_array((string) $g, ir_no_cur_pages(), true); }
 function ir_get_tracks($genre = null) {
-    $key = 'ir_tr_' . get_option('ir_cache_ver', 1) . '_' . ($genre ? (is_array($genre) ? md5(implode(',', $genre)) : $genre) : 'all');
+    $key = 'ir_tr_' . get_option('ir_cache_ver', 1) . '_' . IR_VER . '_' . ($genre ? (is_array($genre) ? md5(implode(',', $genre)) : $genre) : 'all');
     $cached = get_transient($key);
     if (is_array($cached)) return $cached;
     $args = ['post_type' => 'ir_brano', 'post_status' => 'publish', 'posts_per_page' => -1, 'no_found_rows' => true,
@@ -888,6 +892,7 @@ function ir_get_tracks($genre = null) {
             'e'  => (string) get_post_meta($p->ID, '_ir_emozione', true),
             'm'  => (string) get_post_meta($p->ID, '_ir_cover', true), // 4.26.66: immagine di "Lo sapevi che…" scelta da Andrea
         ];
+        if (ir_no_cur($g)) { $i = count($out) - 1; $out[$i]['c'] = $out[$i]['e'] = $out[$i]['o'] = $out[$i]['m'] = ''; $out[$i]['nc'] = 1; } // 4.26.133
     }
     set_transient($key, $out, DAY_IN_SECONDS);
     return $out;
