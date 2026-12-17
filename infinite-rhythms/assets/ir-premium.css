@@ -2181,3 +2181,5 @@ html body #irRoot .ir-card .ir-foot-r .ir-mini-cmt.has-n span { font: 600 13px/1
   html body #irRoot .ir-card .ir-foot-r, html body #irRoot.ir-club .ir-card .ir-foot-r { flex-wrap: wrap !important; justify-content: center !important; row-gap: 8px !important; }
   html body #irRoot .ir-card .ir-foot-r > .ir-mini, html body #irRoot.ir-club .ir-card .ir-foot-r > .ir-mini { flex-shrink: 0 !important; }
 }
+/* 4.26.146 — il pulsante 💬 compare solo sui video del canale di Andrea (il sito lo conferma e aggiunge is-own) */
+html body .ir-mini-cmt:not(.is-own) { display: none !important; }

@@ -55,7 +55,7 @@ function ir_cmt_fetch($vid) {
 
 function ir_cmt_ajax() {
     $vid = (string) ($_POST['v'] ?? $_GET['v'] ?? '');
-    if (!preg_match('~^[A-Za-z0-9_-]{11}$~', $vid) || !ir_cmt_on() || !ir_cmt_known($vid)) wp_send_json(['c' => [], 'no' => 1]);
+    if (!preg_match('~^[A-Za-z0-9_-]{11}$~', $vid) || !ir_cmt_on() || !ir_cmt_known($vid) || ir_cmt_own($vid) === 0) wp_send_json(['c' => [], 'no' => 1]); // 4.26.146: niente commenti dei video di altri
     $tk = 'ir_ytc_' . $vid;
     $d = get_transient($tk);
     if (!is_array($d)) {
@@ -92,6 +92,15 @@ function ir_cmt_html() {
    La pagina manda gli id dei suoi video; il sito risponde con i numeri tenuti in memoria (opzione ir_ytc_n, 6 ore)
    e chiede a YouTube solo quelli vecchi o mancanti, 50 alla volta (videos?part=statistics, 1 unità di quota ogni 50). */
 const IR_CMTN_TTL = 6 * HOUR_IN_SECONDS;
+/* 4.26.146 (Andrea): i commenti solo per i video caricati sul SUO canale (@andreasnetwork), non per i video di altri
+   incollati con il link. Il sito chiede a YouTube anche il canale di ogni video (stessa chiamata, nessuna quota in più)
+   e mostra il pulsante 💬 solo sui suoi. */
+function ir_cmt_channel() { return (string) apply_filters('ir_cmt_channel', defined('IR_CH_DEFAULT') ? IR_CH_DEFAULT : 'UCPNk8GmVb8SMoeJEJ-zmMsA'); }
+/** 1 = video del canale di Andrea, 0 = di altri, null = non ancora controllato. */
+function ir_cmt_own($vid) {
+    $all = get_option('ir_ytc_n', []);
+    return (is_array($all) && isset($all[$vid][2])) ? (int) $all[$vid][2] : null;
+}
 function ir_cmtn_ajax() {
     $ids = array_values(array_unique(array_filter(array_map('strval', (array) ($_POST['v'] ?? [])), function ($v) { return preg_match('~^[A-Za-z0-9_-]{11}$~', $v); })));
     if (!$ids || !ir_cmt_on()) wp_send_json(['n' => new stdClass()]);
@@ -99,18 +108,18 @@ function ir_cmtn_ajax() {
     $ids = array_slice(array_values(array_filter($ids, function ($v) use ($known) { return isset($known[$v]); })), 0, 600);
     $all = get_option('ir_ytc_n', []); if (!is_array($all)) $all = [];
     $now = time(); $old = [];
-    foreach ($ids as $v) if (!isset($all[$v]) || $now - (int) $all[$v][1] > IR_CMTN_TTL) $old[] = $v;
+    foreach ($ids as $v) if (!isset($all[$v][2]) || $now - (int) $all[$v][1] > IR_CMTN_TTL) $old[] = $v;
     $changed = false;
     if ($old && !get_transient('ir_ytc_n_busy')) {
         set_transient('ir_ytc_n_busy', 1, 30);
         $key = trim((string) (ir_settings()['yt_key'] ?? ''));
         foreach (array_slice(array_chunk($old, 50), 0, 6) as $chunk) {
-            $r = wp_remote_get('https://www.googleapis.com/youtube/v3/videos?' . http_build_query(['part' => 'statistics', 'id' => implode(',', $chunk), 'fields' => 'items(id,statistics/commentCount)', 'key' => $key]), ['timeout' => 8, 'headers' => ['Referer' => home_url('/')]]);
+            $r = wp_remote_get('https://www.googleapis.com/youtube/v3/videos?' . http_build_query(['part' => 'snippet,statistics', 'id' => implode(',', $chunk), 'fields' => 'items(id,snippet/channelId,statistics/commentCount)', 'key' => $key]), ['timeout' => 8, 'headers' => ['Referer' => home_url('/')]]);
             if (is_wp_error($r) || (int) wp_remote_retrieve_response_code($r) !== 200) break; // quota o rete: si riprova più tardi
             $j = json_decode((string) wp_remote_retrieve_body($r), true);
             $got = [];
-            foreach ((array) ($j['items'] ?? []) as $it) { $got[$it['id']] = 1; $all[$it['id']] = [isset($it['statistics']['commentCount']) ? (int) $it['statistics']['commentCount'] : -1, $now]; }
-            foreach ($chunk as $v) if (!isset($got[$v])) $all[$v] = [-1, $now]; // video sparito o commenti chiusi
+            foreach ((array) ($j['items'] ?? []) as $it) { $got[$it['id']] = 1; $all[$it['id']] = [isset($it['statistics']['commentCount']) ? (int) $it['statistics']['commentCount'] : -1, $now, (string) ($it['snippet']['channelId'] ?? '') === ir_cmt_channel() ? 1 : 0]; }
+            foreach ($chunk as $v) if (!isset($got[$v])) $all[$v] = [-1, $now, 0]; // video sparito
             $changed = true;
         }
         delete_transient('ir_ytc_n_busy');
@@ -120,7 +129,7 @@ function ir_cmtn_ajax() {
         update_option('ir_ytc_n', $all, false);
     }
     $out = [];
-    foreach ($ids as $v) if (isset($all[$v]) && $all[$v][0] >= 0) $out[$v] = (int) $all[$v][0];
+    foreach ($ids as $v) if (!empty($all[$v][2])) $out[$v] = max(0, (int) $all[$v][0]); // solo i video del canale di Andrea
     wp_send_json(['n' => $out ?: new stdClass()]);
 }
 add_action('wp_ajax_ir_ytcn', 'ir_cmtn_ajax');

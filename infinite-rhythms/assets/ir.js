@@ -836,13 +836,13 @@
   })();
 
   /* ================= 4.26.143: commenti di YouTube (solo lettura, aggiornati dal sito ogni 3 ore) ================= */
-  function cmtBtn(t) { if (!D.cmt || !t || !t.id) return ''; var n = CmtN ? CmtN.get(t.id) : 0; return '<button class="ir-mini ir-mini-sh ir-mini-cmt' + (n ? ' has-n' : '') + '" type="button" data-cmt="' + esc(t.id) + '" data-snd="open" aria-label="Commenti da YouTube" title="Commenti da YouTube">' + ICON.chat + '<span>' + (n ? CmtN.fmt(n) : '') + '</span></button>'; }
+  function cmtBtn(t) { if (!D.cmt || !t || !t.id) return ''; var n = CmtN ? CmtN.get(t.id) : 0; return '<button class="ir-mini ir-mini-sh ir-mini-cmt' + (CmtN && CmtN.own(t.id) ? ' is-own' : '') + (n ? ' has-n' : '') + '" type="button" data-cmt="' + esc(t.id) + '" data-snd="open" aria-label="Commenti da YouTube" title="Commenti da YouTube">' + ICON.chat + '<span>' + (n ? CmtN.fmt(n) : '') + '</span></button>'; }
   /* 4.26.145: numero dei commenti accanto a 💬 (il sito lo tiene in memoria 6 ore) */
   var CmtN = (function () {
     var N = {}, asked = {}, t = 0;
     function fmt(n) { return n >= 1e6 ? (Math.round(n / 1e5) / 10).toString().replace('.', ',') + ' Mln' : n >= 1e4 ? Math.round(n / 1e3) + 'k' : n >= 1000 ? (Math.round(n / 100) / 10).toString().replace('.', ',') + 'k' : String(n); }
     function paint() {
-      each('[data-cmt]', function (b) { var n = N[b.getAttribute('data-cmt')]; if (!n) return; var sp = b.querySelector('span'); if (!sp) { sp = document.createElement('span'); b.appendChild(sp); } sp.textContent = fmt(n); b.classList.add('has-n'); b.setAttribute('aria-label', n + ' commenti da YouTube'); });
+      each('[data-cmt]', function (b) { var n = N[b.getAttribute('data-cmt')]; if (n === undefined) return; b.classList.add('is-own'); if (!n) return; var sp = b.querySelector('span'); if (!sp) { sp = document.createElement('span'); b.appendChild(sp); } sp.textContent = fmt(n); b.classList.add('has-n'); b.setAttribute('aria-label', n + ' commenti da YouTube'); });
     }
     function scan() {
       if (!D.cmt || !D.ajax) return;
@@ -856,7 +856,7 @@
     function later() { clearTimeout(t); t = setTimeout(scan, 700); }
     if (window.MutationObserver) new MutationObserver(function (ms) { for (var i = 0; i < ms.length; i++) if (ms[i].addedNodes.length) { later(); return; } }).observe(document.documentElement, { childList: true, subtree: true });
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', later); else later();
-    return { get: function (v) { return N[v] || 0; }, fmt: fmt };
+    return { get: function (v) { return N[v] || 0; }, own: function (v) { return N[v] !== undefined; }, fmt: fmt };
   })();
   var Cmt = (function () {
     var box = $('irCmt'), cache = {}, cur = null, lastFocus = null;

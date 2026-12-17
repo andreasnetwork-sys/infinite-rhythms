@@ -1,5 +1,5 @@
 {
-  "version": "4.26.145",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.145.zip",
-  "notes": "4.26.145: accanto al pulsante 💬 di ogni brano c'è il numero dei commenti su YouTube (aggiornato da solo ogni 6 ore circa); anche la finestra dei commenti dice quanti sono. Sul computer i pulsanti della scheda vanno a capo invece di schiacciarsi."
+  "version": "4.26.146",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.146.zip",
+  "notes": "4.26.146: il pulsante 💬 dei commenti compare solo sui video caricati sul tuo canale YouTube (@andreasnetwork), non su quelli di altri canali che hai aggiunto con il link."
 }
