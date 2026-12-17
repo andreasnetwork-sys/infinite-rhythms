@@ -2173,3 +2173,11 @@ html body #irCmt .ir-cmt-yt svg { width: 18px; height: 18px; }
   html body #irCmt .ir-win { height: auto !important; max-height: 88vh !important; border-radius: 20px !important; border: 1px solid var(--pm-line2, rgba(194, 122, 69, .4)) !important; box-shadow: 0 40px 100px rgba(0, 0, 0, .6) !important; }
   html body #irCmt .ir-win-body { padding: 20px 28px 30px !important; }
 }
+/* 4.26.145 — numero dei commenti accanto a 💬 */
+html body .ir-mini-cmt span:empty { display: none !important; }
+html body #irRoot .ir-card .ir-foot-r .ir-mini-cmt.has-n { width: auto !important; min-width: 38px !important; flex: 0 0 auto !important; padding: 0 12px 0 10px !important; gap: 5px !important; display: inline-flex !important; align-items: center; justify-content: center; }
+html body #irRoot .ir-card .ir-foot-r .ir-mini-cmt.has-n span { font: 600 13px/1 system-ui, -apple-system, sans-serif !important; letter-spacing: 0 !important; color: inherit !important; white-space: nowrap; }
+@media (min-width: 761px) {
+  html body #irRoot .ir-card .ir-foot-r, html body #irRoot.ir-club .ir-card .ir-foot-r { flex-wrap: wrap !important; justify-content: center !important; row-gap: 8px !important; }
+  html body #irRoot .ir-card .ir-foot-r > .ir-mini, html body #irRoot.ir-club .ir-card .ir-foot-r > .ir-mini { flex-shrink: 0 !important; }
+}

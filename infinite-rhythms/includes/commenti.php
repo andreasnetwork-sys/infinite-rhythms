@@ -87,3 +87,41 @@ function ir_cmt_html() {
         . '<div class="ir-m-share"><a class="ir-share-btn ir-cmt-yt" id="irCmtYT" href="https://www.youtube.com/" target="_blank" rel="noopener" data-snd="click">' . ir_icon('chat') . 'Commenta su YouTube</a></div>'
         . '</div></div></div>';
 }
+
+/* 4.26.145 (Andrea): il numero dei commenti accanto al pulsante 💬 di ogni brano.
+   La pagina manda gli id dei suoi video; il sito risponde con i numeri tenuti in memoria (opzione ir_ytc_n, 6 ore)
+   e chiede a YouTube solo quelli vecchi o mancanti, 50 alla volta (videos?part=statistics, 1 unità di quota ogni 50). */
+const IR_CMTN_TTL = 6 * HOUR_IN_SECONDS;
+function ir_cmtn_ajax() {
+    $ids = array_values(array_unique(array_filter(array_map('strval', (array) ($_POST['v'] ?? [])), function ($v) { return preg_match('~^[A-Za-z0-9_-]{11}$~', $v); })));
+    if (!$ids || !ir_cmt_on()) wp_send_json(['n' => new stdClass()]);
+    $known = []; foreach (ir_get_tracks() as $t) $known[(string) $t['id']] = 1;
+    $ids = array_slice(array_values(array_filter($ids, function ($v) use ($known) { return isset($known[$v]); })), 0, 600);
+    $all = get_option('ir_ytc_n', []); if (!is_array($all)) $all = [];
+    $now = time(); $old = [];
+    foreach ($ids as $v) if (!isset($all[$v]) || $now - (int) $all[$v][1] > IR_CMTN_TTL) $old[] = $v;
+    $changed = false;
+    if ($old && !get_transient('ir_ytc_n_busy')) {
+        set_transient('ir_ytc_n_busy', 1, 30);
+        $key = trim((string) (ir_settings()['yt_key'] ?? ''));
+        foreach (array_slice(array_chunk($old, 50), 0, 6) as $chunk) {
+            $r = wp_remote_get('https://www.googleapis.com/youtube/v3/videos?' . http_build_query(['part' => 'statistics', 'id' => implode(',', $chunk), 'fields' => 'items(id,statistics/commentCount)', 'key' => $key]), ['timeout' => 8, 'headers' => ['Referer' => home_url('/')]]);
+            if (is_wp_error($r) || (int) wp_remote_retrieve_response_code($r) !== 200) break; // quota o rete: si riprova più tardi
+            $j = json_decode((string) wp_remote_retrieve_body($r), true);
+            $got = [];
+            foreach ((array) ($j['items'] ?? []) as $it) { $got[$it['id']] = 1; $all[$it['id']] = [isset($it['statistics']['commentCount']) ? (int) $it['statistics']['commentCount'] : -1, $now]; }
+            foreach ($chunk as $v) if (!isset($got[$v])) $all[$v] = [-1, $now]; // video sparito o commenti chiusi
+            $changed = true;
+        }
+        delete_transient('ir_ytc_n_busy');
+    }
+    if ($changed) {
+        foreach ($all as $v => $x) if (!isset($known[$v])) unset($all[$v]); // via i video non più sul sito
+        update_option('ir_ytc_n', $all, false);
+    }
+    $out = [];
+    foreach ($ids as $v) if (isset($all[$v]) && $all[$v][0] >= 0) $out[$v] = (int) $all[$v][0];
+    wp_send_json(['n' => $out ?: new stdClass()]);
+}
+add_action('wp_ajax_ir_ytcn', 'ir_cmtn_ajax');
+add_action('wp_ajax_nopriv_ir_ytcn', 'ir_cmtn_ajax');
