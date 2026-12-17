@@ -833,6 +833,58 @@
     return { open: open };
   })();
 
+  /* ================= 4.26.143: commenti di YouTube (solo lettura, aggiornati dal sito ogni 3 ore) ================= */
+  var Cmt = (function () {
+    var box = $('irCmt'), cache = {}, cur = null, lastFocus = null;
+    function when(d) {
+      if (!d) return '';
+      var t = Date.parse(d + 'T12:00:00Z'); if (!t) return '';
+      var g = Math.floor((Date.now() - t) / 864e5);
+      if (g < 1) return 'oggi'; if (g < 2) return 'ieri'; if (g < 30) return g + ' giorni fa';
+      var m = Math.floor(g / 30.4); if (m < 12) return m === 1 ? '1 mese fa' : m + ' mesi fa';
+      var y = Math.floor(g / 365.25); return y <= 1 ? '1 anno fa' : y + ' anni fa';
+    }
+    function num(n) { return n >= 1000 ? (Math.round(n / 100) / 10).toString().replace('.', ',') + 'k' : String(n); }
+    function paint(t, r) {
+      if (cur !== t) return;
+      var ul = $('irCmtList'); if (!ul) return;
+      var c = (r && r.c) || [];
+      if (!c.length) {
+        ul.innerHTML = '<li class="ir-cmt-empty">' + esc(r && r.off ? 'Su YouTube i commenti di questo video sono chiusi.' : (r && r.err ? 'In questo momento YouTube non risponde. Riprova più tardi.' : 'Ancora nessun commento: scrivi tu il primo su YouTube!')) + '</li>';
+        return;
+      }
+      ul.innerHTML = c.map(function (x) {
+        var a = String(x.a || '').trim() || 'Utente YouTube';
+        var ini = a.replace(/^[^A-Za-z0-9À-ÿ]+/, '').charAt(0).toUpperCase() || '?';
+        var meta = [when(x.d), x.l ? '♥ ' + num(x.l) : '', x.r ? (x.r === 1 ? '1 risposta' : x.r + ' risposte') : ''].filter(Boolean).join(' · ');
+        return '<li class="ir-cmt-it"><span class="ir-cmt-av" aria-hidden="true">' + esc(ini) + '</span><div class="ir-cmt-b"><div class="ir-cmt-a">' + esc(a) + '</div><p class="ir-cmt-t">' + esc(x.t).replace(/\n/g, '<br>') + '</p>' + (meta ? '<div class="ir-cmt-m">' + esc(meta) + '</div>' : '') + '</div></li>';
+      }).join('');
+    }
+    function open(t) {
+      if (!box || !t || !t.id) return;
+      cur = t;
+      $('irCmtArtist').textContent = t.a || '';
+      $('irCmtTitle').textContent = t.t || '';
+      var yt = $('irCmtYT'); if (yt) yt.href = 'https://www.youtube.com/watch?v=' + encodeURIComponent(t.id) + '#comments';
+      var bd = box.querySelector('.ir-win-body'); if (bd) bd.scrollTop = 0;
+      if (cache[t.id]) paint(t, cache[t.id]);
+      else {
+        $('irCmtList').innerHTML = '<li class="ir-cmt-empty">Carico i commenti…</li>';
+        var b = new FormData(); b.append('action', 'ir_ytc'); b.append('v', t.id);
+        fetch(D.ajax, { method: 'POST', body: b, credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (r) {
+          if (!r.err) cache[t.id] = r; paint(t, r);
+        }).catch(function () { paint(t, { err: 1 }); });
+      }
+      if (box.hidden) { lastFocus = document.activeElement; box.hidden = false; document.documentElement.style.overflow = 'hidden'; setTimeout(function () { try { box.querySelector('.ir-win-x').focus({ preventScroll: true }); } catch (e) {} }, 50); }
+    }
+    function close() { if (!box || box.hidden) return; box.hidden = true; document.documentElement.style.overflow = ''; if (lastFocus && document.body.contains(lastFocus)) lastFocus.focus(); }
+    if (box) {
+      box.addEventListener('click', function (e) { if (e.target.closest('[data-close]')) { IRS.play('close'); close(); } });
+      document.addEventListener('keydown', function (e) { if (!box.hidden && e.key === 'Escape') { IRS.play('close'); close(); } });
+    }
+    return { open: open, close: close };
+  })();
+
   /* ================= jingle della radio ================= */
   var Jingle = (function () {
     var ctx = null, audioEl = null, voices = [], unlocking = false;
@@ -1032,6 +1084,7 @@
       var px = $('irPExpand'); if (px) px.addEventListener('click', function () { setMini(false); });
       $('irNowTitle').addEventListener('click', function () { if (pl.classList.contains('is-mini')) setMini(false); });
       $('irPInfo').addEventListener('click', function () { if (cur) Info.open(cur, queue); });
+      var pcm = $('irPCmt'); if (pcm) pcm.addEventListener('click', function () { if (cur) Cmt.open(cur); }); // 4.26.143
       sh.addEventListener('click', function () { shuffle = !shuffle; sh.setAttribute('aria-pressed', shuffle); toast(shuffle ? T('p_shuf_on') : T('p_shuf_off')); });
       // 4.26.132: barra del brano trascinabile col dito (e col mouse): si tocca o si trascina, il brano salta lì (seekTo di YouTube)
       (function () {

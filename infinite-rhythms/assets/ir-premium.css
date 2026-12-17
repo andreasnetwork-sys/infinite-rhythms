@@ -2141,3 +2141,40 @@ html body #irRoot .ir-lh-title.ir-lr-title { display: flex !important; align-ite
 html body #irRoot .ir-lh-title.ir-lr-title .ir-lr-tlogo { flex: 0 0 auto; margin: 0 !important; vertical-align: middle; }
 html body #irRoot .ir-lh-title.ir-lr-title small { flex: 0 0 auto; }
 @media (max-width: 760px) { html body #irRoot .ir-lh-title.ir-lr-title { font-size: clamp(24px, 7.4vw, 34px) !important; line-height: 1.12 !important; } }
+
+/* 4.26.143 — 💬 Commenti di YouTube: pulsante nel lettore (accanto a "schermo intero") e finestra dei commenti */
+html body .ir-player .ir-plabel .ir-pcmt { margin-left: auto !important; width: 28px !important; height: 28px !important; min-width: 0 !important; padding: 0 !important; display: inline-flex !important; align-items: center; justify-content: center; border-radius: 8px !important; color: inherit; }
+html body .ir-player .ir-plabel .ir-pcmt svg { width: 17px !important; height: 17px !important; }
+html body .ir-player .ir-plabel .ir-pcmt ~ .ir-pfull { margin-left: 10px !important; }
+html.ir-pl-on.ir-scrolled body .ir-player:not(.is-mini) .ir-plabel .ir-pcmt ~ .ir-ptop { margin-left: 10px !important; }
+html body .ir-player.is-mini .ir-pcmt { display: none !important; }
+html body #irCmt { z-index: 2147483000 !important; padding: 0 !important; align-items: stretch !important; justify-content: center !important; }
+html body #irCmt .ir-modal-back { background: rgba(0, 0, 0, .78) !important; opacity: 1 !important; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+html body #irCmt .ir-win { position: relative; width: 100% !important; max-width: 640px !important; height: 100dvh !important; max-height: 100dvh !important; margin: 0 auto !important; display: flex !important; flex-direction: column !important; border: 0 !important; border-radius: 0 !important; background: var(--pm-bg, #070708) !important; color: #f3eee9; box-shadow: none !important; overflow: hidden !important; }
+html body #irCmt .ir-win-bar { flex: none; display: flex !important; align-items: center; gap: 10px; height: 56px; padding: 0 8px 0 18px !important; background: var(--pm-bg, #070708) !important; border-bottom: 1px solid color-mix(in srgb, var(--pm-gold, #c27a45) 25%, transparent) !important; font: 700 16px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif !important; letter-spacing: 0 !important; text-transform: none !important; color: #fff !important; }
+html body #irCmt .ir-win-dots { display: none !important; }
+html body #irCmt .ir-win-bar > span:nth-child(2) { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html body #irCmt .ir-win-x { flex: none; width: 44px !important; height: 44px !important; border: 0 !important; background: none !important; color: #fff !important; display: grid !important; place-items: center; padding: 0 !important; box-shadow: none !important; cursor: pointer; }
+html body #irCmt .ir-win-x svg { width: 22px !important; height: 22px !important; }
+html body #irCmt .ir-win-body { flex: 1; overflow-y: auto !important; padding: 16px 18px 40px !important; }
+html body #irCmt .ir-cmt-head .ir-artist { font: 600 13px/1.3 system-ui, -apple-system, sans-serif !important; letter-spacing: .08em !important; text-transform: uppercase !important; color: var(--pm-gold2, #e9b48a) !important; margin: 0 0 4px !important; }
+html body #irCmt .ir-cmt-head .ir-ttl { font: 800 22px/1.2 system-ui, -apple-system, sans-serif !important; color: #fff !important; margin: 0 !important; text-transform: none !important; letter-spacing: 0 !important; }
+html body #irCmt .ir-cmt-note { margin: 8px 0 14px !important; font: 400 13px/1.45 system-ui, -apple-system, sans-serif !important; color: #a9a2b8 !important; }
+html body #irCmt .ir-cmt-list { list-style: none !important; margin: 0 !important; padding: 0 !important; }
+html body #irCmt .ir-cmt-it { display: flex !important; gap: 12px; padding: 14px 0 !important; margin: 0 !important; border-top: 1px solid rgba(255, 255, 255, .08); }
+html body #irCmt .ir-cmt-it::before, html body #irCmt .ir-cmt-it::marker { content: none !important; }
+html body #irCmt .ir-cmt-av { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(135deg, var(--pm-gold, #c27a45), #7a3d8f); color: #fff; font: 700 15px/1 system-ui, -apple-system, sans-serif; }
+html body #irCmt .ir-cmt-b { min-width: 0; flex: 1; }
+html body #irCmt .ir-cmt-a { font: 700 14px/1.3 system-ui, -apple-system, sans-serif !important; color: #fff !important; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html body #irCmt .ir-cmt-t { margin: 4px 0 6px !important; font: 400 15px/1.5 system-ui, -apple-system, sans-serif !important; color: #e8e3ee !important; overflow-wrap: anywhere; text-align: left !important; }
+html body #irCmt .ir-cmt-m { font: 400 12.5px/1.3 system-ui, -apple-system, sans-serif !important; color: #9a93a8 !important; }
+html body #irCmt .ir-cmt-empty { padding: 18px 0 !important; color: #c9c2d6 !important; font: 400 15px/1.5 system-ui, -apple-system, sans-serif !important; border-top: 1px solid rgba(255, 255, 255, .08); }
+html body #irCmt .ir-cmt-empty::before, html body #irCmt .ir-cmt-empty::marker { content: none !important; }
+html body #irCmt .ir-m-share { display: flex !important; justify-content: center; margin: 18px 0 0 !important; }
+html body #irCmt .ir-cmt-yt { display: inline-flex !important; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 22px !important; border-radius: 999px !important; background: #ff0033 !important; color: #fff !important; border: 0 !important; font: 700 15px/1 system-ui, -apple-system, sans-serif !important; text-transform: none !important; letter-spacing: 0 !important; text-decoration: none !important; box-shadow: none !important; }
+html body #irCmt .ir-cmt-yt svg { width: 18px; height: 18px; }
+@media (min-width: 761px) {
+  html body #irCmt { padding: 5vh 16px !important; align-items: flex-start !important; }
+  html body #irCmt .ir-win { height: auto !important; max-height: 88vh !important; border-radius: 20px !important; border: 1px solid var(--pm-line2, rgba(194, 122, 69, .4)) !important; box-shadow: 0 40px 100px rgba(0, 0, 0, .6) !important; }
+  html body #irCmt .ir-win-body { padding: 20px 28px 30px !important; }
+}

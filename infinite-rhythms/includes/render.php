@@ -5,6 +5,7 @@ function ir_icon($n) {
     $s = function ($d) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' . $d . '</svg>'; };
     $l = function ($d) use ($s) { return $s('<path d="' . $d . '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'); };
     switch ($n) {
+        case 'chat': return $l('M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12zM8.5 10.5h7M8.5 14h4.5'); // 4.26.143: commenti
         case 'full': return $l('M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'); // 4.26.109: schermo intero
         case 'play': return $s('<path d="M7 4.5v15l13-7.5z" fill="currentColor"/>');
         case 'search': return $l('M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM15.5 15.5 20 20');
@@ -334,6 +335,7 @@ function ir_close($data) {
     if ($sp === '' && is_array($cp) && !empty($cp['parent']) && ($pp = ir_page($cp['parent']))) $sp = (string) ($pp['spotify'] ?? ''); // altrimenti quella della raccolta
     $data['spotify'] = $sp;
     $data['ajax'] = admin_url('admin-ajax.php');
+    $data['cmt'] = function_exists('ir_cmt_on') && ir_cmt_on() ? 1 : 0; // 4.26.143: commenti di YouTube
     $data['ver'] = IR_VER;
     $data['verurl'] = add_query_arg('ir_app', 'ver', home_url('/'));
     $data['radio'] = ['file' => $s['jingle_file'], 'every' => (int) $s['jingle_every'], 'on' => $s['jingle_on'], 'dec' => $s['jingle_dec'], 'mid' => $s['jingle_mid']];
@@ -384,7 +386,7 @@ function ir_close($data) {
 
 function ir_player_html() {
     return '<div class="ir-fixed ir-player" id="irPlayer" hidden><button class="ir-pclose" id="irPClose" type="button" aria-label="Rimpicciolisci il video" data-snd="close">' . ir_icon('minus') . '</button><div class="ir-video"><div id="irYT"></div><button class="ir-pexpand" id="irPExpand" type="button" aria-label="Ingrandisci il video">' . ir_icon('expand') . '</button></div><div class="ir-pbody">'
-        . '<div class="ir-plabel">' . ir_t('p_now') . ' · <span id="irNowNum"></span><button class="ir-ic ir-ptop" id="irPTop" type="button" aria-label="Torna su" title="Torna su">' . ir_icon('up') . '</button><button class="ir-ic ir-pfull" id="irPFull" type="button" aria-label="Guarda il video a schermo intero" title="Schermo intero">' . ir_icon('full') . '</button></div><div class="ir-ptitle" id="irNowTitle"></div><div class="ir-partist" id="irNowArtist"></div>'
+        . '<div class="ir-plabel">' . ir_t('p_now') . ' · <span id="irNowNum"></span>' . (function_exists('ir_cmt_on') && ir_cmt_on() ? '<button class="ir-ic ir-pcmt" id="irPCmt" type="button" aria-label="Commenti da YouTube" title="Commenti da YouTube" data-snd="open">' . ir_icon('chat') . '</button>' : '') . '<button class="ir-ic ir-ptop" id="irPTop" type="button" aria-label="Torna su" title="Torna su">' . ir_icon('up') . '</button><button class="ir-ic ir-pfull" id="irPFull" type="button" aria-label="Guarda il video a schermo intero" title="Schermo intero">' . ir_icon('full') . '</button></div><div class="ir-ptitle" id="irNowTitle"></div><div class="ir-partist" id="irNowArtist"></div>'
         . '<div class="ir-progress" id="irProg" title="Vai a un punto del brano"><i></i></div><div class="ir-ctrls">'
         . '<button class="ir-ic" id="irShuffle" type="button" aria-label="Shuffle" aria-pressed="false">' . ir_icon('shuffle') . '</button>'
         . '<button class="ir-ic" id="irPrev" type="button" aria-label="Brano precedente">' . ir_icon('prev') . '</button>'
@@ -411,6 +413,7 @@ function ir_player_html() {
         . '<div class="ir-m-share"><button class="ir-share-btn" id="irMShare" type="button" data-snd="click">' . ir_icon('share') . ir_t('sh_btn') . '</button>'
         . '<a class="ir-share-btn ir-year-btn" id="irMYear" href="#" hidden data-snd="play">' . ir_icon('tape') . '<span></span></a>' // 4.26.34: dal brano all'anno di Amarcord
         . (ir_settings()['lyr_on'] ? '<a class="ir-share-btn ir-lyr-btn" id="irMLyr" href="https://www.musixmatch.com/" target="_blank" rel="noopener noreferrer nofollow" data-snd="click" title="Il testo su Musixmatch o Genius, siti con le licenze degli editori">' . ir_icon('text') . ir_t('ly_btn') . '</a>' : '') . '</div></div></div></div>'
+        . (function_exists('ir_cmt_html') ? ir_cmt_html() : '') // 4.26.143
         . '<div class="ir-fixed ir-toast" id="irToast" role="status" aria-live="polite"></div>';
 }
 

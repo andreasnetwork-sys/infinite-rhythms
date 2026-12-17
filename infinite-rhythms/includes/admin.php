@@ -842,6 +842,7 @@ function ir_sanitize_settings($in) {
     $out['discogs_token'] = preg_replace('~[^A-Za-z0-9]~', '', (string) ($in['discogs_token'] ?? ''));
     $out['ai_discogs'] = !empty($in['ai_discogs']) ? 1 : 0;
     $out['lyr_on'] = !empty($in['lyr_on']) ? 1 : 0;
+    $out['cmt_on'] = !empty($in['cmt_on']) ? 1 : 0; // 4.26.143
     $out['cache_ok'] = !empty($in['cache_ok']) ? 1 : 0;
     $out['anni_info'] = [];
     foreach ((array) ($in['anni_info'] ?? []) as $y => $v) {
@@ -1263,6 +1264,7 @@ function ir_settings_page() {
             <h2>Video automatici per le classifiche</h2>
             <p class="description">Per far ascoltare dal sito i brani della classifica serve il loro video. Il pulsante “🔎 Trova i video su YouTube” li cerca da solo e aggiunge il link a ogni riga. Serve una <strong>chiave gratuita YouTube Data API</strong>: <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">console.cloud.google.com</a> → crea un progetto → abilita “YouTube Data API v3” → Credenziali → Crea credenziali → Chiave API. Con la quota gratuita si cercano circa 100 brani al giorno. Controlla sempre che il video trovato sia quello giusto (meglio se ufficiale).</p>
             <p><label>Chiave YouTube Data API<br><input type="text" class="regular-text" id="ir_yt_key" name="ir_settings[yt_key]" value="<?php echo esc_attr($s['yt_key']); ?>" autocomplete="off"></label></p>
+            <p><label><input type="checkbox" name="ir_settings[cmt_on]" value="1" <?php checked($s['cmt_on']); ?>> <strong>💬 Commenti di YouTube sul sito</strong>: nel lettore c’è il pulsante 💬 che mostra i commenti scritti su YouTube sotto il video. Si aggiornano da soli ogni 3 ore circa e si possono solo leggere; per scrivere c’è “Commenta su YouTube”. Usa questa stessa chiave.</label></p>
             <h2>Frase e ricordo di ogni anno</h2>
             <p class="description">La frase compare sotto il numero dell’anno; il ricordo è il tuo pensiero personale su quell’anno (♥ Il ricordo di Andrea). Lascia vuoto ciò che non vuoi mostrare.</p>
             <style>.ir-yd>summary{list-style:none;cursor:pointer;padding:4px 0}.ir-yd>summary::-webkit-details-marker{display:none}.ir-yd-btn{display:inline-block;margin-right:8px;padding:3px 12px;border:1px solid #2271b1;border-radius:4px;background:#2271b1;color:#fff;font-size:13px;line-height:1.8;vertical-align:middle}.ir-yd-c{display:none}.ir-yd[open]>summary .ir-yd-o{display:none}.ir-yd[open]>summary .ir-yd-c{display:inline}.ir-yd[open]>summary .ir-yd-btn{background:#fff;color:#2271b1}</style>
