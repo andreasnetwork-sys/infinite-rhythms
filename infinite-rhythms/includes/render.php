@@ -781,6 +781,8 @@ function ir_full_titles($key, $tracks) {
             $f = ($a === '' || mb_stripos($tt, $a) !== false) ? $tt : $a . ' - ' . $tt;
             if ($t['v'] !== '' && mb_stripos($f, $t['v']) === false) $f .= ' (' . $t['v'] . ')';
         }
+        $f = trim(preg_replace('~^\s*\[[^\]]{1,60}\]\s*[-–—:|·]?\s*~u', '', $f)) ?: $f; // 4.26.143 (Andrea): senza "[Angels Of Love]" e simili all'inizio
+        $t['t'] = trim(preg_replace('~^\s*\[[^\]]{1,60}\]\s*[-–—:|·]?\s*~u', '', (string) $t['t'])) ?: $t['t']; // anche nel lettore
         $t['f'] = $f; $t['c'] = ''; // niente "Lo sapevi che…" nei live set
         $t['r'] = !empty($t['p']) ? (string) get_post_meta($t['p'], '_ir_live_grp', true) : ''; // 4.26.125: raccolta (es. Angels of Love)
     }
