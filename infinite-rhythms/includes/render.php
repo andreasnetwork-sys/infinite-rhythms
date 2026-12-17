@@ -482,12 +482,16 @@ function ir_render_chart($key) {
     }
     $actions .= ir_spotify_btn($view);
     if (function_exists('ir_auto_btn')) $actions .= ir_auto_btn(($decs && !empty($dec)) ? $key . ':' . $dec : $key, $tracks); // 4.26.119: "Ascolta in auto"
+    if ($lrCur) { // 4.26.142 (Andrea): nella raccolta il titolo grande è il nome della raccolta; Live Party va nella riga piccola e nel percorso
+        $strip = preg_replace('~(<div class="ir-gbanner"[^>]*>.*?)(</div></nav>)$~s', '$1<span>' . esc_html($lrCur['nome']) . '</span>$2', $strip, 1);
+        $view = array_merge($view, ['eyebrow' => trim(($view['eyebrow'] !== '' ? $view['eyebrow'] : ($view['nome'] ?? 'Live Party'))), 'a' => $lrCur['nome'], 'b' => '', 'lede' => '']);
+    }
     $compact = $strip !== '' && !($decs && $view === $page);
     if ($compact) {
         // un decennio (es. Dance '80) o una pagina collegata: cassette in alto e subito l'elenco dei brani
         $o = ir_open($key, $view) . $strip;
         $o .= '<main class="ir-wrap ir-list-head" id="brani"><div class="ir-lh-txt"><p class="ir-kicker">' . esc_html($view['eyebrow'] !== '' ? $view['eyebrow'] : ir_t('g_kicker')) . '</p>'
-            . '<h1 class="ir-lh-title">' . esc_html($view['a']) . ($view['b'] !== '' ? ' <em>' . esc_html($view['b']) . '</em>' : '')
+            . '<h1 class="ir-lh-title' . ($lrCur ? ' ir-lr-title' : '') . '">' . esc_html($view['a']) . ($view['b'] !== '' ? ' <em>' . esc_html($view['b']) . '</em>' : '')
             . (($lrCur && ($lrImg = ir_lr_img($lrCur, 'medium'))) ? ' <img class="ir-lr-tlogo" src="' . esc_url($lrImg) . '" alt="' . esc_attr($lrCur['nome']) . '" decoding="async">' : '') // 4.26.141: logo della raccolta accanto a "Live Party"
             . ' <small>· ' . esc_html(ir_t('r_n', ['n' => ($lrHtml !== '' && !$lrCur) ? $nAll : count($tracks)])) . '</small></h1>'
             . ($view['lede'] !== '' ? '<p class="ir-lh-lede">' . esc_html($view['lede']) . '</p>' : '') . '</div>'

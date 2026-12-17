@@ -2135,3 +2135,9 @@ html body .ir-player .ir-ptop { display: none !important; }
 /* 4.26.141 (Andrea): nella pagina di una raccolta il logo sta accanto alla scritta "Live Party", alto come la scritta */
 html body #irRoot .ir-lh-title .ir-lr-tlogo { display: inline-block !important; height: 1.1em !important; width: auto !important; max-width: 3.2em; object-fit: contain; vertical-align: -0.18em; margin: 0 .12em 0 .22em; border-radius: .14em; background: #fff; }
 html body #irRoot .ir-lr-head { padding-top: 6px !important; padding-bottom: 0 !important; }
+
+/* 4.26.142: nella raccolta il titolo grande è il nome della raccolta, con il logo sempre accanto (anche sul telefono) */
+html body #irRoot .ir-lh-title.ir-lr-title { display: flex !important; align-items: center; justify-content: center; flex-wrap: nowrap; gap: .3em; text-wrap: balance; }
+html body #irRoot .ir-lh-title.ir-lr-title .ir-lr-tlogo { flex: 0 0 auto; margin: 0 !important; vertical-align: middle; }
+html body #irRoot .ir-lh-title.ir-lr-title small { flex: 0 0 auto; }
+@media (max-width: 760px) { html body #irRoot .ir-lh-title.ir-lr-title { font-size: clamp(24px, 7.4vw, 34px) !important; line-height: 1.12 !important; } }

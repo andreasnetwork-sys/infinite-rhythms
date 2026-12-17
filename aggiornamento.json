@@ -1,5 +1,5 @@
 {
-  "version": "4.26.141",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.141.zip",
-  "notes": "4.26.141: nella pagina di ogni raccolta di Live Party il logo sta accanto alla scritta \"Live Party\", alto come la scritta."
+  "version": "4.26.142",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.142.zip",
+  "notes": "4.26.142: nella pagina di una raccolta il titolo grande è il nome della raccolta con il logo accanto; \"House · Live Party\" resta nella riga piccola sopra e nel percorso in alto si legge House | Live Party | nome della raccolta."
 }
