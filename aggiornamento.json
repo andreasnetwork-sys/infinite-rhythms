@@ -1,5 +1,5 @@
 {
-  "version": "4.26.139",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.139.zip",
-  "notes": "4.26.139: il programma \"Anno dalle copertine\" ora funziona anche se sul computer c'è Python 3.15: AVVIA.bat installa da solo Python 3.13 accanto (serve al lettore di testo). Riscarica il programma dal riquadro 🐍."
+  "version": "4.26.140",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.140.zip",
+  "notes": "4.26.140: nell'elenco dei brani di House Live Party nuova colonna \"🎉 Raccolta\": scegli la raccolta dalla tendina e il live si sposta subito; filtro per raccolta accanto al filtro della pagina."
 }

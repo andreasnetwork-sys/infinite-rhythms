@@ -200,3 +200,60 @@ function ir_lr_view($page, $tracks) {
     if ($rest) $h .= '<h2 class="ir-wrap ir-lr-other">Altri live</h2>';
     return [$h, $rest, null];
 }
+
+/* ---------- 4.26.140 (Andrea): nell'elenco dei brani di Live Party, colonna "Raccolta" per spostare un live da una raccolta all'altra ---------- */
+function ir_lr_list_on() { return is_admin() && !empty($_GET['ir_genere']) && function_exists('ir_is_live_page') && ir_is_live_page(sanitize_key(wp_unslash($_GET['ir_genere']))); }
+add_filter('manage_ir_brano_posts_columns', function ($c) {
+    if (!ir_lr_list_on()) return $c;
+    $o = [];
+    foreach ($c as $k => $v) { $o[$k] = $v; if ($k === 'ir_genere') $o['ir_lr'] = '🎉 Raccolta'; }
+    if (!isset($o['ir_lr'])) $o['ir_lr'] = '🎉 Raccolta';
+    return $o;
+}, 20);
+add_action('manage_ir_brano_posts_custom_column', function ($col, $id) {
+    if ($col !== 'ir_lr') return;
+    $cur = (string) get_post_meta($id, '_ir_live_grp', true);
+    if (!current_user_can('edit_post', $id)) { $a = ir_lr_all(); echo esc_html($a[$cur]['nome'] ?? 'Altri live'); return; }
+    echo '<select class="ir-lr-mv" data-id="' . (int) $id . '" data-old="' . esc_attr($cur) . '" aria-label="Raccolta"><option value="">— Altri live —</option>';
+    foreach (ir_lr_all() as $s => $r) printf('<option value="%s"%s>%s</option>', esc_attr($s), selected($cur, $s, false), esc_html($r['nome']));
+    echo '</select><em class="ir-lr-mv-msg"></em>';
+}, 10, 2);
+/* filtro "Raccolta" accanto al filtro della pagina */
+add_action('restrict_manage_posts', function ($type) {
+    if ($type !== 'ir_brano' || !ir_lr_list_on() || !($all = ir_lr_all())) return;
+    $cur = isset($_GET['ir_lr']) ? sanitize_title(wp_unslash($_GET['ir_lr'])) : '';
+    echo '<select name="ir_lr"><option value="">Tutte le raccolte</option><option value="-"' . selected($cur, '-', false) . '>Altri live (senza raccolta)</option>';
+    foreach ($all as $s => $r) printf('<option value="%s"%s>%s</option>', esc_attr($s), selected($cur, $s, false), esc_html($r['nome']));
+    echo '</select>';
+}, 20);
+add_action('pre_get_posts', function ($q) {
+    if (!is_admin() || !$q->is_main_query() || $q->get('post_type') !== 'ir_brano' || !ir_lr_list_on() || empty($_GET['ir_lr'])) return;
+    $raw = (string) wp_unslash($_GET['ir_lr']); $s = sanitize_title($raw);
+    if ($raw !== '-' && $s === '') return;
+    $mq = array_filter((array) $q->get('meta_query'));
+    $mq[] = $raw === '-' ? ['key' => '_ir_live_grp', 'compare' => 'NOT EXISTS'] : ['key' => '_ir_live_grp', 'value' => $s];
+    $q->set('meta_query', array_values($mq));
+}, 20);
+add_action('wp_ajax_ir_lr_move', function () {
+    check_ajax_referer('ir_lr_move', 'nonce');
+    $id = (int) ($_POST['id'] ?? 0);
+    if (!$id || get_post_type($id) !== 'ir_brano' || !current_user_can('edit_post', $id)) wp_send_json_error(['msg' => 'Non puoi modificare questo brano.']);
+    $s = sanitize_title(wp_unslash($_POST['r'] ?? ''));
+    if ($s !== '' && !isset(ir_lr_all()[$s])) wp_send_json_error(['msg' => 'Raccolta inesistente.']);
+    if ($s !== '') update_post_meta($id, '_ir_live_grp', $s); else delete_post_meta($id, '_ir_live_grp');
+    if (function_exists('ir_flush_cache')) ir_flush_cache();
+    wp_send_json_success();
+});
+add_action('admin_footer-edit.php', function () {
+    $sc = get_current_screen(); if (!$sc || $sc->post_type !== 'ir_brano' || !ir_lr_list_on()) return; ?>
+<style>.column-ir_lr{width:170px}.ir-lr-mv{width:100%;max-width:170px}.ir-lr-mv-msg{display:block;font-size:11px;font-style:normal;margin-top:3px}</style>
+<script>(function(){var N=<?php echo wp_json_encode(wp_create_nonce('ir_lr_move')); ?>,U=<?php echo wp_json_encode(admin_url('admin-ajax.php')); ?>;
+document.addEventListener('change',function(e){var s=e.target; if(!s.classList||!s.classList.contains('ir-lr-mv')) return;
+  var m=s.parentNode.querySelector('.ir-lr-mv-msg'); m.style.color='#646970'; m.textContent='Sposto…'; s.disabled=true;
+  var fd=new FormData(); fd.append('action','ir_lr_move'); fd.append('nonce',N); fd.append('id',s.getAttribute('data-id')); fd.append('r',s.value);
+  fetch(U,{method:'POST',body:fd,credentials:'same-origin'}).then(function(r){return r.json();}).then(function(j){ s.disabled=false;
+    if(!j||!j.success){ s.value=s.getAttribute('data-old'); m.style.color='#d63638'; m.textContent=(j&&j.data&&j.data.msg)||'Non spostato, riprova.'; return; }
+    s.setAttribute('data-old',s.value); m.style.color='#00a32a'; m.textContent='✔ spostato in '+s.options[s.selectedIndex].text.replace(/^— | —$/g,''); })
+  .catch(function(){ s.disabled=false; s.value=s.getAttribute('data-old'); m.style.color='#d63638'; m.textContent='Errore di rete, riprova.'; });
+});})();</script>
+<?php });
