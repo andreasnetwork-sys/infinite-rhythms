@@ -13,7 +13,7 @@
     star: S('<path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z" fill="currentColor"/>'),
     sound: L('M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12'),
     mute: L('M4 9v6h4l5 4V5L8 9zM17 9l5 6M22 9l-5 6'),
-    left: L('M15 5l-7 7 7 7'), right: L('M9 5l7 7-7 7'), close: L('M6 6l12 12M18 6L6 18'), down: L('M12 3v12M7 10l5 5 5-5M5 21h14'), heart: L('M12 20s-7-4.5-9.3-9A5 5 0 0 1 12 6a5 5 0 0 1 9.3 5c-2.3 4.5-9.3 9-9.3 9z'), share: L('M18 8a3 3 0 1 0-2.8-4M6 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM18 22a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM8.6 13.5l6.8 4M15.4 6.5l-6.8 4')
+    left: L('M15 5l-7 7 7 7'), right: L('M9 5l7 7-7 7'), close: L('M6 6l12 12M18 6L6 18'), down: L('M12 3v12M7 10l5 5 5-5M5 21h14'), heart: L('M12 20s-7-4.5-9.3-9A5 5 0 0 1 12 6a5 5 0 0 1 9.3 5c-2.3 4.5-9.3 9-9.3 9z'), chat: L('M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12zM8.5 10.5h7M8.5 14h4.5'), share: L('M18 8a3 3 0 1 0-2.8-4M6 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM18 22a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM8.6 13.5l6.8 4M15.4 6.5l-6.8 4')
   };
   function $(id) { return document.getElementById(id); }
   function each(sel, fn, root) { Array.prototype.forEach.call((root || document).querySelectorAll(sel), fn); }
@@ -176,6 +176,8 @@
       var q = p.closest('[data-queue]'), list = q ? JSON.parse(q.getAttribute('data-queue')).map(function (i) { return tracks[i]; }) : tracks;
       P.setQueue(list, false); P.play(tracks[+p.getAttribute('data-play')]); return;
     }
+    var cm = e.target.closest('[data-cmt]'); // 4.26.144: 💬 commenti di YouTube dalla scheda del brano
+    if (cm) { var cv = cm.getAttribute('data-cmt'), ct = tracks.filter(function (x) { return x && x.id === cv; })[0]; if (!ct) { var cc = cm.closest('.ir-card'); ct = { id: cv, a: cc ? (cc.querySelector('.ir-artist') || {}).textContent || '' : '', t: cc ? (cc.querySelector('.ir-ttl') || {}).textContent || '' : '' }; } Cmt.open(ct); return; }
     var sh = e.target.closest('[data-share]');
     if (sh) { share(tracks[+sh.getAttribute('data-share')]); return; }
     var m = e.target.closest('[data-info]');
@@ -195,7 +197,7 @@
         var fr = ca && ca.querySelector('.ir-foot-r');
         if (fr && !fr.children.length) fr.innerHTML = (t.c ? '<button class="ir-mini" type="button" data-info="' + t.i + '" data-snd="open">' + ICON.star + '<span class="ir-mini-t">' + esc(T('c_btn')) + '</span></button>' : '')
           + '<button class="ir-mini ir-like" type="button" data-like="' + esc(t.id) + '" data-snd="click" aria-label="' + esc(T('lk_btn') || 'Mi piace') + '" aria-pressed="false">' + ICON.heart + '<span></span></button>'
-          + '<button class="ir-mini ir-mini-sh" type="button" data-share="' + t.i + '" data-snd="click" aria-label="' + esc(T('sh_btn')) + '">' + ICON.share + '</button>';
+          + '<button class="ir-mini ir-mini-sh" type="button" data-share="' + t.i + '" data-snd="click" aria-label="' + esc(T('sh_btn')) + '">' + ICON.share + '</button>' + cmtBtn(t);
         P.setQueue([t], false); P.play(t);
       }).catch(function () { hf.disabled = false; hf.classList.remove('is-loading'); toast(T('an_hp_none') || 'Il video di questo brano non è ancora disponibile.'); });
       return;
@@ -834,6 +836,7 @@
   })();
 
   /* ================= 4.26.143: commenti di YouTube (solo lettura, aggiornati dal sito ogni 3 ore) ================= */
+  function cmtBtn(t) { return D.cmt && t && t.id ? '<button class="ir-mini ir-mini-sh ir-mini-cmt" type="button" data-cmt="' + esc(t.id) + '" data-snd="open" aria-label="Commenti da YouTube" title="Commenti da YouTube">' + ICON.chat + '</button>' : ''; }
   var Cmt = (function () {
     var box = $('irCmt'), cache = {}, cur = null, lastFocus = null;
     function when(d) {
@@ -864,7 +867,7 @@
       if (!box || !t || !t.id) return;
       cur = t;
       $('irCmtArtist').textContent = t.a || '';
-      $('irCmtTitle').textContent = t.t || '';
+      $('irCmtTitle').textContent = t.f || t.t || '';
       var yt = $('irCmtYT'); if (yt) yt.href = 'https://www.youtube.com/watch?v=' + encodeURIComponent(t.id) + '#comments';
       var bd = box.querySelector('.ir-win-body'); if (bd) bd.scrollTop = 0;
       if (cache[t.id]) paint(t, cache[t.id]);
@@ -1084,7 +1087,6 @@
       var px = $('irPExpand'); if (px) px.addEventListener('click', function () { setMini(false); });
       $('irNowTitle').addEventListener('click', function () { if (pl.classList.contains('is-mini')) setMini(false); });
       $('irPInfo').addEventListener('click', function () { if (cur) Info.open(cur, queue); });
-      var pcm = $('irPCmt'); if (pcm) pcm.addEventListener('click', function () { if (cur) Cmt.open(cur); }); // 4.26.143
       sh.addEventListener('click', function () { shuffle = !shuffle; sh.setAttribute('aria-pressed', shuffle); toast(shuffle ? T('p_shuf_on') : T('p_shuf_off')); });
       // 4.26.132: barra del brano trascinabile col dito (e col mouse): si tocca o si trascina, il brano salta lì (seekTo di YouTube)
       (function () {
@@ -1137,7 +1139,7 @@
       '<div class="ir-foot">' + (t.y ? '<span class="ir-year">' + esc(t.y) + '</span>' : '<span></span>') +
       '<span class="ir-foot-r">' + ((t.c || t.p) && !t.f && !t.nc ? '<button class="ir-mini" type="button" data-info="' + t.i + '" data-snd="open">' + ICON.star + '<span class="ir-mini-t">' + esc(T('c_btn')) + '</span></button>' : '') +
       '<button class="ir-mini ir-like' + (Likes.has(t.id) ? ' is-on' : '') + '" type="button" data-like="' + esc(t.id) + '" data-snd="click" aria-label="' + esc(T('lk_btn') || 'Mi piace') + '" aria-pressed="' + Likes.has(t.id) + '">' + ICON.heart + '<span>' + (Likes.n(t.id) || '') + '</span></button>' +
-      '<button class="ir-mini ir-mini-sh" type="button" data-share="' + t.i + '" data-snd="click" aria-label="' + esc(T('sh_btn') || 'Condividi') + '" title="' + esc(T('sh_btn') || 'Condividi') + '">' + ICON.share + '</button></span>' +
+      '<button class="ir-mini ir-mini-sh" type="button" data-share="' + t.i + '" data-snd="click" aria-label="' + esc(T('sh_btn') || 'Condividi') + '" title="' + esc(T('sh_btn') || 'Condividi') + '">' + ICON.share + '</button>' + cmtBtn(t) + '</span>' +
       '<button class="ir-more" type="button" data-more aria-label="Altre azioni" data-snd="click"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button></div></div></article>';
   }
 

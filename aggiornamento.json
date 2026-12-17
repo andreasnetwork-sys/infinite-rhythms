@@ -1,5 +1,5 @@
 {
-  "version": "4.26.143",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.143.zip",
-  "notes": "4.26.143: nuovo pulsante 💬 nel lettore: mostra i commenti scritti su YouTube sotto il video (solo lettura, si aggiornano da soli ogni 3 ore circa) con il pulsante \"Commenta su YouTube\". Usa la chiave YouTube che c'è già in Impostazioni; si spegne con la casella \"💬 Commenti di YouTube sul sito\"."
+  "version": "4.26.144",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.144.zip",
+  "notes": "4.26.144: il pulsante 💬 dei commenti di YouTube ora sta nell'elenco dei brani, accanto al cuore e a Condividi (non più nel lettore). \"Commenta su YouTube\" apre il video su YouTube per scrivere il commento."
 }

@@ -2142,12 +2142,7 @@ html body #irRoot .ir-lh-title.ir-lr-title .ir-lr-tlogo { flex: 0 0 auto; margin
 html body #irRoot .ir-lh-title.ir-lr-title small { flex: 0 0 auto; }
 @media (max-width: 760px) { html body #irRoot .ir-lh-title.ir-lr-title { font-size: clamp(24px, 7.4vw, 34px) !important; line-height: 1.12 !important; } }
 
-/* 4.26.143 — 💬 Commenti di YouTube: pulsante nel lettore (accanto a "schermo intero") e finestra dei commenti */
-html body .ir-player .ir-plabel .ir-pcmt { margin-left: auto !important; width: 28px !important; height: 28px !important; min-width: 0 !important; padding: 0 !important; display: inline-flex !important; align-items: center; justify-content: center; border-radius: 8px !important; color: inherit; }
-html body .ir-player .ir-plabel .ir-pcmt svg { width: 17px !important; height: 17px !important; }
-html body .ir-player .ir-plabel .ir-pcmt ~ .ir-pfull { margin-left: 10px !important; }
-html.ir-pl-on.ir-scrolled body .ir-player:not(.is-mini) .ir-plabel .ir-pcmt ~ .ir-ptop { margin-left: 10px !important; }
-html body .ir-player.is-mini .ir-pcmt { display: none !important; }
+/* 4.26.143/144 — 💬 Commenti di YouTube: pulsante nella scheda del brano (accanto a cuore e condividi) e finestra dei commenti */
 html body #irCmt { z-index: 2147483000 !important; padding: 0 !important; align-items: stretch !important; justify-content: center !important; }
 html body #irCmt .ir-modal-back { background: rgba(0, 0, 0, .78) !important; opacity: 1 !important; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
 html body #irCmt .ir-win { position: relative; width: 100% !important; max-width: 640px !important; height: 100dvh !important; max-height: 100dvh !important; margin: 0 auto !important; display: flex !important; flex-direction: column !important; border: 0 !important; border-radius: 0 !important; background: var(--pm-bg, #070708) !important; color: #f3eee9; box-shadow: none !important; overflow: hidden !important; }
