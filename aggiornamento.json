@@ -1,5 +1,5 @@
 {
-  "version": "4.26.140",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.140.zip",
-  "notes": "4.26.140: nell'elenco dei brani di House Live Party nuova colonna \"🎉 Raccolta\": scegli la raccolta dalla tendina e il live si sposta subito; filtro per raccolta accanto al filtro della pagina."
+  "version": "4.26.141",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.141.zip",
+  "notes": "4.26.141: nella pagina di ogni raccolta di Live Party il logo sta accanto alla scritta \"Live Party\", alto come la scritta."
 }

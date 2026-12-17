@@ -2131,3 +2131,7 @@ html body .ir-player .ir-ptop { display: none !important; }
   html body .ir-player:not(.is-mini) .ir-plabel .ir-ptop svg { width: 18px !important; height: 18px !important; }
   html.ir-pl-on.ir-scrolled body .ir-player.is-mini .ir-ctrls .ir-ptop-mini { display: inline-flex !important; align-items: center; justify-content: center; color: var(--ir-accent, #ff2a8a) !important; }
 }
+
+/* 4.26.141 (Andrea): nella pagina di una raccolta il logo sta accanto alla scritta "Live Party", alto come la scritta */
+html body #irRoot .ir-lh-title .ir-lr-tlogo { display: inline-block !important; height: 1.1em !important; width: auto !important; max-width: 3.2em; object-fit: contain; vertical-align: -0.18em; margin: 0 .12em 0 .22em; border-radius: .14em; background: #fff; }
+html body #irRoot .ir-lr-head { padding-top: 6px !important; padding-bottom: 0 !important; }

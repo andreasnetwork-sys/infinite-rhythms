@@ -487,7 +487,9 @@ function ir_render_chart($key) {
         // un decennio (es. Dance '80) o una pagina collegata: cassette in alto e subito l'elenco dei brani
         $o = ir_open($key, $view) . $strip;
         $o .= '<main class="ir-wrap ir-list-head" id="brani"><div class="ir-lh-txt"><p class="ir-kicker">' . esc_html($view['eyebrow'] !== '' ? $view['eyebrow'] : ir_t('g_kicker')) . '</p>'
-            . '<h1 class="ir-lh-title">' . esc_html($view['a']) . ($view['b'] !== '' ? ' <em>' . esc_html($view['b']) . '</em>' : '') . ' <small>· ' . esc_html(ir_t('r_n', ['n' => ($lrHtml !== '' && !$lrCur) ? $nAll : count($tracks)])) . '</small></h1>'
+            . '<h1 class="ir-lh-title">' . esc_html($view['a']) . ($view['b'] !== '' ? ' <em>' . esc_html($view['b']) . '</em>' : '')
+            . (($lrCur && ($lrImg = ir_lr_img($lrCur, 'medium'))) ? ' <img class="ir-lr-tlogo" src="' . esc_url($lrImg) . '" alt="' . esc_attr($lrCur['nome']) . '" decoding="async">' : '') // 4.26.141: logo della raccolta accanto a "Live Party"
+            . ' <small>· ' . esc_html(ir_t('r_n', ['n' => ($lrHtml !== '' && !$lrCur) ? $nAll : count($tracks)])) . '</small></h1>'
             . ($view['lede'] !== '' ? '<p class="ir-lh-lede">' . esc_html($view['lede']) . '</p>' : '') . '</div>'
             . ($tracks ? '<div class="ir-actions ir-lh-act">' . $actions . '</div>' : '') . '</main>';
         $o .= $lrHtml . '<section class="ir-wrap ir-section ir-list-sec">';

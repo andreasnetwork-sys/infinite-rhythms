@@ -185,7 +185,7 @@ function ir_lr_view($page, $tracks) {
         $r = $all[$cur]; $img = ir_lr_img($r, 'large');
         // 4.26.129 (Andrea): subito il logo del party e poi i brani; la descrizione si apre con "La storia" accanto ai brani
         $h = '<section class="ir-wrap ir-lr-head"><a class="ir-lr-back" href="' . esc_url($base) . '">← Tutte le raccolte</a>'
-            . ($img ? '<div class="ir-lr-logo"><img src="' . esc_url($img) . '" alt="' . esc_attr($r['nome']) . '" loading="eager" decoding="async"></div>' : '<h2 class="ir-lr-name">' . esc_html($r['nome']) . '</h2>')
+            . ($img ? '' : '<h2 class="ir-lr-name">' . esc_html($r['nome']) . '</h2>')
             . '</section>';
         return [$h, $by[$cur] ?? [], $r];
     }
