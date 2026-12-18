@@ -1,5 +1,5 @@
 {
-  "version": "4.26.147",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.147.zip",
-  "notes": "4.26.147: in Live Party i titoli dei live si vedono senza la scritta tra parentesi quadre all'inizio (es. [Angels Of Love], [Question Mark], [Les Folies De Pigalle]), anche nel lettore."
+  "version": "4.26.148",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.148.zip",
+  "notes": "4.26.148: indirizzi brevi dei brani (es. infiniterhythms.it/jaguar) che aprono subito il brano sul sito, da scrivere negli Shorts e nei commenti. Si scelgono nella scheda del brano (riquadro 🔗 Indirizzo breve) o nel pannello 🔗 Indirizzi brevi. /jaguar per Knights of the Jaguar è già pronto."
 }
