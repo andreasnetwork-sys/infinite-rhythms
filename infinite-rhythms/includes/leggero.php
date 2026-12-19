@@ -60,5 +60,11 @@ function ir_cliche_ids() {
     foreach (ir_cliche_list() as $f) $or[] = $wpdb->prepare('m.meta_value LIKE %s', '%' . $wpdb->esc_like($f) . '%');
     $ids = array_map('intval', $wpdb->get_col("SELECT DISTINCT p.ID FROM {$wpdb->posts} p JOIN {$wpdb->postmeta} m ON m.post_id=p.ID AND m.meta_key='_ir_curiosita'
         WHERE p.post_type='ir_brano' AND p.post_status NOT IN ('trash','auto-draft','inherit') AND (" . implode(' OR ', $or) . ')'));
+    // 4.26.160: House e Live Party non mostrano il Lo sapevi che…, quindi non contano nelle frasi fatte
+    if ($ids && function_exists('ir_no_cur_pages') && ($nc = ir_no_cur_pages())) {
+        $ph = implode(',', array_fill(0, count($nc), '%s'));
+        $skip = array_map('intval', $wpdb->get_col($wpdb->prepare("SELECT post_id FROM {$wpdb->postmeta} WHERE meta_key='_ir_genere' AND meta_value IN ($ph)", $nc)));
+        if ($skip) $ids = array_values(array_diff($ids, $skip));
+    }
     return $ids;
 }

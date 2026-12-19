@@ -1982,6 +1982,7 @@ add_action('admin_notices', function () {
         . '<a class="ir-fb" style="background:#0b4f5c" href="' . esc_url(admin_url('admin.php?page=ir-riordina')) . '">🧹 Riordina i brani</a>'
         . '<a class="ir-fb ir-fb-xls" style="background:#1d6b3a" href="' . esc_url(wp_nonce_url(admin_url('admin-post.php?action=ir_export_xlsx'), 'ir_export_xlsx')) . '">📥 Esporta in Excel</a>'
         . ((($_GET['ir_manca'] ?? '') === 'dv' && ir_missing_count('dv')) ? '<a class="ir-fb ir-fb-xls" style="background:#8a5a00" href="' . esc_url(wp_nonce_url(admin_url('admin-post.php?action=ir_export_xlsx&solo=dv'), 'ir_export_xlsx')) . '">📥 Esporta solo i Da verificare</a>' : '')
+        . ((($_GET['ir_manca'] ?? '') === 'fr' && ir_missing_count('fr')) ? '<a class="ir-fb ir-fb-xls" style="background:#5a3a8a" href="' . esc_url(wp_nonce_url(admin_url('admin-post.php?action=ir_export_xlsx&solo=fr'), 'ir_export_xlsx')) . '">📥 Esporta solo le Frasi fatte</a>' : '')
         . '<a class="ir-fb ir-fb-xls" style="background:#1d4f6b" href="' . esc_url(admin_url('admin.php?page=ir-importa')) . '">📤 Importa da Excel</a>'
         . '<form class="ir-fb-search" method="get" action="' . esc_url(admin_url('edit.php')) . '" role="search"><input type="hidden" name="post_type" value="ir_brano">'
         . '<input type="search" name="s" value="' . esc_attr(isset($_GET['s']) ? wp_unslash($_GET['s']) : '') . '" placeholder="Cerca titolo, artista, anno…" aria-label="Cerca brani"><button type="submit">🔎 Cerca</button></form>'
