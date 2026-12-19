@@ -1,5 +1,5 @@
 {
-  "version": "4.26.152",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.152.zip",
-  "notes": "4.26.152: gli Shorts si scorrono uno dopo l'altro come su YouTube (il player si crea solo per quello in vista), pulsante per lo schermo intero e pulsante \"Apri su YouTube\" che apre lo Short sul canale."
+  "version": "4.26.153",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.153.zip",
+  "notes": "4.26.153: sul telefono l'elenco dei brani del pannello è una scheda ordinata (copertina, numero, artista, titolo, pagina, anno con Salva, cosa manca). Il conteggio e il filtro \"Senza curiosità\" non contano più House e Live Party, che sono senza curiosità di proposito."
 }

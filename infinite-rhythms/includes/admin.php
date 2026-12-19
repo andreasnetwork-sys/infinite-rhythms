@@ -1822,7 +1822,12 @@ function ir_missing_ids($what) {
     $key = $map[$what];
     $ids = $wpdb->get_col($wpdb->prepare("SELECT p.ID FROM {$wpdb->posts} p LEFT JOIN {$wpdb->postmeta} m ON m.post_id=p.ID AND m.meta_key=%s
         WHERE p.post_type='ir_brano' AND p.post_status NOT IN ('trash','auto-draft','inherit') AND (m.meta_value IS NULL OR TRIM(m.meta_value)='' OR m.meta_value='0')", $key));
-    return $cache[$what] = array_map('intval', $ids);
+    $ids = array_map('intval', $ids);
+    if ($what === 'cur' && $ids && function_exists('ir_no_cur_pages') && ($nc = ir_no_cur_pages())) { // 4.26.153: House e Live Party sono senza curiosità di proposito, non si contano
+        $skip = array_map('intval', $wpdb->get_col("SELECT post_id FROM {$wpdb->postmeta} WHERE meta_key='_ir_genere' AND meta_value IN ('" . implode("','", array_map('esc_sql', $nc)) . "')"));
+        if ($skip) $ids = array_values(array_diff($ids, $skip));
+    }
+    return $cache[$what] = $ids;
 }
 function ir_missing_count($what) { $ids = ir_missing_ids($what); return $ids ? count($ids) : 0; }
 
@@ -2004,6 +2009,46 @@ add_action('admin_head', function () {
       body.edit-php.post-type-ir_brano .wp-list-table tbody tr td::before{color:#9a94a8}
       body.edit-php.post-type-ir_brano .wp-list-table tbody tr td a{color:#00e5ff}
       body.edit-php.post-type-ir_brano .tablenav .tablenav-pages, body.edit-php.post-type-ir_brano .tablenav .displaying-num{color:#eee}
+    }
+    /* 4.26.153: telefono, ogni brano è una scheda ordinata (copertina + numero + artista, poi titolo, pagina, anno con Salva, cosa manca) */
+    @media (max-width:760px){
+      #the-list > tr:not(.inline-edit-row):not(.no-items){position:relative;display:grid!important;grid-template-columns:120px minmax(0,1fr)!important;column-gap:12px;row-gap:8px;padding:12px!important;margin:0 0 12px!important}
+      #the-list > tr:not(.inline-edit-row):not(.no-items) > *{min-width:0;width:auto!important;padding:0!important;margin:0;position:static}
+      #the-list > tr:not(.inline-edit-row):not(.no-items) > td:not(.column-ir_num)::before{display:none!important;content:none!important}
+      #the-list > tr:not(.inline-edit-row):not(.no-items) > th.check-column{position:absolute!important;top:16px;left:16px;z-index:2;grid-column:auto;grid-row:auto}
+      #the-list > tr:not(.inline-edit-row):not(.no-items) > th.check-column input{margin:0!important;width:24px;height:24px;box-shadow:0 0 0 2px rgba(0,0,0,.5)}
+      #the-list > tr:not(.inline-edit-row):not(.no-items) > td.column-ir_cover{grid-column:1;grid-row:1/3;display:block!important}
+      #the-list td.column-ir_cover .ir-rq-vbox{display:flex;flex-direction:column;gap:6px}
+      #the-list td.column-ir_cover img{width:120px!important;height:68px;object-fit:cover;border-radius:8px!important}
+      #the-list td.column-ir_cover .ir-rq-nov{display:flex;align-items:center;justify-content:center;height:68px;border:1px dashed #d63638;border-radius:8px;font-size:13px}
+      #the-list td.column-ir_cover .ir-rq-v{width:100%;max-width:none;margin:0;font-size:16px;padding:4px 8px;min-height:36px;border-radius:6px}
+      #the-list > tr:not(.inline-edit-row):not(.no-items) > td.column-ir_num{grid-column:2;grid-row:1;align-self:start;display:block!important;line-height:1.1;padding-right:34px!important}
+      #the-list td.column-ir_num .ir-n-sub{display:block;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      #the-list > tr:not(.inline-edit-row):not(.no-items) > td.column-ir_artista{grid-column:2;grid-row:2;display:flex!important;flex-direction:column;gap:6px;align-self:start}
+      #the-list td.column-ir_artista input{width:100%;max-width:none;margin:0;min-height:36px;padding:4px 8px;border-radius:6px;font-size:16px}
+      #the-list td.column-ir_artista .ir-rq-a{font-weight:700;text-transform:uppercase;letter-spacing:.02em}
+      #the-list td.column-ir_artista .ir-rq-ve{font-size:14px}
+      #the-list > tr:not(.inline-edit-row):not(.no-items) > .column-title{grid-column:1/-1;grid-row:3;display:block!important;padding:4px 0 0!important;border-top:1px solid rgba(255,255,255,.08)!important}
+      #the-list .column-title strong{display:block;margin:4px 0 6px;padding-right:34px}
+      #the-list .column-title .ir-rq-t{width:100%;margin:0 0 6px;min-height:40px;font-size:16px;border-radius:6px}
+      #the-list .column-title .row-actions{padding-top:2px;display:flex!important;gap:18px}
+      #the-list .column-title .row-actions span{font-size:0!important}
+      #the-list .column-title .row-actions span a, #the-list .column-title .row-actions span button{font-size:15px}
+      #the-list > tr:not(.inline-edit-row):not(.no-items) > .column-title .toggle-row{position:absolute;top:8px;right:6px}
+      #the-list > tr:not(.inline-edit-row):not(.no-items) > td.column-ir_genere{grid-column:1/-1;grid-row:4;display:flex!important;align-items:center;gap:10px}
+      #the-list td.column-ir_genere .ir-rq-g{flex:1;min-width:0;max-width:none;min-height:40px;border-radius:6px}
+      #the-list td.column-ir_genere .ir-rq-glink{flex:none;margin:0;font-size:13px;white-space:nowrap}
+      #the-list > tr:not(.inline-edit-row):not(.no-items) > td.column-ir_anno{grid-column:1/-1;grid-row:5;display:block!important}
+      #the-list td.column-ir_anno .ir-rq{display:flex;flex-wrap:wrap;align-items:center;gap:8px;max-width:none}
+      #the-list td.column-ir_anno .ir-rq-y{width:110px;min-height:40px;border-radius:6px;margin:0}
+      #the-list td.column-ir_anno .ir-rq-go{min-height:40px;padding:0 18px;font-size:15px;line-height:38px}
+      #the-list td.column-ir_anno .ir-rq-msg{flex:1 1 auto;flex-basis:auto;font-size:13px}
+      #the-list > tr:not(.inline-edit-row):not(.no-items) > td.column-ir_cur{grid-column:1/-1;grid-row:6;display:flex!important;flex-wrap:wrap;align-items:center;gap:6px}
+      #the-list td.column-ir_cur > div{display:inline-flex;margin:0}
+      #the-list td.column-ir_cur .ir-miss, #the-list td.column-ir_cur .ir-ai-tag, #the-list td.column-ir_cur .ir-old-tag, #the-list td.column-ir_cur .ir-dv-tag{margin:0;font-size:12px;padding:3px 8px;border-radius:12px}
+      #the-list td.column-ir_cur .ir-cq-open{margin-left:auto;min-height:36px;font-size:14px;line-height:34px}
+      #the-list > tr:not(.inline-edit-row):not(.no-items) > td.column-ir_dup{grid-column:1/-1;grid-row:7}
+      #the-list > tr.is-expanded:not(.inline-edit-row) > td.column-ir_dup{display:block!important}
     }
     </style>';
 });
