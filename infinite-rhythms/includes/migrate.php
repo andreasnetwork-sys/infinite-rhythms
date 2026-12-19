@@ -1024,3 +1024,35 @@ add_action('init', function () {
     $GLOBALS['ir_pages_dirty'] = true;
     if (function_exists('ir_flush_cache')) ir_flush_cache();
 }, 70);
+
+/* 4.26.157 (scelta di Andrea del 19/12/2026): niente più "100 brani per decennio". Una volta sola, si cambiano i testi del sito
+   che parlano di "100"/"cento" SOLO se sono ancora quelli scritti dal plugin (quelli che hai cambiato tu restano i tuoi). */
+add_action('init', function () {
+    if (get_option('ir_v426157_done')) return;
+    update_option('ir_v426157_done', 1, true);
+    $rep = [
+        'cento tracce da ascoltare una dopo l’altra.' => 'le tracce che hanno fatto ballare il mondo, da ascoltare una dopo l’altra.',
+        'cento brani a cassa dritta.' => 'i brani a cassa dritta che hanno fatto la storia.',
+        'cento brani da cantare con le mani al cielo.' => 'i brani da cantare con le mani al cielo.',
+        'Chitarre, palchi e leggende: cento brani che hanno fatto la storia del rock.' => 'Chitarre, palchi e leggende: i brani che hanno fatto la storia del rock.',
+        'La musica di casa nostra: cento canzoni italiane da cantare a squarciagola.' => 'La musica di casa nostra: le canzoni italiane da cantare a squarciagola.',
+    ];
+    $list = array_values(ir_pages()); $ch = false;
+    foreach ($list as &$p) {
+        if ((string) $p['eyebrow'] === '100 Tracks · One Soul') { $p['eyebrow'] = 'Hand-Picked Tracks · One Soul'; $ch = true; }
+        $l = strtr((string) $p['lede'], $rep); if ($l !== (string) $p['lede']) { $p['lede'] = $l; $ch = true; }
+    }
+    unset($p);
+    if ($ch) { update_option('ir_pages', $list); $GLOBALS['ir_pages_dirty'] = true; }
+    $tx = get_option('ir_texts', []);
+    if (is_array($tx) && ($tx['h_tapes_i'] ?? '') === 'Ogni cassetta contiene cento brani da ascoltare uno dopo l’altro, con la storia dietro ogni canzone.') { unset($tx['h_tapes_i']); update_option('ir_texts', $tx); $ch = true; }
+    $s = get_option('ir_settings', []);
+    if (is_array($s)) {
+        $sr = ['Ho raccolto 100 canzoni per ogni decennio e molte di più dedicate alle sigle dei cartoni animati.' => 'Per ogni decennio ho raccolto le canzoni che lo hanno segnato, scelte una per una, insieme a tante sigle dei cartoni animati.',
+            'Ho messo insieme 100 canzoni. Non sono classifiche' => 'Ho messo insieme le mie canzoni, scelte una per una. Non sono classifiche'];
+        $sch = false;
+        foreach (['chi_sono', 'cs_storia', 'ricordo'] as $k) if (isset($s[$k]) && is_string($s[$k])) { $n = strtr($s[$k], $sr); if ($n !== $s[$k]) { $s[$k] = $n; $sch = true; } }
+        if ($sch) { update_option('ir_settings', $s); $ch = true; }
+    }
+    if ($ch && function_exists('ir_flush_cache')) ir_flush_cache();
+}, 71);

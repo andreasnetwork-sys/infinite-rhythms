@@ -582,7 +582,7 @@ function ir_render_home($page = null) {
                     $tapes .= ir_page_tape($k, $p, $p['cassetta'] !== '' ? $p['cassetta'] : $p['nome'], $p['desc'], $n ? ir_count_html('h_tapes_n', $n) : '', true);
                 }
                 $o .= $sec('cassette', 'h_tapes', '<div class="ir-tapes ir-tapes-rail">' . $tapes . '</div>', '<p class="ir-intro">' . ir_t('h_tapes_i') . '</p>');
-                // 4.26.103: sul telefono "100 Tracks · One Soul" e il titolo stanno qui, sotto "Le mie cassette" (in alto c'è subito la cassetta); sul computer restano in alto
+                // 4.26.103: sul telefono la scritta sopra il titolo e il titolo stanno qui, sotto "Le mie cassette" (in alto c'è subito la cassetta); sul computer restano in alto
                 $pay = $GLOBALS['ir_home_pay'] ?? null;
                 $payM = $pay ? '<div class="ir-home-pay-m">' . ($pay['e'] !== '' ? '<p class="ir-hpm-e">' . esc_html($pay['e']) . '</p>' : '') . '<p class="ir-hpm-t">' . $pay['t'] . '</p></div>' : '';
                 if (!empty($GLOBALS['ir_home_rest']) || $payM !== '') $o .= '<section class="ir-wrap ir-home-rest">' . $payM . (!empty($GLOBALS['ir_home_rest']) ? '<p class="ir-home-rest-t" lang="it">' . esc_html($GLOBALS['ir_home_rest']) . '</p>' : '') . '</section>';

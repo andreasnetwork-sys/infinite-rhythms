@@ -67,7 +67,8 @@ function ir_pl_where($r) {
 }
 
 /** 4.26.125 (Andrea, 13/12/2026): il limite di 100 brani per decennio vale solo per Hit, Rock e Italiana; Dance, House, Cartoni, Latina e le altre pagine non hanno limite. 0 = nessun limite. */
-function ir_dec_limit($g) { return (int) apply_filters('ir_dec_limit', in_array($g, ['pop', 'rock', 'italiana'], true) ? 100 : 0, $g); }
+/** 4.26.157 (Andrea, 19/12/2026): niente più limite di 100 brani per decennio, in nessun genere ("ci sono troppi brani che mi piacciono"). */
+function ir_dec_limit($g) { return (int) apply_filters('ir_dec_limit', 0, $g); }
 
 /** Brani per decennio di ogni genere: [ g => [ 'decs' => [...], 'n' => [ dec => n ], 'tot' => n ] ]. */
 function ir_pl_counts() {

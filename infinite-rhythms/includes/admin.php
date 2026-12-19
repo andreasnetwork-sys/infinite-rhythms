@@ -1578,7 +1578,7 @@ function ir_settings_page() {
                 <span style="display:block;margin:4px 0 0 24px;font-size:12px;color:#a9b0bc"><?php echo esc_html($fv['desc']); ?></span>
                 <span style="display:block;margin:8px 0 0 24px;font-family:<?php echo esc_attr($fv['display']); ?>;font-size:26px;line-height:1.1;color:#fff">Infinite Rhythms</span>
                 <span style="display:block;margin:4px 0 0 24px;font-family:<?php echo esc_attr($fv['body']); ?>;font-size:14px;color:#d6dae1">Le canzoni che ci hanno fatto battere il cuore.</span>
-                <span style="display:block;margin:4px 0 0 24px;font-family:<?php echo esc_attr($fv['mono']); ?>;font-size:12px;color:#10b981">100 TRACKS · ONE SOUL · 1985</span>
+                <span style="display:block;margin:4px 0 0 24px;font-family:<?php echo esc_attr($fv['mono']); ?>;font-size:12px;color:#10b981">HAND-PICKED TRACKS · ONE SOUL · 1985</span>
               </label>
             <?php endforeach; ?>
           </div>
