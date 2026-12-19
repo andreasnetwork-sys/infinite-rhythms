@@ -407,6 +407,7 @@ function ir_player_html() {
         . '<span class="ir-m-label">' . ir_t('c_label') . '</span><div class="ir-m-text" id="irMText" lang="it"></div>'
         . '<div class="ir-m-box is-emo" id="irMEmo" hidden><span class="ir-m-box-k">' . ir_t('c_emo') . '</span><div class="ir-m-box-t"></div></div>'
         . '<div class="ir-m-box is-oggi" id="irMOggi" hidden><span class="ir-m-box-k">' . ir_t('c_oggi') . '</span><div class="ir-m-box-t"></div></div>'
+        . '<div class="ir-m-box is-short" id="irMShort" hidden><span class="ir-m-box-k">🎬 Lo Short di questo brano</span><button class="ir-m-short" type="button" data-snd="open"><span class="ir-m-short-img"><img alt="" loading="lazy"><span class="ir-short-play">' . ir_icon('play') . '</span></span><span class="ir-m-short-t"><b>Guarda lo Short</b><span>La storia della canzone in meno di un minuto, dal canale YouTube.</span></span></button></div>'
         . '<div class="ir-m-actions"><button class="ir-arrow" id="irMPrev" type="button" aria-label="Precedente">' . ir_icon('left') . '</button>'
         . '<button class="ir-btn" id="irMPlay" type="button" data-snd="play">' . ir_icon('play') . ir_t('c_play') . '</button>'
         . '<button class="ir-arrow" id="irMNext" type="button" aria-label="Successiva">' . ir_icon('right') . '</button></div>'
@@ -414,6 +415,7 @@ function ir_player_html() {
         . '<a class="ir-share-btn ir-year-btn" id="irMYear" href="#" hidden data-snd="play">' . ir_icon('tape') . '<span></span></a>' // 4.26.34: dal brano all'anno di Amarcord
         . (ir_settings()['lyr_on'] ? '<a class="ir-share-btn ir-lyr-btn" id="irMLyr" href="https://www.musixmatch.com/" target="_blank" rel="noopener noreferrer nofollow" data-snd="click" title="Il testo su Musixmatch o Genius, siti con le licenze degli editori">' . ir_icon('text') . ir_t('ly_btn') . '</a>' : '') . '</div></div></div></div>'
         . (function_exists('ir_cmt_html') ? ir_cmt_html() : '') // 4.26.143
+        . (function_exists('ir_sh_modal_html') ? ir_sh_modal_html() : '') // 4.26.150: finestra dello Short
         . '<div class="ir-fixed ir-toast" id="irToast" role="status" aria-live="polite"></div>';
 }
 
@@ -602,6 +604,10 @@ function ir_render_home($page = null) {
                 $artShown = true;
                 $art = function_exists('ir_art_home_section') ? ir_art_home_section($tracks) : '';
                 if ($art !== '') $o .= $sec('artista', 'h_art', $art);
+                break;
+            case 'shorts': // 4.26.150: gli ultimi Shorts del canale (nascosta se non ce ne sono)
+                $shr = function_exists('ir_sh_home_row') ? ir_sh_home_row() : '';
+                if ($shr !== '') $o .= $sec('shorts', 'h_shorts', $shr, '<p class="ir-intro">' . ir_t('h_shorts_i') . '</p>');
                 break;
             case 'decades':
                 $o .= $sec('decenni', 'h_dec', '<div class="ir-decs ir-decs3" id="irDecades"></div>', '<p class="ir-intro">' . ir_t('h_dec_i') . '</p>');
@@ -833,7 +839,7 @@ function ir_card_html($t, $i, $likes) {
         . '<div class="ir-foot">' . ($t['y'] !== '' ? '<span class="ir-year">' . esc_html($t['y']) . '</span>' : '<span></span>')
         . '<span class="ir-foot-r">' . ($t['c'] !== '' ? '<button class="ir-mini" type="button" data-info="' . $i . '" data-snd="open">' . ir_icon('star') . ir_t('c_btn') . '</button>' : '')
         . '<button class="ir-mini ir-like" type="button" data-like="' . esc_attr($t['id']) . '" data-snd="click" aria-label="' . esc_attr(ir_t('lk_btn')) . '" aria-pressed="false">' . ir_icon('heart') . '<span>' . ($lk ?: '') . '</span></button>'
-        . '<button class="ir-mini ir-mini-sh" type="button" data-share="' . $i . '" data-snd="click" aria-label="' . esc_attr(ir_t('sh_btn')) . '">' . ir_icon('share') . '</button>' . (function_exists('ir_cmt_on') && ir_cmt_on() ? '<button class="ir-mini ir-mini-sh ir-mini-cmt" type="button" data-cmt="' . esc_attr($t['id']) . '" data-snd="open" aria-label="Commenti da YouTube" title="Commenti da YouTube">' . ir_icon('chat') . '<span></span></button>' : '') . '</span><button class="ir-more" type="button" data-more aria-label="Altre azioni" data-snd="click"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button></div></div></article>';
+        . '<button class="ir-mini ir-mini-sh" type="button" data-share="' . $i . '" data-snd="click" aria-label="' . esc_attr(ir_t('sh_btn')) . '">' . ir_icon('share') . '</button>' . (function_exists('ir_cmt_on') && ir_cmt_on() ? '<button class="ir-mini ir-mini-sh ir-mini-cmt" type="button" data-cmt="' . esc_attr($t['id']) . '" data-snd="open" aria-label="Commenti da YouTube" title="Commenti da YouTube">' . ir_icon('chat') . '<span></span></button>' : '') . (!empty($t['s']) && function_exists('ir_sh_icon') ? '<button class="ir-mini ir-mini-sh ir-mini-short" type="button" data-short="' . esc_attr($t['s']) . '" data-song="' . esc_attr($t['id']) . '" data-snd="open" aria-label="Guarda lo Short" title="Guarda lo Short">' . ir_sh_icon() . '</button>' : '') . '</span><button class="ir-more" type="button" data-more aria-label="Altre azioni" data-snd="click"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button></div></div></article>';
 }
 function ir_cards_html($tracks) {
     // 4.26.149: cambio pagina dentro il sito (ir.js chiede la pagina con ?ir_nav=1): le schede le disegna ir.js dai dati,

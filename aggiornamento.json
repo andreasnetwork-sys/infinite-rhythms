@@ -1,5 +1,5 @@
 {
-  "version": "4.26.149",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.149.zip",
-  "notes": "4.26.149: cambio di pagina e di decennio molto più veloce e senza scatti. La pagina nuova arriva leggera (le schede le disegna il sito), le schede compaiono prima quelle in vista e poi le altre, i titoli si sistemano solo quando arrivano sullo schermo, le anteprime dei video si misurano una volta sola e le biografie degli artisti non si rileggono più a ogni pagina."
+  "version": "4.26.150",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.150.zip",
+  "notes": "4.26.150: gli Shorts del canale anche sul sito. In ogni brano un campo per il link dello Short (riquadro \"🎬 Short YouTube\" nella scheda o pannello \"🎬 Shorts sul sito\"). Sul sito lo Short si guarda in una finestra verticale con il player di YouTube: pulsante 🎬 nella scheda del brano e riquadro nel \"Lo sapevi che…\". In Home la fila \"Gli ultimi Shorts\", nascosta se non ce ne sono."
 }

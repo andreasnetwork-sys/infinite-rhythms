@@ -10,6 +10,7 @@
     play: S('<path d="M7 4.5v15l13-7.5z" fill="currentColor"/>'),
     pause: S('<path d="M6 4h4.5v16H6zM13.5 4H18v16h-4.5z" fill="currentColor"/>'),
     stop: S('<rect x="5" y="5" width="14" height="14" fill="currentColor"/>'),
+    short: S('<rect x="6" y="2.5" width="12" height="19" rx="3.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10.5 9v6l4.5-3z" fill="currentColor"/>'), // 4.26.150
     star: S('<path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z" fill="currentColor"/>'),
     sound: L('M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12'),
     mute: L('M4 9v6h4l5 4V5L8 9zM17 9l5 6M22 9l-5 6'),
@@ -801,6 +802,7 @@
       // curiosità ed emozioni: già scritte nella pagina (pagine dei brani) oppure chieste al sito al primo clic
       if (!t._x && t.p) { var src = $('irCur-' + t.p); if (src) { ['c', 'e', 'o'].forEach(function (k) { var q = src.querySelector('[data-k="' + k + '"]'); if (q) t[k] = q.textContent; }); t._x = 1; } }
       var box = modal.querySelector('.ir-win-body'); if (box) box.scrollTop = 0;
+      var msh = $('irMShort'); if (msh) { msh.hidden = !t.s; if (t.s) { var mb2 = msh.querySelector('.ir-m-short'); mb2.setAttribute('data-short', t.s); mb2.setAttribute('data-song', t.id || ''); msh.querySelector('img').src = 'https://i.ytimg.com/vi/' + encodeURIComponent(t.s) + '/hqdefault.jpg'; } } // 4.26.150
       var extras = function () { [['irMEmo', t.e], ['irMOggi', t.o]].forEach(function (x) { var el = $(x[0]); if (!el) return; el.hidden = !x[1]; var bx = el.querySelector('.ir-m-box-t') || el.querySelector('p'); bx.innerHTML = x[1] ? curHTML(x[1]) : ''; }); };
       extras();
       if (t.c || t._x) { $('irMText').innerHTML = t.c ? curHTML(t.c) : esc(T('c_none')); subs($('irMText')); return; }
@@ -838,6 +840,8 @@
   })();
 
   /* ================= 4.26.143: commenti di YouTube (solo lettura, aggiornati dal sito ogni 3 ore) ================= */
+  /* 4.26.150: 🎬 lo Short del brano (si guarda nel sito) */
+  function shortBtn(t) { if (!t || !t.s) return ''; return '<button class="ir-mini ir-mini-sh ir-mini-short" type="button" data-short="' + esc(t.s) + '" data-song="' + esc(t.id) + '" data-snd="open" aria-label="Guarda lo Short" title="Guarda lo Short">' + ICON.short + '</button>'; }
   function cmtBtn(t) { if (!D.cmt || !t || !t.id) return ''; var n = CmtN ? CmtN.get(t.id) : 0; return '<button class="ir-mini ir-mini-sh ir-mini-cmt' + (CmtN && CmtN.own(t.id) ? ' is-own' : '') + (n ? ' has-n' : '') + '" type="button" data-cmt="' + esc(t.id) + '" data-snd="open" aria-label="Commenti da YouTube" title="Commenti da YouTube">' + ICON.chat + '<span>' + (n ? CmtN.fmt(n) : '') + '</span></button>'; }
   /* 4.26.145: numero dei commenti accanto a 💬 (il sito lo tiene in memoria 6 ore) */
   var CmtN = (function () {
@@ -909,6 +913,42 @@
       box.addEventListener('click', function (e) { if (e.target.closest('[data-close]')) { IRS.play('close'); close(); } });
       document.addEventListener('keydown', function (e) { if (!box.hidden && e.key === 'Escape') { IRS.play('close'); close(); } });
     }
+    return { open: open, close: close };
+  })();
+
+  /* ================= 4.26.150: Shorts del canale guardati dentro il sito (player di YouTube in una finestra verticale) ================= */
+  var Shorts = (function () {
+    var box = $('irShort'), song = null, lastFocus = null;
+    function anyOpen() { return [].some.call(document.querySelectorAll('.ir-modal'), function (m) { return m !== box && !m.hidden; }); }
+    function open(sid, vid, a, ti) {
+      if (!box || !/^[A-Za-z0-9_-]{11}$/.test(sid || '')) return;
+      if (!Consent.ok()) { Consent.ask(function () { open(sid, vid, a, ti); }); return; }
+      song = vid ? tracks.filter(function (x) { return x && x.id === vid; })[0] || null : null;
+      $('irShortArtist').textContent = a || (song && song.a) || '';
+      $('irShortTitle').textContent = ti || (song && (song.f || song.t)) || '';
+      var sb = $('irShortSong'); if (sb) sb.hidden = !song;
+      // la musica del sito si mette in pausa, così non si sentono due cose insieme (il lettore resta lì com'è)
+      try { P.pause(); } catch (e) {}
+      $('irShortFrame').innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + sid + '?autoplay=1&playsinline=1&rel=0&modestbranding=1" title="Short di YouTube" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
+      if (box.hidden) { lastFocus = document.activeElement; box.hidden = false; document.documentElement.style.overflow = 'hidden'; setTimeout(function () { try { box.querySelector('.ir-win-x').focus({ preventScroll: true }); } catch (e) {} }, 50); }
+    }
+    function close() {
+      if (!box || box.hidden) return;
+      box.hidden = true; $('irShortFrame').innerHTML = ''; // via il player: lo Short si ferma
+      if (!anyOpen()) document.documentElement.style.overflow = '';
+      if (lastFocus && document.body.contains(lastFocus)) lastFocus.focus();
+    }
+    if (box) {
+      box.addEventListener('click', function (e) { if (e.target.closest('[data-close]')) { IRS.play('close'); close(); } });
+      document.addEventListener('keydown', function (e) { if (!box.hidden && e.key === 'Escape') { IRS.play('close'); close(); } });
+      var sb = $('irShortSong'); if (sb) sb.addEventListener('click', function () { var t = song; if (!t) return; close(); each('.ir-modal', function (m) { if (!m.hidden && m.id === 'irModal') m.querySelector('[data-close]').click(); }); P.setQueue([t], false); P.play(t); });
+    }
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('[data-short]'); if (!b || !box) return;
+      e.preventDefault(); e.stopPropagation();
+      var c = b.closest('.ir-card');
+      open(b.getAttribute('data-short'), b.getAttribute('data-song'), b.getAttribute('data-a') || (c ? (c.querySelector('.ir-artist') || {}).textContent : ''), b.getAttribute('data-t') || (c ? (c.querySelector('.ir-ttl') || {}).textContent : ''));
+    }, true);
     return { open: open, close: close };
   })();
 
@@ -1076,6 +1116,7 @@
       if (player && ready && player.getCurrentTime && player.getCurrentTime() > 5) { player.seekTo(0, true); return; }
       var p = pos(); if (p > 0) play(queue[p - 1], true); else if (player && ready) player.seekTo(0, true);
     }
+    function pause() { if (player && ready && player.getPlayerState && player.getPlayerState() === 1) player.pauseVideo(); } // 4.26.150: per gli Shorts
     function toggle() { if (!player || !ready) return; if (player.getPlayerState() === 1) player.pauseVideo(); else player.playVideo(); }
     function stop() {
       radio = null; duck = false; clearInterval(rampT); try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {}
@@ -1139,7 +1180,7 @@
         prog.addEventListener('keydown', function (e) { var d = dur(); if (!d) return; var c = player.getCurrentTime() || 0, k = e.key; if (k === 'ArrowRight' || k === 'ArrowLeft') { e.preventDefault(); go(Math.max(0, Math.min(1, (c + (k === 'ArrowRight' ? 10 : -10)) / d))); } });
       })();
     }
-    return { current: function () { return cur; }, play: play, setQueue: setQueue, setRadio: setRadio, setDuck: setDuck, kick: kick, stop: stop, toggle: toggle, mark: mark, compactOnMobile: compactOnMobile, active: function () { return !!cur; } };
+    return { current: function () { return cur; }, play: play, setQueue: setQueue, setRadio: setRadio, setDuck: setDuck, kick: kick, stop: stop, toggle: toggle, pause: pause, mark: mark, compactOnMobile: compactOnMobile, active: function () { return !!cur; } };
   })();
 
   var tt;
@@ -1163,7 +1204,7 @@
       '<div class="ir-foot">' + (t.y ? '<span class="ir-year">' + esc(t.y) + '</span>' : '<span></span>') +
       '<span class="ir-foot-r">' + ((t.c || t.p) && !t.f && !t.nc ? '<button class="ir-mini" type="button" data-info="' + t.i + '" data-snd="open">' + ICON.star + '<span class="ir-mini-t">' + esc(T('c_btn')) + '</span></button>' : '') +
       '<button class="ir-mini ir-like' + (Likes.has(t.id) ? ' is-on' : '') + '" type="button" data-like="' + esc(t.id) + '" data-snd="click" aria-label="' + esc(T('lk_btn') || 'Mi piace') + '" aria-pressed="' + Likes.has(t.id) + '">' + ICON.heart + '<span>' + (Likes.n(t.id) || '') + '</span></button>' +
-      '<button class="ir-mini ir-mini-sh" type="button" data-share="' + t.i + '" data-snd="click" aria-label="' + esc(T('sh_btn') || 'Condividi') + '" title="' + esc(T('sh_btn') || 'Condividi') + '">' + ICON.share + '</button>' + cmtBtn(t) + '</span>' +
+      '<button class="ir-mini ir-mini-sh" type="button" data-share="' + t.i + '" data-snd="click" aria-label="' + esc(T('sh_btn') || 'Condividi') + '" title="' + esc(T('sh_btn') || 'Condividi') + '">' + ICON.share + '</button>' + cmtBtn(t) + shortBtn(t) + '</span>' +
       '<button class="ir-more" type="button" data-more aria-label="Altre azioni" data-snd="click"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button></div></div></article>';
   }
 

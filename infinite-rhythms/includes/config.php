@@ -573,6 +573,9 @@ function ir_text_defs() {
             'h_love_k' => ['I più amati: scritta sopra', 'Scelti da voi'],
             'h_love_t' => ['I più amati: titolo', 'I più *amati*'],
             'h_love_i' => ['I più amati: introduzione', 'I brani che hanno ricevuto più cuori ❤️ dagli ascoltatori. Tocca il cuore sotto le canzoni che ami.'],
+            'h_shorts_k' => ['Ultimi Shorts: scritta sopra', 'Dal canale YouTube'],
+            'h_shorts_t' => ['Ultimi Shorts: titolo', 'Gli ultimi *Shorts*'],
+            'h_shorts_i' => ['Ultimi Shorts: introduzione', 'Storie e curiosità in meno di un minuto, dal canale di Infinite Rhythms. Tocca uno Short per guardarlo qui.'],
             'lk_btn' => ['Cuore: descrizione per chi usa lettori vocali', 'Mi piace'],
             'h_muro_k' => ['Muro dei ricordi: scritta sopra', 'Lasciate un segno'],
             'h_muro_t' => ['Muro dei ricordi: titolo', 'Il muro *dei ricordi*'],
@@ -749,7 +752,7 @@ function ir_colors() {
    SEZIONI DELLA HOME (ordine e visibilità)
    ===================================================================== */
 function ir_home_defs() {
-    return ['cassette' => 'Le cassette', 'resume' => 'Riprendi da dove eri (solo per chi torna)', 'feature' => 'Il brano del giorno', 'artist' => 'L’artista del giorno', 'decades' => 'Radio per decennio',
+    return ['cassette' => 'Le cassette', 'resume' => 'Riprendi da dove eri (solo per chi torna)', 'feature' => 'Il brano del giorno', 'shorts' => 'Gli ultimi Shorts del canale (se ce ne sono)', 'artist' => 'L’artista del giorno', 'decades' => 'Radio per decennio',
         'anniv' => 'Compiono gli anni', 'picks' => 'Le scelte di Andrea', 'loved' => 'I più amati dagli ascoltatori (cuori ❤️)', 'muro' => 'Il muro dei ricordi (commenti)', 'voti' => 'Il voto al sito (stelline e pareri)', 'campioni' => 'I campioni del quiz (Giochi)', 'ricordo' => 'Chi c’è dietro Infinite Rhythms (racconto)'];
 }
 function ir_home_sections() {
@@ -892,6 +895,7 @@ function ir_get_tracks($genre = null) {
             'o'  => (string) get_post_meta($p->ID, '_ir_oggi', true),
             'e'  => (string) get_post_meta($p->ID, '_ir_emozione', true),
             'm'  => (string) get_post_meta($p->ID, '_ir_cover', true), // 4.26.66: immagine di "Lo sapevi che…" scelta da Andrea
+            's'  => (string) get_post_meta($p->ID, '_ir_short', true), // 4.26.150: lo Short del brano (id YouTube)
         ];
         if (ir_no_cur($g)) { $i = count($out) - 1; $out[$i]['c'] = $out[$i]['e'] = $out[$i]['o'] = $out[$i]['m'] = ''; $out[$i]['nc'] = 1; } // 4.26.133
     }

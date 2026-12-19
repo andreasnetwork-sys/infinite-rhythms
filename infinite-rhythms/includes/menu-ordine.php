@@ -21,6 +21,7 @@ function ir_mo_groups() {
             ['ir-importa', '📤', 'Importa da Excel', 'Ricarichi il file scaricato con "Esporta in Excel" dopo averlo modificato, e applichi le modifiche.'],
             ['ir-video', '🎬', 'Trova i video in blocco', 'Cerca da solo il video ufficiale per i brani che non ce l\'hanno.'],
             ['ir-cv', '🩺', 'Controlla i video', 'Trova i video rotti o bloccati e propone un sostituto.'],
+            ['ir-shorts', '🎬', 'Shorts sul sito', 'Colleghi ogni Short del canale al suo brano: si guarda nella scheda del brano e in Home tra "Gli ultimi Shorts".'],
             ['ir-brevi', '🔗', 'Indirizzi brevi', 'Indirizzi corti come infiniterhythms.it/jaguar che aprono subito un brano: da scrivere negli Shorts e nei commenti.'],
         ]],
         'ir-sistema' => ['icon' => '🛠️', 'name' => 'Sistema i brani', 'sub' => 'Correggere e completare le schede dei brani che sono già sul sito.', 'items' => [

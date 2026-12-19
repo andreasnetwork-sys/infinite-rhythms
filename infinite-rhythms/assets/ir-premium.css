@@ -2183,3 +2183,53 @@ html body #irRoot .ir-card .ir-foot-r .ir-mini-cmt.has-n span { font: 600 13px/1
 }
 /* 4.26.146 — il pulsante 💬 compare solo sui video del canale di Andrea (il sito lo conferma e aggiunge is-own) */
 html body .ir-mini-cmt:not(.is-own) { display: none !important; }
+
+/* 4.26.150 — 🎬 Shorts del canale: pulsante nella scheda, riquadro nel "Lo sapevi che…", fila in Home e finestra verticale */
+html body #irShort { z-index: 2147483001 !important; padding: 0 !important; align-items: stretch !important; justify-content: center !important; }
+html body #irShort .ir-modal-back { background: rgba(0, 0, 0, .86) !important; opacity: 1 !important; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+html body #irShort .ir-win { position: relative; width: 100% !important; max-width: 520px !important; height: 100dvh !important; max-height: 100dvh !important; margin: 0 auto !important; display: flex !important; flex-direction: column !important; border: 0 !important; border-radius: 0 !important; background: var(--pm-bg, #070708) !important; color: #f3eee9; box-shadow: none !important; overflow: hidden !important; }
+html body #irShort .ir-win-bar { flex: none; display: flex !important; align-items: center; gap: 10px; height: 52px; padding: 0 8px 0 18px !important; background: var(--pm-bg, #070708) !important; border-bottom: 1px solid color-mix(in srgb, var(--pm-gold, #c27a45) 25%, transparent) !important; font: 700 16px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif !important; letter-spacing: 0 !important; text-transform: none !important; color: #fff !important; }
+html body #irShort .ir-win-dots { display: none !important; }
+html body #irShort .ir-win-bar > span:nth-child(2) { flex: 1; min-width: 0; }
+html body #irShort .ir-win-x { flex: none; width: 44px !important; height: 44px !important; border: 0 !important; background: none !important; color: #fff !important; display: grid !important; place-items: center; padding: 0 !important; }
+html body #irShort .ir-win-x svg { width: 22px !important; height: 22px !important; }
+html body #irShort .ir-win-body { flex: 1; overflow-y: auto !important; padding: 12px 16px 28px !important; display: flex; flex-direction: column; align-items: center; }
+html body #irShort .ir-short-frame { width: min(100%, calc((100dvh - 250px) * 9 / 16)); min-width: 200px; aspect-ratio: 9 / 16; border-radius: 16px; overflow: hidden; background: #000; flex: none; }
+html body #irShort .ir-short-frame iframe { width: 100%; height: 100%; border: 0; display: block; }
+html body #irShort .ir-short-head { text-align: center; margin: 12px 0 0 !important; width: 100%; }
+html body #irShort .ir-short-head .ir-artist { font: 600 12.5px/1.3 system-ui, -apple-system, sans-serif !important; letter-spacing: .08em !important; text-transform: uppercase !important; color: var(--pm-gold2, #e9b48a) !important; margin: 0 0 2px !important; }
+html body #irShort .ir-short-head .ir-ttl { font: 800 19px/1.2 system-ui, -apple-system, sans-serif !important; color: #fff !important; margin: 0 !important; text-transform: none !important; letter-spacing: 0 !important; }
+html body #irShort .ir-m-share { display: flex !important; flex-wrap: nowrap; gap: 8px; justify-content: center; margin: 12px 0 0 !important; }
+html body #irShort .ir-share-btn { display: inline-flex !important; align-items: center; justify-content: center; gap: 7px; min-height: 44px; padding: 0 14px !important; border-radius: 999px !important; white-space: nowrap; color: #fff !important; font: 700 14px/1 system-ui, -apple-system, sans-serif !important; text-transform: none !important; letter-spacing: 0 !important; }
+html body #irShort .ir-share-btn[hidden] { display: none !important; }
+html body #irShort .ir-share-btn svg { width: 18px; height: 18px; }
+html body #irShort a.ir-share-btn { background: #ff0033 !important; color: #fff !important; border: 0 !important; }
+@media (min-width: 761px) {
+  html body #irShort { padding: 3vh 16px !important; align-items: flex-start !important; }
+  html body #irShort .ir-win { height: auto !important; max-height: 94vh !important; max-width: 460px !important; border-radius: 20px !important; border: 1px solid var(--pm-line2, rgba(194, 122, 69, .4)) !important; }
+  html body #irShort .ir-short-frame { width: min(100%, calc((94vh - 250px) * 9 / 16)); }
+}
+/* pulsante nella scheda */
+html body .ir-mini-short svg { width: 18px !important; height: 18px !important; }
+/* riquadro nel "Lo sapevi che…" */
+html body #irModal #irMShort[hidden] { display: none !important; }
+html body #irModal .ir-m-short { display: flex !important; align-items: center; gap: 16px; width: 100%; padding: 0 !important; margin: 0 !important; border: 0 !important; background: none !important; color: inherit !important; text-align: left !important; cursor: pointer; font: inherit; }
+html body #irModal .ir-m-short-img { position: relative; flex: none; width: 78px; aspect-ratio: 9 / 16; border-radius: 10px; overflow: hidden; background: #000; }
+html body #irModal .ir-m-short-img img { width: 100% !important; height: 100% !important; object-fit: cover; display: block; }
+html body #irModal .ir-m-short-t { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+html body #irModal .ir-m-short-t b { font: 700 17px/1.25 system-ui, -apple-system, sans-serif; color: #fff; }
+html body #irModal .ir-m-short-t span { font: 400 14.5px/1.45 system-ui, -apple-system, sans-serif; color: rgba(255, 255, 255, .75); }
+html body .ir-short-play { position: absolute; left: 50%; top: 50%; width: 38px; height: 38px; margin: -19px 0 0 -19px; border-radius: 50%; display: grid; place-items: center; background: rgba(0, 0, 0, .55); color: #fff; border: 1.5px solid rgba(255, 255, 255, .8); }
+html body .ir-short-play svg { width: 16px; height: 16px; margin-left: 2px; }
+/* fila "Gli ultimi Shorts" in Home */
+html body #irRoot .ir-shorts-row { display: flex; gap: 14px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; padding: 4px 2px 12px; margin-top: 14px; scrollbar-width: thin; }
+html body #irRoot .ir-short-tile { flex: 0 0 150px; scroll-snap-align: start; display: flex !important; flex-direction: column; gap: 8px; padding: 0 !important; margin: 0 !important; border: 0 !important; background: none !important; color: inherit !important; text-align: left !important; cursor: pointer; font: inherit; min-width: 0; }
+html body #irRoot .ir-short-img { position: relative; display: block; width: 100%; aspect-ratio: 9 / 16; border-radius: 14px; overflow: hidden; background: #000; border: 1px solid color-mix(in srgb, var(--c, #c27a45) 45%, transparent); }
+html body #irRoot .ir-short-img img { width: 100% !important; height: 100% !important; object-fit: cover; display: block; transition: transform .3s; }
+html body #irRoot .ir-short-tile:hover .ir-short-img img { transform: scale(1.04); }
+html body #irRoot .ir-short-tile .ir-short-play { width: 46px; height: 46px; margin: -23px 0 0 -23px; }
+html body #irRoot .ir-short-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+html body #irRoot .ir-short-txt .ir-short-g { font: 700 11px/1.2 system-ui, -apple-system, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--c, #e9b48a); }
+html body #irRoot .ir-short-txt b { font: 700 14.5px/1.25 system-ui, -apple-system, sans-serif; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html body #irRoot .ir-short-txt > span:last-child { font: 400 13px/1.25 system-ui, -apple-system, sans-serif; color: rgba(255, 255, 255, .7); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 760px) { html body #irRoot .ir-short-tile { flex-basis: 128px; } html body #irRoot .ir-shorts-row { gap: 12px; } }
