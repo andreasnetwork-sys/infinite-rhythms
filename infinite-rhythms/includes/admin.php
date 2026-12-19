@@ -119,7 +119,7 @@ function ir_metabox($post) {
           <strong>⚠ Da verificare</strong> <span class="hint">(avvisi dati dall’IA quando ha scritto la scheda)</span>
           <ul id="ir_dv_list"><?php foreach ($dv as $x) echo '<li>' . esc_html($x) . '</li>'; ?></ul>
           <label><input type="checkbox" name="ir_dv_clear" value="1"> ✔ Ho controllato: togli l’avviso quando salvo</label>
-        </div><?php if (trim(wp_strip_all_tags($old)) !== '') echo '<textarea id="ir_old_html" hidden>' . esc_textarea($old) . '</textarea>'; ?>
+        </div><?php $fo = trim((string) get_post_meta($post->ID, '_ir_fonti', true)); if ($fo !== '') echo '<div class="hint" style="margin:6px 0;white-space:pre-wrap">📚 <strong>Fonti controllate:</strong> ' . make_clickable(esc_html($fo)) . '</div>'; ?><?php if (trim(wp_strip_all_tags($old)) !== '') echo '<textarea id="ir_old_html" hidden>' . esc_textarea($old) . '</textarea>'; ?>
         <div class="hint" style="margin-bottom:6px">Scrivi come in un documento: usa <b>B</b> per il grassetto e il pulsante dell’<b>elenco puntato</b> per i punti. Vai a capo con Invio per un nuovo paragrafo. Il testo comparirà così nella finestra delle curiosità.</div>
         <?php wp_editor(ir_cur_html(get_post_meta($post->ID, '_ir_curiosita', true)), 'ir_curiosita', [
             'textarea_name' => 'ir_curiosita', 'textarea_rows' => 12, 'media_buttons' => false, 'wpautop' => false, 'teeny' => false,
@@ -1977,6 +1977,7 @@ add_action('admin_notices', function () {
         . '<a class="ir-fb" style="background:#3a1d5a" href="' . esc_url(admin_url('admin.php?page=ir-ai-bulk')) . '">✨ Aggiorna schede con l’IA</a>'
         . '<a class="ir-fb" style="background:#0b4f5c" href="' . esc_url(admin_url('admin.php?page=ir-riordina')) . '">🧹 Riordina i brani</a>'
         . '<a class="ir-fb ir-fb-xls" style="background:#1d6b3a" href="' . esc_url(wp_nonce_url(admin_url('admin-post.php?action=ir_export_xlsx'), 'ir_export_xlsx')) . '">📥 Esporta in Excel</a>'
+        . ((($_GET['ir_manca'] ?? '') === 'dv' && ir_missing_count('dv')) ? '<a class="ir-fb ir-fb-xls" style="background:#8a5a00" href="' . esc_url(wp_nonce_url(admin_url('admin-post.php?action=ir_export_xlsx&solo=dv'), 'ir_export_xlsx')) . '">📥 Esporta solo i Da verificare</a>' : '')
         . '<a class="ir-fb ir-fb-xls" style="background:#1d4f6b" href="' . esc_url(admin_url('admin.php?page=ir-importa')) . '">📤 Importa da Excel</a>'
         . '<form class="ir-fb-search" method="get" action="' . esc_url(admin_url('edit.php')) . '" role="search"><input type="hidden" name="post_type" value="ir_brano">'
         . '<input type="search" name="s" value="' . esc_attr(isset($_GET['s']) ? wp_unslash($_GET['s']) : '') . '" placeholder="Cerca titolo, artista, anno…" aria-label="Cerca brani"><button type="submit">🔎 Cerca</button></form>'

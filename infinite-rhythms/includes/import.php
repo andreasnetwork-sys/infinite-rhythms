@@ -69,7 +69,7 @@ function ir_imp_page_key($label, $sheet = '') {
 function ir_imp_plan($sheets) {
     global $wpdb;
     $map = ['id' => 'id', 'idnontoccare' => 'id', 'nneldecennio' => 'n', 'pagina' => 'pagina', 'titolo' => 'titolo', 'artista' => 'artista', 'anno' => 'anno',
-        'versione' => 'versione', 'videoyoutube' => 'yt', 'losapeviche' => 'cur', 'testolosapeviche' => 'cur'];
+        'versione' => 'versione', 'videoyoutube' => 'yt', 'losapeviche' => 'cur', 'testolosapeviche' => 'cur', 'daverificare' => 'dv', 'fonti' => 'fonti'];
     $items = []; $notes = []; $seen = [];
     $existing = []; // per i doppioni dei brani nuovi
     foreach ($wpdb->get_results("SELECT p.ID, p.post_title, m.meta_value a FROM {$wpdb->posts} p LEFT JOIN {$wpdb->postmeta} m ON m.post_id=p.ID AND m.meta_key='_ir_artista'
@@ -110,6 +110,10 @@ function ir_imp_plan($sheets) {
                     $newC = ir_imp_textnorm($v('cur'));
                     if ($newC !== $oldC) { $ch[] = ['Lo sapevi che…', $oldC, $newC]; $set['cur'] = $newC; }
                 }
+                // 4.26.158: "Da verificare" = "no" / "verificato" toglie l'avviso; "Fonti" si salva per ricordare dove è stato controllato
+                $dvNow = array_filter((array) get_post_meta($id, '_ir_ai_check', true));
+                if ($dvNow && in_array(ir_imp_hkey($v('dv')), ['no', 'verificato', 'verificata', 'ok', 'controllato', 'fatto'], true)) { $ch[] = ['Da verificare', 'sì', 'no (verificato)']; $set['dvclear'] = 1; }
+                if ($v('fonti') !== '' && ir_imp_textnorm($v('fonti')) !== ir_imp_textnorm((string) get_post_meta($id, '_ir_fonti', true))) { $ch[] = ['Fonti', '', ir_imp_textnorm($v('fonti'))]; $set['fonti'] = ir_imp_textnorm($v('fonti')); }
                 $oldG = (string) get_post_meta($id, '_ir_genere', true);
                 if ($v('pagina') !== '') {
                     if ($pkey === '') $notes[] = "$where: pagina \"" . $v('pagina') . "\" sconosciuta, lasciata com'era.";
@@ -163,6 +167,11 @@ function ir_imp_apply($plan, $ok) {
                 if ($old !== '') update_post_meta($id, '_ir_curiosita_old', wp_slash($old));
                 update_post_meta($id, '_ir_curiosita', wp_slash(ir_text_to_cur($s['cur'])));
             }
+            if (!empty($s['dvclear'])) { // resta solo "Manca il video" se il video manca davvero
+                $keep = array_values(array_filter((array) get_post_meta($id, '_ir_ai_check', true), function ($x) use ($id) { return stripos((string) $x, 'Manca il video') !== false && (string) get_post_meta($id, '_ir_youtube', true) === ''; }));
+                if ($keep) update_post_meta($id, '_ir_ai_check', $keep); else delete_post_meta($id, '_ir_ai_check');
+            }
+            if (isset($s['fonti'])) update_post_meta($id, '_ir_fonti', wp_slash(sanitize_textarea_field($s['fonti'])));
             if (isset($s['genere'])) { ir_ro_move($id, $s['genere']); update_post_meta($id, '_ir_gen_ok', 'andrea'); delete_post_meta($id, '_ir_nuovo'); }
             clean_post_cache($id); $done['edit']++;
         } elseif ($it['type'] === 'new') {
@@ -244,7 +253,8 @@ function ir_imp_page() {
                 $tag = $it['type'] === 'new' ? '➕ Nuovo: ' : ($it['type'] === 'order' ? '↕ ' : '✏️ ');
                 echo '<div class="ir-imp-it' . $cls . '"><label><input type="checkbox" name="ok[]" value="' . $i . '"' . ($it['on'] ? ' checked' : '') . '><span>' . $tag . esc_html($it['label']) . ' <span class="ir-imp-where">(' . esc_html($it['where']) . ')</span></span></label><ul class="ir-imp-ch">';
                 if ($it['type'] === 'edit') foreach ($it['ch'] as $c) {
-                    if ($c[0] === 'Lo sapevi che…') echo '<li><strong>Lo sapevi che…</strong> cambiato<details><summary>vedi il testo nuovo</summary><pre>' . esc_html($c[2]) . '</pre></details></li>';
+                    if ($c[0] === 'Fonti') echo '<li><strong>Fonti</strong> aggiunte<details><summary>vedi</summary><pre>' . esc_html($c[2]) . '</pre></details></li>';
+                    elseif ($c[0] === 'Lo sapevi che…') echo '<li><strong>Lo sapevi che…</strong> cambiato<details><summary>vedi il testo nuovo</summary><pre>' . esc_html($c[2]) . '</pre></details></li>';
                     else echo '<li><strong>' . esc_html($c[0]) . ':</strong> <del>' . esc_html((string) $c[1]) . '</del> → <ins>' . esc_html((string) $c[2]) . '</ins></li>';
                 }
                 elseif ($it['type'] === 'new') {
@@ -267,6 +277,7 @@ function ir_imp_page() {
       <li>Modificalo in Excel (o Google Fogli, poi “Scarica come .xlsx”). Puoi cambiare: <strong>Titolo, Artista, Anno, Versione, Video YouTube, Lo sapevi che…, Pagina</strong> e <strong>N° nel decennio</strong> (per spostare un brano nell’ordine).</li>
       <li>Per un <strong>brano nuovo</strong> aggiungi una riga lasciando vuoto l’ID e scrivi almeno Titolo e Pagina.</li>
       <li>Ricarica qui il file: ti mostro le differenze e scegli quali applicare.</li></ol>
+      <p><strong>Brani “⚠ Da verificare”:</strong> nell’elenco Brani tocca “⚠ Da verificare” e poi “📥 Esporta solo i Da verificare”. Nel file, scrivendo <code>verificato</code> nella colonna <strong>Da verificare</strong> l’avviso si toglie; la colonna <strong>Fonti</strong> resta salvata nella scheda del brano.</p>
       <p><strong>Lo sapevi che…</strong> in Excel: una riga che inizia con <code>## </code> è un titoletto (es. <code>## Curiosità</code>), una riga che inizia con <code>- </code> è un punto dell’elenco, <code>**parola**</code> è in grassetto. Per andare a capo dentro la cella: Alt+Invio.</p>
       <p><strong>Sicurezza:</strong> non toccare la colonna ID. Una cella lasciata vuota non cancella niente e togliere una riga non cancella il brano (per quello c’è il cestino). Il testo “Lo sapevi che…” di prima resta salvato: nella scheda c’è “↩ Rimetti il testo di prima”. Prima di importare tante modifiche conviene un backup.</p></div>';
     echo '<form method="post" enctype="multipart/form-data" style="margin-top:16px">'; wp_nonce_field('ir_imp_upload');

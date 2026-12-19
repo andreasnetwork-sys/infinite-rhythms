@@ -10,6 +10,9 @@ add_action('admin_post_ir_export_xlsx', function () {
     check_admin_referer('ir_export_xlsx');
     @set_time_limit(120);
     global $wpdb;
+    // 4.26.158: "solo=dv" = solo i brani "⚠ Da verificare", con i dubbi dell'IA e la colonna Fonti (per farli controllare e reimportarli)
+    $onlyDv = (($_GET['solo'] ?? '') === 'dv');
+    $onlyG = sanitize_key($_GET['g'] ?? '');
 
     // tutti i brani non cestinati, nell'ordine del sito
     $rows = $wpdb->get_results("SELECT p.ID, p.post_title, p.post_status, p.menu_order,
@@ -19,11 +22,16 @@ add_action('admin_post_ir_export_xlsx', function () {
         MAX(CASE WHEN m.meta_key='_ir_versione' THEN m.meta_value END) versione,
         MAX(CASE WHEN m.meta_key='_ir_youtube' THEN m.meta_value END) youtube,
         MAX(CASE WHEN m.meta_key='_ir_curiosita' THEN m.meta_value END) curiosita,
-        MAX(CASE WHEN m.meta_key='_ir_ai_check' THEN m.meta_value END) dv
+        MAX(CASE WHEN m.meta_key='_ir_ai_check' THEN m.meta_value END) dv,
+        MAX(CASE WHEN m.meta_key='_ir_fonti' THEN m.meta_value END) fonti
         FROM {$wpdb->posts} p LEFT JOIN {$wpdb->postmeta} m ON m.post_id=p.ID
-          AND m.meta_key IN ('_ir_genere','_ir_artista','_ir_anno','_ir_versione','_ir_youtube','_ir_curiosita','_ir_ai_check')
+          AND m.meta_key IN ('_ir_genere','_ir_artista','_ir_anno','_ir_versione','_ir_youtube','_ir_curiosita','_ir_ai_check','_ir_fonti')
         WHERE p.post_type='ir_brano' AND p.post_status NOT IN ('trash','auto-draft','inherit')
         GROUP BY p.ID ORDER BY p.menu_order ASC, p.post_date ASC, p.ID ASC", ARRAY_A);
+    if ($onlyDv) $rows = array_values(array_filter($rows, function ($r) use ($onlyG) {
+        $dv = array_filter((array) maybe_unserialize($r['dv']));
+        return $dv && ($onlyG === '' || (string) $r['genere'] === $onlyG);
+    }));
 
     $defs = ir_decade_defs();
     $sheets = [];   // nome foglio => righe
@@ -53,9 +61,10 @@ add_action('admin_post_ir_export_xlsx', function () {
                 $yt = trim((string) $r['youtube']);
                 if ($yt !== '' && !preg_match('~^https?://~', $yt)) $yt = 'https://www.youtube.com/watch?v=' . $yt;
                 $dv = maybe_unserialize($r['dv']);
-                $out[] = [(int) $r['ID'], $n, (int) $r['gn'], $info['label'], html_entity_decode((string) $r['post_title'], ENT_QUOTES, 'UTF-8'), (string) $r['artista'],
+                $out[] = [(int) $r['ID'], $onlyDv ? '' : $n, $onlyDv ? '' : (int) $r['gn'], $info['label'], html_entity_decode((string) $r['post_title'], ENT_QUOTES, 'UTF-8'), (string) $r['artista'],
                     (int) $r['anno'] ?: '', (string) $r['versione'], $yt, $cur, $yt === '' ? 'manca' : 'sì', $cur === '' ? 'manca' : 'sì',
                     !empty($dv) ? 'sì' : '', $r['post_status'] === 'publish' ? 'pubblicato' : 'bozza'];
+                if ($onlyDv) { $out[count($out) - 1][] = implode("\n", array_map('strval', array_filter((array) $dv))); $out[count($out) - 1][] = (string) $r['fonti']; }
             }
             $sheets[$name] = $out;
             $summary[] = [$info['label'], $d === '' ? '—' : ($d === 'x' ? 'senza anno' : ($defs[$d]['b'] ?? $d)), count($out)];
@@ -65,13 +74,14 @@ add_action('admin_post_ir_export_xlsx', function () {
     }
     // brani senza pagina
     $known = array_keys(ir_genres()); $orph = [];
-    foreach ($rows as $r) if (!in_array((string) $r['genere'], $known, true)) $orph[] = [(int) $r['ID'], count($orph) + 1, '', '', html_entity_decode((string) $r['post_title'], ENT_QUOTES, 'UTF-8'), (string) $r['artista'], (int) $r['anno'] ?: '', (string) $r['versione'], '', ir_cur_to_text((string) $r['curiosita']), '', '', '', $r['post_status']];
+    if (!$onlyDv) foreach ($rows as $r) if (!in_array((string) $r['genere'], $known, true)) $orph[] = [(int) $r['ID'], count($orph) + 1, '', '', html_entity_decode((string) $r['post_title'], ENT_QUOTES, 'UTF-8'), (string) $r['artista'], (int) $r['anno'] ?: '', (string) $r['versione'], '', ir_cur_to_text((string) $r['curiosita']), '', '', '', $r['post_status']];
     if ($orph) { $sheets[ir_xls_sheet_name('Senza pagina', array_keys($sheets))] = $orph; $summary[] = ['Senza pagina', '', count($orph)]; $total += count($orph); }
 
     $head = ir_xls_headers();
+    if ($onlyDv) $head = array_merge($head, ['Dubbi dell’IA', 'Fonti']);
     $sumHead = ['Pagina', 'Decennio', 'Brani'];
     $summary[] = ['TOTALE GENERALE', '', $total];
-    $fname = 'infinite-rhythms-brani-' . wp_date('Y-m-d');
+    $fname = 'infinite-rhythms-' . ($onlyDv ? 'da-verificare-' . ($onlyG !== '' ? $onlyG . '-' : '') : 'brani-') . wp_date('Y-m-d');
 
     if (!class_exists('ZipArchive')) { // piano B: un unico CSV
         nocache_headers();
@@ -87,7 +97,7 @@ add_action('admin_post_ir_export_xlsx', function () {
     $zip = new ZipArchive();
     if ($zip->open($tmp, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) wp_die('Non riesco a creare il file Excel.');
     $all = ['Riepilogo' => ['head' => $sumHead, 'rows' => $summary, 'w' => [24, 16, 10]]];
-    foreach ($sheets as $sn => $rs) $all[$sn] = ['head' => $head, 'rows' => $rs, 'w' => [8, 9, 9, 12, 36, 26, 7, 16, 34, 90, 8, 10, 10, 11], 'wrap' => 9];
+    foreach ($sheets as $sn => $rs) $all[$sn] = ['head' => $head, 'rows' => $rs, 'w' => $onlyDv ? [8, 9, 9, 12, 36, 26, 7, 16, 34, 90, 8, 10, 10, 11, 50, 50] : [8, 9, 9, 12, 36, 26, 7, 16, 34, 90, 8, 10, 10, 11], 'wrap' => 9];
     $i = 0; $wbSheets = ''; $wbRels = ''; $ctSheets = '';
     foreach ($all as $sn => $sh) {
         $i++;

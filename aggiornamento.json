@@ -1,5 +1,5 @@
 {
-  "version": "4.26.157",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.157.zip",
-  "notes": "4.26.157: niente più limite di 100 brani per decennio (scelta di Andrea). Sul sito non c'è più scritto \"100\" o \"cento\": si parla delle canzoni che hanno segnato ogni decennio, scelte una per una."
+  "version": "4.26.158",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.158.zip",
+  "notes": "4.26.158: \"📥 Esporta solo i Da verificare\" (con i dubbi dell'IA e la colonna Fonti). Importando il file, \"verificato\" nella colonna Da verificare toglie l'avviso; le fonti restano nella scheda del brano."
 }
