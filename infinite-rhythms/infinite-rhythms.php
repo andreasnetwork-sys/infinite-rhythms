@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Infinite Rhythms
  * Description: Le pagine musicali di Infinite Rhythms in stile anni '80: 100 brani per genere, player YouTube, curiosità e contatore visite. I brani si gestiscono dal menu "Brani musicali", senza toccare il codice.
- * Version: 4.26.148
+ * Version: 4.26.149
  * Author: Andrea
  * Requires at least: 5.8
  * Requires PHP: 7.4
@@ -11,7 +11,7 @@
 
 if (!defined('ABSPATH')) exit;
 
-define('IR_VER', '4.26.148');
+define('IR_VER', '4.26.149');
 define('IR_FILE', __FILE__);
 define('IR_DIR', plugin_dir_path(__FILE__));
 define('IR_URL', plugin_dir_url(__FILE__));
@@ -142,9 +142,10 @@ function ir_flush_cache() { update_option('ir_cache_ver', (int) get_option('ir_c
 add_action('save_post_ir_brano', 'ir_flush_cache', 20);
 add_action('update_option_ir_pages', 'ir_flush_cache');
 add_action('add_option_ir_pages', 'ir_flush_cache');
-add_action('before_delete_post', function ($id) { if (get_post_type($id) === 'ir_brano') ir_flush_cache(); });
-add_action('trashed_post', function ($id) { if (get_post_type($id) === 'ir_brano') ir_flush_cache(); });
-add_action('untrashed_post', function ($id) { if (get_post_type($id) === 'ir_brano') ir_flush_cache(); });
+add_action('before_delete_post', function ($id) { if (in_array(get_post_type($id), ['ir_brano', 'ir_artista'], true)) ir_flush_cache(); });
+add_action('trashed_post', function ($id) { if (in_array(get_post_type($id), ['ir_brano', 'ir_artista'], true)) ir_flush_cache(); });
+add_action('untrashed_post', function ($id) { if (in_array(get_post_type($id), ['ir_brano', 'ir_artista'], true)) ir_flush_cache(); });
+foreach (['added_post_meta', 'updated_post_meta'] as $irh) add_action($irh, function ($mid, $id, $k) { if ($k === '_ir_alias') ir_flush_cache(); }, 10, 3); // 4.26.149: soprannomi degli artisti (mappa delle biografie)
 
 /* ---------- link "Impostazioni" nella lista plugin ---------- */
 add_filter('plugin_action_links_' . plugin_basename(__FILE__), function ($links) {

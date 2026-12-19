@@ -836,6 +836,9 @@ function ir_card_html($t, $i, $likes) {
         . '<button class="ir-mini ir-mini-sh" type="button" data-share="' . $i . '" data-snd="click" aria-label="' . esc_attr(ir_t('sh_btn')) . '">' . ir_icon('share') . '</button>' . (function_exists('ir_cmt_on') && ir_cmt_on() ? '<button class="ir-mini ir-mini-sh ir-mini-cmt" type="button" data-cmt="' . esc_attr($t['id']) . '" data-snd="open" aria-label="Commenti da YouTube" title="Commenti da YouTube">' . ir_icon('chat') . '<span></span></button>' : '') . '</span><button class="ir-more" type="button" data-more aria-label="Altre azioni" data-snd="click"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button></div></div></article>';
 }
 function ir_cards_html($tracks) {
+    // 4.26.149: cambio pagina dentro il sito (ir.js chiede la pagina con ?ir_nav=1): le schede le disegna ir.js dai dati,
+    // quindi non si scrivono due volte (pagina più leggera da scaricare e da leggere sul telefono). Google e chi apre il link vedono le schede.
+    if (!empty($_GET['ir_nav'])) return '';
     $likes = function_exists('ir_likes_all') ? ir_likes_all() : [];
     $o = '';
     foreach (array_values($tracks) as $i => $t) $o .= ir_card_html($t, $i, $likes);

@@ -13,12 +13,17 @@ if (!defined('ABSPATH')) exit;
 function ir_bio_map() {
     static $m = null;
     if ($m !== null) return $m;
+    // 4.26.149: la mappa si salva per 12 ore (prima a ogni pagina si rileggevano tutte le biografie dal database: pagine lente)
+    $ck = 'ir_biomap_' . (int) get_option('ir_cache_ver', 1);
+    $c = get_transient($ck);
+    if (is_array($c)) return $m = $c;
     $m = [];
     foreach (get_posts(['post_type' => 'ir_artista', 'post_status' => 'publish', 'numberposts' => -1, 'orderby' => 'ID', 'order' => 'ASC']) as $p) {
         if (trim(wp_strip_all_tags($p->post_content)) === '') continue;
         $names = array_merge([$p->post_title], array_filter(array_map('trim', explode(',', (string) get_post_meta($p->ID, '_ir_alias', true)))));
         foreach ($names as $n) { $k = ir_art_norm($n); if ($k !== '' && !isset($m[$k])) $m[$k] = (int) $p->ID; }
     }
+    set_transient($ck, $m, 12 * HOUR_IN_SECONDS);
     return $m;
 }
 function ir_bio_id($artist) {

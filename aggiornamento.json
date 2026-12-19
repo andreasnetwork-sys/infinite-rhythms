@@ -1,5 +1,5 @@
 {
-  "version": "4.26.148",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.148.zip",
-  "notes": "4.26.148: indirizzi brevi dei brani (es. infiniterhythms.it/jaguar) che aprono subito il brano sul sito, da scrivere negli Shorts e nei commenti. Si scelgono nella scheda del brano (riquadro 🔗 Indirizzo breve) o nel pannello 🔗 Indirizzi brevi. /jaguar per Knights of the Jaguar è già pronto."
+  "version": "4.26.149",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.149.zip",
+  "notes": "4.26.149: cambio di pagina e di decennio molto più veloce e senza scatti. La pagina nuova arriva leggera (le schede le disegna il sito), le schede compaiono prima quelle in vista e poi le altre, i titoli si sistemano solo quando arrivano sullo schermo, le anteprime dei video si misurano una volta sola e le biografie degli artisti non si rileggono più a ogni pagina."
 }

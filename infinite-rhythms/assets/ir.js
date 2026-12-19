@@ -107,7 +107,7 @@
     url = url.split('#')[0];
     var hit = prefetched[url];
     if (hit && Date.now() - hit.t > 120000) { delete prefetched[url]; hit = null; } // le pagine già prese restano 2 minuti: tornare su un anno già visto è immediato
-    if (!hit) hit = prefetched[url] = { t: Date.now(), p: fetch(url, { credentials: 'same-origin' }).then(function (r) { return r.text(); }).catch(function () { delete prefetched[url]; return null; }) };
+    if (!hit) hit = prefetched[url] = { t: Date.now(), p: fetch(url + (url.indexOf('?') < 0 ? '?' : '&') + 'ir_nav=1', { credentials: 'same-origin' }) /* 4.26.149: pagina leggera, senza le schede (le disegna ir.js) */.then(function (r) { return r.text(); }).catch(function () { delete prefetched[url]; return null; }) };
     return hit.p;
   }
   ['mouseover', 'touchstart', 'focusin'].forEach(function (ev) {
@@ -440,7 +440,8 @@
       var fd = new FormData(); fd.append('action', 'ir_like'); fd.append('v', v); fd.append('on', on ? 1 : 0);
       fetch(D.ajax, { method: 'POST', body: fd, credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (r) { if (r && r.success) { D.likes[v] = r.data.n; paint(v); } }).catch(function () {});
     }
-    return { has: function (v) { return !!mine[v]; }, n: n, toggle: toggle, paint: paint };
+    function paintBtn(b) { var v = b.getAttribute('data-like'); b.classList.toggle('is-on', !!mine[v]); b.setAttribute('aria-pressed', !!mine[v]); var sp = b.querySelector('span'); if (sp) sp.textContent = n(v) || ''; }
+    return { has: function (v) { return !!mine[v]; }, n: n, toggle: toggle, paint: paint, paintBtn: paintBtn };
   })();
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-like]');
@@ -720,6 +721,7 @@
   /* link condiviso (?brano=ID): porta al brano e lo evidenzia */
   function openShared() {
     var m = location.search.match(/[?&]brano=([A-Za-z0-9_-]{11})/); if (!m) return;
+    Cards.all(); // 4.26.149: il brano cercato potrebbe non essere ancora disegnato
     var el = document.querySelector('#irRoot .ir-card[data-vid="' + m[1] + '"]'); if (!el) return;
     var hs = el.closest('.ir-hp-sec'); if (hs && hs.hidden) { hs.hidden = false; var hb = document.querySelector('.ir-hp-toggle[aria-controls="' + hs.id + '"]'); if (hb) { hb.setAttribute('aria-expanded', 'true'); hb.classList.add('is-open'); } }
     // 4.26.122: le schede lontane non sono ancora disegnate (content-visibility: auto) e la loro altezza è stimata:
@@ -1228,6 +1230,7 @@
     var body = $('irBioBody');
     function show(r) {
       body.innerHTML = r.html;
+      Cards.all();
       var slot = body.querySelector('.ir-bio-play'), q = document.querySelector('.ir-card [data-bio="' + id + '"]'), card = q && q.closest('.ir-card'), pl = card && card.querySelector('[data-play]');
       if (slot && pl) slot.innerHTML = '<button class="ir-btn ir-btn-sm" type="button" data-play="' + pl.getAttribute('data-play') + '" data-art-close data-snd="play">' + ICON.play + 'Ascolta il suo brano</button>';
     }
@@ -1315,12 +1318,31 @@
   }
 
   /* ================= pagina dei brani ================= */
+  var Cards = (function () {
+    var list = null, done = 0, timer = 0, FIRST = 24, STEP = 40;
+    function html(a, b) { var o = ''; for (var i = a; i < b; i++) o += card(tracks[i], { anchor: i + 1 }); return o; }
+    function more(n) {
+      if (!list || !list.isConnected || done >= tracks.length) { list = null; return; }
+      var to = Math.min(tracks.length, n); if (to <= done) return;
+      list.insertAdjacentHTML('beforeend', html(done, to)); done = to;
+    }
+    function tick() { timer = 0; more(done + STEP); if (list && done < tracks.length) timer = setTimeout(tick, 30); }
+    function start(el) {
+      clearTimeout(timer); list = el; done = 0;
+      el.innerHTML = html(0, Math.min(tracks.length, FIRST)); done = Math.min(tracks.length, FIRST);
+      if (done < tracks.length) timer = setTimeout(tick, 60);
+    }
+    function all() { clearTimeout(timer); timer = 0; more(tracks.length); }
+    return { start: start, all: all };
+  })();
   function initChart() {
     var list = $('irList'); if (!list) return;
-    list.innerHTML = tracks.map(function (t, i) { return card(t, { anchor: i + 1 }); }).join('');
+    // 4.26.149: prima le schede che si vedono, le altre a piccoli gruppi subito dopo (il telefono non si blocca a ogni cambio di pagina o decennio)
+    Cards.start(list);
     var pa = $('irPlayAll'); if (pa) pa.addEventListener('click', function () { P.setQueue(tracks, false); P.play(tracks[0]); });
     var sa = $('irShuffleAll'); if (sa) sa.addEventListener('click', function () { P.setQueue(tracks, true); P.play(rnd(tracks)); });
     var h = location.hash.match(/^#brano-(\d+)$/);
+    if (h) Cards.all();
     if (h && $('brano-' + h[1])) setTimeout(function () { var el = $('brano-' + h[1]); el.scrollIntoView({ block: 'center' }); el.classList.add('is-flash'); }, 300);
   }
 
@@ -2177,18 +2199,33 @@
       img.classList.add('is-sq'); img.style.setProperty('--sqc', (r.b * 100 + .8).toFixed(2) + '%');
       if (!p.querySelector(':scope > .ir-sqbg')) { var bg = document.createElement('span'); bg.className = 'ir-sqbg'; bg.setAttribute('aria-hidden', 'true'); bg.style.backgroundImage = 'url("' + (img.currentSrc || img.src) + '")'; bg.style.backgroundSize = (100 / (1 - 2 * r.b) * 1.08).toFixed(1) + '% auto'; /* 4.26.111: si ingrandisce solo la copertina, le bande grigie dell'anteprima restano fuori */ p.insertBefore(bg, p.firstChild); p.classList.add('ir-has-sqbg'); }
     }
+    /* 4.26.149: il risultato si ricorda sul telefono (per ogni video): la misura, che riscarica l'immagine e la legge pixel per pixel,
+       si fa una volta sola e non più a ogni pagina; e si fa nei momenti liberi, così lo scorrimento resta fluido. */
+    var MEM = {}, memT = 0;
+    try { MEM = JSON.parse(localStorage.getItem('ir-tb') || '{}') || {}; } catch (e) { MEM = {}; }
+    function vid(src) { var m = /\/vi\/([\w-]{11})\//.exec(src); return m ? m[1] : ''; }
+    function remember(v, r) {
+      if (!v) return; MEM[v] = r ? (r.sq ? [1, +r.b.toFixed(4)] : [0, +r.s.toFixed(3)]) : 0;
+      clearTimeout(memT); memT = setTimeout(function () { try { var k = Object.keys(MEM); if (k.length > 4000) k.slice(0, k.length - 4000).forEach(function (x) { delete MEM[x]; }); localStorage.setItem('ir-tb', JSON.stringify(MEM)); } catch (e) {} }, 1500);
+    }
+    function fromMem(v) { var x = MEM[v]; if (x === undefined) return undefined; if (!x) return null; return x[0] ? { sq: true, b: x[1] } : { sq: false, s: x[1] }; }
+    var idle = window.requestIdleCallback ? function (f) { requestIdleCallback(f, { timeout: 2000 }); } : function (f) { setTimeout(f, 200); };
     function check(img) {
       var src = img.currentSrc || img.src || ''; if (src.indexOf('i.ytimg.com') < 0 || img.getAttribute('data-tb')) return;
       img.setAttribute('data-tb', '1');
+      var v = vid(src), mm = fromMem(v);
+      if (mm !== undefined) { if (mm) apply(img, mm); return; }
       if (done[src] !== undefined) { if (done[src] !== 0) apply(img, done[src]); return; }
       done[src] = 0;
-      var t = new Image(); t.crossOrigin = 'anonymous';
-      t.onload = function () {
-        var r = null; try { r = measure(t); } catch (e) { r = null; }
-        done[src] = r || null; if (r) each('img[src="' + src + '"]', function (im) { apply(im, r); });
-      };
-      t.onerror = function () { done[src] = null; };
-      t.src = src;
+      idle(function () {
+        var t = new Image(); t.crossOrigin = 'anonymous';
+        t.onload = function () {
+          var r = null; try { r = measure(t); } catch (e) { r = null; }
+          done[src] = r || null; remember(v, r); if (r) each('img[src="' + src + '"]', function (im) { apply(im, r); });
+        };
+        t.onerror = function () { done[src] = null; };
+        t.src = src;
+      });
     }
     document.addEventListener('load', function (e) { if (e.target && e.target.tagName === 'IMG') check(e.target); }, true);
     return { scan: function () { each('img[src*="i.ytimg.com"]', function (im) { if (im.complete && im.naturalWidth) check(im); }); } };
@@ -2251,8 +2288,12 @@
      si rimpicciolisce da solo quanto basta (fino a meno della metà; oltre, i puntini). Sul computer resta come prima (puntini). */
   var FIT_SEL = '#irRoot .ir-card .ir-ttl:not(.ir-full), #irRoot .ir-card .ir-artist, #irRoot .ir-feature .ir-ttl, #irRoot .ir-feature .ir-artist, #irModal #irMTitle, #irModal #irMArtist, .ir-artmodal .ir-art-name, #irRoot .ir-art-name';
   var fitMq = window.matchMedia ? window.matchMedia('(max-width: 760px)') : null;
-  function fitCards() {
-    var els = [].slice.call(document.querySelectorAll(FIT_SEL));
+  /* 4.26.149: le schede dei brani si sistemano solo quando stanno per comparire sullo schermo (prima si misuravano tutte
+     insieme, anche 500, a ogni cambio di pagina: il telefono si bloccava per un attimo). */
+  var FIT_CARD = '.ir-ttl:not(.ir-full), .ir-artist';
+  var FIT_NC = '#irRoot .ir-feature .ir-ttl, #irRoot .ir-feature .ir-artist, #irModal #irMTitle, #irModal #irMArtist, .ir-artmodal .ir-art-name, #irRoot .ir-art-name';
+  var fitIO = null;
+  function fitEls(els) {
     els.forEach(function (el) {
       if (el.getAttribute('data-fs0') === null) el.setAttribute('data-fs0', el.style.getPropertyValue('font-size') + '|' + el.style.getPropertyPriority('font-size'));
       var o = el.getAttribute('data-fs0').split('|'); if (o[0]) el.style.setProperty('font-size', o[0], o[1]); else el.style.removeProperty('font-size');
@@ -2260,6 +2301,18 @@
     if (!fitMq || !fitMq.matches) return;
     var m = els.map(function (el) { return el.clientWidth ? { el: el, fs: parseFloat(getComputedStyle(el).fontSize) || 16, w: el.clientWidth, sw: el.scrollWidth } : null; });
     m.forEach(function (x) { if (x && x.sw > x.w + 1) x.el.style.setProperty('font-size', Math.max(10, x.fs * .45, Math.floor(x.fs * (x.w - 2) / x.sw * 2) / 2) + 'px', 'important'); });
+  }
+  function fitCards(force) {
+    fitEls([].slice.call(document.querySelectorAll(FIT_NC)));
+    var cards = [].slice.call(document.querySelectorAll('#irRoot .ir-card'));
+    if (force === true) cards.forEach(function (c) { c._fit = 0; });
+    if (!window.IntersectionObserver) { fitEls([].slice.call(document.querySelectorAll('#irRoot .ir-card .ir-ttl:not(.ir-full), #irRoot .ir-card .ir-artist'))); return; }
+    if (!fitIO) fitIO = new IntersectionObserver(function (en) {
+      var els = [];
+      en.forEach(function (x) { if (!x.isIntersecting) return; fitIO.unobserve(x.target); x.target._fit = 1; els.push.apply(els, [].slice.call(x.target.querySelectorAll(FIT_CARD))); });
+      if (els.length) fitEls(els);
+    }, { rootMargin: '600px 0px' });
+    fitIO.disconnect(); cards.forEach(function (c) { if (!c._fit) fitIO.observe(c); });
   }
   if (window.MutationObserver) { // liste, finestre e biografie che arrivano dopo
     var fitT = 0;
@@ -2279,8 +2332,9 @@
     var nf = Math.min(window.innerWidth > 760 ? 34 : 30, Math.floor(fs * (w - 4) / sw * 2) / 2);
     if (Math.abs(nf - fs) > .4) b.style.setProperty('font-size', nf + 'px', 'important');
   }
-  window.addEventListener('resize', function () { clearTimeout(fitCards._t); fitCards._t = setTimeout(function () { fitCards(); fitBrand(); }, 150); }, { passive: true });
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fitCards(); fitBrand(); });
+  var fitW = window.innerWidth; // 4.26.149: sul telefono la barra degli indirizzi che compare e sparisce mentre scorri non conta: si rifà solo se cambia la larghezza
+  window.addEventListener('resize', function () { if (window.innerWidth === fitW) return; fitW = window.innerWidth; clearTimeout(fitCards._t); fitCards._t = setTimeout(function () { fitCards(true); fitBrand(); }, 150); }, { passive: true });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fitCards(true); fitBrand(); });
   /* 4.26.47: dizionario, cerca una parola */
   function initDiz() {
     var f = $('irDzFind'); if (!f) return;
@@ -2296,7 +2350,7 @@
     onScroll();
     // 4.26.68: ogni pezzo parte da solo: se uno si blocca, gli altri (e i pulsanti della Home) funzionano lo stesso
     var safe = function (fn) { try { fn(); } catch (err) { if (window.console) console.warn('Infinite Rhythms:', err); } };
-    safe(function () { var seen = {}; each('[data-like]', function (b) { var v = b.getAttribute('data-like'); if (!seen[v]) { seen[v] = 1; Likes.paint(v); } }); });
+    safe(function () { each('[data-like]', function (b) { Likes.paintBtn(b); }); var pc = P.current && P.current(); if (pc && pc.id) Likes.paint(pc.id); }); // 4.26.149: un solo giro su tutti i cuori (prima un giro della pagina per ogni brano)
     safe(stickStrip); safe(initTopbar); safe(initEQ); safe(counter); safe(mountPanels);
     if (D.mode === 'chart') { safe(initChart); safe(openShared); safe(function () { Dedica.show(); }); }
     if (typeof App !== 'undefined') safe(function () { App.pageView(); });
