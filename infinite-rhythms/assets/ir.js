@@ -916,32 +916,95 @@
     return { open: open, close: close };
   })();
 
-  /* ================= 4.26.150: Shorts del canale guardati dentro il sito (player di YouTube in una finestra verticale) ================= */
+  /* ================= 4.26.150/152: Shorts del canale guardati dentro il sito =================
+     Finestra verticale: gli Shorts si scorrono uno dopo l'altro (come su YouTube), il player di YouTube si crea solo
+     per quello in vista e si elimina quando passi al successivo. Pulsante "schermo intero" dove il telefono lo permette. */
   var Shorts = (function () {
-    var box = $('irShort'), song = null, lastFocus = null;
+    var box = $('irShort'), feed = $('irShortFeed'), list = [], act = -1, io = null, lastFocus = null, fsb = $('irShortFs');
+    var win = box && box.querySelector('.ir-win');
     function anyOpen() { return [].some.call(document.querySelectorAll('.ir-modal'), function (m) { return m !== box && !m.hidden; }); }
-    function open(sid, vid, a, ti) {
-      if (!box || !/^[A-Za-z0-9_-]{11}$/.test(sid || '')) return;
-      if (!Consent.ok()) { Consent.ask(function () { open(sid, vid, a, ti); }); return; }
-      song = vid ? tracks.filter(function (x) { return x && x.id === vid; })[0] || null : null;
-      $('irShortArtist').textContent = a || (song && song.a) || '';
-      $('irShortTitle').textContent = ti || (song && (song.f || song.t)) || '';
-      var sb = $('irShortSong'); if (sb) sb.hidden = !song;
-      // la musica del sito si mette in pausa, così non si sentono due cose insieme (il lettore resta lì com'è)
-      try { P.pause(); } catch (e) {}
-      $('irShortFrame').innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + sid + '?autoplay=1&playsinline=1&rel=0&modestbranding=1" title="Short di YouTube" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
-      if (box.hidden) { lastFocus = document.activeElement; box.hidden = false; document.documentElement.style.overflow = 'hidden'; setTimeout(function () { try { box.querySelector('.ir-win-x').focus({ preventScroll: true }); } catch (e) {} }, 50); }
+    function songOf(x) {
+      if (!x.id) return null;
+      return tracks.filter(function (y) { return y && y.id === x.id; })[0] || { id: x.id, a: x.a || '', t: x.t || '', v: '', y: '', c: '', g: x.g || '', p: 0, n: 0, k: 0, o: '', e: '' };
     }
+    function cover(x) { return '<button type="button" class="ir-short-cover" aria-label="Guarda lo Short"><img alt="" data-tb="1" src="https://i.ytimg.com/vi/' + esc(x.s) + '/oardefault.jpg"><span class="ir-short-play">' + ICON.play + '</span></button>'; }
+    function fixImgs(root) {
+      each('img[data-tb]', function (im) {
+        var hq = function () { im.onerror = im.onload = null; im.classList.add('is-hq'); im.src = im.src.replace('/oardefault.jpg', '/hqdefault.jpg'); };
+        im.onerror = hq; im.onload = function () { if (im.naturalWidth < 200) hq(); };
+        if (im.complete && im.naturalWidth && im.naturalWidth < 200) hq();
+      }, root);
+    }
+    function build(start) {
+      var yt = feed.getAttribute('data-yt') || '';
+      feed.innerHTML = list.map(function (x, i) {
+        return '<section class="ir-short-slide" data-i="' + i + '"><div class="ir-short-frame">' + cover(x) + '</div>' +
+          '<div class="ir-short-head"><div class="ir-artist">' + esc(x.a || '') + '</div><h3 class="ir-ttl">' + esc(x.t || '') + '</h3></div>' +
+          '<div class="ir-m-share">' + (x.id ? '<button class="ir-share-btn" type="button" data-short-song="' + i + '" data-snd="play">' + ICON.play + 'Ascolta la canzone</button>' : '') +
+          '<a class="ir-share-btn ir-short-sub" href="https://www.youtube.com/shorts/' + esc(x.s) + '" target="_blank" rel="noopener" data-snd="click" title="Apri questo Short sul canale YouTube">' + yt + 'Apri su YouTube</a></div>' +
+          (list.length > 1 && i === start && i < list.length - 1 ? '<p class="ir-short-hint">↑ Scorri in su per il prossimo Short</p>' : '') + '</section>';
+      }).join('');
+      fixImgs(feed);
+    }
+    function activate(i) {
+      if (i === act || !list[i]) return;
+      if (act > -1) { var old = feed.querySelector('.ir-short-slide[data-i="' + act + '"] .ir-short-frame'); if (old) { old.innerHTML = cover(list[act]); fixImgs(old); } }
+      act = i;
+      var fr = feed.querySelector('.ir-short-slide[data-i="' + i + '"] .ir-short-frame'); if (!fr) return;
+      fr.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + list[i].s + '?autoplay=1&playsinline=1&rel=0&modestbranding=1&fs=1" title="Short di YouTube" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
+    }
+    function go(i) { var sl = feed.querySelector('.ir-short-slide[data-i="' + i + '"]'); if (sl) feed.scrollTo({ top: sl.offsetTop, behavior: 'smooth' }); }
+    function open(sid, vid, a, ti) {
+      if (!box || !feed || !/^[A-Za-z0-9_-]{11}$/.test(sid || '')) return;
+      if (!Consent.ok()) { Consent.ask(function () { open(sid, vid, a, ti); }); return; }
+      list = (D.shorts || []).slice();
+      var start = -1; list.forEach(function (x, k) { if (x.s === sid) start = k; });
+      if (start < 0) { list.unshift({ s: sid, id: vid || '', a: a || '', t: ti || '' }); start = 0; }
+      act = -1; build(start);
+      try { P.pause(); } catch (e) {} // la musica del sito va in pausa (il lettore resta lì com'è)
+      if (box.hidden) { lastFocus = document.activeElement; box.hidden = false; document.documentElement.style.overflow = 'hidden'; }
+      var sl = feed.querySelector('.ir-short-slide[data-i="' + start + '"]'); feed.scrollTop = sl ? sl.offsetTop : 0;
+      activate(start);
+      if (io) io.disconnect();
+      if (window.IntersectionObserver) {
+        io = new IntersectionObserver(function (en) { en.forEach(function (e) { if (e.isIntersecting && e.intersectionRatio >= .6) activate(+e.target.getAttribute('data-i')); }); }, { root: feed, threshold: [.6] });
+        each('.ir-short-slide', function (s) { io.observe(s); }, feed);
+      }
+      setTimeout(function () { try { box.querySelector('[data-close].ir-win-x').focus({ preventScroll: true }); } catch (e) {} }, 50);
+    }
+    function isFs() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+    function exitFs() { try { if (document.exitFullscreen) document.exitFullscreen(); else if (document.webkitExitFullscreen) document.webkitExitFullscreen(); } catch (e) {} }
     function close() {
       if (!box || box.hidden) return;
-      box.hidden = true; $('irShortFrame').innerHTML = ''; // via il player: lo Short si ferma
+      if (isFs()) exitFs();
+      if (io) { io.disconnect(); io = null; }
+      box.hidden = true; feed.innerHTML = ''; act = -1; // via il player: lo Short si ferma
       if (!anyOpen()) document.documentElement.style.overflow = '';
       if (lastFocus && document.body.contains(lastFocus)) lastFocus.focus();
     }
-    if (box) {
-      box.addEventListener('click', function (e) { if (e.target.closest('[data-close]')) { IRS.play('close'); close(); } });
-      document.addEventListener('keydown', function (e) { if (!box.hidden && e.key === 'Escape') { IRS.play('close'); close(); } });
-      var sb = $('irShortSong'); if (sb) sb.addEventListener('click', function () { var t = song; if (!t) return; close(); each('.ir-modal', function (m) { if (!m.hidden && m.id === 'irModal') m.querySelector('[data-close]').click(); }); P.setQueue([t], false); P.play(t); });
+    if (box && feed) {
+      box.addEventListener('click', function (e) {
+        if (e.target.closest('[data-close]')) { IRS.play('close'); close(); return; }
+        var cv = e.target.closest('.ir-short-cover'); if (cv) { var k = +cv.closest('.ir-short-slide').getAttribute('data-i'); if (k === act) act = -1; activate(k); return; }
+        var sb = e.target.closest('[data-short-song]');
+        if (sb) { var t = songOf(list[+sb.getAttribute('data-short-song')]); if (!t) return; close(); var im = $('irModal'); if (im && !im.hidden) { var x = im.querySelector('[data-close]'); if (x) x.click(); } P.setQueue([t], false); P.play(t); }
+      });
+      document.addEventListener('keydown', function (e) {
+        if (box.hidden) return;
+        if (e.key === 'Escape' && !isFs()) { IRS.play('close'); close(); }
+        else if (e.key === 'ArrowDown' || e.key === 'PageDown') { e.preventDefault(); go(Math.max(act, 0) + 1); }
+        else if (e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); go(Math.max(act, 0) - 1); }
+      });
+      // schermo intero (Android e computer; l'iPhone non lo permette per le pagine, lì il pulsante non compare)
+      if (fsb && win && (win.requestFullscreen || win.webkitRequestFullscreen)) {
+        fsb.hidden = false;
+        fsb.addEventListener('click', function () {
+          if (isFs()) { exitFs(); return; }
+          try { var r = win.requestFullscreen ? win.requestFullscreen() : win.webkitRequestFullscreen(); if (r && r.catch) r.catch(function () {}); } catch (e) {}
+        });
+        var fsch = function () { var on = isFs(); box.classList.toggle('is-fs', on); fsb.setAttribute('aria-label', on ? 'Esci dallo schermo intero' : 'Schermo intero'); fsb.title = fsb.getAttribute('aria-label'); var sl = feed.querySelector('.ir-short-slide[data-i="' + act + '"]'); if (sl) setTimeout(function () { feed.scrollTop = sl.offsetTop; }, 60); };
+        document.addEventListener('fullscreenchange', fsch); document.addEventListener('webkitfullscreenchange', fsch);
+      }
     }
     document.addEventListener('click', function (e) {
       var b = e.target.closest && e.target.closest('[data-short]'); if (!b || !box) return;

@@ -75,17 +75,27 @@ function ir_sh_home_row() {
     return $o . '</div>';
 }
 
-/** Finestra in cui si guarda lo Short (il player di YouTube si crea solo quando la apri). */
+/** 4.26.152: tutti gli Shorts per la finestra (si scorrono uno dopo l'altro come su YouTube). Tenuti in memoria finché non cambia un brano. */
+function ir_sh_feed() {
+    $k = 'ir_sh_feed_' . (int) get_option('ir_cache_ver', 1);
+    $f = get_transient($k);
+    if (is_array($f)) return $f;
+    $f = [];
+    foreach (ir_sh_latest(60) as $x) $f[] = ['s' => $x['s'], 'id' => $x['id'], 'a' => $x['a'], 't' => $x['t'], 'g' => $x['g']];
+    set_transient($k, $f, DAY_IN_SECONDS);
+    return $f;
+}
+
+/** Finestra degli Shorts: si scorrono in verticale, il player di YouTube si crea solo per quello in vista. */
 function ir_sh_modal_html() {
     $yt = (string) (ir_settings()['youtube'] ?? 'https://www.youtube.com/@andreasnetwork');
     $sub = $yt . (strpos($yt, '?') === false ? '?' : '&') . 'sub_confirmation=1';
-    return '<div class="ir-fixed ir-modal ir-shortwin" id="irShort" hidden role="dialog" aria-modal="true" aria-labelledby="irShortTitle"><div class="ir-modal-back" data-close></div><div class="ir-win">'
-        . '<div class="ir-win-bar"><span class="ir-win-dots"><i></i><i></i><i></i></span><span>🎬 Lo Short</span><button class="ir-win-x" type="button" data-close data-snd="none" aria-label="Chiudi">' . ir_icon('close') . '</button></div>'
-        . '<div class="ir-win-body"><div class="ir-short-frame" id="irShortFrame"></div>'
-        . '<div class="ir-short-head"><div class="ir-artist" id="irShortArtist"></div><h3 class="ir-ttl" id="irShortTitle"></h3></div>'
-        . '<div class="ir-m-share"><button class="ir-share-btn" id="irShortSong" type="button" data-snd="play" hidden>' . ir_icon('play') . 'Ascolta la canzone</button>'
-        . '<a class="ir-share-btn" href="' . esc_url($sub) . '" target="_blank" rel="noopener" data-snd="click">' . ir_icon('yt') . 'Iscriviti al canale</a></div>'
-        . '</div></div></div>';
+    return '<div class="ir-fixed ir-modal ir-shortwin" id="irShort" hidden role="dialog" aria-modal="true" aria-label="Shorts del canale"><div class="ir-modal-back" data-close></div><div class="ir-win">'
+        . '<div class="ir-win-bar"><span class="ir-win-dots"><i></i><i></i><i></i></span><span>🎬 Shorts</span>'
+        . '<button class="ir-win-x ir-short-fs" id="irShortFs" type="button" data-snd="none" aria-label="Schermo intero" title="Schermo intero" hidden>' . ir_icon('expand') . '</button>'
+        . '<button class="ir-win-x" type="button" data-close data-snd="none" aria-label="Chiudi">' . ir_icon('close') . '</button></div>'
+        . '<div class="ir-win-body"><div class="ir-short-feed" id="irShortFeed" data-sub="' . esc_url($sub) . '" data-yt="' . esc_attr(ir_icon('yt')) . '"></div></div>'
+        . '</div></div>';
 }
 
 /* ---------- nella scheda del brano: riquadro a lato ---------- */

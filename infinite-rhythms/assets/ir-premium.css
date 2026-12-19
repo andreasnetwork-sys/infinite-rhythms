@@ -2241,3 +2241,27 @@ html body #irRoot .ir-short-txt .ir-short-g { font: 700 11px/1.2 system-ui, -app
 html body #irRoot .ir-short-txt b { font: 700 14.5px/1.25 system-ui, -apple-system, sans-serif; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 html body #irRoot .ir-short-txt > span:last-child { font: 400 13px/1.25 system-ui, -apple-system, sans-serif; color: rgba(255, 255, 255, .7); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 760px) { html body #irRoot .ir-short-tile { flex-basis: 128px; } html body #irRoot .ir-shorts-row { gap: 12px; } }
+/* 4.26.152 — Shorts uno dopo l'altro (si scorrono in verticale) e schermo intero */
+html body #irShort .ir-win-body { flex: 1 1 auto !important; min-height: 0 !important; padding: 0 !important; overflow: hidden !important; display: block !important; }
+html body #irShort .ir-short-feed { height: 100%; overflow-y: auto; overscroll-behavior: contain; scroll-snap-type: y mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+html body #irShort .ir-short-feed::-webkit-scrollbar { display: none; }
+html body #irShort .ir-short-slide { position: relative; height: 100%; box-sizing: border-box; scroll-snap-align: start; scroll-snap-stop: always; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 10px 16px 12px; container-type: size; }
+html body #irShort .ir-short-slide .ir-short-frame { width: min(100%, calc((100dvh - 250px) * 9 / 16)); width: min(100cqw - 32px, (100cqh - 150px) * 9 / 16); position: relative; }
+html body #irShort .ir-short-cover { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0 !important; margin: 0 !important; border: 0 !important; background: #000 !important; cursor: pointer; overflow: hidden; display: block !important; border-radius: 0 !important; }
+html body #irShort .ir-short-cover img { width: 100% !important; height: 100% !important; object-fit: cover; display: block; }
+html body #irShort .ir-short-cover img.is-hq { transform: scale(1.34) !important; }
+html body #irShort .ir-short-cover .ir-short-play { width: 64px; height: 64px; margin: -32px 0 0 -32px; }
+html body #irShort .ir-short-cover .ir-short-play svg { width: 24px; height: 24px; }
+html body #irShort .ir-short-head .ir-ttl { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html body #irShort .ir-short-hint { position: absolute; left: 0; right: 0; bottom: 2px; margin: 0 !important; text-align: center; font: 600 12.5px/1.2 system-ui, -apple-system, sans-serif !important; color: rgba(255, 255, 255, .6) !important; animation: irShHint 1.6s ease-in-out infinite; pointer-events: none; }
+@keyframes irShHint { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+html body #irShort .ir-short-fs { margin-left: auto; }
+html body #irShort .ir-short-fs[hidden] { display: none !important; }
+@media (min-width: 761px) { html body #irShort .ir-win { height: 94vh !important; } }
+/* schermo intero: tutto nero, la finestra prende tutto lo schermo */
+html body #irShort .ir-win:fullscreen { max-width: none !important; width: 100vw !important; height: 100vh !important; max-height: none !important; border: 0 !important; border-radius: 0 !important; background: #000 !important; }
+html body #irShort .ir-win:-webkit-full-screen { max-width: none !important; width: 100vw !important; height: 100vh !important; max-height: none !important; border: 0 !important; border-radius: 0 !important; background: #000 !important; }
+html body #irShort.is-fs .ir-win-bar { position: absolute; top: 0; left: 0; right: 0; z-index: 2; background: linear-gradient(rgba(0, 0, 0, .6), transparent) !important; border: 0 !important; }
+html body #irShort.is-fs .ir-win-bar > span:nth-child(2) { visibility: hidden; }
+html body #irShort.is-fs .ir-short-slide { padding: 8px 8px 10px; }
+html body #irShort.is-fs .ir-short-slide .ir-short-frame { width: min(100cqw - 16px, (100cqh - 120px) * 9 / 16); }

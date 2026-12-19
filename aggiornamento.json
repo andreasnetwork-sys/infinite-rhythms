@@ -1,5 +1,5 @@
 {
-  "version": "4.26.151",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.151.zip",
-  "notes": "4.26.151: fila \"Gli ultimi Shorts\" ritoccata. Copertina verticale dello Short (senza le bande sfocate ai lati), schede centrate quando sono poche, titolo corto su una riga che sul telefono si rimpicciolisce se serve."
+  "version": "4.26.152",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.152.zip",
+  "notes": "4.26.152: gli Shorts si scorrono uno dopo l'altro come su YouTube (il player si crea solo per quello in vista), pulsante per lo schermo intero e pulsante \"Apri su YouTube\" che apre lo Short sul canale."
 }
