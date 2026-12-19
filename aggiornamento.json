@@ -1,5 +1,5 @@
 {
-  "version": "4.26.158",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.158.zip",
-  "notes": "4.26.158: \"📥 Esporta solo i Da verificare\" (con i dubbi dell'IA e la colonna Fonti). Importando il file, \"verificato\" nella colonna Da verificare toglie l'avviso; le fonti restano nella scheda del brano."
+  "version": "4.26.159",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.159.zip",
+  "notes": "4.26.159: House e House Live Party non contano più in \"⚠ Da verificare\" (non hanno \"Lo sapevi che…\", quindi non c'è niente da controllare). Anche l'export dei Da verificare li salta."
 }

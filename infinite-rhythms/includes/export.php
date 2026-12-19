@@ -30,7 +30,7 @@ add_action('admin_post_ir_export_xlsx', function () {
         GROUP BY p.ID ORDER BY p.menu_order ASC, p.post_date ASC, p.ID ASC", ARRAY_A);
     if ($onlyDv) $rows = array_values(array_filter($rows, function ($r) use ($onlyG) {
         $dv = array_filter((array) maybe_unserialize($r['dv']));
-        return $dv && ($onlyG === '' || (string) $r['genere'] === $onlyG);
+        return $dv && ($onlyG === '' || (string) $r['genere'] === $onlyG) && !(function_exists('ir_no_cur') && ir_no_cur($r['genere'])); // 4.26.159: niente House/Live Party
     }));
 
     $defs = ir_decade_defs();

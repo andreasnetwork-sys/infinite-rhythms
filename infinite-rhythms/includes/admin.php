@@ -518,7 +518,7 @@ add_action('manage_ir_brano_posts_custom_column', function ($col, $id) {
             if (!get_post_meta($id, '_ir_anno', true)) $miss[] = 'anno';
             if (trim((string) get_post_meta($id, '_ir_artista', true)) === '') $miss[] = 'artista';
             echo $miss ? implode(' ', array_map(function ($m) { return '<span class="ir-miss">manca ' . esc_html($m) . '</span>'; }, $miss)) : '<span class="ir-ok">✔ completo</span>';
-            if (array_filter((array) get_post_meta($id, '_ir_ai_check', true))) echo '<div><span class="ir-dv-tag">⚠ da verificare</span></div>';
+            if (array_filter((array) get_post_meta($id, '_ir_ai_check', true)) && !(function_exists('ir_no_cur') && ir_no_cur(get_post_meta($id, '_ir_genere', true)))) echo '<div><span class="ir-dv-tag">⚠ da verificare</span></div>';
             if (!in_array('curiosità', $miss, true)) echo get_post_meta($id, '_ir_ai', true) ? '<div><span class="ir-ai-tag">✨ scheda IA</span></div>' : '<div><span class="ir-old-tag">vecchia maniera</span></div>';
             if (get_post_meta($id, '_ir_scelta', true)) echo '<div title="Tra le scelte di Andrea" style="color:#ffb300">⭐ scelta</div>';
             if (current_user_can('edit_post', $id) && !(function_exists('ir_no_cur') && ir_no_cur(get_post_meta($id, '_ir_genere', true)))) echo '<div><button type="button" class="button button-small ir-cq-open" data-id="' . (int) $id . '">✏️ Curiosità</button></div>'; // 4.26.135
@@ -1915,8 +1915,12 @@ function ir_missing_ids_calc($what) {
     $cache = [];
     if ($what === 'dv') { // schede con avvisi "da verificare" dell'IA
         global $wpdb;
-        $ids = $wpdb->get_col("SELECT p.ID FROM {$wpdb->posts} p JOIN {$wpdb->postmeta} m ON m.post_id=p.ID AND m.meta_key='_ir_ai_check' WHERE p.post_type='ir_brano' AND p.post_status NOT IN ('trash','auto-draft','inherit') AND m.meta_value<>'' AND m.meta_value<>'a:0:{}'");
-        return $cache[$what] = array_map('intval', $ids);
+        $ids = array_map('intval', $wpdb->get_col("SELECT p.ID FROM {$wpdb->posts} p JOIN {$wpdb->postmeta} m ON m.post_id=p.ID AND m.meta_key='_ir_ai_check' WHERE p.post_type='ir_brano' AND p.post_status NOT IN ('trash','auto-draft','inherit') AND m.meta_value<>'' AND m.meta_value<>'a:0:{}'"));
+        if ($ids && function_exists('ir_no_cur_pages') && ($nc = ir_no_cur_pages())) { // 4.26.159: House e Live Party non hanno "Lo sapevi che…", quindi non c'è niente da verificare
+            $skip = array_map('intval', $wpdb->get_col("SELECT post_id FROM {$wpdb->postmeta} WHERE meta_key='_ir_genere' AND meta_value IN ('" . implode("','", array_map('esc_sql', $nc)) . "')"));
+            if ($skip) $ids = array_values(array_diff($ids, $skip));
+        }
+        return $cache[$what] = $ids;
     }
     if ($what === 'fr') return $cache[$what] = function_exists('ir_cliche_ids') ? ir_cliche_ids() : []; // 4.26.29: frasi fatte dell'IA
     $map = ['cur' => '_ir_curiosita', 'video' => '_ir_youtube', 'anno' => '_ir_anno'];
