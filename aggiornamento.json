@@ -1,5 +1,5 @@
 {
-  "version": "4.26.150",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.150.zip",
-  "notes": "4.26.150: gli Shorts del canale anche sul sito. In ogni brano un campo per il link dello Short (riquadro \"🎬 Short YouTube\" nella scheda o pannello \"🎬 Shorts sul sito\"). Sul sito lo Short si guarda in una finestra verticale con il player di YouTube: pulsante 🎬 nella scheda del brano e riquadro nel \"Lo sapevi che…\". In Home la fila \"Gli ultimi Shorts\", nascosta se non ce ne sono."
+  "version": "4.26.151",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.151.zip",
+  "notes": "4.26.151: fila \"Gli ultimi Shorts\" ritoccata. Copertina verticale dello Short (senza le bande sfocate ai lati), schede centrate quando sono poche, titolo corto su una riga che sul telefono si rimpicciolisce se serve."
 }

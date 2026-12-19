@@ -11,6 +11,18 @@ function ir_sh_icon() {
     return '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="3.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10.5 9v6l4.5-3z" fill="currentColor"/></svg>';
 }
 
+/** 4.26.151: copertina verticale dello Short (oardefault). Se YouTube non ce l'ha, quella larga (hqdefault) ingrandita
+    in modo che resti solo la striscia centrale con lo Short, senza le bande sfocate ai lati. */
+function ir_sh_img($sid) {
+    $sid = esc_attr($sid);
+    $hq = "this.onerror=this.onload=null;this.classList.add('is-hq');this.src='https://i.ytimg.com/vi/" . $sid . "/hqdefault.jpg'";
+    // data-tb: le anteprime degli Shorts non passano dal controllo delle bande delle schede (Thumbs in ir.js)
+    return '<img src="https://i.ytimg.com/vi/' . $sid . '/oardefault.jpg" alt="" loading="lazy" decoding="async" width="720" height="1280" data-tb="1"'
+        . ' onerror="' . $hq . '" onload="if(this.naturalWidth&lt;200){' . $hq . '}">';
+}
+/** Titolo corto per la fila in Home: senza le parti tra parentesi (es. "Move Your Body"). */
+function ir_sh_short_title($t) { $s = trim(preg_replace('~\s*[\(\[][^\)\]]*[\)\]]~u', '', (string) $t)); return $s !== '' ? $s : (string) $t; }
+
 /** Salva (o toglie, con testo vuoto) lo Short di un brano. Restituisce '' se va bene, altrimenti il motivo. */
 function ir_sh_set($pid, $raw) {
     $pid = (int) $pid;
@@ -56,9 +68,9 @@ function ir_sh_home_row() {
         $g = ir_page($x['g']);
         $o .= '<button class="ir-short-tile" type="button" role="listitem" data-short="' . esc_attr($x['s']) . '" data-song="' . esc_attr($x['id']) . '" data-a="' . esc_attr($x['a']) . '" data-t="' . esc_attr($x['t']) . '" data-snd="open"'
             . ($g ? ' style="--c:' . esc_attr($g['color']) . '"' : '') . ' aria-label="' . esc_attr('Guarda lo Short: ' . $x['t'] . ' – ' . $x['a']) . '">'
-            . '<span class="ir-short-img"><img src="https://i.ytimg.com/vi/' . esc_attr($x['s']) . '/hqdefault.jpg" alt="" loading="lazy" decoding="async" width="480" height="360">'
+            . '<span class="ir-short-img">' . ir_sh_img($x['s']) 
             . '<span class="ir-short-play">' . ir_icon('play') . '</span></span>'
-            . '<span class="ir-short-txt">' . ($g ? '<span class="ir-short-g">' . esc_html($g['nome']) . '</span>' : '') . '<b>' . esc_html($x['t']) . '</b><span>' . esc_html($x['a']) . '</span></span></button>';
+            . '<span class="ir-short-txt">' . ($g ? '<span class="ir-short-g">' . esc_html($g['nome']) . '</span>' : '') . '<b>' . esc_html(ir_sh_short_title($x['t'])) . '</b><span>' . esc_html($x['a']) . '</span></span></button>';
     }
     return $o . '</div>';
 }

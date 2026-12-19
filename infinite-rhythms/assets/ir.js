@@ -802,7 +802,7 @@
       // curiosità ed emozioni: già scritte nella pagina (pagine dei brani) oppure chieste al sito al primo clic
       if (!t._x && t.p) { var src = $('irCur-' + t.p); if (src) { ['c', 'e', 'o'].forEach(function (k) { var q = src.querySelector('[data-k="' + k + '"]'); if (q) t[k] = q.textContent; }); t._x = 1; } }
       var box = modal.querySelector('.ir-win-body'); if (box) box.scrollTop = 0;
-      var msh = $('irMShort'); if (msh) { msh.hidden = !t.s; if (t.s) { var mb2 = msh.querySelector('.ir-m-short'); mb2.setAttribute('data-short', t.s); mb2.setAttribute('data-song', t.id || ''); msh.querySelector('img').src = 'https://i.ytimg.com/vi/' + encodeURIComponent(t.s) + '/hqdefault.jpg'; } } // 4.26.150
+      var msh = $('irMShort'); if (msh) { msh.hidden = !t.s; if (t.s) { var mb2 = msh.querySelector('.ir-m-short'); mb2.setAttribute('data-short', t.s); mb2.setAttribute('data-song', t.id || ''); var mim = msh.querySelector('img'); mim.classList.remove('is-hq'); mim.setAttribute('data-tb', '1'); mim.onload = function () { if (mim.naturalWidth < 200) mim.onerror(); }; mim.onerror = function () { mim.onerror = mim.onload = null; mim.classList.add('is-hq'); mim.src = 'https://i.ytimg.com/vi/' + encodeURIComponent(t.s) + '/hqdefault.jpg'; }; mim.src = 'https://i.ytimg.com/vi/' + encodeURIComponent(t.s) + '/oardefault.jpg'; } } // 4.26.150
       var extras = function () { [['irMEmo', t.e], ['irMOggi', t.o]].forEach(function (x) { var el = $(x[0]); if (!el) return; el.hidden = !x[1]; var bx = el.querySelector('.ir-m-box-t') || el.querySelector('p'); bx.innerHTML = x[1] ? curHTML(x[1]) : ''; }); };
       extras();
       if (t.c || t._x) { $('irMText').innerHTML = t.c ? curHTML(t.c) : esc(T('c_none')); subs($('irMText')); return; }
@@ -2332,7 +2332,7 @@
   /* 4.26.149: le schede dei brani si sistemano solo quando stanno per comparire sullo schermo (prima si misuravano tutte
      insieme, anche 500, a ogni cambio di pagina: il telefono si bloccava per un attimo). */
   var FIT_CARD = '.ir-ttl:not(.ir-full), .ir-artist';
-  var FIT_NC = '#irRoot .ir-feature .ir-ttl, #irRoot .ir-feature .ir-artist, #irModal #irMTitle, #irModal #irMArtist, .ir-artmodal .ir-art-name, #irRoot .ir-art-name';
+  var FIT_NC = '#irRoot .ir-short-txt b, #irRoot .ir-short-txt > span:last-child, #irRoot .ir-feature .ir-ttl, #irRoot .ir-feature .ir-artist, #irModal #irMTitle, #irModal #irMArtist, .ir-artmodal .ir-art-name, #irRoot .ir-art-name';
   var fitIO = null;
   function fitEls(els) {
     els.forEach(function (el) {

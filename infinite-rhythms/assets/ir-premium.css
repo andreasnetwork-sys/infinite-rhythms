@@ -2227,6 +2227,14 @@ html body #irRoot .ir-short-tile { flex: 0 0 150px; scroll-snap-align: start; di
 html body #irRoot .ir-short-img { position: relative; display: block; width: 100%; aspect-ratio: 9 / 16; border-radius: 14px; overflow: hidden; background: #000; border: 1px solid color-mix(in srgb, var(--c, #c27a45) 45%, transparent); }
 html body #irRoot .ir-short-img img { width: 100% !important; height: 100% !important; object-fit: cover; display: block; transition: transform .3s; }
 html body #irRoot .ir-short-tile:hover .ir-short-img img { transform: scale(1.04); }
+/* 4.26.151: copertina larga di riserva → solo la striscia centrale (lo Short occupa 270 px su 360 in altezza: 360/270 = 1,334) */
+html body .ir-short-img img.is-hq, html body #irModal .ir-m-short-img img.is-hq { transform: scale(1.34) !important; }
+html body #irRoot .ir-short-tile:hover .ir-short-img img.is-hq { transform: scale(1.39) !important; }
+/* poche schede: centrate (con margini automatici la fila scorre ancora bene quando sono tante) */
+html body #irRoot .ir-shorts-row > .ir-short-tile:first-child { margin-left: auto !important; }
+html body #irRoot .ir-shorts-row > .ir-short-tile:last-child { margin-right: auto !important; }
+html body #irRoot .ir-short-txt b, html body #irRoot .ir-short-txt > span:last-child { display: block; }
+@media (max-width: 760px) { html body #irRoot .ir-short-txt { text-align: center; } }
 html body #irRoot .ir-short-tile .ir-short-play { width: 46px; height: 46px; margin: -23px 0 0 -23px; }
 html body #irRoot .ir-short-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 html body #irRoot .ir-short-txt .ir-short-g { font: 700 11px/1.2 system-ui, -apple-system, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--c, #e9b48a); }
