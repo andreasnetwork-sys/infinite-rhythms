@@ -638,6 +638,29 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
 document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.classList&&e.target.classList.contains('ir-ytq-in')){e.preventDefault();save(e.target.closest('.ir-ytq'));}});
 })();</script>
 <?php });
+/* 4.26.156: "Cestina" nell'elenco sposta il brano nel cestino senza ricaricare la pagina (prima si tornava in cima all'elenco).
+   Al posto del brano resta una riga con "Annulla". */
+add_filter('post_row_actions', function ($actions, $post) {
+    if ($post->post_type !== 'ir_brano' || empty($actions['trash']) || !current_user_can('delete_post', $post->ID)) return $actions;
+    $un = wp_nonce_url(admin_url('post.php?post=' . $post->ID . '&action=untrash'), 'untrash-post_' . $post->ID);
+    $actions['trash'] = str_replace('<a ', '<a data-untrash="' . esc_url($un) . '" data-ir-trash="' . (int) $post->ID . '" ', $actions['trash']);
+    return $actions;
+}, 20, 2);
+add_action('admin_footer-edit.php', function () {
+    $sc = get_current_screen(); if (!$sc || $sc->post_type !== 'ir_brano' || ($_GET['post_status'] ?? '') === 'trash') return; ?>
+<style>#the-list tr.ir-trashed > td.ir-trashed-cell{display:block!important;grid-column:1/-1;padding:10px 12px!important;color:#ddd;font-size:14px}
+tr.ir-trashed > td.ir-trashed-cell a{margin-left:12px;font-weight:700}@media (min-width:783px){tr.ir-trashed > td.ir-trashed-cell{background:#fff3f3!important;color:#8a1020}}</style>
+<script>(function(){
+document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[data-ir-trash]');if(!a)return;e.preventDefault();var tr=a.closest('tr');if(!tr||tr.classList.contains('ir-busy'))return;
+tr.classList.add('ir-busy');tr.style.opacity='.45';var title=(tr.querySelector('.ir-rq-t')||{}).value||((tr.querySelector('a.row-title')||{}).textContent)||'Brano';
+fetch(a.href,{credentials:'same-origin',redirect:'manual'}).then(function(r){if(r.type!=='opaqueredirect'&&!r.ok)throw 0;
+var kids=Array.prototype.slice.call(tr.children);kids.forEach(function(k){k.style.setProperty('display','none','important');});tr.style.opacity='';tr.classList.add('ir-trashed');
+var td=document.createElement('td');td.className='ir-trashed-cell';td.colSpan=20;td.innerHTML='🗑 <b></b> è nel cestino.<a href="#">↩️ Annulla</a>';td.querySelector('b').textContent=title;tr.appendChild(td);
+td.querySelector('a').addEventListener('click',function(ev){ev.preventDefault();var u=a.getAttribute('data-untrash');td.textContent='Rimetto il brano…';
+fetch(u,{credentials:'same-origin',redirect:'manual'}).then(function(r2){if(r2.type!=='opaqueredirect'&&!r2.ok)throw 0;td.remove();kids.forEach(function(k){k.style.removeProperty('display');});tr.classList.remove('ir-trashed','ir-busy');}).catch(function(){td.textContent='Non sono riuscito a rimetterlo: lo trovi in Cestinati.';});});
+}).catch(function(){tr.classList.remove('ir-busy');tr.style.opacity='';alert('Non sono riuscito a spostarlo nel cestino. Ricarica la pagina e riprova.');});});
+})();</script>
+<?php });
 /* 4.26.155: cestino dal telefono (WordPress lì nasconde "Svuota cestino" e la casella "seleziona tutti"):
    Seleziona tutto, Elimina i selezionati, Svuota cestino. Si chiede sempre conferma prima di cancellare. */
 add_action('admin_footer-edit.php', function () {

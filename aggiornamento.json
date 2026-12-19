@@ -1,5 +1,5 @@
 {
-  "version": "4.26.155",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.155.zip",
-  "notes": "4.26.155: elenco brani sul telefono con tutte le voci leggibili per intero e modificabili (anche il titolo), anteprima del video che parte toccando la copertina (sistemato per WordPress nuovo), maiuscole automatiche per artista e titolo con pannello 🔠 Maiuscole, cestino con Seleziona tutto e Svuota cestino dal telefono, rosso più chiaro nel tema di Natale."
+  "version": "4.26.156",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.156.zip",
+  "notes": "4.26.156: nell'elenco dei brani \"Cestina\" sposta il brano nel cestino senza ricaricare la pagina (resti dove sei) e lascia il tasto Annulla."
 }
