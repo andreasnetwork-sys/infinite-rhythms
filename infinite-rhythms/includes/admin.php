@@ -440,10 +440,14 @@ function ir_brano_numbers($g) {
     static $cache = [];
     if ($g === '') return [];
     if (isset($cache[$g])) return $cache[$g];
+    return $cache[$g] = ir_brano_numbers_calc($g);
+}
+function ir_brano_numbers_calc($g) {
     global $wpdb;
-    $rows = $wpdb->get_results($wpdb->prepare("SELECT p.ID, (SELECT y.meta_value FROM {$wpdb->postmeta} y WHERE y.post_id=p.ID AND y.meta_key='_ir_anno' LIMIT 1) anno
+    $rows = $wpdb->get_results($wpdb->prepare("SELECT p.ID, MAX(y.meta_value) anno
         FROM {$wpdb->posts} p JOIN {$wpdb->postmeta} m ON m.post_id=p.ID AND m.meta_key='_ir_genere' AND m.meta_value=%s
-        WHERE p.post_type='ir_brano' AND p.post_status NOT IN ('trash','auto-draft','inherit') ORDER BY p.menu_order ASC, p.post_date ASC, p.ID ASC", $g), ARRAY_A);
+        LEFT JOIN {$wpdb->postmeta} y ON y.post_id=p.ID AND y.meta_key='_ir_anno'
+        WHERE p.post_type='ir_brano' AND p.post_status NOT IN ('trash','auto-draft','inherit') GROUP BY p.ID ORDER BY p.menu_order ASC, p.post_date ASC, p.ID ASC", $g), ARRAY_A);
     $pg = ir_page($g); $decs = $pg ? ir_page_decs($pg) : [];
     $out = []; $dc = []; $i = 0;
     foreach ($rows as $r) {
@@ -457,7 +461,7 @@ function ir_brano_numbers($g) {
         $out[$id]['dtot'] = $x['dec'] !== '' ? $dc[$x['dec']] : 0;
         $out[$id]['dlab'] = $x['dec'] !== '' && $pg ? ir_dec_page($pg, $x['dec'])['nome'] : '';
     }
-    return $cache[$g] = $out;
+    return $out;
 }
 
 /* ---------- elenco dei brani ---------- */
@@ -470,7 +474,7 @@ add_action('manage_ir_brano_posts_custom_column', function ($col, $id) {
         case 'ir_cover': // 4.26.135: il link del video si cambia (o si incolla) dall'elenco
             $yt = get_post_meta($id, '_ir_youtube', true);
             echo '<div class="ir-rq-vbox">';
-            if ($yt) printf('<a href="https://www.youtube.com/watch?v=%1$s" target="_blank" class="ir-rq-thumb"><img src="https://i.ytimg.com/vi/%1$s/default.jpg" style="width:80px;border-radius:3px" alt=""></a>', esc_attr($yt));
+            if ($yt) printf('<a href="https://www.youtube.com/watch?v=%1$s" target="_blank" class="ir-rq-thumb" data-yt="%1$s" title="Ascolta qui"><img src="https://i.ytimg.com/vi/%1$s/mqdefault.jpg" loading="lazy" decoding="async" width="80" height="45" style="width:80px;height:auto;border-radius:3px" alt=""></a>', esc_attr($yt));
             else echo '<span class="ir-rq-nov" style="color:#d63638">manca il link</span>';
             if (current_user_can('edit_post', $id)) { $u = $yt ? 'https://www.youtube.com/watch?v=' . $yt : ''; printf('<input type="url" class="ir-rq-v" value="%1$s" data-old="%1$s" placeholder="link YouTube" aria-label="Link YouTube">', esc_attr($u)); }
             echo '</div>';
@@ -543,7 +547,13 @@ add_action('admin_notices', function () {
 
 /** Elenco delle pagine per scegliere il genere, diviso per raccolta (es. Electronic › House › House '80). */
 function ir_genre_options($sel) {
-    $pages = ir_pages(); $groups = [];
+    static $memo = null; // 4.26.154: costruito una volta sola, non per ogni riga dell'elenco
+    if ($memo === null) $memo = ir_genre_options_calc();
+    $sel = (string) $sel;
+    return $sel === '' ? $memo : str_replace('<option value="' . esc_attr($sel) . '">', '<option value="' . esc_attr($sel) . '" selected=\'selected\'>', $memo);
+}
+function ir_genre_options_calc() {
+    $sel = null; $pages = ir_pages(); $groups = [];
     foreach (ir_genres() as $k => $g) {
         $path = []; $par = $pages[$k]['parent'] ?? ''; $guard = 0;
         while ($par !== '' && isset($pages[$par]) && $guard++ < 4) { array_unshift($path, $pages[$par]['nome']); $par = $pages[$par]['parent']; }
@@ -552,7 +562,7 @@ function ir_genre_options($sel) {
     $o = '';
     foreach ($groups as $gl => $items) {
         $o .= '<optgroup label="' . esc_attr($gl) . '">';
-        foreach ($items as $k => $l) $o .= '<option value="' . esc_attr($k) . '"' . selected($sel, $k, false) . '>' . esc_html($l) . '</option>';
+        foreach ($items as $k => $l) $o .= '<option value="' . esc_attr($k) . '">' . esc_html($l) . '</option>';
         $o .= '</optgroup>';
     }
     return $o;
@@ -620,7 +630,7 @@ function save(box){var inp=box.querySelector('.ir-ytq-in'),btn=box.querySelector
 btn.disabled=true;msg.style.color='#646970';msg.textContent='Salvo…';var fd=new FormData();fd.append('action','ir_yt_quick');fd.append('nonce',N);fd.append('id',box.getAttribute('data-id'));fd.append('url',url);
 fetch(U,{method:'POST',body:fd,credentials:'same-origin'}).then(function(r){return r.json();}).then(function(j){btn.disabled=false;
 if(!j||!j.success){msg.style.color='#d63638';msg.textContent=(j&&j.data&&j.data.msg)||'Non salvato, riprova.';return;}
-var v=j.data.v;box.classList.add('is-ok');box.innerHTML='<a href="https://www.youtube.com/watch?v='+v+'" target="_blank"><img src="https://i.ytimg.com/vi/'+v+'/default.jpg" alt=""></a><em class="ir-ytq-msg" style="color:#00a32a">✔ salvato</em>';
+var v=j.data.v;box.classList.add('is-ok');box.innerHTML='<a href="https://www.youtube.com/watch?v='+v+'" target="_blank" class="ir-rq-thumb" data-yt="'+v+'"><img src="https://i.ytimg.com/vi/'+v+'/default.jpg" alt=""></a><em class="ir-ytq-msg" style="color:#00a32a">✔ salvato</em>';
 var tr=box.closest('tr');if(tr)tr.querySelectorAll('.ir-miss').forEach(function(m){if(/video/.test(m.textContent))m.remove();});
 }).catch(function(){btn.disabled=false;msg.style.color='#d63638';msg.textContent='Errore di rete, riprova.';});}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.ir-ytq-go');if(b)save(b.closest('.ir-ytq'));});
@@ -682,7 +692,9 @@ add_action('wp_ajax_ir_cur_quick', function () {
 });
 add_action('admin_footer-edit.php', function () {
     $sc = get_current_screen(); if (!$sc || $sc->post_type !== 'ir_brano') return; ?>
-<style>.ir-rq{display:flex;flex-wrap:wrap;align-items:center;gap:4px;max-width:150px}.ir-rq-y{width:78px;font-size:13px}.ir-rq.is-empty .ir-rq-y{border-color:#d63638}.ir-rq-msg{flex-basis:100%;font-size:11px;font-style:normal;color:#d63638}.ir-rq.is-ok .ir-rq-msg{color:#00a32a}
+<style>.ir-rq-thumb{position:relative;display:inline-block;line-height:0}.ir-rq-thumb::after{content:"\25B6";position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:rgba(0,0,0,.65);color:#fff;font-size:13px;line-height:30px;text-align:center;pointer-events:none}.ir-rq-thumb.is-on::after{content:"\25A0";background:#ff2a8a}
+.ir-rq-player{position:relative;margin:6px 0 8px;max-width:520px}.ir-rq-player iframe{display:block;width:100%;aspect-ratio:16/9;height:auto;border:0;border-radius:8px;background:#000}.ir-rq-pclose{margin-top:6px!important}
+.ir-rq{display:flex;flex-wrap:wrap;align-items:center;gap:4px;max-width:150px}.ir-rq-y{width:78px;font-size:13px}.ir-rq.is-empty .ir-rq-y{border-color:#d63638}.ir-rq-msg{flex-basis:100%;font-size:11px;font-style:normal;color:#d63638}.ir-rq.is-ok .ir-rq-msg{color:#00a32a}
 .ir-rq-a,.ir-rq-t,.ir-rq-ve,.ir-rq-g{width:100%;max-width:280px;font-size:13px}.ir-rq-ve{margin-top:4px;font-size:12px}.ir-rq-v{width:100%;max-width:170px;font-size:11px;margin-top:4px}.ir-rq-glink{display:block;font-size:11px;margin-top:3px}
 #ir-cq{position:fixed;inset:0;z-index:100100;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:12px}#ir-cq[hidden]{display:none}
 #ir-cq .ir-cq-box{background:#fff;border-radius:8px;width:min(720px,100%);max-height:92vh;display:flex;flex-direction:column;gap:8px;padding:14px;box-sizing:border-box}
@@ -696,6 +708,16 @@ document.querySelectorAll('.ir-rq').forEach(function(box){var tr=box.closest('tr
 var i=document.createElement('input');i.type='text';i.className='ir-rq-t';i.placeholder='titolo';i.setAttribute('aria-label','Titolo');i.value=raw.textContent;i.setAttribute('data-old',raw.textContent);var st=cell.querySelector('strong');(st||cell.firstChild).after?(st||cell.firstChild).after(i):cell.insertBefore(i,cell.firstChild);});
 function parts(box){var tr=box.closest('tr'),q=function(c){return tr&&tr.querySelector(c);};return {y:box.querySelector('.ir-rq-y'),a:q('.ir-rq-a'),t:q('.ir-rq-t'),ve:q('.ir-rq-ve'),v:q('.ir-rq-v'),g:q('.ir-rq-g')};}
 var FIELDS=['y','a','t','ve','v','g'];
+/* 4.26.154: anteprima del brano. Tocchi la copertina e il video parte qui, nella scheda, con il player visibile */
+function stopPlayers(except){document.querySelectorAll('.ir-rq-player').forEach(function(p){if(p!==except){var tr=p.closest('tr'),th=tr&&tr.querySelector('.ir-rq-thumb');if(th)th.classList.remove('is-on');p.remove();}});}
+document.addEventListener('click',function(e){var th=e.target.closest&&e.target.closest('.ir-rq-thumb[data-yt]');if(!th)return;e.preventDefault();
+var tr=th.closest('tr'),cell=tr&&tr.querySelector('td.column-title');if(!cell)return;var old=cell.querySelector('.ir-rq-player');stopPlayers(null);if(old)return;
+var id=th.getAttribute('data-yt');if(!/^[\w-]{11}$/.test(id))return;var box=document.createElement('div');box.className='ir-rq-player';
+var f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&playsinline=1&rel=0';f.title='Anteprima del brano';f.setAttribute('allow','autoplay; encrypted-media; picture-in-picture; fullscreen');f.setAttribute('allowfullscreen','');
+var c=document.createElement('button');c.type='button';c.className='button button-small ir-rq-pclose';c.textContent='✕ Chiudi anteprima';c.addEventListener('click',function(){stopPlayers(null);});
+box.appendChild(f);box.appendChild(c);cell.insertBefore(box,cell.firstChild);th.classList.add('is-on');
+if(box.getBoundingClientRect().bottom>window.innerHeight||box.getBoundingClientRect().top<0)box.scrollIntoView({block:'center',behavior:'smooth'});});
+
 function isDirty(i){return !!i&&i.value.trim()!==(i.getAttribute('data-old')||'').trim();}
 function rowDirty(box){var p=parts(box);return FIELDS.some(function(k){return isDirty(p[k]);});}
 function save(box,done){var p=parts(box),btn=box.querySelector('.ir-rq-go'),msg=box.querySelector('.ir-rq-msg'),y=p.y.value.trim();
@@ -709,7 +731,7 @@ var d=j.data;p.y.value=d.y;p.y.setAttribute('data-old',d.y);if(p.a){p.a.value=d.
 if(p.t){p.t.value=d.t;p.t.setAttribute('data-old',d.t);var tr=box.closest('tr'),lk=tr.querySelector('a.row-title'),raw=document.querySelector('#inline_'+box.getAttribute('data-id')+' .post_title');if(lk)lk.textContent=d.t;if(raw)raw.textContent=d.t;}
 if(p.ve){p.ve.value=d.ve;p.ve.setAttribute('data-old',d.ve);}if(p.g){p.g.value=d.g;p.g.setAttribute('data-old',d.g);}
 if(p.v){var u=d.v?'https://www.youtube.com/watch?v='+d.v:'';p.v.value=u;p.v.setAttribute('data-old',u);var vb=p.v.closest('.ir-rq-vbox'),th=vb.querySelector('.ir-rq-thumb,.ir-rq-nov'),n;
-if(d.v){n=document.createElement('a');n.className='ir-rq-thumb';n.target='_blank';n.href=u;n.innerHTML='<img src="https://i.ytimg.com/vi/'+d.v+'/default.jpg" style="width:80px;border-radius:3px" alt="">';}else{n=document.createElement('span');n.className='ir-rq-nov';n.style.color='#d63638';n.textContent='manca il link';}if(th)th.replaceWith(n);else vb.insertBefore(n,vb.firstChild);}
+if(d.v){n=document.createElement('a');n.className='ir-rq-thumb';n.target='_blank';n.href=u;n.setAttribute('data-yt',d.v);n.innerHTML='<img src="https://i.ytimg.com/vi/'+d.v+'/mqdefault.jpg" style="width:80px;border-radius:3px" alt="">';}else{n=document.createElement('span');n.className='ir-rq-nov';n.style.color='#d63638';n.textContent='manca il link';}if(th)th.replaceWith(n);else vb.insertBefore(n,vb.firstChild);}
 FIELDS.forEach(function(k){if(p[k])p[k].classList.remove('ir-rq-dirty');});
 box.classList.toggle('is-empty',d.y==='');box.classList.add('is-ok');msg.style.color='';msg.textContent='✔ salvato';
 var row=box.closest('tr');if(row)row.querySelectorAll('.ir-miss').forEach(function(m){if((d.y!==''&&/anno/.test(m.textContent))||(d.a!==''&&/artista/.test(m.textContent)))m.remove();else if(d.v!==''&&/video/.test(m.textContent))m.remove();});
@@ -1773,9 +1795,37 @@ function ir_norm($s, $artist = false) {
  * Tutti i doppioni: [id brano => [ [id, pag, n, why, grp], ... ]].
  * Doppione = stesso video YouTube, oppure stesso titolo + stesso artista (anche in pagine diverse).
  */
+/* 4.26.154: i conteggi dell'elenco Brani (doppioni, cosa manca, decenni, numeri) si calcolano una volta e restano salvati
+   finché non cambia un brano: prima si rifacevano tutti a ogni cambio di pagina o decennio, ed era lentissimo. */
+function ir_adm_cache($name, $fn) {
+    if (!empty($GLOBALS['ir_adm_dirty'])) return $fn(); // qualcosa è cambiato in questa stessa visita: dati freschi
+    $c = &$GLOBALS['ir_adm_c'];
+    if (!is_array($c)) { $c = get_option('ir_adm_cache'); if (!is_array($c) || ($c['t'] ?? 0) < time() - 6 * HOUR_IN_SECONDS || !isset($c['d']) || ($c['v'] ?? '') !== IR_VER) $c = ['t' => time(), 'v' => IR_VER, 'd' => []]; }
+    if (array_key_exists($name, $c['d'])) return $c['d'][$name];
+    $c['d'][$name] = $fn();
+    $GLOBALS['ir_adm_save'] = true;
+    return $c['d'][$name];
+}
+const IR_ADM_KEYS = ['_ir_genere', '_ir_anno', '_ir_youtube', '_ir_artista', '_ir_versione', '_ir_curiosita', '_ir_ai_check', '_ir_nuovo'];
+function ir_adm_dirty() { $GLOBALS['ir_adm_dirty'] = true; $GLOBALS['ir_adm_c'] = null; }
+add_action('updated_post_meta', function ($mid, $oid, $key) { if (in_array($key, IR_ADM_KEYS, true)) ir_adm_dirty(); }, 10, 3);
+add_action('added_post_meta', function ($mid, $oid, $key) { if (in_array($key, IR_ADM_KEYS, true)) ir_adm_dirty(); }, 10, 3);
+add_action('deleted_post_meta', function ($mid, $oid, $key) { if (in_array($key, IR_ADM_KEYS, true)) ir_adm_dirty(); }, 10, 3);
+add_action('clean_post_cache', function ($id, $post = null) { if (($post && isset($post->post_type) ? $post->post_type : get_post_type($id)) === 'ir_brano') ir_adm_dirty(); }, 10, 2);
+add_action('transition_post_status', function ($n, $o, $post) { if ($post && $post->post_type === 'ir_brano') ir_adm_dirty(); }, 10, 3);
+add_action('update_option_ir_pages', 'ir_adm_dirty');
+add_action('load-edit.php', function () { if (($GLOBALS['typenow'] ?? '') === 'ir_brano') $GLOBALS['ir_list_fast'] = true; }); // elenco Brani: le pagine si leggono una volta sola
+add_action('shutdown', function () {
+    if (!empty($GLOBALS['ir_adm_dirty'])) { delete_option('ir_adm_cache'); return; }
+    if (!empty($GLOBALS['ir_adm_save']) && is_array($GLOBALS['ir_adm_c'] ?? null)) update_option('ir_adm_cache', $GLOBALS['ir_adm_c'], false);
+});
+
 function ir_dupes() {
     static $out = null;
     if ($out !== null) return $out;
+    return $out = ir_adm_cache('dupes', 'ir_dupes_calc');
+}
+function ir_dupes_calc() {
     global $wpdb;
     $rows = $wpdb->get_results("SELECT p.ID, p.post_title, p.menu_order,
         MAX(CASE WHEN m.meta_key='_ir_youtube' THEN m.meta_value END) yt,
@@ -1810,6 +1860,11 @@ function ir_dupes() {
 function ir_missing_ids($what) {
     static $cache = [];
     if (isset($cache[$what])) return $cache[$what];
+    if (!in_array($what, ['dv', 'fr', 'cur', 'video', 'anno'], true)) return null;
+    return $cache[$what] = ir_adm_cache('miss_' . $what, function () use ($what) { return ir_missing_ids_calc($what); });
+}
+function ir_missing_ids_calc($what) {
+    $cache = [];
     if ($what === 'dv') { // schede con avvisi "da verificare" dell'IA
         global $wpdb;
         $ids = $wpdb->get_col("SELECT p.ID FROM {$wpdb->posts} p JOIN {$wpdb->postmeta} m ON m.post_id=p.ID AND m.meta_key='_ir_ai_check' WHERE p.post_type='ir_brano' AND p.post_status NOT IN ('trash','auto-draft','inherit') AND m.meta_value<>'' AND m.meta_value<>'a:0:{}'");
@@ -1845,8 +1900,9 @@ add_action('admin_notices', function () {
     if (!$sc || $sc->post_type !== 'ir_brano' || !in_array($sc->base, ['edit', 'post'], true)) return;
     $isEdit = $sc->base === 'post'; // 4.24.27: il pannello con i conteggi c'è anche nella scheda del brano (prima e dopo il salvataggio)
     global $wpdb;
-    $cnt = [];
+    $cnt = ir_adm_cache('cnt', function () { global $wpdb; $cnt = [];
     foreach ($wpdb->get_results("SELECT m.meta_value g, COUNT(*) n FROM {$wpdb->posts} p JOIN {$wpdb->postmeta} m ON m.post_id=p.ID AND m.meta_key='_ir_genere' WHERE p.post_type='ir_brano' AND p.post_status NOT IN ('trash','auto-draft') GROUP BY m.meta_value") as $r) $cnt[$r->g] = (int) $r->n;
+    return $cnt; });
     $tot = array_sum($cnt);
     $cur = isset($_GET['ir_genere']) ? sanitize_key($_GET['ir_genere']) : '';
     $curDec = preg_replace('/\D/', '', (string) ($_GET['ir_dec'] ?? ''));
@@ -1854,8 +1910,9 @@ add_action('admin_notices', function () {
         $pid = (int) $_GET['post']; $cur = (string) get_post_meta($pid, '_ir_genere', true);
         $pp = $cur !== '' ? ir_page($cur) : null; $curDec = $pp ? ir_dec_of((int) get_post_meta($pid, '_ir_anno', true), ir_page_decs($pp)) : '';
     }
-    $yrs = []; // anni dei brani per genere, per contare i decenni
+    $yrs = ir_adm_cache('yrs', function () { global $wpdb; $yrs = []; // anni dei brani per genere, per contare i decenni
     foreach ($wpdb->get_results("SELECT g.meta_value g, y.meta_value y FROM {$wpdb->posts} p JOIN {$wpdb->postmeta} g ON g.post_id=p.ID AND g.meta_key='_ir_genere' LEFT JOIN {$wpdb->postmeta} y ON y.post_id=p.ID AND y.meta_key='_ir_anno' WHERE p.post_type='ir_brano' AND p.post_status NOT IN ('trash','auto-draft')") as $r) $yrs[$r->g][] = (int) $r->y;
+    return $yrs; });
     $isAll = !empty($_GET['ir_tutti']); $isDup = !empty($_GET['ir_doppi']);
     $base = admin_url('edit.php?post_type=ir_brano');
     $btn = function ($url, $label, $n, $on, $cls = '') { return '<a class="ir-fb' . ($on ? ' is-on' : '') . ($cls ? ' ' . $cls : '') . '" href="' . esc_url($url) . '">' . esc_html($label) . ' <b>' . (int) $n . '</b></a>'; };

@@ -145,7 +145,7 @@ function ir_default_pages() {
 /** Tutte le pagine, nell'ordine scelto. Chiave => dati. */
 function ir_pages() {
     static $memo = null;
-    if ($memo !== null && !is_admin() && empty($GLOBALS['ir_pages_dirty'])) return $memo;
+    if ($memo !== null && (!is_admin() || !empty($GLOBALS['ir_list_fast'])) && empty($GLOBALS['ir_pages_dirty'])) return $memo;
     $saved = get_option('ir_pages', null);
     if (!is_array($saved) || !$saved) {
         // prima volta: pagine predefinite + eventuali modifiche fatte con la versione precedente
@@ -687,7 +687,7 @@ function ir_text_defs() {
 
 function ir_texts() {
     static $memo = null;
-    if ($memo !== null && !is_admin() && empty($GLOBALS['ir_pages_dirty'])) return $memo;
+    if ($memo !== null && (!is_admin() || !empty($GLOBALS['ir_list_fast'])) && empty($GLOBALS['ir_pages_dirty'])) return $memo;
     $saved = get_option('ir_texts', []);
     $saved = is_array($saved) ? $saved : [];
     $out = [];
@@ -740,7 +740,7 @@ function ir_color_defs() {
 }
 function ir_colors() {
     static $memo = null;
-    if ($memo !== null && !is_admin() && empty($GLOBALS['ir_pages_dirty'])) return $memo;
+    if ($memo !== null && (!is_admin() || !empty($GLOBALS['ir_list_fast'])) && empty($GLOBALS['ir_pages_dirty'])) return $memo;
     $saved = get_option('ir_colors', []);
     $out = [];
     foreach (ir_color_defs() as $k => $d) $out[$k] = (is_array($saved) && !empty($saved[$k])) ? $saved[$k] : $d[1];
@@ -791,7 +791,7 @@ function ir_stile_cam() { return in_array(ir_stile(), ['cam', 'noir', 'club'], t
 
 function ir_settings() {
     static $memo = null;
-    if ($memo !== null && !is_admin() && empty($GLOBALS['ir_pages_dirty'])) return $memo;
+    if ($memo !== null && (!is_admin() || !empty($GLOBALS['ir_list_fast'])) && empty($GLOBALS['ir_pages_dirty'])) return $memo;
     $s = get_option('ir_settings', []);
     $s = is_array($s) ? $s : [];
     $out = ['counter_start' => isset($s['counter_start']) ? (int) $s['counter_start'] : 0,

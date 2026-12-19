@@ -1,5 +1,5 @@
 {
-  "version": "4.26.153",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.153.zip",
-  "notes": "4.26.153: sul telefono l'elenco dei brani del pannello è una scheda ordinata (copertina, numero, artista, titolo, pagina, anno con Salva, cosa manca). Il conteggio e il filtro \"Senza curiosità\" non contano più House e Live Party, che sono senza curiosità di proposito."
+  "version": "4.26.154",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.154.zip",
+  "notes": "4.26.154: elenco dei brani del pannello più veloce (conteggi di doppioni, cosa manca e decenni salvati finché non cambia un brano, copertine caricate solo quando servono). Tocchi la copertina e l'anteprima del video parte lì, nella scheda."
 }
