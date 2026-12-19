@@ -1,5 +1,5 @@
 {
-  "version": "4.26.154",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.154.zip",
-  "notes": "4.26.154: elenco dei brani del pannello più veloce (conteggi di doppioni, cosa manca e decenni salvati finché non cambia un brano, copertine caricate solo quando servono). Tocchi la copertina e l'anteprima del video parte lì, nella scheda."
+  "version": "4.26.155",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.155.zip",
+  "notes": "4.26.155: elenco brani sul telefono con tutte le voci leggibili per intero e modificabili (anche il titolo), anteprima del video che parte toccando la copertina (sistemato per WordPress nuovo), maiuscole automatiche per artista e titolo con pannello 🔠 Maiuscole, cestino con Seleziona tutto e Svuota cestino dal telefono, rosso più chiaro nel tema di Natale."
 }

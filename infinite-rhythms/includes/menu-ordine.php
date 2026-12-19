@@ -27,6 +27,7 @@ function ir_mo_groups() {
         'ir-sistema' => ['icon' => '🛠️', 'name' => 'Sistema i brani', 'sub' => 'Correggere e completare le schede dei brani che sono già sul sito.', 'items' => [
             ['ir-ai-bulk', '✨', 'Aggiorna schede con l\'IA', 'Rifà o completa in blocco i "Lo sapevi che…" dei brani con l\'IA.'],
             ['ir-separa', '✂️', 'Artista e titolo', 'Divide "Artista - Titolo" finiti nello stesso campo (con tasto per annullare).'],
+            ['ir-maiuscole', '🔠', 'Maiuscole', 'Artista e titolo con l’iniziale di ogni parola maiuscola (con tasto per annullare).'],
             ['ir-copertine', '📅', 'Anno dalle copertine', 'Legge l\'anno scritto sulla copertina del video (con Gemini o con il programma sul computer) e lo mette nel brano; se non c\'è, trova l\'anno della prima uscita.'],
             ['ir-schede', '📝', 'Sistema le schede', 'L\'IA riordina i "Lo sapevi che…" già scritti, senza aggiungere fatti nuovi.'],
             ['ir-riordina', '🧹', 'Riordina i brani', 'Doppioni, genere, anno e decennio dei brani, con l\'ordine per anno.'],

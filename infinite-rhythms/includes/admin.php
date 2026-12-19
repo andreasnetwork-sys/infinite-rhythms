@@ -476,7 +476,7 @@ add_action('manage_ir_brano_posts_custom_column', function ($col, $id) {
             echo '<div class="ir-rq-vbox">';
             if ($yt) printf('<a href="https://www.youtube.com/watch?v=%1$s" target="_blank" class="ir-rq-thumb" data-yt="%1$s" title="Ascolta qui"><img src="https://i.ytimg.com/vi/%1$s/mqdefault.jpg" loading="lazy" decoding="async" width="80" height="45" style="width:80px;height:auto;border-radius:3px" alt=""></a>', esc_attr($yt));
             else echo '<span class="ir-rq-nov" style="color:#d63638">manca il link</span>';
-            if (current_user_can('edit_post', $id)) { $u = $yt ? 'https://www.youtube.com/watch?v=' . $yt : ''; printf('<input type="url" class="ir-rq-v" value="%1$s" data-old="%1$s" placeholder="link YouTube" aria-label="Link YouTube">', esc_attr($u)); }
+            if (current_user_can('edit_post', $id)) { $u = $yt ? 'https://www.youtube.com/watch?v=' . $yt : ''; printf('<label class="ir-rq-f ir-rq-fv"><span class="ir-rq-lb">Link del video</span><input type="url" class="ir-rq-v" value="%1$s" data-old="%1$s" placeholder="link YouTube" aria-label="Link YouTube"></label>', esc_attr($u)); }
             echo '</div>';
             break;
         case 'ir_num': // 4.24.26: numero dentro il decennio (1–100) + numero generale nella pagina
@@ -489,20 +489,21 @@ add_action('manage_ir_brano_posts_custom_column', function ($col, $id) {
         case 'ir_artista': // 4.26.135: artista modificabile dall'elenco
             $a = (string) get_post_meta($id, '_ir_artista', true);
             if (!current_user_can('edit_post', $id)) { echo esc_html($a); break; }
-            printf('<input type="text" class="ir-rq-a" value="%1$s" data-old="%1$s" placeholder="artista" aria-label="Artista">', esc_attr($a));
+            // 4.26.155: caselle che vanno a capo, così il testo si legge tutto anche sul telefono
+            printf('<label class="ir-rq-f ir-rq-fa"><span class="ir-rq-lb">Artista</span><textarea rows="1" class="ir-rq-a" data-old="%1$s" placeholder="artista" aria-label="Artista">%2$s</textarea></label>', esc_attr($a), esc_textarea($a));
             $ve = (string) get_post_meta($id, '_ir_versione', true);
-            printf('<input type="text" class="ir-rq-ve" value="%1$s" data-old="%1$s" placeholder="versione (es. Original Mix)" aria-label="Versione">', esc_attr($ve));
+            printf('<label class="ir-rq-f ir-rq-fve"><span class="ir-rq-lb">Versione</span><textarea rows="1" class="ir-rq-ve" data-old="%1$s" placeholder="versione (es. Original Mix)" aria-label="Versione">%2$s</textarea></label>', esc_attr($ve), esc_textarea($ve));
             break;
         case 'ir_anno': // 4.26.135: anno (con titolo e artista) si scrive e si salva dall'elenco
             $y = (string) get_post_meta($id, '_ir_anno', true);
             if (!current_user_can('edit_post', $id)) { echo esc_html($y); break; }
-            printf('<div class="ir-rq%s" data-id="%d"><input type="number" class="ir-rq-y" min="1900" max="2100" step="1" inputmode="numeric" value="%s" data-old="%s" placeholder="anno" aria-label="Anno"><button type="button" class="button button-small ir-rq-go">Salva</button><em class="ir-rq-msg"></em></div>',
-                $y === '' ? ' is-empty' : '', (int) $id, esc_attr($y), esc_attr($y));
+            printf('<div class="ir-rq%s" data-id="%d" data-t="%s"><span class="ir-rq-lb">Anno</span><input type="number" class="ir-rq-y" min="1900" max="2100" step="1" inputmode="numeric" value="%s" data-old="%s" placeholder="anno" aria-label="Anno"><button type="button" class="button button-small ir-rq-go">Salva</button><em class="ir-rq-msg"></em></div>',
+                $y === '' ? ' is-empty' : '', (int) $id, esc_attr(get_post_field('post_title', $id, 'raw')), esc_attr($y), esc_attr($y));
             break;
         case 'ir_genere':
             $g = get_post_meta($id, '_ir_genere', true); $all = ir_genres();
             if (current_user_can('edit_post', $id)) { // 4.26.135: la pagina si cambia dall'elenco
-                echo '<select class="ir-rq-g" data-old="' . esc_attr($g) . '" aria-label="Pagina">' . (isset($all[$g]) ? '' : '<option value="' . esc_attr($g) . '" selected>' . ($g ? 'pagina inesistente: ' . esc_html($g) : '— nessuna pagina —') . '</option>') . ir_genre_options($g) . '</select>';
+                echo '<span class="ir-rq-lb">Pagina</span><select class="ir-rq-g" data-old="' . esc_attr($g) . '" aria-label="Pagina">' . (isset($all[$g]) ? '' : '<option value="' . esc_attr($g) . '" selected>' . ($g ? 'pagina inesistente: ' . esc_html($g) : '— nessuna pagina —') . '</option>') . ir_genre_options($g) . '</select>';
                 if (isset($all[$g])) printf('<a class="ir-rq-glink" href="%s">solo questa pagina ›</a>', esc_url(admin_url('edit.php?post_type=ir_brano&ir_genere=' . $g)));
                 break;
             }
@@ -637,6 +638,24 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
 document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.classList&&e.target.classList.contains('ir-ytq-in')){e.preventDefault();save(e.target.closest('.ir-ytq'));}});
 })();</script>
 <?php });
+/* 4.26.155: cestino dal telefono (WordPress lì nasconde "Svuota cestino" e la casella "seleziona tutti"):
+   Seleziona tutto, Elimina i selezionati, Svuota cestino. Si chiede sempre conferma prima di cancellare. */
+add_action('admin_footer-edit.php', function () {
+    $sc = get_current_screen(); if (!$sc || $sc->post_type !== 'ir_brano' || ($_GET['post_status'] ?? '') !== 'trash' || !current_user_can('delete_posts')) return;
+    $n = (int) (wp_count_posts('ir_brano')->trash ?? 0); if (!$n) return; ?>
+<style>.ir-trbar{display:none}@media (max-width:782px){.ir-trbar{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px;padding:12px;background:#2a0f14;border:1px solid #6b1d28;border-radius:10px}
+.ir-trbar p{flex-basis:100%;margin:0 0 2px;color:#ffd6dc;font-size:14px}.ir-trbar .button{flex:1 1 auto;min-height:44px;font-size:15px;line-height:42px;text-align:center}
+.ir-trbar .ir-tr-all{background:#fff}.ir-trbar .ir-tr-empty{background:#d63638;border-color:#b32d2e;color:#fff}.ir-trbar .ir-tr-del{background:#8a1020;border-color:#6b0c18;color:#fff}}</style>
+<script>(function(){var N=<?php echo (int) $n; ?>,tbl=document.querySelector('.wp-list-table');if(!tbl)return;
+var bar=document.createElement('div');bar.className='ir-trbar';bar.innerHTML='<p>🗑 Nel cestino ci sono <b>'+N+'</b> brani.</p><button type="button" class="button ir-tr-all">☑ Seleziona tutto</button><button type="button" class="button ir-tr-del">Elimina i selezionati</button><button type="button" class="button ir-tr-empty">🗑 Svuota cestino</button>';
+tbl.parentNode.insertBefore(bar,tbl);
+function boxes(){return Array.prototype.slice.call(document.querySelectorAll('#the-list input[type=checkbox][name="post[]"]'));}
+var all=bar.querySelector('.ir-tr-all');all.addEventListener('click',function(){var b=boxes(),on=b.some(function(x){return !x.checked;});b.forEach(function(x){x.checked=on;});all.textContent=on?'☐ Deseleziona tutto':'☑ Seleziona tutto';});
+bar.querySelector('.ir-tr-del').addEventListener('click',function(){var k=boxes().filter(function(x){return x.checked;}).length;if(!k){alert('Prima seleziona i brani (tocca le caselle o "Seleziona tutto").');return;}
+if(!confirm('Cancellare PER SEMPRE '+k+' brani? Non si possono recuperare.'))return;var sel=document.getElementById('bulk-action-selector-top'),go=document.getElementById('doaction');if(!sel||!go)return;sel.value='delete';go.click();});
+bar.querySelector('.ir-tr-empty').addEventListener('click',function(){if(!confirm('Svuotare il cestino? Tutti i '+N+' brani nel cestino verranno cancellati PER SEMPRE.'))return;var d=document.getElementById('delete_all');if(d)d.click();else alert('Pulsante non trovato: ricarica la pagina e riprova.');});
+})();</script>
+<?php });
 /* 4.26.135: titolo, artista e anno scritti nell'elenco dei brani e salvati subito (senza aprire la scheda) */
 add_action('wp_ajax_ir_row_quick', function () {
     check_ajax_referer('ir_row_quick', 'nonce');
@@ -695,6 +714,7 @@ add_action('admin_footer-edit.php', function () {
 <style>.ir-rq-thumb{position:relative;display:inline-block;line-height:0}.ir-rq-thumb::after{content:"\25B6";position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:rgba(0,0,0,.65);color:#fff;font-size:13px;line-height:30px;text-align:center;pointer-events:none}.ir-rq-thumb.is-on::after{content:"\25A0";background:#ff2a8a}
 .ir-rq-player{position:relative;margin:6px 0 8px;max-width:520px}.ir-rq-player iframe{display:block;width:100%;aspect-ratio:16/9;height:auto;border:0;border-radius:8px;background:#000}.ir-rq-pclose{margin-top:6px!important}
 .ir-rq{display:flex;flex-wrap:wrap;align-items:center;gap:4px;max-width:150px}.ir-rq-y{width:78px;font-size:13px}.ir-rq.is-empty .ir-rq-y{border-color:#d63638}.ir-rq-msg{flex-basis:100%;font-size:11px;font-style:normal;color:#d63638}.ir-rq.is-ok .ir-rq-msg{color:#00a32a}
+.ir-rq-lb{display:none}.ir-rq-f{display:block}textarea.ir-rq-a,textarea.ir-rq-ve,textarea.ir-rq-t{display:block;resize:none;overflow:hidden;min-height:30px;line-height:1.35;padding:4px 8px;box-sizing:border-box}
 .ir-rq-a,.ir-rq-t,.ir-rq-ve,.ir-rq-g{width:100%;max-width:280px;font-size:13px}.ir-rq-ve{margin-top:4px;font-size:12px}.ir-rq-v{width:100%;max-width:170px;font-size:11px;margin-top:4px}.ir-rq-glink{display:block;font-size:11px;margin-top:3px}
 #ir-cq{position:fixed;inset:0;z-index:100100;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:12px}#ir-cq[hidden]{display:none}
 #ir-cq .ir-cq-box{background:#fff;border-radius:8px;width:min(720px,100%);max-height:92vh;display:flex;flex-direction:column;gap:8px;padding:14px;box-sizing:border-box}
@@ -704,14 +724,19 @@ add_action('admin_footer-edit.php', function () {
 .wp-list-table.posts tr:not(.inline-edit-row):not(.no-items) td.column-ir_artista,.wp-list-table.posts tr:not(.inline-edit-row):not(.no-items) td.column-ir_anno,.wp-list-table.posts tr:not(.inline-edit-row):not(.no-items) td.column-ir_genere,.wp-list-table.posts tr:not(.inline-edit-row):not(.no-items) td.column-ir_cur,.wp-list-table.posts tr:not(.inline-edit-row):not(.no-items) td.column-ir_cover{display:block!important}}</style>
 <script>(function(){var N=<?php echo wp_json_encode(wp_create_nonce('ir_row_quick')); ?>,U=<?php echo wp_json_encode(admin_url('admin-ajax.php')); ?>;
 /* casella del titolo sotto il titolo di ogni riga (il testo vero viene dai dati della Modifica rapida) */
-document.querySelectorAll('.ir-rq').forEach(function(box){var tr=box.closest('tr'),id=box.getAttribute('data-id');if(!tr)return;var cell=tr.querySelector('td.column-title'),raw=document.querySelector('#inline_'+id+' .post_title');if(!cell||!raw)return;
-var i=document.createElement('input');i.type='text';i.className='ir-rq-t';i.placeholder='titolo';i.setAttribute('aria-label','Titolo');i.value=raw.textContent;i.setAttribute('data-old',raw.textContent);var st=cell.querySelector('strong');(st||cell.firstChild).after?(st||cell.firstChild).after(i):cell.insertBefore(i,cell.firstChild);});
+/* 4.26.155: con WordPress nuovo la cella del titolo è un <th>: si cerca .column-title (prima td.column-title non trovava niente) */
+function grow(t){if(!t||t.tagName!=='TEXTAREA')return;t.style.height='auto';t.style.height=(t.scrollHeight+2)+'px';}
+document.querySelectorAll('.ir-rq').forEach(function(box){var tr=box.closest('tr'),id=box.getAttribute('data-id');if(!tr)return;var cell=tr.querySelector('.column-title'),raw=document.querySelector('#inline_'+id+' .post_title'),tv=box.hasAttribute('data-t')?box.getAttribute('data-t'):(raw?raw.textContent:null);if(!cell||tv===null)return;
+var w=document.createElement('label');w.className='ir-rq-f ir-rq-ft';w.innerHTML='<span class="ir-rq-lb">Titolo</span>';var i=document.createElement('textarea');i.rows=1;i.className='ir-rq-t';i.placeholder='titolo';i.setAttribute('aria-label','Titolo');i.value=tv;i.setAttribute('data-old',tv);w.appendChild(i);
+var st=cell.querySelector('strong');if(st&&st.after)st.after(w);else cell.insertBefore(w,cell.firstChild);cell.classList.add('has-rq-t');});
+document.querySelectorAll('#the-list textarea.ir-rq-a,#the-list textarea.ir-rq-ve,#the-list textarea.ir-rq-t').forEach(grow);
+document.addEventListener('input',function(e){grow(e.target);});var gT;window.addEventListener('resize',function(){clearTimeout(gT);gT=setTimeout(function(){document.querySelectorAll('#the-list textarea').forEach(grow);},200);});
 function parts(box){var tr=box.closest('tr'),q=function(c){return tr&&tr.querySelector(c);};return {y:box.querySelector('.ir-rq-y'),a:q('.ir-rq-a'),t:q('.ir-rq-t'),ve:q('.ir-rq-ve'),v:q('.ir-rq-v'),g:q('.ir-rq-g')};}
 var FIELDS=['y','a','t','ve','v','g'];
 /* 4.26.154: anteprima del brano. Tocchi la copertina e il video parte qui, nella scheda, con il player visibile */
 function stopPlayers(except){document.querySelectorAll('.ir-rq-player').forEach(function(p){if(p!==except){var tr=p.closest('tr'),th=tr&&tr.querySelector('.ir-rq-thumb');if(th)th.classList.remove('is-on');p.remove();}});}
 document.addEventListener('click',function(e){var th=e.target.closest&&e.target.closest('.ir-rq-thumb[data-yt]');if(!th)return;e.preventDefault();
-var tr=th.closest('tr'),cell=tr&&tr.querySelector('td.column-title');if(!cell)return;var old=cell.querySelector('.ir-rq-player');stopPlayers(null);if(old)return;
+var tr=th.closest('tr'),cell=tr&&tr.querySelector('.column-title');if(!cell)return;var old=cell.querySelector('.ir-rq-player');stopPlayers(null);if(old)return;
 var id=th.getAttribute('data-yt');if(!/^[\w-]{11}$/.test(id))return;var box=document.createElement('div');box.className='ir-rq-player';
 var f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&playsinline=1&rel=0';f.title='Anteprima del brano';f.setAttribute('allow','autoplay; encrypted-media; picture-in-picture; fullscreen');f.setAttribute('allowfullscreen','');
 var c=document.createElement('button');c.type='button';c.className='button button-small ir-rq-pclose';c.textContent='✕ Chiudi anteprima';c.addEventListener('click',function(){stopPlayers(null);});
@@ -732,7 +757,7 @@ if(p.t){p.t.value=d.t;p.t.setAttribute('data-old',d.t);var tr=box.closest('tr'),
 if(p.ve){p.ve.value=d.ve;p.ve.setAttribute('data-old',d.ve);}if(p.g){p.g.value=d.g;p.g.setAttribute('data-old',d.g);}
 if(p.v){var u=d.v?'https://www.youtube.com/watch?v='+d.v:'';p.v.value=u;p.v.setAttribute('data-old',u);var vb=p.v.closest('.ir-rq-vbox'),th=vb.querySelector('.ir-rq-thumb,.ir-rq-nov'),n;
 if(d.v){n=document.createElement('a');n.className='ir-rq-thumb';n.target='_blank';n.href=u;n.setAttribute('data-yt',d.v);n.innerHTML='<img src="https://i.ytimg.com/vi/'+d.v+'/mqdefault.jpg" style="width:80px;border-radius:3px" alt="">';}else{n=document.createElement('span');n.className='ir-rq-nov';n.style.color='#d63638';n.textContent='manca il link';}if(th)th.replaceWith(n);else vb.insertBefore(n,vb.firstChild);}
-FIELDS.forEach(function(k){if(p[k])p[k].classList.remove('ir-rq-dirty');});
+FIELDS.forEach(function(k){if(p[k]){p[k].classList.remove('ir-rq-dirty');grow(p[k]);}});
 box.classList.toggle('is-empty',d.y==='');box.classList.add('is-ok');msg.style.color='';msg.textContent='✔ salvato';
 var row=box.closest('tr');if(row)row.querySelectorAll('.ir-miss').forEach(function(m){if((d.y!==''&&/anno/.test(m.textContent))||(d.a!==''&&/artista/.test(m.textContent)))m.remove();else if(d.v!==''&&/video/.test(m.textContent))m.remove();});
 if(done)done(true);}).catch(function(){btn.disabled=false;msg.style.color='#d63638';msg.textContent='Errore di rete, riprova.';if(done)done(false);});}
@@ -2067,45 +2092,51 @@ add_action('admin_head', function () {
       body.edit-php.post-type-ir_brano .wp-list-table tbody tr td a{color:#00e5ff}
       body.edit-php.post-type-ir_brano .tablenav .tablenav-pages, body.edit-php.post-type-ir_brano .tablenav .displaying-num{color:#eee}
     }
-    /* 4.26.153: telefono, ogni brano è una scheda ordinata (copertina + numero + artista, poi titolo, pagina, anno con Salva, cosa manca) */
+    /* 4.26.153 → 4.26.155: telefono, ogni brano è una scheda ordinata. Con WordPress nuovo la casella è un <td> e il titolo un <th>: niente nomi di tag */
     @media (max-width:760px){
-      #the-list > tr:not(.inline-edit-row):not(.no-items){position:relative;display:grid!important;grid-template-columns:120px minmax(0,1fr)!important;column-gap:12px;row-gap:8px;padding:12px!important;margin:0 0 12px!important}
-      #the-list > tr:not(.inline-edit-row):not(.no-items) > *{min-width:0;width:auto!important;padding:0!important;margin:0;position:static}
+      #the-list > tr:not(.inline-edit-row):not(.no-items){position:relative;display:grid!important;grid-template-columns:120px minmax(0,1fr)!important;
+        grid-template-areas:"thumb num" "art art" "tit tit" "ver ver" "vid vid" "pag pag" "anno anno" "cur cur" "dup dup";column-gap:12px;row-gap:10px;padding:12px!important;margin:0 0 12px!important}
+      #the-list > tr:not(.inline-edit-row):not(.no-items) > *{min-width:0;width:auto!important;padding:0!important;margin:0;position:static;float:none!important}
       #the-list > tr:not(.inline-edit-row):not(.no-items) > td:not(.column-ir_num)::before{display:none!important;content:none!important}
-      #the-list > tr:not(.inline-edit-row):not(.no-items) > th.check-column{position:absolute!important;top:16px;left:16px;z-index:2;grid-column:auto;grid-row:auto}
-      #the-list > tr:not(.inline-edit-row):not(.no-items) > th.check-column input{margin:0!important;width:24px;height:24px;box-shadow:0 0 0 2px rgba(0,0,0,.5)}
-      #the-list > tr:not(.inline-edit-row):not(.no-items) > td.column-ir_cover{grid-column:1;grid-row:1/3;display:block!important}
-      #the-list td.column-ir_cover .ir-rq-vbox{display:flex;flex-direction:column;gap:6px}
-      #the-list td.column-ir_cover img{width:120px!important;height:68px;object-fit:cover;border-radius:8px!important}
+      #the-list > tr:not(.inline-edit-row):not(.no-items) > .check-column{position:absolute!important;top:16px;left:16px;z-index:3;display:block!important;width:auto!important;height:auto!important}
+      #the-list > tr:not(.inline-edit-row):not(.no-items) > .check-column input{margin:0!important;width:24px;height:24px;box-shadow:0 0 0 2px rgba(0,0,0,.5)}
+      #the-list > tr:not(.inline-edit-row):not(.no-items) > .check-column label{display:none}
+      #the-list > tr:not(.inline-edit-row):not(.no-items) > td.column-ir_cover, #the-list td.column-ir_cover .ir-rq-vbox, #the-list > tr:not(.inline-edit-row):not(.no-items) > td.column-ir_artista{display:contents!important}
+      #the-list td.column-ir_cover .ir-rq-thumb, #the-list td.column-ir_cover .ir-rq-nov{grid-area:thumb;align-self:start}
+      #the-list td.column-ir_cover img{width:120px!important;height:68px;object-fit:cover;border-radius:8px!important;display:block}
       #the-list td.column-ir_cover .ir-rq-nov{display:flex;align-items:center;justify-content:center;height:68px;border:1px dashed #d63638;border-radius:8px;font-size:13px}
-      #the-list td.column-ir_cover .ir-rq-v{width:100%;max-width:none;margin:0;font-size:16px;padding:4px 8px;min-height:36px;border-radius:6px}
-      #the-list > tr:not(.inline-edit-row):not(.no-items) > td.column-ir_num{grid-column:2;grid-row:1;align-self:start;display:block!important;line-height:1.1;padding-right:34px!important}
-      #the-list td.column-ir_num .ir-n-sub{display:block;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-      #the-list > tr:not(.inline-edit-row):not(.no-items) > td.column-ir_artista{grid-column:2;grid-row:2;display:flex!important;flex-direction:column;gap:6px;align-self:start}
-      #the-list td.column-ir_artista input{width:100%;max-width:none;margin:0;min-height:36px;padding:4px 8px;border-radius:6px;font-size:16px}
-      #the-list td.column-ir_artista .ir-rq-a{font-weight:700;text-transform:uppercase;letter-spacing:.02em}
-      #the-list td.column-ir_artista .ir-rq-ve{font-size:14px}
-      #the-list > tr:not(.inline-edit-row):not(.no-items) > .column-title{grid-column:1/-1;grid-row:3;display:block!important;padding:4px 0 0!important;border-top:1px solid rgba(255,255,255,.08)!important}
-      #the-list .column-title strong{display:block;margin:4px 0 6px;padding-right:34px}
-      #the-list .column-title .ir-rq-t{width:100%;margin:0 0 6px;min-height:40px;font-size:16px;border-radius:6px}
-      #the-list .column-title .row-actions{padding-top:2px;display:flex!important;gap:18px}
+      #the-list .ir-rq-fv{grid-area:vid}#the-list .ir-rq-fa{grid-area:art}#the-list .ir-rq-fve{grid-area:ver}
+      #the-list .ir-rq-f{display:block;margin:0}
+      #the-list .ir-rq-lb{display:block;font:700 11px/1.2 sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#9a94a8;margin:0 0 4px}
+      #the-list .ir-rq-f input, #the-list .ir-rq-f textarea{display:block;width:100%;max-width:none;margin:0;min-height:40px;padding:7px 10px;border-radius:6px;font-size:16px;line-height:1.35;box-sizing:border-box}
+      #the-list textarea.ir-rq-a, #the-list textarea.ir-rq-ve, #the-list textarea.ir-rq-t{resize:none;overflow:hidden;white-space:pre-wrap;word-break:break-word}
+      #the-list textarea.ir-rq-a{font-weight:700}
+      #the-list > tr:not(.inline-edit-row):not(.no-items) > td.column-ir_num{grid-area:num;display:block!important;align-self:center;line-height:1.1;padding-right:30px!important}
+      #the-list td.column-ir_num .ir-n-sub{display:block;margin-top:3px}
+      #the-list > tr:not(.inline-edit-row):not(.no-items) > .column-title{grid-area:tit;display:block!important;text-align:left}
+      #the-list .column-title.has-rq-t > strong{display:none}
+      #the-list .column-title .row-actions{padding-top:8px;display:flex!important;gap:20px}
       #the-list .column-title .row-actions span{font-size:0!important}
       #the-list .column-title .row-actions span a, #the-list .column-title .row-actions span button{font-size:15px}
       #the-list > tr:not(.inline-edit-row):not(.no-items) > .column-title .toggle-row{position:absolute;top:8px;right:6px}
-      #the-list > tr:not(.inline-edit-row):not(.no-items) > td.column-ir_genere{grid-column:1/-1;grid-row:4;display:flex!important;align-items:center;gap:10px}
-      #the-list td.column-ir_genere .ir-rq-g{flex:1;min-width:0;max-width:none;min-height:40px;border-radius:6px}
+      #the-list .ir-rq-player{margin:0 0 10px;max-width:none}
+      #the-list > tr:not(.inline-edit-row):not(.no-items) > td.column-ir_genere{grid-area:pag;display:flex!important;flex-wrap:wrap;align-items:center;column-gap:10px}
+      #the-list td.column-ir_genere .ir-rq-lb{flex-basis:100%}
+      #the-list td.column-ir_genere .ir-rq-g{flex:1;min-width:0;max-width:none;min-height:42px;border-radius:6px;font-size:16px}
       #the-list td.column-ir_genere .ir-rq-glink{flex:none;margin:0;font-size:13px;white-space:nowrap}
-      #the-list > tr:not(.inline-edit-row):not(.no-items) > td.column-ir_anno{grid-column:1/-1;grid-row:5;display:block!important}
+      #the-list > tr:not(.inline-edit-row):not(.no-items) > td.column-ir_anno{grid-area:anno;display:block!important}
       #the-list td.column-ir_anno .ir-rq{display:flex;flex-wrap:wrap;align-items:center;gap:8px;max-width:none}
-      #the-list td.column-ir_anno .ir-rq-y{width:110px;min-height:40px;border-radius:6px;margin:0}
-      #the-list td.column-ir_anno .ir-rq-go{min-height:40px;padding:0 18px;font-size:15px;line-height:38px}
+      #the-list td.column-ir_anno .ir-rq-lb{flex-basis:100%;margin:0}
+      #the-list td.column-ir_anno .ir-rq-y{width:110px;min-height:42px;border-radius:6px;margin:0;font-size:16px}
+      #the-list td.column-ir_anno .ir-rq-go{min-height:42px;padding:0 18px;font-size:15px;line-height:40px}
       #the-list td.column-ir_anno .ir-rq-msg{flex:1 1 auto;flex-basis:auto;font-size:13px}
-      #the-list > tr:not(.inline-edit-row):not(.no-items) > td.column-ir_cur{grid-column:1/-1;grid-row:6;display:flex!important;flex-wrap:wrap;align-items:center;gap:6px}
+      #the-list > tr:not(.inline-edit-row):not(.no-items) > td.column-ir_cur{grid-area:cur;display:flex!important;flex-wrap:wrap;align-items:center;gap:6px}
       #the-list td.column-ir_cur > div{display:inline-flex;margin:0}
       #the-list td.column-ir_cur .ir-miss, #the-list td.column-ir_cur .ir-ai-tag, #the-list td.column-ir_cur .ir-old-tag, #the-list td.column-ir_cur .ir-dv-tag{margin:0;font-size:12px;padding:3px 8px;border-radius:12px}
-      #the-list td.column-ir_cur .ir-cq-open{margin-left:auto;min-height:36px;font-size:14px;line-height:34px}
-      #the-list > tr:not(.inline-edit-row):not(.no-items) > td.column-ir_dup{grid-column:1/-1;grid-row:7}
+      #the-list td.column-ir_cur .ir-cq-open{margin-left:auto;min-height:38px;font-size:14px;line-height:36px}
+      #the-list > tr:not(.inline-edit-row):not(.no-items) > td.column-ir_dup{grid-area:dup}
       #the-list > tr.is-expanded:not(.inline-edit-row) > td.column-ir_dup{display:block!important}
+      #the-list > tr:not(.inline-edit-row):not(.no-items) > td.column-ir_lr{grid-column:1/-1;display:block!important}
     }
     </style>';
 });
