@@ -1,5 +1,5 @@
 {
-  "version": "4.26.184",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.184.zip",
-  "notes": "4.26.184: tasto «🔎 Cerca una foto libera» nelle finestre di modifica dal sito (Dizionario, biografie, brani): cerca su Wikimedia Commons solo foto con licenza libera, mostra le proposte da toccare e salva autore e licenza."
+  "version": "4.26.185",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.185.zip",
+  "notes": "4.26.185: le foto del Dizionario non vengono più tagliate: si vedono sempre intere, adattate alla finestra."
 }
