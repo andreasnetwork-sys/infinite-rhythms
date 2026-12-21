@@ -1220,7 +1220,7 @@ function ir_diz_foto($w) {
     if ($def === null) { $def = json_decode((string) @file_get_contents(IR_DIR . 'includes/diz-foto.json'), true); $def = is_array($def) ? $def : []; }
     $k = ir_diz_key($w); $mine = (string) (ir_settings()['diz_foto'][$k] ?? '');
     if ($mine === 'none') return null;
-    if ($mine !== '') return ['url' => function_exists('ir_fe_img_url') ? ir_fe_img_url($mine) : $mine, 'cred' => '', 'src' => '']; // 4.26.172: anche i link di pagina Wikimedia
+    if ($mine !== '') { $cr = (array) (ir_settings()['diz_foto_cred'][$k] ?? []); return ['url' => function_exists('ir_fe_img_url') ? ir_fe_img_url($mine) : $mine, 'cred' => (string) ($cr['c'] ?? ''), 'src' => (string) ($cr['s'] ?? '')]; } // 4.26.172: anche i link di pagina Wikimedia; 4.26.184: credito della foto trovata su Wikimedia
     if (empty($def[$k]['url'])) return null;
     return ['url' => (string) $def[$k]['url'], 'cred' => (string) ($def[$k]['cred'] ?? ''), 'src' => (string) ($def[$k]['src'] ?? '')];
 }

@@ -172,7 +172,7 @@ function ui(){if(box)return box;box=document.createElement('div');box.id='irFe';
   box.addEventListener('keydown',function(e){if(e.key==='Escape')close();if(e.key==='Enter'&&e.target.tagName==='INPUT')save();});
   $('#irFeM').addEventListener('input',img);
   return box;}
-function img(){if(window.irFeImg)irFeImg($('#irFeM'));}
+function img(){if(window.irFeImg)irFeImg($('#irFeM'),{q:function(){return $('#irFeA').value;}});}
 function msg(t,err){var m=$('.irfe-msg');m.textContent=t||'';m.classList.toggle('is-err',!!err);}
 function close(){if(box)box.hidden=true;cur=null;}
 function vals(){return {artista:$('#irFeA').value.trim(),titolo:$('#irFeT').value.trim(),versione:$('#irFeVe').value.trim(),anno:$('#irFeY').value.trim(),
@@ -438,7 +438,7 @@ function openBio(id){ctx={id:id};mode='bio';show('✏ Biografia');
   ajax('ir_fe_bio_get',{id:id}).then(function(r){if(!r||!r.success){msg((r&&r.data&&r.data.msg)||'Errore.',true);return;}var d=r.data;
     $('.irfe-body').innerHTML=field('irFeBn','Nome',d.n)+field('irFeBf','Foto (link, solo immagini con licenza libera)',d.f)+field('irFeBfc','Autore e licenza della foto',d.fc)+
       '<label>Biografia</label><div id="irFeBb" class="irfe-cur" contenteditable="true"></div><label>Curiosità</label><div id="irFeBc" class="irfe-cur" contenteditable="true"></div>';
-    $('#irFeBb').innerHTML=d.b;if(window.irFeImg)irFeImg($('#irFeBf'));$('#irFeBc').innerHTML=d.c;$('.irfe-link').href=d.edit;$('.irfe-ok').disabled=false;msg('');})
+    $('#irFeBb').innerHTML=d.b;if(window.irFeImg)irFeImg($('#irFeBf'),{q:function(){return $('#irFeBn').value;},cred:$('#irFeBfc')});$('#irFeBc').innerHTML=d.c;$('.irfe-link').href=d.edit;$('.irfe-ok').disabled=false;msg('');})
   .catch(function(){msg('Connessione assente, riprova.',true);});}
 function save(){var ok=$('.irfe-ok');if(ok.disabled)return;var req;
   if(mode==='tx'){var n=collect(),tx={},pg={},ch=0;for(var k in n.tx)if(n.tx[k]!==ctx.old.tx[k]){tx[k]=n.tx[k];ch++;}for(k in n.pg)if(n.pg[k]!==ctx.old.pg[k]){pg[k]=n.pg[k];ch++;}var ex={};for(k in n.ex)if(n.ex[k]!==ctx.old.ex[k]){ex[k]=n.ex[k];ch++;}var wtf=$('#irFeW'),wtn=null;if(wtf&&wtf.value!==ctx.old.wt){wtn=wtf.value.trim();ch++;}
@@ -500,10 +500,11 @@ function ir_fe_diz_lines() {
     return [$lines, $map];
 }
 function ir_fe_diz_clean($v) { return trim(str_replace('|', '/', preg_replace('~\s+~u', ' ', sanitize_text_field(wp_unslash((string) $v))))); }
-function ir_fe_diz_store($lines, $foto) {
+function ir_fe_diz_store($lines, $foto, $cred = null) {
     $s = get_option('ir_settings', []); $s = is_array($s) ? $s : [];
     $s['dizionario'] = implode("\n", array_values(array_filter($lines, function ($l) { return trim($l) !== ''; })));
     $s['diz_foto'] = $foto;
+    if (is_array($cred)) $s['diz_foto_cred'] = $cred;
     remove_all_filters('sanitize_option_ir_settings');
     update_option('ir_settings', $s);
     $GLOBALS['ir_pages_dirty'] = true;
@@ -527,12 +528,13 @@ add_action('wp_ajax_ir_fe_diz', function () {
     if ($op === 'get') {
         list(, , $e) = ir_fe_diz_find($i, $ow);
         $k = ir_diz_key($e['w']);
-        wp_send_json_success(['decs' => $e['decs'], 'w' => $e['w'], 'ep' => $e['ep'], 'd' => $e['d'], 'gl' => $e['gl'] === 'Chi c’era' ? '' : $e['gl'], 'gt' => $e['gt'], 'f' => (string) ($foto[$k] ?? '')]);
+        wp_send_json_success(['decs' => $e['decs'], 'w' => $e['w'], 'ep' => $e['ep'], 'd' => $e['d'], 'gl' => $e['gl'] === 'Chi c’era' ? '' : $e['gl'], 'gt' => $e['gt'], 'f' => (string) ($foto[$k] ?? ''), 'fc' => (string) ((ir_settings()['diz_foto_cred'][$k]['c'] ?? '')), 'fs' => (string) ((ir_settings()['diz_foto_cred'][$k]['s'] ?? ''))]);
     }
     if ($op === 'del') {
         list($lines, $li, $e) = ir_fe_diz_find($i, $ow);
         unset($lines[$li]); unset($foto[ir_diz_key($e['w'])]);
-        ir_fe_diz_store($lines, $foto);
+        $cred = (array) (ir_settings()['diz_foto_cred'] ?? []); unset($cred[ir_diz_key($e['w'])]);
+        ir_fe_diz_store($lines, $foto, $cred);
         wp_send_json_success(['msg' => 'Cancellata «' . $e['w'] . '».']);
     }
     if ($op === 'add' || $op === 'edit') {
@@ -557,7 +559,11 @@ add_action('wp_ajax_ir_fe_diz', function () {
         } else $lines[] = $line;
         $k = ir_diz_key($w);
         if ($fu === '') unset($foto[$k]); else $foto[$k] = $fu;
-        ir_fe_diz_store($lines, $foto);
+        $cred = (array) (ir_settings()['diz_foto_cred'] ?? []); // 4.26.184: autore e licenza della foto (da Wikimedia)
+        if ($op === 'edit' && isset($ok) && $ok !== $k) unset($cred[$ok]);
+        $cc = sanitize_text_field(wp_unslash($_POST['fc'] ?? '')); $cs = esc_url_raw(trim((string) wp_unslash($_POST['fs'] ?? '')));
+        if ($fu === '' || $fu === 'none' || $cc === '') unset($cred[$k]); else $cred[$k] = ['c' => $cc, 's' => $cs];
+        ir_fe_diz_store($lines, $foto, $cred);
         wp_send_json_success(['id' => 'diz-' . sanitize_title($w)]);
     }
     wp_send_json_error(['msg' => 'Operazione sconosciuta.']);
@@ -602,7 +608,8 @@ function gsel(v){var h='<select id="irDzGl"><option value="">(nessuna)</option>'
   if(v&&!has)h+='<option value="'+esc(v)+'" selected>'+esc(v)+'</option>';return '<label for="irDzGl">Generazione</label>'+h+'</select>';}
 function form(d){$('.irfe-body').innerHTML=field('irDzW','Parola',d.w,0,'es. Walkman')+'<label>Anni: tocca i decenni</label>'+chips(d)+field('irDzE','Anni (si scrive da solo, puoi correggerlo)',d.ep,0,'es. anni ’60 – ’70')+
   field('irDzD','Spiegazione',d.d,1,'Cos’era e come si usava')+gsel(d.gl)+field('irDzGt','Il ricordo di quella generazione',d.gt,1,'facoltativo')+
-  field('irDzF','Foto (link a un’immagine con licenza libera; vuoto = foto automatica)',d.f==='none'?'':d.f,0,'https://…')+'<label class="irfe-chk"><input id="irDzNo" type="checkbox"'+(d.f==='none'?' checked':'')+'> 🚫 Nessuna foto per questa parola</label>';if(window.irFeImg)irFeImg($('#irDzF'));}
+  field('irDzF','Foto (link a un’immagine con licenza libera; vuoto = foto automatica)',d.f==='none'?'':d.f,0,'https://…')+'<input id="irDzFc" type="hidden" value="'+esc(d.fc||'')+'"><input id="irDzFs" type="hidden" value="'+esc(d.fs||'')+'"><label class="irfe-chk"><input id="irDzNo" type="checkbox"'+(d.f==='none'?' checked':'')+'> 🚫 Nessuna foto per questa parola</label>';
+  if(window.irFeImg)irFeImg($('#irDzF'),{q:function(){return $('#irDzW').value;},cred:$('#irDzFc'),src:$('#irDzFs')});}
 function cardInfo(c){var all=[].slice.call(document.querySelectorAll('#irDzList .ir-dz-card'));return {i:all.indexOf(c),old:((c.querySelector('.ir-dz-w')||{}).textContent||'').trim()};}
 function open(kind,card){ui();cur={kind:kind};$('.irfe-ok').disabled=true;$('.irfe-ok').className='irfe-ok';msg('');box.hidden=false;
   if(kind==='add'){$('h3').textContent='＋ Nuova parola';form({w:'',ep:'',d:'',gl:'',gt:'',f:''});$('.irfe-ok').textContent='Aggiungi';$('.irfe-ok').disabled=false;$('#irDzW').focus();return;}
@@ -615,6 +622,7 @@ function open(kind,card){ui();cur={kind:kind};$('.irfe-ok').disabled=true;$('.ir
 function go(){var ok=$('.irfe-ok');if(ok.disabled||!cur)return;var data={op:cur.kind};
   if(cur.kind!=='add'){data.i=cur.i;data.old=cur.old;}
   if(cur.kind!=='del'){['W','E','D','Gl','Gt','F'].forEach(function(k){data[{W:'w',E:'ep',D:'d',Gl:'gl',Gt:'gt',F:'f'}[k]]=$('#irDz'+k).value.trim();});
+    data.fc=$('#irDzFc')?$('#irDzFc').value:'';data.fs=$('#irDzFs')?$('#irDzFs').value:'';
     if($('#irDzNo')&&$('#irDzNo').checked)data.f='none';
     if(!data.w||!data.d){msg('Servono almeno la parola e la spiegazione.',true);return;}}
   ok.disabled=true;msg('Salvo…');
@@ -658,16 +666,31 @@ add_action('wp_footer', function () {
 .irfe-imgbox{margin-top:6px}
 .irfe-imgbox img{display:block;max-width:100%;max-height:140px;border-radius:6px;margin-top:6px;background:#0D0F12}
 .irfe-imgbox .irfe-imgwarn{margin:6px 0 0;font-size:13px;color:#ffb347}
-.irfe-imgbox .irfe-imgup{margin-top:6px;padding:9px 12px;border-radius:6px;border:1px dashed #10B981;background:rgba(16,185,129,.12);color:#fff;font-size:14px;cursor:pointer}
+.irfe-imgbox .irfe-imgbtns{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.irfe-imgbox .irfe-imgup,.irfe-imgbox .irfe-imgwm{padding:9px 12px;border-radius:6px;border:1px dashed #10B981;background:rgba(16,185,129,.12);color:#fff;font-size:14px;cursor:pointer;flex:1 1 auto}
+.irfe-imgbox .irfe-imgwm{border-color:#3fa9ff;background:rgba(63,169,255,.14)}
+.irfe-imgbox .irfe-imgcr{margin:4px 0 0;font-size:12px;color:#aab}
+.irfe-imgbox .irfe-wm{margin-top:8px;padding:8px;border:1px solid #2a2f38;border-radius:8px;background:#11141a}
+.irfe-imgbox .irfe-wmrow{display:flex;gap:6px}
+.irfe-imgbox .irfe-wmq{flex:1;min-width:0;padding:8px;border-radius:6px;border:1px solid #333a45;background:#0D0F12;color:#fff;font-size:15px}
+.irfe-imgbox .irfe-wmgo{padding:8px 12px;border-radius:6px;border:0;background:#3fa9ff;color:#000;font-weight:700;cursor:pointer}
+.irfe-imgbox .irfe-wmmsg{margin:6px 0;font-size:13px;color:#ccd}
+.irfe-imgbox .irfe-wmgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;max-height:330px;overflow-y:auto}
+.irfe-imgbox .irfe-wmgrid button{padding:0;border:2px solid transparent;border-radius:6px;background:#0D0F12;color:#bbc;font-size:10px;line-height:1.2;cursor:pointer;text-align:left;overflow:hidden}
+.irfe-imgbox .irfe-wmgrid button:focus,.irfe-imgbox .irfe-wmgrid button.is-on{border-color:#10B981}
+.irfe-imgbox .irfe-wmgrid img{display:block;width:100%;height:86px;max-height:none;object-fit:cover;margin:0;border-radius:4px 4px 0 0}
+.irfe-imgbox .irfe-wmgrid span{display:block;padding:3px 4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.irfe-imgbox .irfe-wm small{display:block;margin-top:6px;font-size:11px;color:#889}
 </style>
 <script id="irFeImgJs">(function(){
 var U=<?php echo wp_json_encode(admin_url('admin-ajax.php')); ?>,N=<?php echo wp_json_encode(wp_create_nonce('ir_fe')); ?>;
 function fix(u){u=(u||'').trim();var m=u.match(/[?&]imgurl=([^&]+)/);if(m){try{u=decodeURIComponent(m[1]);}catch(e){}}
   m=u.match(/(?:wikimedia|wikipedia)\.org\/.*?(?:File|Immagine|Image|Datei|Fichier|Archivo):([^?#&\/]+)/i);
   if(m){var n=m[1];try{n=decodeURIComponent(n);}catch(e){}u='https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(n)+'?width=1000';}return u;}
-window.irFeImg=function(inp){if(!inp)return;var box=inp.nextElementSibling&&inp.nextElementSibling.classList&&inp.nextElementSibling.classList.contains('irfe-imgbox')?inp.nextElementSibling:null;
+window.irFeImg=function(inp,opt){opt=opt||{};if(!inp)return;var box=inp.nextElementSibling&&inp.nextElementSibling.classList&&inp.nextElementSibling.classList.contains('irfe-imgbox')?inp.nextElementSibling:null;
   if(!box){box=document.createElement('div');box.className='irfe-imgbox';
-    box.innerHTML='<img alt="" hidden><p class="irfe-imgwarn" hidden></p><button type="button" class="irfe-imgup">📷 Carica dal telefono</button><input type="file" accept="image/*" hidden>';
+    box.innerHTML='<img alt="" hidden><p class="irfe-imgwarn" hidden></p><p class="irfe-imgcr" hidden></p><div class="irfe-imgbtns"><button type="button" class="irfe-imgwm">🔎 Cerca una foto libera</button><button type="button" class="irfe-imgup">📷 Carica dal telefono</button></div><input type="file" accept="image/*" hidden>'+
+      '<div class="irfe-wm" hidden><div class="irfe-wmrow"><input type="search" class="irfe-wmq" placeholder="Cosa cerco? (anche in inglese)"><button type="button" class="irfe-wmgo">Cerca</button></div><p class="irfe-wmmsg"></p><div class="irfe-wmgrid"></div><small>Foto da Wikimedia Commons, tutte con licenza libera. Tocca quella giusta.</small></div>';
     inp.parentNode.insertBefore(box,inp.nextSibling);
     var im=box.querySelector('img'),w=box.querySelector('.irfe-imgwarn'),fi=box.querySelector('input[type=file]');
     im.onload=function(){w.hidden=true;im.hidden=false;};im.setAttribute('referrerpolicy','no-referrer');
@@ -678,6 +701,20 @@ window.irFeImg=function(inp){if(!inp)return;var box=inp.nextElementSibling&&inp.
         fetch(U,{method:'POST',body:fd,credentials:'same-origin'}).then(function(r){return r.json();}).then(function(r){if(r&&r.success&&r.data.url&&r.data.url!==u&&inp.value.trim()===u){inp.value=r.data.url;last=r.data.url;}show();}).catch(function(){show();});}}
     inp.addEventListener('change',upd);inp.addEventListener('blur',upd);
     box.querySelector('.irfe-imgup').addEventListener('click',function(){fi.click();});
+    var wm=box.querySelector('.irfe-wm'),wq=box.querySelector('.irfe-wmq'),wg=box.querySelector('.irfe-wmgrid'),wmsg=box.querySelector('.irfe-wmmsg'),cr=box.querySelector('.irfe-imgcr'),res=[];
+    function crShow(t){cr.textContent=t?'Foto: '+t:'';cr.hidden=!t;}
+    if(opt.cred&&opt.cred.value)crShow(opt.cred.value);
+    function wmGo(){var q=wq.value.trim();if(!q){wmsg.textContent='Scrivi cosa cercare.';return;}wmsg.textContent='Cerco su Wikimedia…';wg.innerHTML='';
+      var fd=new FormData();fd.append('action','ir_fe_wmsearch');fd.append('nonce',N);fd.append('q',q);
+      fetch(U,{method:'POST',body:fd,credentials:'same-origin'}).then(function(r){return r.json();}).then(function(r){if(!r||!r.success){wmsg.textContent=(r&&r.data&&r.data.msg)||'Errore.';return;}
+        res=r.data.r;wmsg.textContent='';wg.innerHTML=res.map(function(x,i){var d=document.createElement('div');d.textContent=x.a+' · '+x.l;return '<button type="button" data-i="'+i+'"><img src="'+x.t.replace(/"/g,'&quot;')+'" alt="" loading="lazy" referrerpolicy="no-referrer"><span>'+d.innerHTML+'</span></button>';}).join('');})
+      .catch(function(){wmsg.textContent='Connessione assente, riprova.';});}
+    box.querySelector('.irfe-imgwm').addEventListener('click',function(){wm.hidden=!wm.hidden;if(!wm.hidden){if(!wq.value)wq.value=(opt.q?opt.q():'')||'';if(wq.value)wmGo();else wq.focus();}});
+    box.querySelector('.irfe-wmgo').addEventListener('click',wmGo);
+    wq.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();e.stopPropagation();wmGo();}});
+    wg.addEventListener('click',function(e){var b=e.target.closest('button[data-i]');if(!b)return;var x=res[+b.getAttribute('data-i')];
+      inp.value=x.u;last=x.u;var c=x.a+' · '+x.l+' · Wikimedia Commons';if(opt.cred)opt.cred.value=c;if(opt.src)opt.src.value=x.s;crShow(c);wm.hidden=true;show();});
+    inp.addEventListener('input',function(){if(opt.cred&&opt.cred.type==='hidden'){opt.cred.value='';if(opt.src)opt.src.value='';crShow('');}});
     fi.addEventListener('change',function(){if(!fi.files||!fi.files[0])return;var b=box.querySelector('.irfe-imgup');b.disabled=true;b.textContent='Carico la foto…';
       var fd=new FormData();fd.append('action','ir_fe_upload');fd.append('nonce',N);fd.append('file',fi.files[0]);
       fetch(U,{method:'POST',body:fd,credentials:'same-origin'}).then(function(r){return r.json();}).then(function(r){b.disabled=false;b.textContent='📷 Carica dal telefono';
@@ -706,3 +743,44 @@ fix();new MutationObserver(function(){if(fix.t)return;fix.t=setTimeout(function(
 })();</script>
     <?php
 }, 103);
+
+/* =====================================================================
+   4.26.184 (21/12/2026) — "🔎 Cerca una foto libera" (Andrea: "metti un tasto per trovare la fotografia appropriata in automatico").
+   Regola fissa: solo foto con licenza libera → si cerca SOLO su Wikimedia Commons (dal server del sito), si mostrano alcune
+   proposte con autore e licenza, Andrea tocca quella giusta; autore e licenza si salvano come credito (Dizionario e biografie).
+   ===================================================================== */
+add_action('wp_ajax_ir_fe_wmsearch', function () {
+    check_ajax_referer('ir_fe', 'nonce');
+    if (!current_user_can('edit_posts')) wp_send_json_error(['msg' => 'Non puoi cercare foto.']);
+    $q = trim(sanitize_text_field(wp_unslash($_POST['q'] ?? '')));
+    if ($q === '') wp_send_json_error(['msg' => 'Scrivi cosa cercare.']);
+    $key = 'ir_wm_' . md5(mb_strtolower($q));
+    $out = get_transient($key);
+    if (!is_array($out)) {
+        $url = add_query_arg(['action' => 'query', 'format' => 'json', 'formatversion' => 2, 'generator' => 'search', 'gsrnamespace' => 6, 'gsrlimit' => 15,
+            'gsrsearch' => $q . ' filetype:bitmap', 'prop' => 'imageinfo', 'iiprop' => 'url|extmetadata|mime', 'iiurlwidth' => 960,
+            'iiextmetadatafilter' => 'Artist|LicenseShortName|UsageTerms|Credit'], 'https://commons.wikimedia.org/w/api.php');
+        $r = wp_remote_get($url, ['timeout' => 12, 'user-agent' => 'InfiniteRhythms/1.0 (WordPress plugin; ' . home_url('/') . ')']);
+        if (is_wp_error($r) || (int) wp_remote_retrieve_response_code($r) !== 200) wp_send_json_error(['msg' => 'Wikimedia non risponde adesso: riprova tra un minuto.']);
+        $j = json_decode((string) wp_remote_retrieve_body($r), true);
+        if (!is_array($j) || isset($j['error'])) wp_send_json_error(['msg' => 'Wikimedia è occupato adesso: riprova tra un minuto.']);
+        $pages = (array) ($j['query']['pages'] ?? []);
+        usort($pages, function ($a, $b) { return ((int) ($a['index'] ?? 0)) <=> ((int) ($b['index'] ?? 0)); });
+        $out = [];
+        foreach ($pages as $p) {
+            $ii = $p['imageinfo'][0] ?? null;
+            if (!$ii || empty($ii['thumburl']) || !in_array($ii['mime'] ?? '', ['image/jpeg', 'image/png', 'image/webp', 'image/gif'], true)) continue;
+            $m = (array) ($ii['extmetadata'] ?? []);
+            $lic = trim(wp_strip_all_tags((string) ($m['LicenseShortName']['value'] ?? '')));
+            if ($lic === '' || preg_match('~fair use|non[- ]?free~i', $lic)) continue;
+            $art = trim(preg_replace('~\s+~', ' ', wp_strip_all_tags(html_entity_decode((string) ($m['Artist']['value'] ?? ''), ENT_QUOTES, 'UTF-8'))));
+            if (mb_strlen($art) > 80) $art = mb_substr($art, 0, 77) . '…';
+            $out[] = ['u' => esc_url_raw($ii['thumburl']), 't' => esc_url_raw(str_replace('/960px-', '/320px-', $ii['thumburl'])), 'a' => $art !== '' ? $art : 'Autore sconosciuto',
+                'l' => $lic, 's' => esc_url_raw($ii['descriptionurl'] ?? '')];
+            if (count($out) >= 12) break;
+        }
+        if ($out) set_transient($key, $out, DAY_IN_SECONDS);
+    }
+    if (!$out) wp_send_json_error(['msg' => 'Nessuna foto libera trovata: prova con altre parole (anche in inglese).']);
+    wp_send_json_success(['r' => $out]);
+});

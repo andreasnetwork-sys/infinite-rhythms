@@ -1,5 +1,5 @@
 {
-  "version": "4.26.183",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.183.zip",
-  "notes": "4.26.183: Dizionario con 26 voci nuove: personaggi e oggetti di quegli anni (Totò, Eduardo, Sordi, Villaggio, Troisi, Pelé, Maradona, Mundial '82, Vespa, Zaino Invicta, Cubo di Rubik, Tamagotchi…) e 12 parole della Generazione Z; foto libere da Wikimedia Commons (modem 56k e altre)."
+  "version": "4.26.184",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.184.zip",
+  "notes": "4.26.184: tasto «🔎 Cerca una foto libera» nelle finestre di modifica dal sito (Dizionario, biografie, brani): cerca su Wikimedia Commons solo foto con licenza libera, mostra le proposte da toccare e salva autore e licenza."
 }

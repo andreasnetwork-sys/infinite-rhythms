@@ -818,6 +818,7 @@ function ir_settings() {
     $out['privacy_extra'] = isset($s['privacy_extra']) ? (string) $s['privacy_extra'] : '';
     $out['chi_sono'] = isset($s['chi_sono']) && trim((string) $s['chi_sono']) !== '' ? (string) $s['chi_sono'] : (string) @file_get_contents(IR_DIR . 'includes/chi-sono.html');
     $out['diz_foto'] = isset($s['diz_foto']) && is_array($s['diz_foto']) ? $s['diz_foto'] : [];
+    $out['diz_foto_cred'] = isset($s['diz_foto_cred']) && is_array($s['diz_foto_cred']) ? $s['diz_foto_cred'] : []; // 4.26.184
     $out['dizionario'] = isset($s['dizionario']) && trim((string) $s['dizionario']) !== '' ? (string) $s['dizionario'] : (string) @file_get_contents(IR_DIR . 'includes/dizionario.txt');
     $out['ricordo_on'] = !isset($s['ricordo_on']) || !empty($s['ricordo_on']);
     $out['paypal_logo'] = isset($s['paypal_logo']) && strpos((string) $s['paypal_logo'], 'upload.wikimedia.org') === false ? (string) $s['paypal_logo'] : '';
