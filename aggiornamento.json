@@ -1,5 +1,5 @@
 {
-  "version": "4.26.189",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.189.zip",
-  "notes": "4.26.189: dopo ogni modifica dal sito la pagina si ricarica fresca e torna esattamente sulla scheda o sulla finestra che stavi modificando (bordo verde per un attimo). Il Dizionario controlla che la foto sia stata salvata davvero e, se no, lo dice."
+  "version": "4.26.190",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.190.zip",
+  "notes": "4.26.190: le foto del Dizionario si salvano in un posto tutto loro (prima si perdevano); se qualcosa non resta salvato, il sito dice esattamente cosa."
 }

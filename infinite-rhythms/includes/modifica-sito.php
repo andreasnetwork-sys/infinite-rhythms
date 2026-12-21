@@ -506,7 +506,12 @@ function ir_fe_diz_store($lines, $foto, $cred = null) {
     $s['diz_foto'] = $foto;
     if (is_array($cred)) $s['diz_foto_cred'] = $cred;
     remove_all_filters('sanitize_option_ir_settings');
-    update_option('ir_settings', $s);
+    global $wpdb; $GLOBALS['ir_fe_dberr'] = ''; $wpdb->last_error = '';
+    $GLOBALS['ir_fe_sterr'] = update_option('ir_settings', $s) ? '' : ($wpdb->last_error ?: 'non scritto');
+    // 4.26.190: foto e autori anche in opzioni separate, non caricate in automatico (sono quelle che contano)
+    if (get_option('ir_diz_foto', null) === null) add_option('ir_diz_foto', $foto, '', 'no'); else update_option('ir_diz_foto', $foto, false);
+    if ($wpdb->last_error) $GLOBALS['ir_fe_dberr'] = $wpdb->last_error;
+    if (is_array($cred)) { if (get_option('ir_diz_foto_cred', null) === null) add_option('ir_diz_foto_cred', $cred, '', 'no'); else update_option('ir_diz_foto_cred', $cred, false); }
     $GLOBALS['ir_pages_dirty'] = true;
     if (function_exists('ir_flush_cache')) ir_flush_cache();
 }
@@ -564,8 +569,15 @@ add_action('wp_ajax_ir_fe_diz', function () {
         $cc = sanitize_text_field(wp_unslash($_POST['fc'] ?? '')); $cs = esc_url_raw(trim((string) wp_unslash($_POST['fs'] ?? '')));
         if ($fu === '' || $fu === 'none' || $cc === '') unset($cred[$k]); else $cred[$k] = ['c' => $cc, 's' => $cs];
         ir_fe_diz_store($lines, $foto, $cred);
-        $chk = get_option('ir_settings', []); // 4.26.189: si rilegge quello che è stato salvato davvero
-        wp_send_json_success(['id' => 'diz-' . sanitize_title($w), 'f' => (string) ($chk['diz_foto'][$k] ?? '')]);
+        // 4.26.190: si rilegge dal database (non dalla memoria) quello che è stato salvato davvero
+        global $wpdb; wp_cache_delete('ir_diz_foto', 'options'); wp_cache_delete('alloptions', 'options');
+        $raw = $wpdb->get_var($wpdb->prepare("SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", 'ir_diz_foto'));
+        $chk = is_string($raw) ? maybe_unserialize($raw) : null; $got = is_array($chk) ? (string) ($chk[$k] ?? '') : '';
+        $want = ($fu === '' ? '' : $fu);
+        $rs = maybe_unserialize((string) $wpdb->get_var($wpdb->prepare("SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", 'ir_settings')));
+        $txt_ok = is_array($rs) && strpos((string) ($rs['dizionario'] ?? ''), $line) !== false;
+        wp_send_json_success(['id' => 'diz-' . sanitize_title($w), 'f' => $got, 'want' => $want,
+            'txt' => $txt_ok ? '' : ('testo non salvato: ' . ($GLOBALS['ir_fe_sterr'] ?? '?')), 'why' => $got === $want ? '' : ('chiave ' . $k . '; nel database: ' . (is_array($chk) ? count($chk) . ' foto' : 'niente') . ($GLOBALS['ir_fe_dberr'] ?? '' ? '; errore: ' . $GLOBALS['ir_fe_dberr'] : ''))]);
     }
     wp_send_json_error(['msg' => 'Operazione sconosciuta.']);
 });
@@ -628,7 +640,7 @@ function go(){var ok=$('.irfe-ok');if(ok.disabled||!cur)return;var data={op:cur.
     if(!data.w||!data.d){msg('Servono almeno la parola e la spiegazione.',true);return;}}
   ok.disabled=true;msg('Salvo…');
   ajax(data).then(function(r){ok.disabled=false;if(!r||!r.success){msg((r&&r.data&&r.data.msg)||'Errore.',true);return;}
-    if(data.f&&data.f!=='none'&&r.data&&r.data.f===''){msg('⚠ La parola è salvata ma la foto no: il sito non l\'ha tenuta. Riprova o mandami uno screenshot.',true);return;}
+    if(r.data&&(r.data.why||r.data.txt)){msg('⚠ Non è rimasto tutto salvato ('+[r.data.why,r.data.txt].filter(Boolean).join(' · ')+'). Mandami uno screenshot di questo messaggio.',true);return;}
     msg('✅ Fatto, aggiorno la pagina…');setTimeout(function(){var id=r.data&&r.data.id;if(window.irFeReload)irFeReload(id?{sel:'#'+CSS.escape(id)}:{});else{if(id)location.hash=id;location.reload();}},600);})
   .catch(function(){ok.disabled=false;msg('Connessione assente, riprova.',true);});}
 function tools(){var list=document.getElementById('irDzList');if(!list)return;
