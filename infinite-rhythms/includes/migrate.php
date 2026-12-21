@@ -1154,3 +1154,63 @@ add_action('init', function () {
     update_option('ir_settings', $s);
     if (function_exists('ir_flush_cache')) ir_flush_cache();
 }, 75);
+
+/* 4.26.193: Dizionario, la grande lista di Andrea: TV, cinema, attori, sportivi, personaggi storici e oggetti di casa e di scuola.
+   Come sempre si aggiungono in fondo solo le voci che mancano; quelle già presenti o cancellate da Andrea non si toccano. */
+add_action('init', function () {
+    if (get_option('ir_v426193_diz_done')) return;
+    update_option('ir_v426193_diz_done', 1, true);
+    $s = get_option('ir_settings', []); $s = is_array($s) ? $s : [];
+    $saved = trim((string) ($s['dizionario'] ?? ''));
+    if ($saved === '' || !function_exists('ir_diz_parse')) return;
+    $have = [];
+    foreach (ir_diz_parse($saved) as $e) $have[ir_diz_key($e['w'])] = 1;
+    $nuove = [
+        'canzonissima','studiouno','campanilesera','supergulp','fantastico','striscialanotizia','trltotalrequestlive','topofthepopsitalia',
+        'grandefratello','zelig','ziotibiapictureshow','glisgorbions','dylandog','tex','topolino','merendineegelatiscomparsi','subbuteo',
+        'calciobalilla','supersantos','swatch','lagear','drmartens','beverlyhills90210','twinpeaks','xfiles','crystalball','lalira','televideo',
+        'fantaghiro','iltempodellemele','saporedimare','piccolibrividi','iragazzidella3ac','college','supercar','hazzard','megaloman','happydays',
+        'arnold','macgyver','juniortv','ilwrestlingcondanpeterson','telegaribaldi','bigbabolbrooklynevigorsol','elasticoecampana','lapiovra',
+        'sandokan','monopoli','lelencotelefonico','playstation','tuttoilcalciominutoperminuto','zecchinodoroetopogigio','festivaldisanremo',
+        'casavianello','sabatoalcirco','90minuto','cartacarbone','centrinoalluncinetto','rullinoda24o36foto','telefonobigrigiosip','figurinealmuro',
+        'latteriaesalumeria','moscaciecaestregacomandacolor','pagellaeregistrodiclasse','sussidiario','zoccolidilegno','cartolinaillustrata','flipper',
+        'pierino','febbredacavallo','sophialoren','marcellomastroianni','ninomanfredi','gianmariavolonte','gigiproietti','tomasmilian','edwigefenech',
+        'carloverdone','robertobenigni','diegoabatantuono','ornellamuti','renatopozzetto','silvioorlando','kimrossistuart','francoeciccio',
+        'annamagnani','aldofabrizi','vittoriogassman','harrisonford','marlonbrando','paulnewman','clinteastwood','seanconnery','robertdeniro',
+        'alpacino','merylstreep','arnoldschwarzenegger','tomcruise','michaeljfox','tomhanks','leonardodicaprio','bradpitt','johnnydepp','juliaroberts',
+        'johancruijff','gigiriva','paolorossi','robertobaggio','ronaldoilfenomeno','ronaldinho','francescototti','alessandrodelpiero','ayrtonsenna',
+        'nikilauda','michaelschumacher','valentinorossi','giacomoagostini','muhammadali','miketyson','michaeljordan','bjornborg','adrianopanatta',
+        'rogerfederer','pietromennea','albertotomba','marcopantani','usainbolt','martinlutherking','johnfkennedy','nelsonmandela','michailgorbacev',
+        'giovannipaoloii','padrepio','madreteresadicalcutta','margaretthatcher','barackobama','falconeeborsellino','aldomoroedenricoberlinguer',
+        'sandropertini','ritalevimontalcini','neilarmstrongejurijgagarin','stevejobsebillgates','andywarhol','ladydiana'
+    ];
+    $add = [];
+    foreach (preg_split('~\r?\n~', (string) @file_get_contents(IR_DIR . 'includes/dizionario.txt')) as $line) {
+        $p = ir_diz_parse($line); if (!$p) continue;
+        $k = ir_diz_key($p[0]['w']);
+        if (in_array($k, $nuove, true) && !isset($have[$k])) { $add[] = trim($line); $have[$k] = 1; }
+    }
+    if (!$add) return;
+    $s['dizionario'] = $saved . "\n" . implode("\n", $add);
+    if (function_exists('ir_update_option_safe')) { ir_update_option_safe('ir_settings', $s); }
+    else { remove_all_filters('sanitize_option_ir_settings'); update_option('ir_settings', $s); }
+    if (function_exists('ir_flush_cache')) ir_flush_cache();
+}, 76);
+
+/* 4.26.193: nuovo racconto "C'era un tempo" (premessa di Andrea, le quattro generazioni, richiami alle voci nuove).
+   Se il racconto salvato nel pannello è ancora quello della 4.26.180 (stesse parole), si torna al testo del plugin.
+   Se Andrea lo aveva cambiato, la sua versione si mette da parte nell'opzione ir_diz_storia_prima e si usa il nuovo racconto, come ha chiesto. */
+add_action('init', function () {
+    if (get_option('ir_v426193_storia_done')) return;
+    update_option('ir_v426193_storia_done', 1, true);
+    $s = get_option('ir_settings', []); $s = is_array($s) ? $s : [];
+    $saved = trim((string) ($s['diz_storia'] ?? ''));
+    if ($saved === '') return;
+    $plain = function ($h) { return trim(preg_replace('~\s+~u', ' ', html_entity_decode(wp_strip_all_tags((string) $h), ENT_QUOTES, 'UTF-8'))); };
+    $new = (string) @file_get_contents(IR_DIR . 'includes/dizionario-storia.html');
+    if ($new === '' || $plain($saved) === $plain($new)) return;
+    if (md5($plain($saved)) !== '474c7920547aa0488c98ba22175f0d7c') update_option('ir_diz_storia_prima', $saved, false);
+    $s['diz_storia'] = '';
+    update_option('ir_settings', $s);
+    if (function_exists('ir_flush_cache')) ir_flush_cache();
+}, 77);

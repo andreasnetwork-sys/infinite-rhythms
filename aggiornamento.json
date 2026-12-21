@@ -1,5 +1,5 @@
 {
-  "version": "4.26.192",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.192.zip",
-  "notes": "4.26.192: il database del sito rifiutava di salvare le impostazioni per colpa di alcuni caratteri (emoji e simboli speciali). Ora il plugin li converte prima di salvare e li rimette uguali quando li legge: le modifiche del Dizionario e delle impostazioni restano salvate."
+  "version": "4.26.193",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.193.zip",
+  "notes": "4.26.193: Dizionario con 144 voci nuove (programmi TV, film, attori, sportivi, personaggi storici, oggetti di casa e di scuola), 77 foto libere da Wikimedia Commons e un nuovo racconto \"C'era un tempo\" con premessa, le quattro generazioni e le frasi celebri."
 }

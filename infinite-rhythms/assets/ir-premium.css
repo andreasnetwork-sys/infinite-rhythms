@@ -2344,3 +2344,10 @@ html body #irRoot #irDzStory .ir-dz-stbtn { -webkit-appearance: none; appearance
   html body #irRoot #irDzStory .ir-win-body { padding: 20px 18px 84px !important; }
   html body #irRoot #irDzStory .ir-dzst-txt > p:first-child { font-size: 17.5px !important; }
 }
+
+/* 4.26.193: premessa del racconto del Dizionario in un riquadro; la lettera grande passa al primo paragrafo vero */
+html body #irRoot #irDzStory .ir-dzst-txt > p.ir-dzst-pre { font-family: var(--cam-display) !important; font-size: 15px !important; line-height: 1.6 !important; color: rgba(255, 241, 228, .88) !important; font-style: italic; margin: 0 0 22px !important; padding: 14px 16px !important; border: 1px solid color-mix(in srgb, var(--pm-gold) 45%, transparent); border-left-width: 3px; border-radius: 10px; background: rgba(255, 255, 255, .03); }
+html body #irRoot #irDzStory .ir-dzst-txt > p.ir-dzst-pre::first-letter { float: none; font-size: inherit; padding: 0; color: inherit; }
+html body #irRoot #irDzStory .ir-dzst-txt > p.ir-dzst-pre + p { font-family: var(--cam-display) !important; font-size: 19px !important; line-height: 1.55 !important; color: #fff !important; }
+html body #irRoot #irDzStory .ir-dzst-txt > p.ir-dzst-pre + p::first-letter { float: left; font-size: 3.3em; line-height: .85; padding: 6px 10px 0 0; color: var(--pm-gold2); font-family: var(--cam-display); }
+@media (max-width: 760px) { html body #irRoot #irDzStory .ir-dzst-txt > p.ir-dzst-pre + p { font-size: 17.5px !important; } }
