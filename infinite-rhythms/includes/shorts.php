@@ -54,6 +54,7 @@ function ir_sh_latest($n = 10) {
         if (!preg_match('~^[A-Za-z0-9_-]{11}$~', $s)) continue;
         $out[] = ['s' => $s, 'id' => (string) get_post_meta($pid, '_ir_youtube', true), 'a' => (string) get_post_meta($pid, '_ir_artista', true),
             't' => html_entity_decode(get_the_title($pid), ENT_QUOTES, 'UTF-8'), 'g' => (string) get_post_meta($pid, '_ir_genere', true), 'p' => (int) $pid];
+        if (function_exists('ir_case_show')) ir_case_show($out[count($out) - 1]); // 4.26.161
     }
     return $out;
 }

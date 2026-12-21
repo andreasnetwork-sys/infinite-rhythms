@@ -59,6 +59,15 @@ function ir_case($s) {
     return implode(' ', array_map('ir_case_word', explode(' ', $s)));
 }
 
+/** 4.26.161 (21/12/2026, Andrea: "i brani che vedo nel sito, indipendentemente da come sono scritti su WordPress, sempre con la
+    prima lettera maiuscola e poi minuscolo"): sul sito artista e titolo passano sempre da ir_case(), anche se nel pannello
+    sono scritti TUTTO MAIUSCOLO o tutto minuscolo. Non cambia niente nel database. Live Party: il titolo resta intero. */
+function ir_case_show(array &$t) {
+    if (!empty($GLOBALS['ir_case_off'])) return;
+    if (isset($t['a'])) $t['a'] = ir_case((string) $t['a']);
+    if (isset($t['t']) && !ir_is_live_page((string) ($t['g'] ?? ''))) $t['t'] = ir_case((string) $t['t']);
+}
+
 /* a ogni salvataggio: artista */
 add_filter('sanitize_post_meta__ir_artista', function ($v) { return is_string($v) ? ir_case($v) : $v; });
 
@@ -138,7 +147,7 @@ function ir_case_page() {
     @media(max-width:782px){.ir-case td{display:block;border:0;padding:2px 0}.ir-case tr{display:block;border-top:1px solid #ddd;padding:8px 0}.ir-case .button{width:100%;margin:4px 0;text-align:center}}</style>
     <?php if ($msg): ?><div class="notice notice-success"><p><?php echo esc_html($msg); ?></p></div><?php endif; ?>
     <div class="card">
-      <p>Artista e titolo di ogni brano si scrivono da soli con <strong>l'iniziale di ogni parola maiuscola e il resto minuscolo</strong> (THE WHO → The Who). Succede a ogni salvataggio, anche dall'elenco dei brani.</p>
+      <p>Artista e titolo di ogni brano si scrivono da soli con <strong>l'iniziale di ogni parola maiuscola e il resto minuscolo</strong> (THE WHO → The Who). Succede a ogni salvataggio, anche dall'elenco dei brani. <strong>Sul sito</strong> si vedono sempre così, anche se qui sono scritti in un altro modo.</p>
       <p>Restano come sono le sigle (ABBA, AC/DC, DJ, TV…), le parole con numeri (U2, UB40), le sigle con i punti (R.E.M.) e i numeri romani. I titoli di <strong>Live Party</strong> restano interi come su YouTube.</p>
       <form method="post" style="display:flex;gap:8px;flex-wrap:wrap"><?php wp_nonce_field('ir_case'); ?>
         <?php if ($plan): ?><button class="button button-primary" name="ir_case_do" value="run">🔠 Sistema i <?php echo count($plan); ?> brani qui sotto</button><?php endif; ?>

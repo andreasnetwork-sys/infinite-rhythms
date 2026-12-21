@@ -1,5 +1,5 @@
 {
-  "version": "4.26.160",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.160.zip",
-  "notes": "4.26.160: nell'elenco Brani, filtro \"💬 Frasi fatte\", nuovo pulsante \"📥 Esporta solo le Frasi fatte\" (per riscrivere quei testi e reimportarli). House e Live Party non contano più nelle frasi fatte."
+  "version": "4.26.161",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.161.zip",
+  "notes": "4.26.161: sul sito artista e titolo si vedono sempre con l'iniziale di ogni parola maiuscola e il resto minuscolo, comunque siano scritti nel pannello (sigle come AC/DC e titoli Live Party esclusi)."
 }

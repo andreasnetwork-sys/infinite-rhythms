@@ -897,6 +897,7 @@ function ir_get_tracks($genre = null) {
             'm'  => (string) get_post_meta($p->ID, '_ir_cover', true), // 4.26.66: immagine di "Lo sapevi che…" scelta da Andrea
             's'  => (string) get_post_meta($p->ID, '_ir_short', true), // 4.26.150: lo Short del brano (id YouTube)
         ];
+        if (function_exists('ir_case_show')) { $i = count($out) - 1; ir_case_show($out[$i]); } // 4.26.161: maiuscole anche sul sito, come sono scritti
         if (ir_no_cur($g)) { $i = count($out) - 1; $out[$i]['c'] = $out[$i]['e'] = $out[$i]['o'] = $out[$i]['m'] = ''; $out[$i]['nc'] = 1; } // 4.26.133
     }
     set_transient($key, $out, DAY_IN_SECONDS);
