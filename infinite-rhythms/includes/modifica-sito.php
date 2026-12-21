@@ -407,7 +407,7 @@ function openWin(){var all=document.querySelectorAll('.ir-win,[role="dialog"][ar
     var r=w.getBoundingClientRect();if(!r.width||!r.height)continue;var fx=w.closest('.ir-fixed,[role="dialog"]');if(!fx)continue;if(fx.hidden||getComputedStyle(fx).display==='none'||getComputedStyle(fx).visibility==='hidden')continue;return w;}
   return null;}
 function winCheck(){var w=openWin();tb.classList.toggle('ir-fe-hide',!!w);if(!w)return;
-  if(w.querySelector('#irArtTitle')||w.closest('[aria-labelledby="irArtTitle"]')||w.querySelector('.ir-fe-winpen'))return; // la biografia ha già la sua matitavar bar=w.querySelector('.ir-win-bar');if(!bar)return;
+  if(w.querySelector('#irArtTitle')||w.closest('[aria-labelledby="irArtTitle"]')||w.querySelector('.ir-fe-winpen'))return;var bar=w.querySelector('.ir-win-bar');if(!bar)return;
   var p=document.createElement('button');p.type='button';p.className='ir-fe-winpen';p.textContent='✏';p.title='Modifica i testi di questa finestra';p.setAttribute('aria-label','Modifica i testi di questa finestra');
   var x=bar.querySelector('.ir-win-x,.ir-artmodal-x');if(x)bar.insertBefore(p,x);else bar.appendChild(p);}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.ir-fe-winpen');if(!b)return;e.preventDefault();e.stopPropagation();openTx(b.closest('.ir-win')||b.closest('[role="dialog"]'));},true);
