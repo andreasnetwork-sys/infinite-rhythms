@@ -417,3 +417,21 @@ winCheck();
 })();</script>
     <?php
 }, 100);
+
+/* 4.26.167 (21/12/2026) — Entrare in WordPress dalla web app (Andrea: "la matita fammela apparire anche dalla web app").
+   La web app installata sul telefono non ha la barra degli indirizzi, e su alcuni telefoni non condivide l'accesso con il browser:
+   così la matita non compare. Accesso nascosto: tieni premuta per 2 secondi la scritta © in fondo a qualunque pagina → si apre
+   la pagina di accesso di WordPress dentro la web app e poi si torna dove eri. I visitatori non vedono niente di nuovo. */
+add_action('wp_footer', function () {
+    if (is_admin() || is_user_logged_in()) return;
+    ?>
+<script id="irFeLogin">(function(){var L=<?php echo wp_json_encode(wp_login_url()); ?>,t=0;
+function go(){location.href=L+(L.indexOf('?')<0?'?':'&')+'redirect_to='+encodeURIComponent(location.href);}
+function down(e){var c=e.target.closest&&e.target.closest('.ir-copy');if(!c)return;clearTimeout(t);t=setTimeout(go,2000);}
+function up(){clearTimeout(t);}
+document.addEventListener('pointerdown',down);['pointerup','pointercancel','scroll'].forEach(function(n){document.addEventListener(n,up,true);});
+document.addEventListener('contextmenu',function(e){if(e.target.closest&&e.target.closest('.ir-copy'))e.preventDefault();});
+})();</script>
+<style>.ir-copy{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}</style>
+    <?php
+}, 101);
