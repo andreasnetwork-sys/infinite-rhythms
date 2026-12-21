@@ -1,5 +1,5 @@
 {
-  "version": "4.26.168",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.168.zip",
-  "notes": "4.26.168: Dizionario rinnovato: 57 parole con anni e generazione dell’epoca, schede nuove con pulsanti dei decenni, foto con licenza libera e foto scelte dal pannello."
+  "version": "4.26.169",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.169.zip",
+  "notes": "4.26.169: Dizionario modificabile dal sito (solo amministratore): pulsante \"＋ Aggiungi una parola\" e su ogni scheda ✏ per modificarla e 🗑 per cancellarla, con conferma."
 }

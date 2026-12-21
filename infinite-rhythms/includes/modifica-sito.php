@@ -94,26 +94,26 @@ add_action('wp_footer', function () {
 .ir-card .ir-body{position:relative}
 .ir-fe-pen{position:absolute;top:6px;right:6px;z-index:5;width:30px;height:30px;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(10,10,14,.75);color:#fff;font-size:15px;line-height:28px;text-align:center;cursor:pointer}
 .ir-fe-pen:hover{background:#10B981;border-color:#10B981}
-:is(#irFe,#irFe2){position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.7);padding:16px}
-:is(#irFe,#irFe2)[hidden]{display:none !important}
-:is(#irFe,#irFe2) .irfe-box{width:100%;max-width:420px;background:#16191E;border:1px solid #262A33;border-radius:10px;padding:16px;color:#eee;font:15px/1.4 system-ui,sans-serif;box-sizing:border-box}
-:is(#irFe,#irFe2) h3{margin:0 0 10px;font-size:17px;color:#fff}
-:is(#irFe,#irFe2) label{display:block;margin:10px 0 4px;font-size:13px;color:#aaa}
-:is(#irFe,#irFe2) .irfe-box{max-height:92vh;overflow:auto}
-:is(#irFe,#irFe2) input,:is(#irFe,#irFe2) select{width:100%;box-sizing:border-box;padding:10px;border-radius:6px;border:1px solid #333;background:#0D0F12;color:#fff;font-size:16px}
-:is(#irFe,#irFe2) .irfe-two{display:flex;gap:8px}:is(#irFe,#irFe2) .irfe-two>div{flex:1;min-width:0}
-:is(#irFe,#irFe2) .irfe-cur{min-height:110px;max-height:40vh;overflow:auto;padding:10px;border-radius:6px;border:1px solid #333;background:#0D0F12;color:#fff;font-size:15px;line-height:1.45}
-:is(#irFe,#irFe2) .irfe-chk{display:flex;align-items:center;gap:8px;margin-top:12px;color:#eee;font-size:14px}:is(#irFe,#irFe2) .irfe-chk input{width:auto}
-:is(#irFe,#irFe2) .irfe-img{display:block;max-width:100%;max-height:90px;margin-top:6px;border-radius:4px}
-:is(#irFe,#irFe2) .irfe-prev{margin:10px 0 0;font-size:13px;color:#aaa}
-:is(#irFe,#irFe2) .irfe-prev b{color:#fff}
-:is(#irFe,#irFe2) .irfe-row{display:flex;gap:8px;margin-top:14px}
-:is(#irFe,#irFe2) .irfe-row button{flex:1;padding:11px;border-radius:6px;border:0;font-size:15px;cursor:pointer}
-:is(#irFe,#irFe2) .irfe-ok{background:#10B981;color:#fff}
-:is(#irFe,#irFe2) .irfe-no{background:#262A33;color:#eee}
-:is(#irFe,#irFe2) .irfe-msg{min-height:18px;margin-top:8px;font-size:13px}
-:is(#irFe,#irFe2) .irfe-msg.is-err{color:#ff6b6b}
-:is(#irFe,#irFe2) .irfe-link{display:block;margin-top:8px;font-size:12px;color:#8ab4f8;text-align:center}
+:is(#irFe,#irFe2,#irFe3){position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.7);padding:16px}
+:is(#irFe,#irFe2,#irFe3)[hidden]{display:none !important}
+:is(#irFe,#irFe2,#irFe3) .irfe-box{width:100%;max-width:420px;background:#16191E;border:1px solid #262A33;border-radius:10px;padding:16px;color:#eee;font:15px/1.4 system-ui,sans-serif;box-sizing:border-box}
+:is(#irFe,#irFe2,#irFe3) h3{margin:0 0 10px;font-size:17px;color:#fff}
+:is(#irFe,#irFe2,#irFe3) label{display:block;margin:10px 0 4px;font-size:13px;color:#aaa}
+:is(#irFe,#irFe2,#irFe3) .irfe-box{max-height:92vh;overflow:auto}
+:is(#irFe,#irFe2,#irFe3) input,:is(#irFe,#irFe2,#irFe3) select{width:100%;box-sizing:border-box;padding:10px;border-radius:6px;border:1px solid #333;background:#0D0F12;color:#fff;font-size:16px}
+:is(#irFe,#irFe2,#irFe3) .irfe-two{display:flex;gap:8px}:is(#irFe,#irFe2,#irFe3) .irfe-two>div{flex:1;min-width:0}
+:is(#irFe,#irFe2,#irFe3) .irfe-cur{min-height:110px;max-height:40vh;overflow:auto;padding:10px;border-radius:6px;border:1px solid #333;background:#0D0F12;color:#fff;font-size:15px;line-height:1.45}
+:is(#irFe,#irFe2,#irFe3) .irfe-chk{display:flex;align-items:center;gap:8px;margin-top:12px;color:#eee;font-size:14px}:is(#irFe,#irFe2,#irFe3) .irfe-chk input{width:auto}
+:is(#irFe,#irFe2,#irFe3) .irfe-img{display:block;max-width:100%;max-height:90px;margin-top:6px;border-radius:4px}
+:is(#irFe,#irFe2,#irFe3) .irfe-prev{margin:10px 0 0;font-size:13px;color:#aaa}
+:is(#irFe,#irFe2,#irFe3) .irfe-prev b{color:#fff}
+:is(#irFe,#irFe2,#irFe3) .irfe-row{display:flex;gap:8px;margin-top:14px}
+:is(#irFe,#irFe2,#irFe3) .irfe-row button{flex:1;padding:11px;border-radius:6px;border:0;font-size:15px;cursor:pointer}
+:is(#irFe,#irFe2,#irFe3) .irfe-ok{background:#10B981;color:#fff}
+:is(#irFe,#irFe2,#irFe3) .irfe-no{background:#262A33;color:#eee}
+:is(#irFe,#irFe2,#irFe3) .irfe-msg{min-height:18px;margin-top:8px;font-size:13px}
+:is(#irFe,#irFe2,#irFe3) .irfe-msg.is-err{color:#ff6b6b}
+:is(#irFe,#irFe2,#irFe3) .irfe-link{display:block;margin-top:8px;font-size:12px;color:#8ab4f8;text-align:center}
 </style>
 <script id="irFeJs">(function(){
 var U=<?php echo wp_json_encode(admin_url('admin-ajax.php')); ?>,N=<?php echo wp_json_encode(wp_create_nonce('ir_fe')); ?>;
@@ -196,7 +196,7 @@ function ir_fe_page_fields() {
 /** 4.26.165: dati in più di pagine speciali (es. le parole del Dizionario), modificabili dal pulsante ✏ della pagina.
     [chiave pagina => [campo => [etichetta, get(), set($v)]]]. Altre pagine si aggiungono col filtro ir_fe_extra. */
 function ir_fe_extra() {
-    $ex = ['dizionario' => ['diz' => ['Parole del dizionario: una per riga, scritta così → Parola: spiegazione',
+    $ex = ['dizionario' => ['diz' => ['Parole del dizionario: una per riga, scritta così → Parola | anni | spiegazione | Generazione: nota (per aggiungerne o cancellarne una più comodamente usa i tasti sulle schede)',
         function () { return (string) (ir_settings()['dizionario'] ?? ''); },
         function ($v) { $s = get_option('ir_settings', []); $s = is_array($s) ? $s : []; $s['dizionario'] = sanitize_textarea_field($v);
             remove_all_filters('sanitize_option_ir_settings'); update_option('ir_settings', $s); }]]];
@@ -336,9 +336,9 @@ html.ir-pl-on #irFeTxBtn{left:12px;right:auto;bottom:calc(var(--ir-pl-b,300px) +
 #irFeTxBtn::before{content:"\270F";font-size:20px;line-height:44px}
 html.ir-pl-on #irFeTxBtn{bottom:calc(var(--ir-pl-b,300px) + 12px)}
 }
-:is(#irFe,#irFe2) .irfe-grp{margin:14px 0 2px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#10B981}
-:is(#irFe,#irFe2) textarea{width:100%;box-sizing:border-box;padding:9px 10px;border-radius:6px;border:1px solid #333;background:#0D0F12;color:#fff;font-size:15px;line-height:1.4;resize:vertical;min-height:42px;font-family:system-ui,sans-serif}
-:is(#irFe,#irFe2) .irfe-def{display:block;margin-top:3px;font-size:11px;color:#777}
+:is(#irFe,#irFe2,#irFe3) .irfe-grp{margin:14px 0 2px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#10B981}
+:is(#irFe,#irFe2,#irFe3) textarea{width:100%;box-sizing:border-box;padding:9px 10px;border-radius:6px;border:1px solid #333;background:#0D0F12;color:#fff;font-size:15px;line-height:1.4;resize:vertical;min-height:42px;font-family:system-ui,sans-serif}
+:is(#irFe,#irFe2,#irFe3) .irfe-def{display:block;margin-top:3px;font-size:11px;color:#777}
 .ir-fe-bio{margin-left:8px;width:30px;height:30px;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(10,10,14,.75);color:#fff;font-size:15px;cursor:pointer;vertical-align:middle}
 </style>
 <script id="irFe2Js">(function(){
@@ -435,3 +435,137 @@ document.addEventListener('contextmenu',function(e){if(e.target.closest&&e.targe
 <style>.ir-copy{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}</style>
     <?php
 }, 101);
+
+/* =====================================================================
+   4.26.169 (21/12/2026) — Dizionario: aggiungere, modificare e cancellare le parole dal sito (Andrea: "dammi la possibilità
+   direttamente dal sito di cancellare o aggiungere parole al dizionario"). Solo amministratore.
+   Sulle schede: ✏ (modifica) e 🗑 (cancella, con conferma); sopra l'elenco: "＋ Aggiungi una parola".
+   Le parole restano in ir_settings['dizionario'], una riga ciascuna nel formato della 4.26.168
+   "Parola | anni | spiegazione | Generazione: nota"; la foto scelta in ir_settings['diz_foto'][ir_diz_key(parola)].
+   ===================================================================== */
+/** Le righe vere del dizionario: [n° della scheda => n° della riga], più tutte le righe. */
+function ir_fe_diz_lines() {
+    $raw = (string) (ir_settings()['dizionario'] ?? '');
+    $lines = preg_split('~\r?\n~', $raw); $map = [];
+    foreach ($lines as $li => $line) if (function_exists('ir_diz_parse') && ir_diz_parse($line)) $map[] = $li;
+    return [$lines, $map];
+}
+function ir_fe_diz_clean($v) { return trim(str_replace('|', '/', preg_replace('~\s+~u', ' ', sanitize_text_field(wp_unslash((string) $v))))); }
+function ir_fe_diz_store($lines, $foto) {
+    $s = get_option('ir_settings', []); $s = is_array($s) ? $s : [];
+    $s['dizionario'] = implode("\n", array_values(array_filter($lines, function ($l) { return trim($l) !== ''; })));
+    $s['diz_foto'] = $foto;
+    remove_all_filters('sanitize_option_ir_settings');
+    update_option('ir_settings', $s);
+    $GLOBALS['ir_pages_dirty'] = true;
+    if (function_exists('ir_flush_cache')) ir_flush_cache();
+}
+/** La scheda n° $i, controllando che sia proprio quella parola (se nel frattempo l'elenco è cambiato, si ferma). */
+function ir_fe_diz_find($i, $w) {
+    list($lines, $map) = ir_fe_diz_lines();
+    if (!isset($map[$i])) wp_send_json_error(['msg' => 'Parola non trovata: ricarica la pagina e riprova.']);
+    $e = ir_diz_parse($lines[$map[$i]])[0];
+    if (trim($w) !== '' && mb_strtolower($e['w']) !== mb_strtolower(trim($w))) wp_send_json_error(['msg' => 'L\'elenco è cambiato: ricarica la pagina e riprova.']);
+    return [$lines, $map[$i], $e];
+}
+
+add_action('wp_ajax_ir_fe_diz', function () {
+    ir_fe_admin_check();
+    if (!function_exists('ir_diz_parse')) wp_send_json_error(['msg' => 'Dizionario non disponibile.']);
+    $op = sanitize_key($_POST['op'] ?? '');
+    $i = (int) ($_POST['i'] ?? -1); $ow = sanitize_text_field(wp_unslash($_POST['old'] ?? ''));
+    $foto = (array) (ir_settings()['diz_foto'] ?? []);
+    if ($op === 'get') {
+        list(, , $e) = ir_fe_diz_find($i, $ow);
+        $k = ir_diz_key($e['w']);
+        wp_send_json_success(['w' => $e['w'], 'ep' => $e['ep'], 'd' => $e['d'], 'gl' => $e['gl'], 'gt' => $e['gt'], 'f' => (string) ($foto[$k] ?? '')]);
+    }
+    if ($op === 'del') {
+        list($lines, $li, $e) = ir_fe_diz_find($i, $ow);
+        unset($lines[$li]); unset($foto[ir_diz_key($e['w'])]);
+        ir_fe_diz_store($lines, $foto);
+        wp_send_json_success(['msg' => 'Cancellata «' . $e['w'] . '».']);
+    }
+    if ($op === 'add' || $op === 'edit') {
+        $w = ir_fe_diz_clean($_POST['w'] ?? ''); $d = ir_fe_diz_clean($_POST['d'] ?? '');
+        if ($w === '' || $d === '') wp_send_json_error(['msg' => 'Servono almeno la parola e la spiegazione.']);
+        $w = str_replace(':', ' ', $w);
+        $ep = ir_fe_diz_clean($_POST['ep'] ?? ''); $gl = str_replace(':', ' ', ir_fe_diz_clean($_POST['gl'] ?? '')); $gt = ir_fe_diz_clean($_POST['gt'] ?? '');
+        $line = $w . ' | ' . $ep . ' | ' . $d . ($gt !== '' ? ' | ' . ($gl !== '' ? $gl : 'Chi c’era') . ': ' . $gt : '');
+        $fr = trim((string) wp_unslash($_POST['f'] ?? '')); $fu = $fr === 'none' ? 'none' : esc_url_raw($fr);
+        if ($fr !== '' && $fr !== 'none' && !preg_match('~^https?://~i', $fu)) wp_send_json_error(['msg' => 'La foto va scritta come link che inizia con https:// (solo immagini con licenza libera).']);
+        list($lines, $map) = ir_fe_diz_lines();
+        foreach ($map as $n => $li) { // niente doppioni
+            $x = ir_diz_parse($lines[$li])[0];
+            if (ir_diz_key($x['w']) === ir_diz_key($w) && !($op === 'edit' && $n === $i)) wp_send_json_error(['msg' => '«' . $x['w'] . '» c\'è già nel dizionario.']);
+        }
+        if ($op === 'edit') {
+            list($lines, $li, $e) = ir_fe_diz_find($i, $ow);
+            $lines[$li] = $line;
+            $ok = ir_diz_key($e['w']);
+            if ($ok !== ir_diz_key($w)) unset($foto[$ok]);
+        } else $lines[] = $line;
+        $k = ir_diz_key($w);
+        if ($fu === '') unset($foto[$k]); else $foto[$k] = $fu;
+        ir_fe_diz_store($lines, $foto);
+        wp_send_json_success(['id' => 'diz-' . sanitize_title($w)]);
+    }
+    wp_send_json_error(['msg' => 'Operazione sconosciuta.']);
+});
+
+add_action('wp_footer', function () {
+    if (!ir_fe_can()) return;
+    ?>
+<style id="irFe3Css">
+.ir-dz-card{position:relative}
+.ir-dz-card:has(.ir-fe-dzbar){padding-bottom:52px !important}
+.ir-fe-dzbar{position:absolute;bottom:10px;right:10px;z-index:6;display:flex;gap:6px}
+.ir-fe-dzbar button{width:32px;height:32px;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(10,10,14,.85);color:#fff;font-size:15px;line-height:30px;cursor:pointer}
+.ir-fe-dzbar .ir-fe-dzdel:hover{background:#d63638;border-color:#d63638}
+.ir-fe-dzadd{display:block;width:100%;max-width:420px;margin:14px auto;padding:12px 16px;border-radius:8px;border:1px dashed #10B981;background:rgba(16,185,129,.12);color:#fff;font:600 15px/1.2 system-ui,sans-serif;cursor:pointer}
+#irFe3 .irfe-del{background:#d63638;color:#fff}
+</style>
+<script id="irFe3Js">(function(){
+var U=<?php echo wp_json_encode(admin_url('admin-ajax.php')); ?>,N=<?php echo wp_json_encode(wp_create_nonce('ir_fe')); ?>;
+function ajax(data){var fd=new FormData();fd.append('action','ir_fe_diz');fd.append('nonce',N);for(var k in data)fd.append(k,data[k]);
+  return fetch(U,{method:'POST',body:fd,credentials:'same-origin'}).then(function(r){return r.json();});}
+function esc(s){var d=document.createElement('div');d.textContent=s==null?'':s;return d.innerHTML;}
+var box,cur=null;
+function ui(){if(box)return box;box=document.createElement('div');box.id='irFe3';box.hidden=true;
+  box.innerHTML='<div class="irfe-box" role="dialog" aria-modal="true"><h3></h3><div class="irfe-body"></div><div class="irfe-row"><button type="button" class="irfe-no">Annulla</button><button type="button" class="irfe-ok">Salva</button></div><div class="irfe-msg"></div></div>';
+  document.body.appendChild(box);
+  box.addEventListener('click',function(e){if(e.target===box||e.target.closest('.irfe-no'))box.hidden=true;if(e.target.closest('.irfe-ok'))go();});
+  box.addEventListener('keydown',function(e){if(e.key==='Escape')box.hidden=true;});return box;}
+function $(s){return box.querySelector(s);}
+function msg(t,err){var m=$('.irfe-msg');m.textContent=t||'';m.classList.toggle('is-err',!!err);}
+function field(id,l,v,multi,ph){return '<label for="'+id+'">'+esc(l)+'</label>'+(multi?'<textarea id="'+id+'" rows="4" placeholder="'+esc(ph||'')+'">'+esc(v)+'</textarea>':'<input id="'+id+'" type="text" autocomplete="off" placeholder="'+esc(ph||'')+'" value="'+esc(v)+'">');}
+function form(d){$('.irfe-body').innerHTML=field('irDzW','Parola',d.w,0,'es. Walkman')+field('irDzE','Anni',d.ep,0,'es. 1979 – metà anni ’90')+
+  field('irDzD','Spiegazione',d.d,1,'Cos’era e come si usava')+field('irDzGl','Generazione (nome)',d.gl,0,'es. Generazione X')+field('irDzGt','Il ricordo di quella generazione',d.gt,1,'facoltativo')+
+  field('irDzF','Foto (link a un’immagine con licenza libera; vuoto = foto automatica; scrivi none = nessuna foto)',d.f,0,'https://…');}
+function cardInfo(c){var all=[].slice.call(document.querySelectorAll('#irDzList .ir-dz-card'));return {i:all.indexOf(c),old:((c.querySelector('.ir-dz-w')||{}).textContent||'').trim()};}
+function open(kind,card){ui();cur={kind:kind};$('.irfe-ok').disabled=true;$('.irfe-ok').className='irfe-ok';msg('');box.hidden=false;
+  if(kind==='add'){$('h3').textContent='＋ Nuova parola';form({w:'',ep:'',d:'',gl:'',gt:'',f:''});$('.irfe-ok').textContent='Aggiungi';$('.irfe-ok').disabled=false;$('#irDzW').focus();return;}
+  var ci=cardInfo(card);cur.i=ci.i;cur.old=ci.old;
+  if(kind==='del'){$('h3').textContent='🗑 Cancellare «'+ci.old+'»?';$('.irfe-body').innerHTML='<p>La parola sparisce dal dizionario. Se cambi idea dovrai riscriverla.</p>';
+    $('.irfe-ok').textContent='Sì, cancella';$('.irfe-ok').className='irfe-ok irfe-del';$('.irfe-ok').disabled=false;return;}
+  $('h3').textContent='✏ Modifica la parola';$('.irfe-body').innerHTML='';$('.irfe-ok').textContent='Salva';msg('Carico…');
+  ajax({op:'get',i:ci.i,old:ci.old}).then(function(r){if(!r||!r.success){msg((r&&r.data&&r.data.msg)||'Errore.',true);return;}form(r.data);$('.irfe-ok').disabled=false;msg('');})
+  .catch(function(){msg('Connessione assente, riprova.',true);});}
+function go(){var ok=$('.irfe-ok');if(ok.disabled||!cur)return;var data={op:cur.kind};
+  if(cur.kind!=='add'){data.i=cur.i;data.old=cur.old;}
+  if(cur.kind!=='del'){['W','E','D','Gl','Gt','F'].forEach(function(k){data[{W:'w',E:'ep',D:'d',Gl:'gl',Gt:'gt',F:'f'}[k]]=$('#irDz'+k).value.trim();});
+    if(!data.w||!data.d){msg('Servono almeno la parola e la spiegazione.',true);return;}}
+  ok.disabled=true;msg('Salvo…');
+  ajax(data).then(function(r){ok.disabled=false;if(!r||!r.success){msg((r&&r.data&&r.data.msg)||'Errore.',true);return;}
+    msg('✅ Fatto, aggiorno la pagina…');setTimeout(function(){if(r.data&&r.data.id){location.hash=r.data.id;}location.reload();},600);})
+  .catch(function(){ok.disabled=false;msg('Connessione assente, riprova.',true);});}
+function tools(){var list=document.getElementById('irDzList');if(!list)return;
+  if(!document.querySelector('.ir-fe-dzadd')){var a=document.createElement('button');a.type='button';a.className='ir-fe-dzadd';a.textContent='＋ Aggiungi una parola';list.parentNode.insertBefore(a,list);}
+  list.querySelectorAll('.ir-dz-card').forEach(function(c){if(c.querySelector('.ir-fe-dzbar'))return;var b=document.createElement('div');b.className='ir-fe-dzbar';
+    b.innerHTML='<button type="button" class="ir-fe-dzed" title="Modifica la parola" aria-label="Modifica la parola">✏</button><button type="button" class="ir-fe-dzdel" title="Cancella la parola" aria-label="Cancella la parola">🗑</button>';c.appendChild(b);});}
+document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('.ir-fe-dzadd,.ir-fe-dzed,.ir-fe-dzdel');if(!t)return;e.preventDefault();e.stopPropagation();
+  if(t.classList.contains('ir-fe-dzadd'))open('add');else open(t.classList.contains('ir-fe-dzdel')?'del':'edit',t.closest('.ir-dz-card'));},true);
+tools();new MutationObserver(function(){if(tools.t)return;tools.t=setTimeout(function(){tools.t=0;tools();},200);}).observe(document.body,{childList:true,subtree:true});
+})();</script>
+    <?php
+}, 102);
