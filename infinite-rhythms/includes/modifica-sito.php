@@ -510,7 +510,7 @@ add_action('wp_ajax_ir_fe_diz', function () {
     if ($op === 'get') {
         list(, , $e) = ir_fe_diz_find($i, $ow);
         $k = ir_diz_key($e['w']);
-        wp_send_json_success(['w' => $e['w'], 'ep' => $e['ep'], 'd' => $e['d'], 'gl' => $e['gl'], 'gt' => $e['gt'], 'f' => (string) ($foto[$k] ?? '')]);
+        wp_send_json_success(['decs' => $e['decs'], 'w' => $e['w'], 'ep' => $e['ep'], 'd' => $e['d'], 'gl' => $e['gl'], 'gt' => $e['gt'], 'f' => (string) ($foto[$k] ?? '')]);
     }
     if ($op === 'del') {
         list($lines, $li, $e) = ir_fe_diz_find($i, $ow);
@@ -522,7 +522,7 @@ add_action('wp_ajax_ir_fe_diz', function () {
         $w = ir_fe_diz_clean($_POST['w'] ?? ''); $d = ir_fe_diz_clean($_POST['d'] ?? '');
         if ($w === '' || $d === '') wp_send_json_error(['msg' => 'Servono almeno la parola e la spiegazione.']);
         $w = str_replace(':', ' ', $w);
-        $ep = ir_fe_diz_clean($_POST['ep'] ?? ''); $gl = str_replace(':', ' ', ir_fe_diz_clean($_POST['gl'] ?? '')); $gt = ir_fe_diz_clean($_POST['gt'] ?? '');
+        $ep = preg_replace('~\b(anni|anno)\s+([5-9]0)\b~iu', "anni ’$2", ir_fe_diz_clean($_POST['ep'] ?? '')); // 4.26.175: "Anni 60" → "anni ’60" (così il filtro per decennio la trova) $gl = str_replace(':', ' ', ir_fe_diz_clean($_POST['gl'] ?? '')); $gt = ir_fe_diz_clean($_POST['gt'] ?? '');
         $line = $w . ' | ' . $ep . ' | ' . $d . ($gt !== '' ? ' | ' . ($gl !== '' ? $gl : 'Chi c’era') . ': ' . $gt : '');
         $fr = trim((string) wp_unslash($_POST['f'] ?? '')); $fu = ir_fe_img_url($fr);
         if ($fr !== '' && $fr !== 'none' && !preg_match('~^https?://~i', $fu)) wp_send_json_error(['msg' => 'La foto va scritta come link che inizia con https:// (solo immagini con licenza libera).']);
@@ -556,8 +556,13 @@ add_action('wp_footer', function () {
 .ir-fe-dzbar .ir-fe-dzdel:hover{background:#d63638;border-color:#d63638}
 .ir-fe-dzadd{display:block;width:100%;max-width:420px;margin:14px auto;padding:12px 16px;border-radius:8px;border:1px dashed #10B981;background:rgba(16,185,129,.12);color:#fff;font:600 15px/1.2 system-ui,sans-serif;cursor:pointer}
 #irFe3 .irfe-del{background:#d63638;color:#fff}
+#irFe3 .irfe-chips{display:flex;flex-wrap:wrap;gap:6px}
+#irFe3 .irfe-chips button{padding:8px 12px;border-radius:18px;border:1px solid #444;background:#0D0F12;color:#ddd;font-size:15px;cursor:pointer}
+#irFe3 .irfe-chips button[aria-pressed="true"]{background:#10B981;border-color:#10B981;color:#fff}
 </style>
 <script id="irFe3Js">(function(){
+var GENS=<?php $gn = []; foreach (array_filter(array_map('trim', explode('|', (string) (ir_texts()['dz_gen'] ?? '')))) as $g) { $x = array_map('trim', explode(':', $g, 2)); $gn[] = [$x[0], $x[1] ?? '']; } echo wp_json_encode($gn); ?>;
+var DECS=[['50','’50'],['60','’60'],['70','’70'],['80','’80'],['90','’90'],['2000','2000']];
 var U=<?php echo wp_json_encode(admin_url('admin-ajax.php')); ?>,N=<?php echo wp_json_encode(wp_create_nonce('ir_fe')); ?>;
 function ajax(data){var fd=new FormData();fd.append('action','ir_fe_diz');fd.append('nonce',N);for(var k in data)fd.append(k,data[k]);
   return fetch(U,{method:'POST',body:fd,credentials:'same-origin'}).then(function(r){return r.json();});}
@@ -566,14 +571,20 @@ var box,cur=null;
 function ui(){if(box)return box;box=document.createElement('div');box.id='irFe3';box.hidden=true;
   box.innerHTML='<div class="irfe-box" role="dialog" aria-modal="true"><button type="button" class="irfe-no irfe-x" aria-label="Chiudi" title="Chiudi">✕</button><h3></h3><div class="irfe-body"></div><div class="irfe-row"><button type="button" class="irfe-no">Annulla</button><button type="button" class="irfe-ok">Salva</button></div><div class="irfe-msg"></div></div>';
   document.body.appendChild(box);
-  box.addEventListener('click',function(e){if(e.target===box||e.target.closest('.irfe-no'))box.hidden=true;if(e.target.closest('.irfe-ok'))go();});
+  box.addEventListener('click',function(e){if(e.target===box||e.target.closest('.irfe-no'))box.hidden=true;if(e.target.closest('.irfe-ok'))go();
+    var c=e.target.closest('#irDzC button');if(c){c.setAttribute('aria-pressed',c.getAttribute('aria-pressed')==='true'?'false':'true');$('#irDzE').value=epFrom();}});
   box.addEventListener('keydown',function(e){if(e.key==='Escape')box.hidden=true;});return box;}
 function $(s){return box.querySelector(s);}
 function msg(t,err){var m=$('.irfe-msg');m.textContent=t||'';m.classList.toggle('is-err',!!err);}
 function field(id,l,v,multi,ph){return '<label for="'+id+'">'+esc(l)+'</label>'+(multi?'<textarea id="'+id+'" rows="4" placeholder="'+esc(ph||'')+'">'+esc(v)+'</textarea>':'<input id="'+id+'" type="text" autocomplete="off" placeholder="'+esc(ph||'')+'" value="'+esc(v)+'">');}
-function form(d){$('.irfe-body').innerHTML=field('irDzW','Parola',d.w,0,'es. Walkman')+field('irDzE','Anni',d.ep,0,'es. 1979 – metà anni ’90')+
-  field('irDzD','Spiegazione',d.d,1,'Cos’era e come si usava')+field('irDzGl','Generazione (nome)',d.gl,0,'es. Generazione X')+field('irDzGt','Il ricordo di quella generazione',d.gt,1,'facoltativo')+
-  field('irDzF','Foto (link a un’immagine con licenza libera; vuoto = foto automatica; scrivi none = nessuna foto)',d.f,0,'https://…');if(window.irFeImg)irFeImg($('#irDzF'));}
+function chips(d){var h='<div class="irfe-chips" id="irDzC">';DECS.forEach(function(x){h+='<button type="button" data-d="'+x[0]+'" aria-pressed="'+((d.decs||[]).indexOf(x[0])>=0)+'">'+x[1]+'</button>';});return h+'</div>';}
+function epFrom(){var on=[].slice.call(box.querySelectorAll('#irDzC [aria-pressed="true"]')).map(function(b){return b.getAttribute('data-d');});if(!on.length)return '';
+  function n(x){return x==='2000'?'2000':'’'+x;}var a=on[0],z=on[on.length-1];return a===z?'anni '+n(a):'anni '+n(a)+' – '+n(z);}
+function gsel(v){var h='<select id="irDzGl"><option value="">(nessuna)</option>',has=false;GENS.forEach(function(g){var sel=g[0]===v;if(sel)has=true;h+='<option value="'+esc(g[0])+'"'+(sel?' selected':'')+'>'+esc(g[0]+(g[1]?' ('+g[1]+')':''))+'</option>';});
+  if(v&&!has)h+='<option value="'+esc(v)+'" selected>'+esc(v)+'</option>';return '<label for="irDzGl">Generazione</label>'+h+'</select>';}
+function form(d){$('.irfe-body').innerHTML=field('irDzW','Parola',d.w,0,'es. Walkman')+'<label>Anni: tocca i decenni</label>'+chips(d)+field('irDzE','Anni (si scrive da solo, puoi correggerlo)',d.ep,0,'es. anni ’60 – ’70')+
+  field('irDzD','Spiegazione',d.d,1,'Cos’era e come si usava')+gsel(d.gl)+field('irDzGt','Il ricordo di quella generazione',d.gt,1,'facoltativo')+
+  field('irDzF','Foto (link a un’immagine con licenza libera; vuoto = foto automatica)',d.f==='none'?'':d.f,0,'https://…')+'<label class="irfe-chk"><input id="irDzNo" type="checkbox"'+(d.f==='none'?' checked':'')+'> 🚫 Nessuna foto per questa parola</label>';if(window.irFeImg)irFeImg($('#irDzF'));}
 function cardInfo(c){var all=[].slice.call(document.querySelectorAll('#irDzList .ir-dz-card'));return {i:all.indexOf(c),old:((c.querySelector('.ir-dz-w')||{}).textContent||'').trim()};}
 function open(kind,card){ui();cur={kind:kind};$('.irfe-ok').disabled=true;$('.irfe-ok').className='irfe-ok';msg('');box.hidden=false;
   if(kind==='add'){$('h3').textContent='＋ Nuova parola';form({w:'',ep:'',d:'',gl:'',gt:'',f:''});$('.irfe-ok').textContent='Aggiungi';$('.irfe-ok').disabled=false;$('#irDzW').focus();return;}
@@ -586,6 +597,7 @@ function open(kind,card){ui();cur={kind:kind};$('.irfe-ok').disabled=true;$('.ir
 function go(){var ok=$('.irfe-ok');if(ok.disabled||!cur)return;var data={op:cur.kind};
   if(cur.kind!=='add'){data.i=cur.i;data.old=cur.old;}
   if(cur.kind!=='del'){['W','E','D','Gl','Gt','F'].forEach(function(k){data[{W:'w',E:'ep',D:'d',Gl:'gl',Gt:'gt',F:'f'}[k]]=$('#irDz'+k).value.trim();});
+    if($('#irDzNo')&&$('#irDzNo').checked)data.f='none';
     if(!data.w||!data.d){msg('Servono almeno la parola e la spiegazione.',true);return;}}
   ok.disabled=true;msg('Salvo…');
   ajax(data).then(function(r){ok.disabled=false;if(!r||!r.success){msg((r&&r.data&&r.data.msg)||'Errore.',true);return;}

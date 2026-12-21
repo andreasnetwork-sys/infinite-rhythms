@@ -1,5 +1,5 @@
 {
-  "version": "4.26.174",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.174.zip",
-  "notes": "4.26.174: dalla matita di una finestra si cambia anche il suo nome in alto (es. DEDICA.TXT)."
+  "version": "4.26.175",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.175.zip",
+  "notes": "4.26.175: Dizionario dal sito: i decenni si toccano (gli anni si scrivono da soli), la generazione si sceglie dall'elenco, casella \"Nessuna foto\". \"Anni 60\" diventa \"anni ’60\" così il filtro per decennio la trova."
 }
