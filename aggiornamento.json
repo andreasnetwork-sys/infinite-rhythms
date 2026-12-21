@@ -1,5 +1,5 @@
 {
-  "version": "4.26.190",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.190.zip",
-  "notes": "4.26.190: le foto del Dizionario si salvano in un posto tutto loro (prima si perdevano); se qualcosa non resta salvato, il sito dice esattamente cosa."
+  "version": "4.26.191",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.191.zip",
+  "notes": "4.26.191: Dizionario: quando scegli o carichi una foto, la spunta «Nessuna foto per questa parola» si toglie da sola, e la foto vince sempre su quella spunta."
 }

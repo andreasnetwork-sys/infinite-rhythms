@@ -622,7 +622,8 @@ function gsel(v){var h='<select id="irDzGl"><option value="">(nessuna)</option>'
 function form(d){$('.irfe-body').innerHTML=field('irDzW','Parola',d.w,0,'es. Walkman')+'<label>Anni: tocca i decenni</label>'+chips(d)+field('irDzE','Anni (si scrive da solo, puoi correggerlo)',d.ep,0,'es. anni ’60 – ’70')+
   field('irDzD','Spiegazione',d.d,1,'Cos’era e come si usava')+gsel(d.gl)+field('irDzGt','Il ricordo di quella generazione',d.gt,1,'facoltativo')+
   field('irDzF','Foto (link a un’immagine con licenza libera; vuoto = foto automatica)',d.f==='none'?'':d.f,0,'https://…')+'<input id="irDzFc" type="hidden" value="'+esc(d.fc||'')+'"><input id="irDzFs" type="hidden" value="'+esc(d.fs||'')+'"><label class="irfe-chk"><input id="irDzNo" type="checkbox"'+(d.f==='none'?' checked':'')+'> 🚫 Nessuna foto per questa parola</label>';
-  if(window.irFeImg)irFeImg($('#irDzF'),{q:function(){return $('#irDzW').value;},cred:$('#irDzFc'),src:$('#irDzFs')});}
+  if(window.irFeImg)irFeImg($('#irDzF'),{q:function(){return $('#irDzW').value;},cred:$('#irDzFc'),src:$('#irDzFs')});
+  (function(f,no){if(!f||!no)return;var un=function(){if(f.value.trim())no.checked=false;};f.addEventListener('input',un);f.addEventListener('change',un);no.addEventListener('change',function(){if(no.checked&&f.value.trim()){f.value='';f.dispatchEvent(new Event('change'));}});})($('#irDzF'),$('#irDzNo'));}
 function cardInfo(c){var all=[].slice.call(document.querySelectorAll('#irDzList .ir-dz-card'));return {i:all.indexOf(c),old:((c.querySelector('.ir-dz-w')||{}).textContent||'').trim()};}
 function open(kind,card){ui();cur={kind:kind};$('.irfe-ok').disabled=true;$('.irfe-ok').className='irfe-ok';msg('');box.hidden=false;
   if(kind==='add'){$('h3').textContent='＋ Nuova parola';form({w:'',ep:'',d:'',gl:'',gt:'',f:''});$('.irfe-ok').textContent='Aggiungi';$('.irfe-ok').disabled=false;$('#irDzW').focus();return;}
@@ -636,7 +637,7 @@ function go(){var ok=$('.irfe-ok');if(ok.disabled||!cur)return;var data={op:cur.
   if(cur.kind!=='add'){data.i=cur.i;data.old=cur.old;}
   if(cur.kind!=='del'){['W','E','D','Gl','Gt','F'].forEach(function(k){data[{W:'w',E:'ep',D:'d',Gl:'gl',Gt:'gt',F:'f'}[k]]=$('#irDz'+k).value.trim();});
     data.fc=$('#irDzFc')?$('#irDzFc').value:'';data.fs=$('#irDzFs')?$('#irDzFs').value:'';
-    if($('#irDzNo')&&$('#irDzNo').checked)data.f='none';
+    if($('#irDzNo')&&$('#irDzNo').checked&&!data.f)data.f='none';
     if(!data.w||!data.d){msg('Servono almeno la parola e la spiegazione.',true);return;}}
   ok.disabled=true;msg('Salvo…');
   ajax(data).then(function(r){ok.disabled=false;if(!r||!r.success){msg((r&&r.data&&r.data.msg)||'Errore.',true);return;}
@@ -770,12 +771,12 @@ window.irFeImg=function(inp,opt){opt=opt||{};if(!inp)return;var box=inp.nextElem
     box.querySelector('.irfe-wmgo').addEventListener('click',wmGo);
     wq.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();e.stopPropagation();wmGo();}});
     wg.addEventListener('click',function(e){var b=e.target.closest('button[data-i]');if(!b)return;var x=res[+b.getAttribute('data-i')];
-      inp.value=x.u;last=x.u;var c=x.a+' · '+x.l+' · Wikimedia Commons';if(opt.cred)opt.cred.value=c;if(opt.src)opt.src.value=x.s;crShow(c);wm.hidden=true;show();});
+      inp.value=x.u;last=x.u;inp.dispatchEvent(new Event('change'));var c=x.a+' · '+x.l+' · Wikimedia Commons';if(opt.cred)opt.cred.value=c;if(opt.src)opt.src.value=x.s;crShow(c);wm.hidden=true;show();});
     inp.addEventListener('input',function(){if(opt.cred&&opt.cred.type==='hidden'){opt.cred.value='';if(opt.src)opt.src.value='';crShow('');}});
     fi.addEventListener('change',function(){if(!fi.files||!fi.files[0])return;var b=box.querySelector('.irfe-imgup');b.disabled=true;b.textContent='Carico la foto…';
       var fd=new FormData();fd.append('action','ir_fe_upload');fd.append('nonce',N);fd.append('file',fi.files[0]);
       fetch(U,{method:'POST',body:fd,credentials:'same-origin'}).then(function(r){return r.json();}).then(function(r){b.disabled=false;b.textContent='📷 Carica dal telefono';
-        if(!r||!r.success){w.hidden=false;w.textContent=(r&&r.data&&r.data.msg)||'Caricamento non riuscito.';return;}inp.value=r.data.url;show();})
+        if(!r||!r.success){w.hidden=false;w.textContent=(r&&r.data&&r.data.msg)||'Caricamento non riuscito.';return;}inp.value=r.data.url;inp.dispatchEvent(new Event('change'));show();})
       .catch(function(){b.disabled=false;b.textContent='📷 Carica dal telefono';w.hidden=false;w.textContent='Connessione assente, riprova.';});fi.value='';});
     box._show=show;}
   function show(){var im=box.querySelector('img'),w=box.querySelector('.irfe-imgwarn'),u=inp.value.trim();
