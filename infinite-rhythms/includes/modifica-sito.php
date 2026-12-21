@@ -246,6 +246,9 @@ function ir_fe_find_keys($texts) {
     return array_keys($hit);
 }
 
+/** 4.26.174: nomi delle finestre cambiati da Andrea (es. "dedica.txt" → "lettera.txt"): [nome originale minuscolo => nome nuovo]. */
+function ir_fe_wt_map() { $m = get_option('ir_win_titles', []); return is_array($m) ? $m : []; }
+
 function ir_fe_admin_check($nonce = 'ir_fe') {
     check_ajax_referer($nonce, 'nonce');
     if (!current_user_can('manage_options')) wp_send_json_error(['msg' => 'Solo l\'amministratore può modificare i testi.']);
@@ -261,13 +264,20 @@ add_action('wp_ajax_ir_fe_tx_get', function () {
         if (!in_array($k, $want, true)) continue;
         $tx[] = ['k' => $k, 'l' => $d[0], 'g' => $grp, 'v' => (isset($saved[$k]) && trim($saved[$k]) !== '') ? $saved[$k] : $d[1], 'd' => $d[1]];
     }
+    $wt = null; // 4.26.174: nome della finestra (es. dedica.txt) se non è già uno dei testi del sito
+    $wo = trim(sanitize_text_field(wp_unslash($_POST['wt'] ?? '')));
+    if ($wo !== '') {
+        $is = false;
+        foreach (ir_texts() as $v) { if (mb_strtolower(trim(str_replace('*', '', (string) $v))) === mb_strtolower($wo)) { $is = true; break; } }
+        if (!$is) { $map = ir_fe_wt_map(); $wt = ['o' => $wo, 'v' => $map[mb_strtolower($wo)] ?? $wo]; }
+    }
     $pg = [];
     $pk = sanitize_title(wp_unslash($_POST['page'] ?? ''));
     if ($pk !== '' && ($p = ir_page($pk))) foreach (ir_fe_page_fields() as $f => $l) $pg[] = ['k' => $f, 'l' => $l, 'v' => (string) ($p[$f] ?? '')];
     $ex = [];
     foreach ((ir_fe_extra()[$pk] ?? []) as $f => $d) $ex[] = ['k' => $f, 'l' => $d[0], 'v' => (string) call_user_func($d[1])];
     $pname = $pk !== '' && ($p = ir_page($pk)) ? $p['nome'] : ucfirst($pk);
-    wp_send_json_success(['tx' => $tx, 'pg' => $pg, 'ex' => $ex, 'pname' => $pname, 'admin' => admin_url('admin.php?page=ir-impostazioni')]);
+    wp_send_json_success(['wt' => $wt, 'tx' => $tx, 'pg' => $pg, 'ex' => $ex, 'pname' => $pname, 'admin' => admin_url('admin.php?page=ir-impostazioni')]);
 });
 
 add_action('wp_ajax_ir_fe_tx_save', function () {
@@ -299,6 +309,13 @@ add_action('wp_ajax_ir_fe_tx_save', function () {
         }
         remove_all_filters('sanitize_option_ir_pages');
         update_option('ir_pages', $list);
+    }
+    $wo = trim(sanitize_text_field(wp_unslash($_POST['wto'] ?? '')));
+    if ($wo !== '' && isset($_POST['wtn'])) { // 4.26.174: nome della finestra
+        $wn = trim(sanitize_text_field(wp_unslash($_POST['wtn'])));
+        $map = ir_fe_wt_map(); $k = mb_strtolower($wo);
+        if ($wn === '' || $wn === $wo) unset($map[$k]); else $map[$k] = $wn;
+        update_option('ir_win_titles', $map, true);
     }
     $xin = json_decode((string) wp_unslash($_POST['ex'] ?? '{}'), true);
     if ($pk !== '' && is_array($xin)) foreach ((ir_fe_extra()[$pk] ?? []) as $f => $d) if (isset($xin[$f]) && is_string($xin[$f])) call_user_func($d[2], $xin[$f]);
@@ -377,13 +394,16 @@ function winTexts(w){var out=[],seen={};function add(t){t=(t||'').replace(/\s+/g
   w.querySelectorAll('*').forEach(function(el){if(el.closest('.ir-fe-winpen'))return;['placeholder','aria-label','title','alt','value'].forEach(function(a){if(el.getAttribute&&el.getAttribute(a)&&!(a==='value'&&/^(INPUT|TEXTAREA)$/.test(el.tagName)))add(el.getAttribute(a));});
     if(!el.children.length)add(el.textContent);else{var d='';el.childNodes.forEach(function(n){if(n.nodeType===3)d+=n.textContent;});add(d);}});
   w.querySelectorAll('[hidden]').forEach(function(el){add(el.textContent);});return out;}
+function winTitle(w){var bar=w.querySelector('.ir-win-bar');if(!bar)return null;var sp=bar.querySelector(':scope>span:not(.ir-win-dots)');if(!sp)return null;
+  var o=sp.getAttribute('data-ir-wt');if(!o){o='';sp.childNodes.forEach(function(n){if(n.nodeType===3)o+=n.textContent;});o=o.replace(/\s*·\s*$/,'').trim();}return o?{o:o,el:sp}:null;}
 function openTx(win){var data,title;
-  if(win){data={texts:JSON.stringify(winTexts(win)),page:''};ctx={page:''};title='✏ Testi di questa finestra';}
+  if(win){var wts=winTitle(win);data={texts:JSON.stringify(winTexts(win)),page:'',wt:wts?wts.o:''};ctx={page:''};title='✏ Testi di questa finestra';}
   else{var ks=document.querySelectorAll('.ir-fe-keys'),mk=ks[ks.length-1];if(!mk){alertMsg();return;}
     ctx={page:mk.getAttribute('data-page')};data={keys:mk.getAttribute('data-keys'),page:ctx.page};title='✏ Testi di questa pagina';}
   mode='tx';show(title);
   ajax('ir_fe_tx_get',data).then(function(r){if(!r||!r.success){msg((r&&r.data&&r.data.msg)||'Errore.',true);return;}
-    var h='';if(r.data.pg.length){h+='<div class="irfe-grp">Pagina «'+esc(r.data.pname)+'»</div>';r.data.pg.forEach(function(x){h+=field('irFeP_'+x.k,x.l,x.v,x.k==='lede');});}
+    var h='';if(r.data.wt){ctx.wto=r.data.wt.o;h+='<div class="irfe-grp">Finestra</div>'+field('irFeW','Nome della finestra (in alto, accanto ai tre pallini)',r.data.wt.v);}
+    if(r.data.pg.length){h+='<div class="irfe-grp">Pagina «'+esc(r.data.pname)+'»</div>';r.data.pg.forEach(function(x){h+=field('irFeP_'+x.k,x.l,x.v,x.k==='lede');});}
     if(r.data.ex.length){if(!r.data.pg.length)h+='<div class="irfe-grp">Pagina «'+esc(r.data.pname)+'»</div>';r.data.ex.forEach(function(x){h+='<label for="irFeX_'+x.k+'">'+esc(x.l)+'</label><textarea id="irFeX_'+x.k+'" rows="12">'+esc(x.v)+'</textarea>';});}
     var g='';r.data.tx.forEach(function(x){if(x.g!==g){g=x.g;h+='<div class="irfe-grp">Scritte · '+esc(g)+'</div>';}h+=field('irFeT_'+x.k,x.l,x.v,x.v.length>60,x.d);});
     $('.irfe-body').innerHTML=h||'<p>In questa pagina non ci sono testi da modificare.</p>';$('.irfe-link').href=r.data.admin;
@@ -391,7 +411,7 @@ function openTx(win){var data,title;
   .catch(function(){msg('Connessione assente, riprova.',true);});}
 function alertMsg(){show('✏ Testi di questa pagina');msg('In questa pagina non ci sono testi del sito da modificare.',true);}
 function collect(){var tx={},pg={};box.querySelectorAll('[id^="irFeT_"]').forEach(function(el){tx[el.id.slice(6)]=el.value;});
-  box.querySelectorAll('[id^="irFeP_"]').forEach(function(el){pg[el.id.slice(6)]=el.value;});var ex={};box.querySelectorAll('[id^="irFeX_"]').forEach(function(el){ex[el.id.slice(6)]=el.value;});return {tx:tx,pg:pg,ex:ex};}
+  box.querySelectorAll('[id^="irFeP_"]').forEach(function(el){pg[el.id.slice(6)]=el.value;});var ex={};var wf=box.querySelector('#irFeW');box.querySelectorAll('[id^="irFeX_"]').forEach(function(el){ex[el.id.slice(6)]=el.value;});return {tx:tx,pg:pg,ex:ex,wt:wf?wf.value:null};}
 /* biografie */
 var lastBio=0;
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-bio]');if(b)lastBio=parseInt(b.getAttribute('data-bio'),10)||0;},true);
@@ -404,8 +424,8 @@ function openBio(id){ctx={id:id};mode='bio';show('✏ Biografia');
     $('#irFeBb').innerHTML=d.b;if(window.irFeImg)irFeImg($('#irFeBf'));$('#irFeBc').innerHTML=d.c;$('.irfe-link').href=d.edit;$('.irfe-ok').disabled=false;msg('');})
   .catch(function(){msg('Connessione assente, riprova.',true);});}
 function save(){var ok=$('.irfe-ok');if(ok.disabled)return;var req;
-  if(mode==='tx'){var n=collect(),tx={},pg={},ch=0;for(var k in n.tx)if(n.tx[k]!==ctx.old.tx[k]){tx[k]=n.tx[k];ch++;}for(k in n.pg)if(n.pg[k]!==ctx.old.pg[k]){pg[k]=n.pg[k];ch++;}var ex={};for(k in n.ex)if(n.ex[k]!==ctx.old.ex[k]){ex[k]=n.ex[k];ch++;}
-    if(!ch){box.hidden=true;return;}req=ajax('ir_fe_tx_save',{tx:JSON.stringify(tx),pg:JSON.stringify(pg),ex:JSON.stringify(ex),page:ctx.page});}
+  if(mode==='tx'){var n=collect(),tx={},pg={},ch=0;for(var k in n.tx)if(n.tx[k]!==ctx.old.tx[k]){tx[k]=n.tx[k];ch++;}for(k in n.pg)if(n.pg[k]!==ctx.old.pg[k]){pg[k]=n.pg[k];ch++;}var ex={};for(k in n.ex)if(n.ex[k]!==ctx.old.ex[k]){ex[k]=n.ex[k];ch++;}var wtf=$('#irFeW'),wtn=null;if(wtf&&wtf.value!==ctx.old.wt){wtn=wtf.value.trim();ch++;}
+    if(!ch){box.hidden=true;return;}var dt={tx:JSON.stringify(tx),pg:JSON.stringify(pg),ex:JSON.stringify(ex),page:ctx.page};if(wtn!==null){dt.wto=ctx.wto;dt.wtn=wtn;}req=ajax('ir_fe_tx_save',dt);}
   else if(mode==='bio'){if(!$('#irFeBn').value.trim()){msg('Il nome non può restare vuoto.',true);return;}
     req=ajax('ir_fe_bio_save',{id:ctx.id,nome:$('#irFeBn').value.trim(),foto:$('#irFeBf').value.trim(),credito:$('#irFeBfc').value.trim(),bio:$('#irFeBb').innerHTML,cur:$('#irFeBc').innerHTML});}
   else return;
@@ -636,3 +656,19 @@ window.irFeImg=function(inp){if(!inp)return;var box=inp.nextElementSibling&&inp.
 })();</script>
     <?php
 }, 98);
+
+/* 4.26.174: i nomi delle finestre cambiati da Andrea si vedono a tutti (la finestra si scrive dallo script del sito, quindi si cambia qui). */
+add_action('wp_footer', function () {
+    if (is_admin()) return;
+    $map = ir_fe_wt_map();
+    if (!$map) return;
+    ?>
+<script id="irWinTitles">(function(){var M=<?php echo wp_json_encode($map); ?>;
+function fix(){document.querySelectorAll('.ir-win-bar>span:not(.ir-win-dots)').forEach(function(sp){var o=sp.getAttribute('data-ir-wt'),t=null;
+  if(!o){o='';sp.childNodes.forEach(function(n){if(n.nodeType===3&&!t&&n.textContent.trim()){t=n;}});if(!t)return;o=t.textContent.replace(/\s*·\s*$/,'').trim();}
+  else{sp.childNodes.forEach(function(n){if(n.nodeType===3&&!t&&n.textContent.trim())t=n;});}
+  var nv=M[o.toLowerCase()];if(!nv||!t)return;sp.setAttribute('data-ir-wt',o);var keep=/·\s*$/.test(t.textContent)?' · ':'';if(t.textContent!==nv+keep)t.textContent=nv+keep;});}
+fix();new MutationObserver(function(){if(fix.t)return;fix.t=setTimeout(function(){fix.t=0;fix();},100);}).observe(document.body,{childList:true,subtree:true});
+})();</script>
+    <?php
+}, 103);
