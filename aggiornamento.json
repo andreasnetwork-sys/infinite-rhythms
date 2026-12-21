@@ -1,5 +1,5 @@
 {
-  "version": "4.26.186",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.186.zip",
-  "notes": "4.26.186: «🔎 Cerca una foto libera» ora cerca su Wikimedia direttamente dal telefono (non più dal server del sito, che Wikimedia rifiutava); riprova da solo una volta e, se non va, mostra l'errore preciso."
+  "version": "4.26.187",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.187.zip",
+  "notes": "4.26.187: «🔎 Cerca una foto libera» più furba: se non trova niente riprova da sola in inglese e con la parola più importante (es. «Canzoni via Bluetooth» → «bluetooth»)."
 }

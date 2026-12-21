@@ -714,11 +714,19 @@ window.irFeImg=function(inp,opt){opt=opt||{};if(!inp)return;var box=inp.nextElem
     function wmSrv(q,why){var fd=new FormData();fd.append('action','ir_fe_wmsearch');fd.append('nonce',N);fd.append('q',q);
       fetch(U,{method:'POST',body:fd,credentials:'same-origin'}).then(function(r){return r.json();}).then(function(r){if(!r||!r.success){wmsg.textContent=((r&&r.data&&r.data.msg)||'Errore.')+(why?' ('+why+')':'');return;}wmShow(r.data.r);})
       .catch(function(){wmsg.textContent='Connessione assente, riprova.'+(why?' ('+why+')':'');});}
-    function wmGo(){var q=wq.value.trim();if(!q){wmsg.textContent='Scrivi cosa cercare.';return;}wmsg.textContent='Cerco su Wikimedia…';wg.innerHTML='';wmTry(q,0);}
-    function wmTry(q,n){
+    var WSTOP=' il lo la i gli le un uno una di da del dello della dei degli delle dal dalla dai al allo alla ai agli alle nel nella nei nelle sul sulla sui con per tra fra via e ed o a ad in che come anni the of and ',
+      WEN={canzoni:'songs',canzone:'song',musica:'music',telefono:'phone',telefonino:'mobile phone',cellulare:'mobile phone',cellulari:'mobile phones',macchina:'car',scuola:'school',gioco:'game',giochi:'games',televisione:'television',bambini:'children',calcio:'football',mare:'beach',vacanze:'holiday',cassetta:'cassette',disco:'record',radio:'radio',computer:'computer',zaino:'backpack',moneta:'coin',gettone:'token',bicicletta:'bicycle',festa:'party',ballo:'dance',discoteca:'discotheque',cantante:'singer'};
+    function wmQs(q){var w=q.toLowerCase().replace(/[^\p{L}\p{N}' ]+/gu,' ').split(/\s+/).filter(function(x){return x.length>2&&WSTOP.indexOf(' '+x+' ')<0;}),out=[q];
+      var en=w.map(function(x){return WEN[x]||x;}).join(' ');if(w.length&&en!==w.join(' '))out.push(en);
+      w.slice().sort(function(a,b){return b.length-a.length;}).slice(0,3).forEach(function(x){out.push(WEN[x]||x);});
+      return out.filter(function(x,k){return x&&out.indexOf(x)===k;});}
+    function wmGo(){var q=wq.value.trim();if(!q){wmsg.textContent='Scrivi cosa cercare.';return;}wmsg.textContent='Cerco su Wikimedia…';wg.innerHTML='';wmStep(q,wmQs(q),0,0);}
+    function wmStep(q0,qs,k,n){var q=qs[k];
       var u='https://commons.wikimedia.org/w/api.php?'+new URLSearchParams({action:'query',format:'json',formatversion:'2',origin:'*',generator:'search',gsrnamespace:'6',gsrlimit:'20',gsrsearch:q+' filetype:bitmap',prop:'imageinfo',iiprop:'url|extmetadata|mime',iiurlwidth:'960',iiextmetadatafilter:'Artist|LicenseShortName'}).toString();
-      fetch(u,{credentials:'omit',referrerPolicy:'no-referrer'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}).then(function(j){if(j&&j.error)throw new Error(j.error.code||'errore');if(!j||!j.query){wmShow([]);return;}wmShow(wmParse(j));})
-      .catch(function(e){var w=(e&&e.message)||'errore';if(!n&&/busy|429|5\d\d/i.test(w)){wmsg.textContent='Wikimedia è lento, riprovo…';setTimeout(function(){wmTry(q,1);},2500);return;}wmSrv(q,'telefono: '+w);});}
+      fetch(u,{credentials:'omit',referrerPolicy:'no-referrer'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}).then(function(j){if(j&&j.error)throw new Error(j.error.code||'errore');
+          var r=(j&&j.query)?wmParse(j):[];if(!r.length&&k+1<qs.length){wmsg.textContent='Niente per «'+q+'», provo con «'+qs[k+1]+'»…';wmStep(q0,qs,k+1,0);return;}
+          wmShow(r);if(r.length&&k>0)wmsg.textContent='Niente per «'+q0+'»: ecco le foto per «'+q+'».';})
+      .catch(function(e){var w=(e&&e.message)||'errore';if(!n&&/busy|429|5\d\d/i.test(w)){wmsg.textContent='Wikimedia è lento, riprovo…';setTimeout(function(){wmStep(q0,qs,k,1);},2500);return;}wmSrv(q,'telefono: '+w);});}
     box.querySelector('.irfe-imgwm').addEventListener('click',function(){wm.hidden=!wm.hidden;if(!wm.hidden){if(!wq.value)wq.value=(opt.q?opt.q():'')||'';if(wq.value)wmGo();else wq.focus();}});
     box.querySelector('.irfe-wmgo').addEventListener('click',wmGo);
     wq.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();e.stopPropagation();wmGo();}});
