@@ -289,6 +289,11 @@ add_action('wp_footer', function () {
 <style id="irFe2Css">
 #irFeTxBtn{position:fixed;right:12px;bottom:12px;z-index:2147482000;padding:9px 14px;border-radius:20px;border:1px solid #10B981;background:rgba(10,10,14,.9);color:#fff;font:600 14px/1 system-ui,sans-serif;cursor:pointer}
 html.ir-pl-on #irFeTxBtn{left:12px;right:auto;bottom:calc(var(--ir-pl-b,300px) + 12px)}
+@media (max-width:760px){ /* 4.26.164: sul telefono tondo a sinistra, sopra la barra in basso (Giochi, Amarcord, Dizionario), alla stessa altezza della freccia "torna su" */
+#irFeTxBtn{left:14px;right:auto;bottom:calc(var(--cl-bb,64px) + 40px + env(safe-area-inset-bottom,0px));width:46px;height:46px;padding:0;border-radius:50%;font-size:0;line-height:0}
+#irFeTxBtn::before{content:"\270F";font-size:20px;line-height:44px}
+html.ir-pl-on #irFeTxBtn{bottom:calc(var(--ir-pl-b,300px) + 12px)}
+}
 :is(#irFe,#irFe2) .irfe-grp{margin:14px 0 2px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#10B981}
 :is(#irFe,#irFe2) textarea{width:100%;box-sizing:border-box;padding:9px 10px;border-radius:6px;border:1px solid #333;background:#0D0F12;color:#fff;font-size:15px;line-height:1.4;resize:vertical;min-height:42px;font-family:system-ui,sans-serif}
 :is(#irFe,#irFe2) .irfe-def{display:block;margin-top:3px;font-size:11px;color:#777}
@@ -348,7 +353,7 @@ function save(){var ok=$('.irfe-ok');if(ok.disabled)return;var req;
   .catch(function(){ok.disabled=false;msg('Connessione assente, riprova.',true);});}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#irFeTxBtn,.ir-fe-bio');if(!b)return;e.preventDefault();e.stopPropagation();
   if(b.id==='irFeTxBtn')openTx();else openBio(parseInt(b.getAttribute('data-fe-bio'),10));},true);
-var tb=document.createElement('button');tb.type='button';tb.id='irFeTxBtn';tb.textContent='✏ Testi';tb.title='Modifica i testi di questa pagina';document.body.appendChild(tb);
+var tb=document.createElement('button');tb.type='button';tb.id='irFeTxBtn';tb.textContent='✏ Testi';tb.title='Modifica i testi di questa pagina';tb.setAttribute('aria-label','Modifica i testi di questa pagina');document.body.appendChild(tb);
 new MutationObserver(function(){clearTimeout(bioPen.t);bioPen.t=setTimeout(bioPen,120);}).observe(document.body,{childList:true,subtree:true});
 })();</script>
     <?php

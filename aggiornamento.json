@@ -1,5 +1,5 @@
 {
-  "version": "4.26.163",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.163.zip",
-  "notes": "4.26.163: pulsante \"✏ Testi\" sul sito (solo amministratore) per cambiare i testi della pagina aperta: titolo, sopratitolo, introduzione e scritte del sito. Matita nella finestra della biografia per cambiare nome, foto, biografia e curiosità dell'artista."
+  "version": "4.26.164",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.164.zip",
+  "notes": "4.26.164: sul telefono il pulsante ✏ Testi è un tondo a sinistra sopra la barra in basso, così non copre più Dizionario."
 }
