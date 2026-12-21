@@ -704,11 +704,21 @@ window.irFeImg=function(inp,opt){opt=opt||{};if(!inp)return;var box=inp.nextElem
     var wm=box.querySelector('.irfe-wm'),wq=box.querySelector('.irfe-wmq'),wg=box.querySelector('.irfe-wmgrid'),wmsg=box.querySelector('.irfe-wmmsg'),cr=box.querySelector('.irfe-imgcr'),res=[];
     function crShow(t){cr.textContent=t?'Foto: '+t:'';cr.hidden=!t;}
     if(opt.cred&&opt.cred.value)crShow(opt.cred.value);
-    function wmGo(){var q=wq.value.trim();if(!q){wmsg.textContent='Scrivi cosa cercare.';return;}wmsg.textContent='Cerco su Wikimedia…';wg.innerHTML='';
-      var fd=new FormData();fd.append('action','ir_fe_wmsearch');fd.append('nonce',N);fd.append('q',q);
-      fetch(U,{method:'POST',body:fd,credentials:'same-origin'}).then(function(r){return r.json();}).then(function(r){if(!r||!r.success){wmsg.textContent=(r&&r.data&&r.data.msg)||'Errore.';return;}
-        res=r.data.r;wmsg.textContent='';wg.innerHTML=res.map(function(x,i){var d=document.createElement('div');d.textContent=x.a+' · '+x.l;return '<button type="button" data-i="'+i+'"><img src="'+x.t.replace(/"/g,'&quot;')+'" alt="" loading="lazy" referrerpolicy="no-referrer"><span>'+d.innerHTML+'</span></button>';}).join('');})
-      .catch(function(){wmsg.textContent='Connessione assente, riprova.';});}
+    function wmTxt(h){try{return (new DOMParser().parseFromString('<body>'+(h||''),'text/html').body.textContent||'').replace(/\s+/g,' ').trim();}catch(e){return '';}}
+    function wmParse(j){var p=(j&&j.query&&j.query.pages)||[],o=[];p.sort(function(a,b){return (a.index||0)-(b.index||0);});
+      p.forEach(function(x){var ii=x.imageinfo&&x.imageinfo[0];if(!ii||!ii.thumburl||o.length>=12)return;if(['image/jpeg','image/png','image/webp','image/gif'].indexOf(ii.mime)<0)return;
+        var m=ii.extmetadata||{},l=wmTxt(m.LicenseShortName&&m.LicenseShortName.value);if(!l||/fair use|non[- ]?free/i.test(l))return;
+        var a=wmTxt(m.Artist&&m.Artist.value);if(a.length>80)a=a.slice(0,77)+'…';
+        o.push({u:ii.thumburl,t:ii.thumburl.replace('/960px-','/320px-'),a:a||'Autore sconosciuto',l:l,s:ii.descriptionurl||''});});return o;}
+    function wmShow(r){res=r;wmsg.textContent=r.length?'':'Nessuna foto libera trovata: prova con altre parole (anche in inglese).';wg.innerHTML=r.map(function(x,i){var d=document.createElement('div');d.textContent=x.a+' · '+x.l;return '<button type="button" data-i="'+i+'"><img src="'+x.t.replace(/"/g,'&quot;')+'" alt="" loading="lazy" referrerpolicy="no-referrer"><span>'+d.innerHTML+'</span></button>';}).join('');}
+    function wmSrv(q,why){var fd=new FormData();fd.append('action','ir_fe_wmsearch');fd.append('nonce',N);fd.append('q',q);
+      fetch(U,{method:'POST',body:fd,credentials:'same-origin'}).then(function(r){return r.json();}).then(function(r){if(!r||!r.success){wmsg.textContent=((r&&r.data&&r.data.msg)||'Errore.')+(why?' ('+why+')':'');return;}wmShow(r.data.r);})
+      .catch(function(){wmsg.textContent='Connessione assente, riprova.'+(why?' ('+why+')':'');});}
+    function wmGo(){var q=wq.value.trim();if(!q){wmsg.textContent='Scrivi cosa cercare.';return;}wmsg.textContent='Cerco su Wikimedia…';wg.innerHTML='';wmTry(q,0);}
+    function wmTry(q,n){
+      var u='https://commons.wikimedia.org/w/api.php?'+new URLSearchParams({action:'query',format:'json',formatversion:'2',origin:'*',generator:'search',gsrnamespace:'6',gsrlimit:'20',gsrsearch:q+' filetype:bitmap',prop:'imageinfo',iiprop:'url|extmetadata|mime',iiurlwidth:'960',iiextmetadatafilter:'Artist|LicenseShortName'}).toString();
+      fetch(u,{credentials:'omit',referrerPolicy:'no-referrer'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}).then(function(j){if(j&&j.error)throw new Error(j.error.code||'errore');if(!j||!j.query){wmShow([]);return;}wmShow(wmParse(j));})
+      .catch(function(e){var w=(e&&e.message)||'errore';if(!n&&/busy|429|5\d\d/i.test(w)){wmsg.textContent='Wikimedia è lento, riprovo…';setTimeout(function(){wmTry(q,1);},2500);return;}wmSrv(q,'telefono: '+w);});}
     box.querySelector('.irfe-imgwm').addEventListener('click',function(){wm.hidden=!wm.hidden;if(!wm.hidden){if(!wq.value)wq.value=(opt.q?opt.q():'')||'';if(wq.value)wmGo();else wq.focus();}});
     box.querySelector('.irfe-wmgo').addEventListener('click',wmGo);
     wq.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();e.stopPropagation();wmGo();}});
@@ -761,9 +771,9 @@ add_action('wp_ajax_ir_fe_wmsearch', function () {
             'gsrsearch' => $q . ' filetype:bitmap', 'prop' => 'imageinfo', 'iiprop' => 'url|extmetadata|mime', 'iiurlwidth' => 960,
             'iiextmetadatafilter' => 'Artist|LicenseShortName|UsageTerms|Credit'], 'https://commons.wikimedia.org/w/api.php');
         $r = wp_remote_get($url, ['timeout' => 12, 'user-agent' => 'InfiniteRhythms/1.0 (WordPress plugin; ' . home_url('/') . ')']);
-        if (is_wp_error($r) || (int) wp_remote_retrieve_response_code($r) !== 200) wp_send_json_error(['msg' => 'Wikimedia non risponde adesso: riprova tra un minuto.']);
+        if (is_wp_error($r) || (int) wp_remote_retrieve_response_code($r) !== 200) wp_send_json_error(['msg' => 'Il sito non riesce a parlare con Wikimedia (' . (is_wp_error($r) ? $r->get_error_message() : 'codice ' . wp_remote_retrieve_response_code($r)) . ').']);
         $j = json_decode((string) wp_remote_retrieve_body($r), true);
-        if (!is_array($j) || isset($j['error'])) wp_send_json_error(['msg' => 'Wikimedia è occupato adesso: riprova tra un minuto.']);
+        if (!is_array($j) || isset($j['error'])) wp_send_json_error(['msg' => 'Wikimedia ha risposto con un errore (' . (is_array($j) ? (string) ($j['error']['code'] ?? '?') : 'risposta non valida') . '): riprova tra un minuto.']);
         $pages = (array) ($j['query']['pages'] ?? []);
         usort($pages, function ($a, $b) { return ((int) ($a['index'] ?? 0)) <=> ((int) ($b['index'] ?? 0)); });
         $out = [];
