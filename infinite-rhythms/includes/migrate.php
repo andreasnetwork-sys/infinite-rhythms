@@ -1130,3 +1130,27 @@ add_action('init', function () {
     update_option('ir_settings', $s);
     if (function_exists('ir_flush_cache')) ir_flush_cache();
 }, 74);
+
+/* 4.26.183: Dizionario, personaggi (Totò, Eduardo, Sordi, Troisi, Pelé, Maradona…) e parole della Generazione Z:
+   si aggiungono in fondo anche dove le parole sono salvate nel pannello; quelle già presenti o cancellate da Andrea non si toccano. */
+add_action('init', function () {
+    if (get_option('ir_v426183_diz_done')) return;
+    update_option('ir_v426183_diz_done', 1, true);
+    $s = get_option('ir_settings', []); $s = is_array($s) ? $s : [];
+    $saved = trim((string) ($s['dizionario'] ?? ''));
+    if ($saved === '' || !function_exists('ir_diz_parse')) return;
+    $have = [];
+    foreach (ir_diz_parse($saved) as $e) $have[ir_diz_key($e['w'])] = 1;
+    $nuove = ['toto','eduardodefilippo','albertosordi','paolovillaggioefantozzi','massimotroisi','pele','diegoarmandomaradona','mundial82','vespa','zainoinvicta','cubodirubik','videoteca','cercapersone','tamagotchi','canzoniviabluetooth','lettoremp4','youtube','spotify','iphone','talentshow','disneychannel','winxegormiti','nintendodsewii','askfm','musically','loombandsefidgetspinner'];
+    $add = [];
+    foreach (preg_split('~\r?\n~', (string) @file_get_contents(IR_DIR . 'includes/dizionario.txt')) as $line) {
+        $p = ir_diz_parse($line); if (!$p) continue;
+        $k = ir_diz_key($p[0]['w']);
+        if (in_array($k, $nuove, true) && !isset($have[$k])) { $add[] = trim($line); $have[$k] = 1; }
+    }
+    if (!$add) return;
+    $s['dizionario'] = $saved . "\n" . implode("\n", $add);
+    remove_all_filters('sanitize_option_ir_settings');
+    update_option('ir_settings', $s);
+    if (function_exists('ir_flush_cache')) ir_flush_cache();
+}, 75);

@@ -1153,10 +1153,19 @@ function ir_diz_icon($w) {
         'gb'     => '<rect x="12" y="4" width="24" height="40" rx="3"/><rect x="16" y="9" width="16" height="13" rx="1"/><path d="M18 30v6M15 33h6"/><circle cx="29" cy="34" r="1.6" fill="currentColor"/><circle cx="33" cy="31" r="1.6" fill="currentColor"/>',
         'chat'   => '<path d="M6 10h24v16H16l-6 5v-5H6z"/><path d="M30 18h12v14h-4v5l-6-5H20v-6"/>',
         'modem'  => '<rect x="6" y="22" width="36" height="14" rx="3"/><path d="M12 29h1M17 29h1M22 29h1"/><path d="M30 29h6M17 16a10 10 0 0 1 14 0M12 11a17 17 0 0 1 24 0"/>',
+        'soccer' => '<circle cx="24" cy="24" r="18"/><path d="M24 15l7 5-3 8h-8l-3-8zM24 15V6M31 20l8-3M28 28l5 8M20 28l-5 8M17 20l-8-3"/>',
+        'scooter'=> '<circle cx="11" cy="35" r="5"/><circle cx="37" cy="35" r="5"/><path d="M16 35h12c0-7 3-11 9-11M33 24l-3-14h-5M30 10h4M7 30c2-4 6-6 12-6h6"/>',
+        'bag'    => '<path d="M14 14a10 10 0 0 1 20 0"/><rect x="9" y="14" width="30" height="29" rx="6"/><path d="M15 26h18v10H15zM20 14v-3M28 14v-3"/>',
+        'egg'    => '<path d="M24 5c9 0 15 12 15 22a15 15 0 0 1-30 0C9 17 15 5 24 5z"/><rect x="17" y="19" width="14" height="11" rx="2"/><circle cx="18" cy="36" r="1.6" fill="currentColor"/><circle cx="24" cy="38" r="1.6" fill="currentColor"/><circle cx="30" cy="36" r="1.6" fill="currentColor"/>',
+        'bt'     => '<path d="M17 15l14 14-7 7V12l7 7-14 14"/>',
         'note'   => '<path d="M19 36V13l17-4v23"/><circle cx="14" cy="36" r="5"/><circle cx="31" cy="32" r="5"/>',
     ];
     // l'ordine conta: le parole più precise prima di quelle generiche
     $map = [
+        'toto' => 'film', 'eduardo' => 'film', 'sordi' => 'film', 'villaggio' => 'film', 'troisi' => 'film', 'pele' => 'soccer', 'maradona' => 'soccer',
+        'mundial' => 'soccer', 'vespa' => 'scooter', 'zaino' => 'bag', 'cubo' => 'cube', 'videoteca' => 'vhs', 'cercapersone' => 'mobile', 'tamagotchi' => 'egg',
+        'bluetooth' => 'bt', 'mp4' => 'ipod', 'youtube' => 'tv', 'spotify' => 'note', 'iphone' => 'mobile', 'talent' => 'mic', 'disney' => 'tv',
+        'winx' => 'star', 'nintendo' => 'gb', 'ask.fm' => 'chat', 'musical.ly' => 'mobile', 'loom' => 'star',
         'cabinato' => 'arcade', 'salagiochi' => 'arcade', 'cabina' => 'booth', 'fax' => 'fax', 'polaroid' => 'cam', 'commodore' => 'pc', 'amiga' => 'pc',
         'floppy' => 'floppy', 'mega drive' => 'pad', 'console' => 'pad', 'game boy' => 'gb', 'modem' => 'modem', 'chat' => 'chat', 'msn' => 'chat',
         'banfi' => 'film', 'bud spencer' => 'film', 'stallone' => 'film', 'urlatori' => 'mic', 'ye-ye' => 'note', 'piper' => 'ball', 'bikini' => 'sun',
