@@ -1178,7 +1178,7 @@ function ir_diz_parse($text) {
         } else continue;
         if ($w === '' || $d === '') continue;
         $gl = ''; $gt = $g;
-        if ($g !== '' && preg_match('~^([^:]{2,60}):\s*(.+)$~u', $g, $m)) { $gl = trim($m[1]); $gt = trim($m[2]); $gt = mb_strtoupper(mb_substr($gt, 0, 1)) . mb_substr($gt, 1); }
+        if ($g !== '' && preg_match('~^([^:]{2,60}):\s*(.*)$~u', $g, $m)) { $gl = trim($m[1]); $gt = trim($m[2], " \t:"); $gt = mb_strtoupper(mb_substr($gt, 0, 1)) . mb_substr($gt, 1); } // 4.26.178: anche "Generazione:" senza ricordo
         $out[] = ['w' => $w, 'ep' => $ep, 'd' => $d, 'gl' => $gl, 'gt' => $gt, 'decs' => ir_diz_decs($ep)];
     }
     return $out;
@@ -1234,7 +1234,7 @@ function ir_render_dizionario() {
             . ($ft ? '<figure class="ir-dz-ph"><img src="' . esc_url($ft['url']) . '" alt="' . esc_attr($e['w']) . '" loading="lazy" decoding="async"></figure>'
                 . ($ft['cred'] !== '' ? '<small class="ir-dz-cr">Foto: ' . ($ft['src'] !== '' ? '<a href="' . esc_url($ft['src']) . '" target="_blank" rel="noopener nofollow">' . esc_html($ft['cred']) . '</a>' : esc_html($ft['cred'])) . '</small>' : '') : '')
             . '<p class="ir-dz-d" lang="it">' . esc_html($e['d']) . '</p>'
-            . ($e['gt'] !== '' ? '<div class="ir-dz-gen"><span class="ir-dz-gl">' . esc_html($e['gl'] !== '' ? $e['gl'] : 'Chi c’era') . '</span><p lang="it">' . esc_html($e['gt']) . '</p></div>' : '')
+            . ($e['gt'] !== '' || $e['gl'] !== '' ? '<div class="ir-dz-gen"><span class="ir-dz-gl">' . esc_html($e['gl'] !== '' ? $e['gl'] : 'Chi c’era') . '</span>' . ($e['gt'] !== '' ? '<p lang="it">' . esc_html($e['gt']) . '</p>' : '') . '</div>' : '')
             . '</article>';
     }
     // le generazioni, come biglietti (testo modificabile: "Nome: anni | Nome: anni")

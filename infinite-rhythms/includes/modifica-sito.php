@@ -523,7 +523,8 @@ add_action('wp_ajax_ir_fe_diz', function () {
         if ($w === '' || $d === '') wp_send_json_error(['msg' => 'Servono almeno la parola e la spiegazione.']);
         $w = str_replace(':', ' ', $w);
         $ep = preg_replace('~\b(anni|anno)\s+([5-9]0)\b~iu', "anni ’$2", ir_fe_diz_clean($_POST['ep'] ?? '')); // 4.26.175: "Anni 60" → "anni ’60" (così il filtro per decennio la trova) $gl = str_replace(':', ' ', ir_fe_diz_clean($_POST['gl'] ?? '')); $gt = ir_fe_diz_clean($_POST['gt'] ?? '');
-        $line = $w . ' | ' . $ep . ' | ' . $d . ($gt !== '' ? ' | ' . ($gl !== '' ? $gl : 'Chi c’era') . ': ' . $gt : '');
+        $gt = trim($gt, " \t:;-–—"); // 4.26.178: un ":" da solo non è un ricordo
+        $line = $w . ' | ' . $ep . ' | ' . $d . ($gl !== '' || $gt !== '' ? ' | ' . ($gl !== '' ? $gl : 'Chi c’era') . ':' . ($gt !== '' ? ' ' . $gt : '') : ''); // 4.26.178: la generazione si salva anche senza ricordo
         $fr = trim((string) wp_unslash($_POST['f'] ?? '')); $fu = ir_fe_img_url($fr);
         if ($fr !== '' && $fr !== 'none' && !preg_match('~^https?://~i', $fu)) wp_send_json_error(['msg' => 'La foto va scritta come link che inizia con https:// (solo immagini con licenza libera).']);
         list($lines, $map) = ir_fe_diz_lines();
