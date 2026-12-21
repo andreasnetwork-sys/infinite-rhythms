@@ -1227,7 +1227,7 @@ function ir_render_dizionario() {
         $c = $e['decs'] ? $defs[$e['decs'][0]]['color'] : 'var(--pm-gold)';
         $ic = ir_diz_icon($e['w']);
         $ft = ir_diz_foto($e['w']);
-        $items .= '<article class="ir-dz-card' . ($ft ? ' has-ph' : '') . '" id="diz-' . esc_attr(sanitize_title($e['w'])) . '" data-dec="' . esc_attr(implode(' ', $e['decs'])) . '" style="--dz-c:' . esc_attr($c) . '">'
+        $items .= '<article class="ir-dz-card' . ($ft ? ' has-ph' : '') . '" id="diz-' . esc_attr(sanitize_title($e['w'])) . '" data-dec="' . esc_attr(implode(' ', $e['decs'])) . '" data-gen="' . esc_attr(mb_strtolower($e['gl'])) . '" style="--dz-c:' . esc_attr($c) . '">'
             . '<span class="ir-dz-wm" aria-hidden="true">' . $ic . '</span>'
             . '<div class="ir-dz-top"><span class="ir-dz-n">Nº ' . sprintf('%02d', $i) . '</span>' . ($e['ep'] !== '' ? '<span class="ir-dz-ep">' . esc_html($e['ep']) . '</span>' : '') . '</div>'
             . '<div class="ir-dz-head"><span class="ir-dz-ic" aria-hidden="true">' . $ic . '</span><h2 class="ir-dz-w">' . esc_html($e['w']) . '</h2></div>'
@@ -1242,7 +1242,7 @@ function ir_render_dizionario() {
     if (isset($GLOBALS['ir_fe_used'])) $GLOBALS['ir_fe_used']['dz_gen'] = 1;
     foreach (array_filter(array_map('trim', explode('|', (string) ($tx['dz_gen'] ?? '')))) as $g) {
         $p = array_map('trim', explode(':', $g, 2));
-        $gens .= '<li><b>' . esc_html($p[0]) . '</b>' . (isset($p[1]) ? '<span>' . esc_html($p[1]) . '</span>' : '') . '</li>';
+        $gens .= '<li role="button" tabindex="0" aria-pressed="false" data-dzg="' . esc_attr(mb_strtolower($p[0])) . '"><b>' . esc_html($p[0]) . '</b>' . (isset($p[1]) ? '<span>' . esc_html($p[1]) . '</span>' : '') . '</li>';
     }
     $chips = '';
     if (false && count($used) > 1) { // 4.26.176 (Andrea): niente pulsanti dei decenni sulla pagina Dizionario
@@ -1254,7 +1254,7 @@ function ir_render_dizionario() {
     $o .= '<section class="ir-wrap ir-section ir-dz"><p class="ir-kicker">' . ir_t('dz_k') . '</p><h1 class="ir-h2">' . ir_title('dz_t') . '</h1><p class="ir-intro">' . ir_t('dz_i') . '</p>'
         . ($gens !== '' ? '<ul class="ir-dz-gens" aria-label="Le generazioni">' . $gens . '</ul>' : '')
         . $chips
-        . '<div class="ir-dz-list" id="irDzList">' . $items . '</div><p class="ir-dz-none" id="irDzNone" hidden>Nessuna parola per questo decennio.</p></section>';
+        . '<div class="ir-dz-list" id="irDzList">' . $items . '</div><p class="ir-dz-none" id="irDzNone" hidden>Nessuna parola per questa scelta.</p></section>';
     return $o . ir_close(['mode' => 'page', 'tracks' => []]);
 }
 

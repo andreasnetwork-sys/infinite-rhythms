@@ -2441,6 +2441,19 @@
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fitCards(true); fitBrand(); });
   /* 4.26.168: dizionario, pulsanti dei decenni */
   function initDiz() {
+    /* 4.26.177 (Andrea): tocchi una generazione e restano solo le sue parole; ritocchi e tornano tutte */
+    var gb = document.querySelector('#irRoot .ir-dz-gens');
+    if (gb && !gb._ir) {
+      gb._ir = 1;
+      var pick = function (li) {
+        var on = li.getAttribute('aria-pressed') !== 'true', g = on ? li.getAttribute('data-dzg') : '', n = 0;
+        each('#irRoot .ir-dz-gens li', function (x) { var s = x === li && on; x.classList.toggle('is-on', s); x.setAttribute('aria-pressed', s ? 'true' : 'false'); });
+        each('#irDzList .ir-dz-card', function (c) { var ok = !g || (c.getAttribute('data-gen') || '').indexOf(g) >= 0; c.hidden = !ok; if (ok) n++; });
+        var no = $('irDzNone'); if (no) no.hidden = n > 0;
+      };
+      gb.addEventListener('click', function (e) { var li = e.target.closest('li[data-dzg]'); if (li) pick(li); });
+      gb.addEventListener('keydown', function (e) { var li = e.target.closest('li[data-dzg]'); if (li && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pick(li); } });
+    }
     var box = $('irDzChips'); if (!box || box._ir) return; box._ir = 1;
     box.addEventListener('click', function (e) {
       var b = e.target.closest('button[data-dz]'); if (!b) return;
