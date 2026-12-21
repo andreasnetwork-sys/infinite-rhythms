@@ -1,5 +1,5 @@
 {
-  "version": "4.26.187",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.187.zip",
-  "notes": "4.26.187: «🔎 Cerca una foto libera» più furba: se non trova niente riprova da sola in inglese e con la parola più importante (es. «Canzoni via Bluetooth» → «bluetooth»)."
+  "version": "4.26.188",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.188.zip",
+  "notes": "4.26.188: «🔎 Cerca una foto libera»: le anteprime ora si vedono tutte (Wikimedia accetta solo alcune misure); quelle che non si aprono vengono nascoste."
 }

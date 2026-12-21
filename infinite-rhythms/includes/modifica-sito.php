@@ -677,6 +677,7 @@ add_action('wp_footer', function () {
 .irfe-imgbox .irfe-wmmsg{margin:6px 0;font-size:13px;color:#ccd}
 .irfe-imgbox .irfe-wmgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;max-height:330px;overflow-y:auto}
 .irfe-imgbox .irfe-wmgrid button{padding:0;border:2px solid transparent;border-radius:6px;background:#0D0F12;color:#bbc;font-size:10px;line-height:1.2;cursor:pointer;text-align:left;overflow:hidden}
+.irfe-imgbox .irfe-wmgrid button[hidden]{display:none}
 .irfe-imgbox .irfe-wmgrid button:focus,.irfe-imgbox .irfe-wmgrid button.is-on{border-color:#10B981}
 .irfe-imgbox .irfe-wmgrid img{display:block;width:100%;height:86px;max-height:none;object-fit:cover;margin:0;border-radius:4px 4px 0 0}
 .irfe-imgbox .irfe-wmgrid span{display:block;padding:3px 4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -709,8 +710,9 @@ window.irFeImg=function(inp,opt){opt=opt||{};if(!inp)return;var box=inp.nextElem
       p.forEach(function(x){var ii=x.imageinfo&&x.imageinfo[0];if(!ii||!ii.thumburl||o.length>=12)return;if(['image/jpeg','image/png','image/webp','image/gif'].indexOf(ii.mime)<0)return;
         var m=ii.extmetadata||{},l=wmTxt(m.LicenseShortName&&m.LicenseShortName.value);if(!l||/fair use|non[- ]?free/i.test(l))return;
         var a=wmTxt(m.Artist&&m.Artist.value);if(a.length>80)a=a.slice(0,77)+'…';
-        o.push({u:ii.thumburl,t:ii.thumburl.replace('/960px-','/320px-'),a:a||'Autore sconosciuto',l:l,s:ii.descriptionurl||''});});return o;}
-    function wmShow(r){res=r;wmsg.textContent=r.length?'':'Nessuna foto libera trovata: prova con altre parole (anche in inglese).';wg.innerHTML=r.map(function(x,i){var d=document.createElement('div');d.textContent=x.a+' · '+x.l;return '<button type="button" data-i="'+i+'"><img src="'+x.t.replace(/"/g,'&quot;')+'" alt="" loading="lazy" referrerpolicy="no-referrer"><span>'+d.innerHTML+'</span></button>';}).join('');}
+        o.push({u:ii.thumburl,t:ii.thumburl.replace('/960px-','/330px-'),a:a||'Autore sconosciuto',l:l,s:ii.descriptionurl||''});});return o;}
+    function wmShow(r){res=r;wmsg.textContent=r.length?'':'Nessuna foto libera trovata: prova con altre parole (anche in inglese).';wg.innerHTML=r.map(function(x,i){var d=document.createElement('div');d.textContent=x.a+' · '+x.l;return '<button type="button" data-i="'+i+'"><img src="'+x.t.replace(/"/g,'&quot;')+'" alt="" loading="lazy" referrerpolicy="no-referrer"><span>'+d.innerHTML+'</span></button>';}).join('');
+      wg.querySelectorAll('img').forEach(function(im){im.addEventListener('error',function(){var x=res[+im.parentNode.getAttribute('data-i')];if(x&&im.getAttribute('src')!==x.u){im.setAttribute('src',x.u);}else{im.parentNode.hidden=true;if(!wg.querySelector('button:not([hidden])'))wmsg.textContent='Le foto trovate non si aprono: prova con altre parole.';}});});}
     function wmSrv(q,why){var fd=new FormData();fd.append('action','ir_fe_wmsearch');fd.append('nonce',N);fd.append('q',q);
       fetch(U,{method:'POST',body:fd,credentials:'same-origin'}).then(function(r){return r.json();}).then(function(r){if(!r||!r.success){wmsg.textContent=((r&&r.data&&r.data.msg)||'Errore.')+(why?' ('+why+')':'');return;}wmShow(r.data.r);})
       .catch(function(){wmsg.textContent='Connessione assente, riprova.'+(why?' ('+why+')':'');});}
@@ -793,7 +795,7 @@ add_action('wp_ajax_ir_fe_wmsearch', function () {
             if ($lic === '' || preg_match('~fair use|non[- ]?free~i', $lic)) continue;
             $art = trim(preg_replace('~\s+~', ' ', wp_strip_all_tags(html_entity_decode((string) ($m['Artist']['value'] ?? ''), ENT_QUOTES, 'UTF-8'))));
             if (mb_strlen($art) > 80) $art = mb_substr($art, 0, 77) . '…';
-            $out[] = ['u' => esc_url_raw($ii['thumburl']), 't' => esc_url_raw(str_replace('/960px-', '/320px-', $ii['thumburl'])), 'a' => $art !== '' ? $art : 'Autore sconosciuto',
+            $out[] = ['u' => esc_url_raw($ii['thumburl']), 't' => esc_url_raw(str_replace('/960px-', '/330px-', $ii['thumburl'])), 'a' => $art !== '' ? $art : 'Autore sconosciuto',
                 'l' => $lic, 's' => esc_url_raw($ii['descriptionurl'] ?? '')];
             if (count($out) >= 12) break;
         }
