@@ -372,7 +372,7 @@ function ir_text_defs() {
             'dz_menu' => ['Nome nel menu', 'Dizionario'],
             'dz_k' => ['Scritta sopra il titolo', 'Per chi non c’era'],
             'dz_t' => ['Titolo', 'Piccolo dizionario *del passato*'],
-            'dz_i' => ['Introduzione', 'Juke-box, cassette, walkman, radio libere: le parole che chi c’era conosce a memoria, spiegate a chi è arrivato dopo. Per ognuna trovi gli anni in cui si usava e la generazione che l’ha vissuta da ragazza. Per sorridere un po’ e capire meglio le canzoni di questo sito.'],
+            'dz_i' => ['Introduzione', 'Juke-box, cassette, walkman, radio libere: le parole che chi c’era conosce a memoria, spiegate a chi è arrivato dopo. Per ognuna trovi gli anni in cui si usava e la generazione che l’ha vissuta da giovane. Per sorridere un po’ e capire meglio le canzoni di questo sito.'],
             'dz_gen' => ['Le generazioni (Nome: anni | Nome: anni)', 'Baby boomer: 1946 – 1964 | Generazione X: 1965 – 1980 | Millennial: 1981 – 1996 | Generazione Z: 1997 – 2012'],
             'dz_f' => ['Filtro per decennio (per chi usa la lettura vocale)', 'Scegli il decennio'],
             'dz_all' => ['Pulsante di tutte le parole', 'Tutte'],

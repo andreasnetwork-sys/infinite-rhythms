@@ -1095,3 +1095,14 @@ add_action('init', function () {
     update_option('ir_settings', $s);
     if (function_exists('ir_flush_cache')) ir_flush_cache();
 }, 72);
+
+/* 4.26.173: Dizionario, "da ragazza" → "da giovane" nell'introduzione (richiesta di Andrea), anche se il testo è salvato nel pannello. */
+add_action('init', function () {
+    if (get_option('ir_v426173_done')) return;
+    update_option('ir_v426173_done', 1, true);
+    $tx = get_option('ir_texts', []);
+    if (is_array($tx) && isset($tx['dz_i']) && is_string($tx['dz_i'])) {
+        $n = str_replace(['vissuta da ragazza', 'vissuta da ragazzo'], 'vissuta da giovane', $tx['dz_i']);
+        if ($n !== $tx['dz_i']) { $tx['dz_i'] = $n; update_option('ir_texts', $tx); if (function_exists('ir_flush_cache')) ir_flush_cache(); }
+    }
+}, 73);
