@@ -1248,7 +1248,7 @@ function ir_render_dizionario() {
             . '<span class="ir-dz-wm" aria-hidden="true">' . $ic . '</span>'
             . '<div class="ir-dz-top"><span class="ir-dz-n">Nº ' . sprintf('%02d', $i) . '</span>' . ($e['ep'] !== '' ? '<span class="ir-dz-ep">' . esc_html($e['ep']) . '</span>' : '') . '</div>'
             . '<div class="ir-dz-head"><span class="ir-dz-ic" aria-hidden="true">' . $ic . '</span><h2 class="ir-dz-w">' . esc_html($e['w']) . '</h2></div>'
-            . ($ft ? '<figure class="ir-dz-ph"><img src="' . esc_url($ft['url']) . '" alt="' . esc_attr($e['w']) . '" loading="lazy" decoding="async"></figure>'
+            . ($ft ? '<figure class="ir-dz-ph"><img src="' . esc_url($ft['url']) . '" alt="' . esc_attr($e['w']) . '" loading="lazy" decoding="async" referrerpolicy="no-referrer"></figure>'
                 . ($ft['cred'] !== '' ? '<small class="ir-dz-cr">Foto: ' . ($ft['src'] !== '' ? '<a href="' . esc_url($ft['src']) . '" target="_blank" rel="noopener nofollow">' . esc_html($ft['cred']) . '</a>' : esc_html($ft['cred'])) . '</small>' : '') : '')
             . '<p class="ir-dz-d" lang="it">' . esc_html($e['d']) . '</p>'
             . ($e['gt'] !== '' || $e['gl'] !== '' ? '<div class="ir-dz-gen"><span class="ir-dz-gl">' . esc_html($e['gl'] !== '' ? $e['gl'] : 'Chi c’era') . '</span>' . ($e['gt'] !== '' ? '<p lang="it">' . esc_html($e['gt']) . '</p>' : '') . '</div>' : '')

@@ -1,5 +1,5 @@
 {
-  "version": "4.26.181",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.181.zip",
-  "notes": "4.26.181: sul telefono la finestra del racconto del Dizionario finisce sopra la barra in basso e il pulsante “Torna alle parole” si vede bene."
+  "version": "4.26.182",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.182.zip",
+  "notes": "4.26.182: foto dal sito: se incolli il link di una pagina web, il sito trova da solo la foto principale della pagina; le foto del Dizionario si vedono anche dai siti che bloccano le immagini usate altrove."
 }

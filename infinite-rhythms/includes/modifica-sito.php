@@ -19,6 +19,23 @@ function ir_fe_img_url($u) {
     return esc_url_raw($u);
 }
 
+/** 4.26.182: se il link è quello di una pagina web (non della foto), si prende la foto principale della pagina
+    (og:image / twitter:image / image_src). Così basta incollare il link della pagina. */
+function ir_fe_img_resolve($u) {
+    $u = ir_fe_img_url($u);
+    if ($u === '' || $u === 'none' || !preg_match('~^https?://~i', $u)) return $u;
+    if (preg_match('~\.(jpe?g|png|webp|gif|avif)(\?|#|$)~i', $u) || strpos($u, 'Special:FilePath') !== false) return $u;
+    $r = wp_safe_remote_get($u, ['timeout' => 8, 'redirection' => 3, 'limit_response_size' => 800000, 'user-agent' => 'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/124 Mobile Safari/537.36']);
+    if (is_wp_error($r) || (int) wp_remote_retrieve_response_code($r) >= 400) return $u;
+    $ct = (string) wp_remote_retrieve_header($r, 'content-type');
+    if (stripos($ct, 'image/') === 0) return $u;
+    $h = (string) wp_remote_retrieve_body($r);
+    foreach (['~<meta[^>]+(?:property|name)=["\'](?:og:image(?::secure_url)?|twitter:image(?::src)?)["\'][^>]*content=["\']([^"\']+)~i', '~<meta[^>]+content=["\']([^"\']+)["\'][^>]*(?:property|name)=["\'](?:og:image|twitter:image)["\']~i', '~<link[^>]+rel=["\']image_src["\'][^>]*href=["\']([^"\']+)~i'] as $rx) {
+        if (preg_match($rx, $h, $m)) { $img = html_entity_decode(trim($m[1]), ENT_QUOTES, 'UTF-8'); if (strpos($img, '//') === 0) $img = 'https:' . $img; elseif (strpos($img, '/') === 0) { $pu = wp_parse_url($u); $img = $pu['scheme'] . '://' . $pu['host'] . $img; } return esc_url_raw(ir_fe_img_url($img)); }
+    }
+    return $u;
+}
+
 /** Il brano dal video YouTube della scheda. */
 function ir_fe_post($vid) {
     if (!preg_match('~^[A-Za-z0-9_-]{11}$~', (string) $vid)) return 0;
@@ -64,7 +81,7 @@ add_action('wp_ajax_ir_fe_save', function () {
     $v = $vr === '' ? '' : ir_youtube_id($vr);
     if ($vr !== '' && $v === '') wp_send_json_error(['msg' => 'Link del video non valido: incolla un link di YouTube.']);
     if ($v === '') wp_send_json_error(['msg' => 'Il video serve: senza, il brano sparisce dal sito.']);
-    $cv = ir_fe_img_url(wp_unslash($_POST['cover'] ?? ''));
+    $cv = ir_fe_img_resolve(wp_unslash($_POST['cover'] ?? ''));
     if ($cv !== '' && !preg_match('~^https?://~i', $cv)) wp_send_json_error(['msg' => 'L\'immagine va scritta come link che inizia con https://']);
     $ng = sanitize_key(wp_unslash($_POST['genere'] ?? ''));
     if ($ng !== '' && (!array_key_exists($ng, ir_genres()) || ir_is_live_page($ng))) $ng = '';
@@ -340,7 +357,7 @@ add_action('wp_ajax_ir_fe_bio_save', function () {
     if (get_post_type($id) !== 'ir_artista' || !current_user_can('edit_post', $id)) wp_send_json_error(['msg' => 'Biografia non trovata.']);
     $n = sanitize_text_field(wp_unslash($_POST['nome'] ?? ''));
     if ($n === '') wp_send_json_error(['msg' => 'Il nome non può restare vuoto.']);
-    $f = ir_fe_img_url(wp_unslash($_POST['foto'] ?? ''));
+    $f = ir_fe_img_resolve(wp_unslash($_POST['foto'] ?? ''));
     if ($f !== '' && !preg_match('~^https?://~i', $f)) wp_send_json_error(['msg' => 'La foto va scritta come link che inizia con https://']);
     if ($f === '') delete_post_meta($id, '_ir_foto'); else update_post_meta($id, '_ir_foto', $f);
     update_post_meta($id, '_ir_foto_credit', sanitize_text_field(wp_unslash($_POST['credito'] ?? '')));
@@ -525,7 +542,7 @@ add_action('wp_ajax_ir_fe_diz', function () {
         $ep = preg_replace('~\b(anni|anno)\s+([5-9]0)\b~iu', "anni ’$2", ir_fe_diz_clean($_POST['ep'] ?? '')); $gl = str_replace(':', ' ', ir_fe_diz_clean($_POST['gl'] ?? '')); $gt = ir_fe_diz_clean($_POST['gt'] ?? ''); // 4.26.175: "Anni 60" → "anni ’60" (così il filtro per decennio la trova)
         $gt = trim($gt, " \t:;-–—"); // 4.26.178: un ":" da solo non è un ricordo
         $line = $w . ' | ' . $ep . ' | ' . $d . ($gl !== '' || $gt !== '' ? ' | ' . ($gl !== '' ? $gl : 'Chi c’era') . ':' . ($gt !== '' ? ' ' . $gt : '') : ''); // 4.26.178: la generazione si salva anche senza ricordo
-        $fr = trim((string) wp_unslash($_POST['f'] ?? '')); $fu = ir_fe_img_url($fr);
+        $fr = trim((string) wp_unslash($_POST['f'] ?? '')); $fu = ir_fe_img_resolve($fr);
         if ($fr !== '' && $fr !== 'none' && !preg_match('~^https?://~i', $fu)) wp_send_json_error(['msg' => 'La foto va scritta come link che inizia con https:// (solo immagini con licenza libera).']);
         list($lines, $map) = ir_fe_diz_lines();
         foreach ($map as $n => $li) { // niente doppioni
@@ -632,7 +649,7 @@ add_action('wp_ajax_ir_fe_upload', function () {
     $url = wp_get_attachment_image_url($id, 'large') ?: wp_get_attachment_url($id);
     wp_send_json_success(['url' => $url]);
 });
-add_action('wp_ajax_ir_fe_imgurl', function () { check_ajax_referer('ir_fe', 'nonce'); wp_send_json_success(['url' => ir_fe_img_url(wp_unslash($_POST['u'] ?? ''))]); });
+add_action('wp_ajax_ir_fe_imgurl', function () { check_ajax_referer('ir_fe', 'nonce'); wp_send_json_success(['url' => ir_fe_img_resolve(wp_unslash($_POST['u'] ?? ''))]); });
 
 add_action('wp_footer', function () {
     if (is_admin() || !is_user_logged_in() || !current_user_can('edit_posts')) return;
@@ -653,9 +670,13 @@ window.irFeImg=function(inp){if(!inp)return;var box=inp.nextElementSibling&&inp.
     box.innerHTML='<img alt="" hidden><p class="irfe-imgwarn" hidden></p><button type="button" class="irfe-imgup">📷 Carica dal telefono</button><input type="file" accept="image/*" hidden>';
     inp.parentNode.insertBefore(box,inp.nextSibling);
     var im=box.querySelector('img'),w=box.querySelector('.irfe-imgwarn'),fi=box.querySelector('input[type=file]');
-    im.onload=function(){w.hidden=true;im.hidden=false;};
+    im.onload=function(){w.hidden=true;im.hidden=false;};im.setAttribute('referrerpolicy','no-referrer');
     im.onerror=function(){im.hidden=true;w.hidden=false;w.textContent='⚠ Con questo link la foto non si vede. Serve il link della foto stessa (tieni premuto sulla foto → "Copia indirizzo immagine"), oppure caricala dal telefono.';};
-    inp.addEventListener('change',function(){inp.value=fix(inp.value);show();});inp.addEventListener('blur',function(){inp.value=fix(inp.value);show();});
+    var last='';function upd(){inp.value=fix(inp.value);var u=inp.value.trim();if(u===last)return;last=u;show();
+      if(/^https?:\/\//i.test(u)&&!/\.(jpe?g|png|webp|gif|avif)(\?|#|$)/i.test(u)&&u.indexOf('Special:FilePath')<0){w.hidden=false;w.textContent='Cerco la foto in quella pagina…';
+        var fd=new FormData();fd.append('action','ir_fe_imgurl');fd.append('nonce',N);fd.append('u',u);
+        fetch(U,{method:'POST',body:fd,credentials:'same-origin'}).then(function(r){return r.json();}).then(function(r){if(r&&r.success&&r.data.url&&r.data.url!==u&&inp.value.trim()===u){inp.value=r.data.url;last=r.data.url;}show();}).catch(function(){show();});}}
+    inp.addEventListener('change',upd);inp.addEventListener('blur',upd);
     box.querySelector('.irfe-imgup').addEventListener('click',function(){fi.click();});
     fi.addEventListener('change',function(){if(!fi.files||!fi.files[0])return;var b=box.querySelector('.irfe-imgup');b.disabled=true;b.textContent='Carico la foto…';
       var fd=new FormData();fd.append('action','ir_fe_upload');fd.append('nonce',N);fd.append('file',fi.files[0]);
