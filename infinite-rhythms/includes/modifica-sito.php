@@ -510,7 +510,7 @@ add_action('wp_ajax_ir_fe_diz', function () {
     if ($op === 'get') {
         list(, , $e) = ir_fe_diz_find($i, $ow);
         $k = ir_diz_key($e['w']);
-        wp_send_json_success(['decs' => $e['decs'], 'w' => $e['w'], 'ep' => $e['ep'], 'd' => $e['d'], 'gl' => $e['gl'], 'gt' => $e['gt'], 'f' => (string) ($foto[$k] ?? '')]);
+        wp_send_json_success(['decs' => $e['decs'], 'w' => $e['w'], 'ep' => $e['ep'], 'd' => $e['d'], 'gl' => $e['gl'] === 'Chi c’era' ? '' : $e['gl'], 'gt' => $e['gt'], 'f' => (string) ($foto[$k] ?? '')]);
     }
     if ($op === 'del') {
         list($lines, $li, $e) = ir_fe_diz_find($i, $ow);
@@ -522,7 +522,7 @@ add_action('wp_ajax_ir_fe_diz', function () {
         $w = ir_fe_diz_clean($_POST['w'] ?? ''); $d = ir_fe_diz_clean($_POST['d'] ?? '');
         if ($w === '' || $d === '') wp_send_json_error(['msg' => 'Servono almeno la parola e la spiegazione.']);
         $w = str_replace(':', ' ', $w);
-        $ep = preg_replace('~\b(anni|anno)\s+([5-9]0)\b~iu', "anni ’$2", ir_fe_diz_clean($_POST['ep'] ?? '')); // 4.26.175: "Anni 60" → "anni ’60" (così il filtro per decennio la trova) $gl = str_replace(':', ' ', ir_fe_diz_clean($_POST['gl'] ?? '')); $gt = ir_fe_diz_clean($_POST['gt'] ?? '');
+        $ep = preg_replace('~\b(anni|anno)\s+([5-9]0)\b~iu', "anni ’$2", ir_fe_diz_clean($_POST['ep'] ?? '')); $gl = str_replace(':', ' ', ir_fe_diz_clean($_POST['gl'] ?? '')); $gt = ir_fe_diz_clean($_POST['gt'] ?? ''); // 4.26.175: "Anni 60" → "anni ’60" (così il filtro per decennio la trova)
         $gt = trim($gt, " \t:;-–—"); // 4.26.178: un ":" da solo non è un ricordo
         $line = $w . ' | ' . $ep . ' | ' . $d . ($gl !== '' || $gt !== '' ? ' | ' . ($gl !== '' ? $gl : 'Chi c’era') . ':' . ($gt !== '' ? ' ' . $gt : '') : ''); // 4.26.178: la generazione si salva anche senza ricordo
         $fr = trim((string) wp_unslash($_POST['f'] ?? '')); $fu = ir_fe_img_url($fr);
