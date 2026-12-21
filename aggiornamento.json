@@ -1,5 +1,5 @@
 {
-  "version": "4.26.188",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.188.zip",
-  "notes": "4.26.188: «🔎 Cerca una foto libera»: le anteprime ora si vedono tutte (Wikimedia accetta solo alcune misure); quelle che non si aprono vengono nascoste."
+  "version": "4.26.189",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.189.zip",
+  "notes": "4.26.189: dopo ogni modifica dal sito la pagina si ricarica fresca e torna esattamente sulla scheda o sulla finestra che stavi modificando (bordo verde per un attimo). Il Dizionario controlla che la foto sia stata salvata davvero e, se no, lo dice."
 }

@@ -892,6 +892,8 @@ function ir_sanitize_settings($in) {
     $out['dizionario'] = sanitize_textarea_field($in['dizionario'] ?? '');
     $out['diz_foto'] = []; // 4.26.168: foto delle parole del Dizionario (chiave = parola semplificata)
     if (!empty($in['diz_foto']) && is_array($in['diz_foto'])) foreach ($in['diz_foto'] as $k => $u) { $k = ir_diz_key($k); $u = trim((string) $u); $u = $u === 'none' ? 'none' : esc_url_raw($u); if ($k !== '' && $u !== '') $out['diz_foto'][$k] = $u; }
+    $ocr = isset($in['diz_foto_cred']) && is_array($in['diz_foto_cred']) ? $in['diz_foto_cred'] : (array) ((get_option('ir_settings', [])['diz_foto_cred'] ?? [])); // 4.26.189: autori delle foto scelte dal sito
+    $out['diz_foto_cred'] = array_intersect_key($ocr, $out['diz_foto']);
     $out['diz_url'] = esc_url_raw($in['diz_url'] ?? '');
     $out['diz_menu'] = !empty($in['diz_menu']) ? 1 : 0;
     $out['giochi_url'] = esc_url_raw($in['giochi_url'] ?? '');
