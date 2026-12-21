@@ -1106,3 +1106,27 @@ add_action('init', function () {
         if ($n !== $tx['dz_i']) { $tx['dz_i'] = $n; update_option('ir_texts', $tx); if (function_exists('ir_flush_cache')) ir_flush_cache(); }
     }
 }, 73);
+
+/* 4.26.180: Dizionario, le parole nuove (Yé-yé, Piper, Carosello, Mike Bongiorno, Commodore 64, modem…) si aggiungono in fondo
+   anche dove le parole sono salvate nel pannello. Le parole che ci sono già non si toccano. */
+add_action('init', function () {
+    if (get_option('ir_v426180_diz_done')) return;
+    update_option('ir_v426180_diz_done', 1, true);
+    $s = get_option('ir_settings', []); $s = is_array($s) ? $s : [];
+    $saved = trim((string) ($s['dizionario'] ?? ''));
+    if ($saved === '' || !function_exists('ir_diz_parse')) return;
+    $have = [];
+    foreach (ir_diz_parse($saved) as $e) $have[ir_diz_key($e['w'])] = 1;
+    $nuove = ['urlatori','yeye','piper','bikini','zampadelefante','carosello','rischiatutto','giochisenzafrontiere','portobello','televisoreatubocatodico','mikebongiorno','raffaellacarra','corrado','pippobaudo','claudiocecchetto','quellidellanotte','bimbumbam','drivein','colpogrosso','nonelarai','maidiregol','sarabanda','linobanfi','budspencereterencehill','stallone','tamarro','cabinatelefonica','fax','polaroid','salagiochi','cabinato','commodore64','amiga500','floppydisk','segamegadrive','gameboy','consolea3264bit','modem56k','chatircemsn']; // solo le parole nuove: quelle che Andrea ha cancellato dal sito non tornano
+    $add = [];
+    foreach (preg_split('~\r?\n~', (string) @file_get_contents(IR_DIR . 'includes/dizionario.txt')) as $line) {
+        $p = ir_diz_parse($line); if (!$p) continue;
+        $k = ir_diz_key($p[0]['w']);
+        if (in_array($k, $nuove, true) && !isset($have[$k])) { $add[] = trim($line); $have[$k] = 1; }
+    }
+    if (!$add) return;
+    $s['dizionario'] = $saved . "\n" . implode("\n", $add);
+    remove_all_filters('sanitize_option_ir_settings');
+    update_option('ir_settings', $s);
+    if (function_exists('ir_flush_cache')) ir_flush_cache();
+}, 74);

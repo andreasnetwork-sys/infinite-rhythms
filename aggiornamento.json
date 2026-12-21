@@ -1,5 +1,5 @@
 {
-  "version": "4.26.179",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.179.zip",
-  "notes": "4.26.179: Dizionario dal sito: corretto il salvataggio della generazione e del ricordo (uscivano sempre \"Chi c'era\" e il testo vuoto)."
+  "version": "4.26.180",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.180.zip",
+  "notes": "4.26.180: Dizionario, 39 parole nuove (da Yé-yé e Carosello al modem 56k) e il racconto “C’era un tempo” con il suo pulsante."
 }

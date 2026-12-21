@@ -1142,10 +1142,27 @@ function ir_diz_icon($w) {
         'ipod'   => '<rect x="13" y="4" width="22" height="40" rx="4"/><rect x="17" y="8" width="14" height="12" rx="1"/><circle cx="24" cy="32" r="7"/><circle cx="24" cy="32" r="2.5"/>',
         'web'    => '<rect x="5" y="8" width="38" height="26" rx="2"/><path d="M16 42h16M24 34v8"/><path d="M22 27V15l9-2v11"/><circle cx="19.5" cy="27" r="2.5"/><circle cx="28.5" cy="24" r="2.5"/>',
         'vhs'    => '<rect x="4" y="13" width="40" height="22" rx="2"/><rect x="10" y="18" width="28" height="12" rx="6"/><circle cx="16" cy="24" r="3"/><circle cx="32" cy="24" r="3"/>',
+        'film'   => '<rect x="5" y="9" width="38" height="30" rx="2"/><path d="M12 9v30M36 9v30M5 17h7M5 24h7M5 31h7M36 17h7M36 24h7M36 31h7"/><path d="M21 19l8 5-8 5z"/>',
+        'booth'  => '<rect x="12" y="4" width="24" height="40" rx="2"/><path d="M12 11h24"/><rect x="18" y="17" width="12" height="14" rx="2"/><path d="M21 21h6M21 25h6M30 34c-2 0-3 1-3 3v3"/>',
+        'fax'    => '<rect x="6" y="20" width="36" height="20" rx="3"/><path d="M14 20V6h16l4 4v10M30 6v4h4M12 28h8M12 33h8"/><circle cx="33" cy="30" r="3"/>',
+        'cam'    => '<rect x="6" y="12" width="36" height="28" rx="3"/><circle cx="24" cy="25" r="7"/><path d="M6 33h36M12 8h8v4M34 18h3"/>',
+        'arcade' => '<path d="M12 44V8l4-4h16l4 4v36"/><rect x="16" y="10" width="16" height="12" rx="1"/><path d="M12 28h24"/><circle cx="19" cy="33" r="2"/><path d="M19 33v-4"/><circle cx="28" cy="33" r="1.6" fill="currentColor"/><circle cx="32" cy="33" r="1.6" fill="currentColor"/>',
+        'pc'     => '<rect x="8" y="8" width="32" height="22" rx="2"/><path d="M14 30v4M34 30v4"/><rect x="4" y="34" width="40" height="8" rx="2"/><path d="M9 38h2M14 38h2M19 38h10M32 38h2M37 38h2"/>',
+        'floppy' => '<path d="M8 6h28l6 6v30H8z"/><rect x="15" y="6" width="16" height="11"/><path d="M26 9v5"/><rect x="13" y="26" width="22" height="16"/>',
+        'pad'    => '<path d="M14 16h20c6 0 9 6 9 13 0 5-2 9-6 9-3 0-5-4-8-6H19c-3 2-5 6-8 6-4 0-6-4-6-9 0-7 3-13 9-13z"/><path d="M14 23v6M11 26h6"/><circle cx="31" cy="24" r="1.6" fill="currentColor"/><circle cx="35" cy="28" r="1.6" fill="currentColor"/>',
+        'gb'     => '<rect x="12" y="4" width="24" height="40" rx="3"/><rect x="16" y="9" width="16" height="13" rx="1"/><path d="M18 30v6M15 33h6"/><circle cx="29" cy="34" r="1.6" fill="currentColor"/><circle cx="33" cy="31" r="1.6" fill="currentColor"/>',
+        'chat'   => '<path d="M6 10h24v16H16l-6 5v-5H6z"/><path d="M30 18h12v14h-4v5l-6-5H20v-6"/>',
+        'modem'  => '<rect x="6" y="22" width="36" height="14" rx="3"/><path d="M12 29h1M17 29h1M22 29h1"/><path d="M30 29h6M17 16a10 10 0 0 1 14 0M12 11a17 17 0 0 1 24 0"/>',
         'note'   => '<path d="M19 36V13l17-4v23"/><circle cx="14" cy="36" r="5"/><circle cx="31" cy="32" r="5"/>',
     ];
     // l'ordine conta: le parole più precise prima di quelle generiche
     $map = [
+        'cabinato' => 'arcade', 'salagiochi' => 'arcade', 'cabina' => 'booth', 'fax' => 'fax', 'polaroid' => 'cam', 'commodore' => 'pc', 'amiga' => 'pc',
+        'floppy' => 'floppy', 'mega drive' => 'pad', 'console' => 'pad', 'game boy' => 'gb', 'modem' => 'modem', 'chat' => 'chat', 'msn' => 'chat',
+        'banfi' => 'film', 'bud spencer' => 'film', 'stallone' => 'film', 'urlatori' => 'mic', 'ye-ye' => 'note', 'piper' => 'ball', 'bikini' => 'sun',
+        'zampa' => 'jacket', 'tamarro' => 'car', 'mike' => 'mic', 'raffaella' => 'star', 'corrado' => 'mic', 'baudo' => 'mic', 'cecchetto' => 'radio',
+        'giochi senza' => 'star', 'carosello' => 'tv', 'rischiatutto' => 'tv', 'portobello' => 'tv', 'televisore' => 'tv', 'quelli della notte' => 'tv',
+        'bim bum' => 'tv', 'drive in' => 'tv', 'colpo grosso' => 'tv', 'non e la rai' => 'tv', 'mai dire' => 'tv', 'sarabanda' => 'tv',
         'compilation' => 'heart', 'penna' => 'pen', 'lato a' => 'ab', 'walkman' => 'walk', 'mangianastri' => 'boom', 'stereo portatile' => 'boom',
         'videoreg' => 'vhs', 'registrare' => 'rec', 'mangiadischi' => 'mangia', 'transistor' => 'tran', 'radiolina' => 'tran', 'gettone' => 'token',
         'squillo' => 'mobile', 'suoneri' => 'ring', 'stereo 8' => 'cart', 'hi-fi' => 'rack', 'equalizz' => 'eq', 'autoreverse' => 'rev',
@@ -1252,9 +1269,18 @@ function ir_render_dizionario() {
     }
     $o = ir_open('dizionario', $page);
     $o .= '<section class="ir-wrap ir-section ir-dz"><p class="ir-kicker">' . ir_t('dz_k') . '</p><h1 class="ir-h2">' . ir_title('dz_t') . '</h1><p class="ir-intro">' . ir_t('dz_i') . '</p>'
+        . (trim(wp_strip_all_tags((string) ($s['diz_storia'] ?? ''))) !== '' ? '<p class="ir-dz-stbtn-row"><button type="button" class="ir-dz-stbtn" id="irDzStBtn" aria-haspopup="dialog" aria-controls="irDzStory"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5c3-1.5 5.5-1.5 8 .5v14c-2.5-2-5-2-8-.5zM20 5c-3-1.5-5.5-1.5-8 .5v14c2.5-2 5-2 8-.5z"/></svg><span>' . ir_t('dz_st_btn') . '</span></button></p>' : '')
         . ($gens !== '' ? '<ul class="ir-dz-gens" aria-label="Le generazioni">' . $gens . '</ul>' : '')
         . $chips
-        . '<div class="ir-dz-list" id="irDzList">' . $items . '</div><p class="ir-dz-none" id="irDzNone" hidden>Nessuna parola per questa scelta.</p></section>';
+        . '<div class="ir-dz-list" id="irDzList">' . $items . '</div><p class="ir-dz-none" id="irDzNone" hidden>Nessuna parola per questa scelta.</p>'
+        . '</section>'
+        // 4.26.180: il racconto "C'era un tempo", in una finestra (fuori dalla sezione, come le altre finestre)
+        . '<div class="ir-fixed ir-modal ir-dzst" id="irDzStory" hidden role="dialog" aria-modal="true" aria-labelledby="irDzStT"><div class="ir-modal-back" data-close></div><div class="ir-win">'
+        . '<div class="ir-win-bar"><span class="ir-win-dots"><i></i><i></i><i></i></span><span>Il racconto</span><button class="ir-win-x" type="button" data-close aria-label="Chiudi">' . ir_icon('close') . '</button></div>'
+        . '<div class="ir-win-body"><article class="ir-dzst-in"><p class="ir-dzst-k">' . ir_t('dz_st_k') . '</p><h2 class="ir-dzst-t" id="irDzStT">' . ir_title('dz_st_t') . '</h2>'
+        . '<div class="ir-dzst-txt" lang="it">' . wp_kses_post((string) ($s['diz_storia'] ?? '')) . '</div>'
+        . '<p class="ir-dzst-end"><button type="button" class="ir-dz-stbtn" data-close>' . 'Torna alle parole' . '</button></p></article></div></div></div>'
+        ;
     return $o . ir_close(['mode' => 'page', 'tracks' => []]);
 }
 

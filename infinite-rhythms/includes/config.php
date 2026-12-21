@@ -373,6 +373,9 @@ function ir_text_defs() {
             'dz_k' => ['Scritta sopra il titolo', 'Per chi non c’era'],
             'dz_t' => ['Titolo', 'Piccolo dizionario *del passato*'],
             'dz_i' => ['Introduzione', 'Juke-box, cassette, walkman, radio libere: le parole che chi c’era conosce a memoria, spiegate a chi è arrivato dopo. Per ognuna trovi gli anni in cui si usava e la generazione che l’ha vissuta da giovane. Per sorridere un po’ e capire meglio le canzoni di questo sito.'],
+            'dz_st_btn' => ['Pulsante del racconto', 'Leggi il racconto: C’era un tempo'],
+            'dz_st_k' => ['Racconto: scritta sopra il titolo', 'Prima di cominciare'],
+            'dz_st_t' => ['Racconto: titolo', 'C’era un *tempo*'],
             'dz_gen' => ['Le generazioni (Nome: anni | Nome: anni)', 'Baby boomer: 1946 – 1964 | Generazione X: 1965 – 1980 | Millennial: 1981 – 1996 | Generazione Z: 1997 – 2012'],
             'dz_f' => ['Filtro per decennio (per chi usa la lettura vocale)', 'Scegli il decennio'],
             'dz_all' => ['Pulsante di tutte le parole', 'Tutte'],
@@ -830,6 +833,7 @@ function ir_settings() {
     $out['velo_k'] = isset($s['velo_k']) && $s['velo_k'] !== '' ? max(0, min(95, (int) $s['velo_k'])) : 62;
     $out['velo_c'] = isset($s['velo_c']) && preg_match('~^#[0-9a-fA-F]{6}$~', (string) $s['velo_c']) ? (string) $s['velo_c'] : '#140a2e';
     $out['cs_storia'] = isset($s['cs_storia']) && trim((string) $s['cs_storia']) !== '' ? (string) $s['cs_storia'] : (string) @file_get_contents(IR_DIR . 'includes/chi-sono-storia.html'); // 4.26.7: pagina Chi sono a cassetta
+    $out['diz_storia'] = isset($s['diz_storia']) && trim((string) $s['diz_storia']) !== '' ? (string) $s['diz_storia'] : (string) @file_get_contents(IR_DIR . 'includes/dizionario-storia.html'); // 4.26.180: racconto del Dizionario
     $out['generazione'] = isset($s['generazione']) && trim((string) $s['generazione']) !== '' ? (string) $s['generazione'] : (string) @file_get_contents(IR_DIR . 'includes/generazione.html');
     $out['anni_url'] = isset($s['anni_url']) ? (string) $s['anni_url'] : '';
     $out['anni_menu'] = !isset($s['anni_menu']) || !empty($s['anni_menu']);

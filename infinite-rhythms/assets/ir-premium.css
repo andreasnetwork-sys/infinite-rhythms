@@ -2314,3 +2314,31 @@ html body #irRoot .ir-dz .ir-dz-none { text-align: center; color: rgba(255, 255,
   html body #irRoot .ir-dz .ir-dz-gen { margin: auto -16px 0 -20px; padding: 13px 16px 16px 20px; }
   html body #irRoot .ir-dz .ir-dz-gen p { text-align: justify; text-align-last: left; hyphens: auto; -webkit-hyphens: auto; }
 }
+
+/* =====================================================================
+   4.26.180 — Dizionario: pulsante e finestra del racconto "C'era un tempo"
+   ===================================================================== */
+html body #irRoot .ir-dz .ir-dz-stbtn-row { text-align: center; margin: 20px 0 4px; }
+html body #irRoot .ir-dz .ir-dz-stbtn { -webkit-appearance: none; appearance: none; display: inline-flex !important; align-items: center; gap: 10px; min-height: 46px; padding: 0 22px !important; border-radius: 999px !important; border: 1px solid color-mix(in srgb, var(--pm-gold) 55%, transparent) !important; background: linear-gradient(180deg, color-mix(in srgb, var(--pm-gold) 16%, #141417), #0f0f12) !important; color: var(--pm-hi, #fff1e4) !important; font-family: var(--cam-display) !important; font-style: italic; font-size: 17px !important; line-height: 1.2; cursor: pointer; max-width: 100%; }
+html body #irRoot.ir .ir-dz .ir-dz-stbtn { box-shadow: 0 10px 26px rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 255, 255, .08) !important; }
+html body #irRoot .ir-dz .ir-dz-stbtn svg { width: 20px; height: 20px; flex: none; color: var(--pm-gold2); }
+html body #irRoot #irDzStory .ir-win { width: min(680px, 100%); background: linear-gradient(180deg, #17161a, #0e0e11) !important; border: 1px solid color-mix(in srgb, var(--pm-gold) 30%, transparent) !important; border-radius: 18px !important; overflow: hidden; }
+html body #irRoot #irDzStory .ir-win-body { padding: 26px 30px 30px !important; -webkit-overflow-scrolling: touch; }
+html body #irRoot #irDzStory .ir-dzst-k { margin: 0 0 6px !important; font-family: var(--cam-mono) !important; font-size: 11px !important; letter-spacing: .22em !important; text-transform: uppercase !important; color: var(--pm-gold2) !important; text-align: center !important; }
+html body #irRoot #irDzStory .ir-dzst-t { margin: 0 0 18px !important; font-family: var(--cam-display) !important; font-weight: 500 !important; font-size: clamp(30px, 8vw, 42px) !important; line-height: 1.05 !important; color: #fff !important; text-align: center !important; }
+html body #irRoot #irDzStory .ir-dzst-t em { color: var(--pm-gold2); }
+html body #irRoot #irDzStory .ir-dzst-txt > p:first-child { font-family: var(--cam-display) !important; font-size: 19px !important; line-height: 1.55 !important; color: #fff !important; }
+html body #irRoot #irDzStory .ir-dzst-txt > p:first-child::first-letter { float: left; font-size: 3.3em; line-height: .85; padding: 6px 10px 0 0; color: var(--pm-gold2); font-family: var(--cam-display); }
+html body #irRoot #irDzStory .ir-dzst-txt p { margin: 0 0 14px !important; font-size: 16px !important; line-height: 1.72 !important; color: rgba(255, 255, 255, .82) !important; text-align: justify !important; text-align-last: left; hyphens: auto; -webkit-hyphens: auto; }
+html body #irRoot #irDzStory .ir-dzst-txt h2 { display: flex !important; align-items: center; gap: 12px; margin: 28px 0 12px !important; font-family: var(--cam-mono) !important; font-weight: 500 !important; font-size: 12px !important; letter-spacing: .2em !important; text-transform: uppercase !important; color: var(--pm-gold2) !important; text-align: left !important; }
+html body #irRoot #irDzStory .ir-dzst-txt h2::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, color-mix(in srgb, var(--pm-gold) 50%, transparent), transparent); }
+html body #irRoot #irDzStory .ir-dzst-txt > p:last-child { font-family: var(--cam-display) !important; font-style: italic; color: rgba(255, 241, 228, .9) !important; }
+html body #irRoot #irDzStory .ir-dzst-end { text-align: center; margin: 24px 0 0; }
+html body #irRoot #irDzStory .ir-dz-stbtn { -webkit-appearance: none; appearance: none; min-height: 44px; padding: 0 22px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--pm-gold) 55%, transparent); background: transparent; color: var(--pm-gold2); font-family: var(--cam-mono); font-size: 13px; letter-spacing: .08em; cursor: pointer; }
+@media (max-width: 760px) {
+  html body #irRoot .ir-dz .ir-dz-stbtn { font-size: 16px !important; padding: 0 18px !important; }
+  html body #irRoot #irDzStory.ir-modal { padding: 10px !important; }
+  html body #irRoot #irDzStory .ir-win { max-height: calc(100dvh - 20px) !important; }
+  html body #irRoot #irDzStory .ir-win-body { padding: 20px 18px 26px !important; }
+  html body #irRoot #irDzStory .ir-dzst-txt > p:first-child { font-size: 17.5px !important; }
+}

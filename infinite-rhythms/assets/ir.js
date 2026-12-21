@@ -2441,6 +2441,15 @@
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fitCards(true); fitBrand(); });
   /* 4.26.168: dizionario, pulsanti dei decenni */
   function initDiz() {
+    /* 4.26.180: il racconto "C'era un tempo" in una finestra */
+    var sb = $('irDzStBtn'), st = $('irDzStory');
+    if (sb && st && !sb._ir) {
+      sb._ir = 1; var last = null;
+      var shut = function () { if (st.hidden) return; st.hidden = true; document.documentElement.style.overflow = ''; if (last && document.body.contains(last)) last.focus({ preventScroll: true }); };
+      sb.addEventListener('click', function () { last = sb; st.hidden = false; document.documentElement.style.overflow = 'hidden'; var bd = st.querySelector('.ir-win-body'); if (bd) bd.scrollTop = 0; try { IRS.play('open'); } catch (e) {} setTimeout(function () { try { st.querySelector('.ir-win-x').focus({ preventScroll: true }); } catch (e) {} }, 50); });
+      st.addEventListener('click', function (e) { if (e.target.closest('[data-close]')) { try { IRS.play('close'); } catch (er) {} shut(); } });
+      document.addEventListener('keydown', function (e) { if (!st.hidden && e.key === 'Escape') shut(); });
+    }
     /* 4.26.177 (Andrea): tocchi una generazione e restano solo le sue parole; ritocchi e tornano tutte */
     var gb = document.querySelector('#irRoot .ir-dz-gens');
     if (gb && !gb._ir) {

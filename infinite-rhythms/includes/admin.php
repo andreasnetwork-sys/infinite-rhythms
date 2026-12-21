@@ -880,6 +880,7 @@ function ir_sanitize_settings($in) {
     $out['ricordo'] = wp_kses_post($in['ricordo'] ?? '');
     $out['chi_sono'] = wp_kses_post($in['chi_sono'] ?? '');
     $out['generazione'] = wp_kses_post($in['generazione'] ?? '');
+    $out['diz_storia'] = wp_kses_post($in['diz_storia'] ?? '');
     $out['cs_storia'] = wp_kses_post($in['cs_storia'] ?? '');
     $out['logo_foot'] = !empty($in['logo_foot']) ? 1 : 0;
     $out['logo_og'] = !empty($in['logo_og']) ? 1 : 0;
@@ -1461,6 +1462,10 @@ function ir_settings_page() {
             <textarea class="large-text" rows="18" name="ir_settings[dizionario]"><?php echo esc_textarea($s['dizionario']); ?></textarea>
             <p><label>Indirizzo della pagina<br><input type="url" class="regular-text" name="ir_settings[diz_url]" value="<?php echo esc_attr($s['diz_url']); ?>"></label><?php if ($s['diz_url']) echo ' <a class="button" target="_blank" href="' . esc_url($s['diz_url']) . '">Apri la pagina</a>'; ?></p>
 </div>
+          <div class="card"><h2>📜 Il racconto “C’era un tempo”</h2>
+            <p class="description">Il testo che si apre con il pulsante in cima alla pagina del Dizionario. Usa “Titolo 2” per i titoletti. Il nome del pulsante si cambia più in basso, in “Testi del Dizionario”. Se svuoti tutto torna il racconto di partenza.</p>
+            <?php wp_editor($s['diz_storia'], 'ir_diz_storia', ['textarea_name' => 'ir_settings[diz_storia]', 'textarea_rows' => 16, 'media_buttons' => false, 'teeny' => false]); ?>
+          </div>
           <div class="card ir-dzf-card"><h2>📷 Foto delle parole</h2>
             <p class="description">Per ogni parola puoi mettere una foto (per esempio una musicassetta vera). Tocca <strong>Scegli dalla libreria</strong>, carica o scegli la foto e poi salva. Alcune parole hanno già una foto messa dal plugin (da Wikimedia Commons, con il nome dell’autore): lascia il campo vuoto per tenerla, oppure tocca <strong>Nessuna foto</strong> per avere solo il disegno. Usa solo foto tue o con licenza libera.</p>
             <?php $dzf = (array) ($s['diz_foto'] ?? []); foreach (ir_diz_parse($s['dizionario']) as $e) { $k = ir_diz_key($e['w']); $u = (string) ($dzf[$k] ?? ''); $cur = ir_diz_foto($e['w']); $th = $cur ? $cur['url'] : ''; ?>
