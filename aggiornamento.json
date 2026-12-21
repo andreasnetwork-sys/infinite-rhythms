@@ -1,5 +1,5 @@
 {
-  "version": "4.26.170",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.170.zip",
-  "notes": "4.26.170: corretta la matita ✏ nelle finestre (Dedica.txt e le altre): per un errore non compariva."
+  "version": "4.26.171",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.171.zip",
+  "notes": "4.26.171: X rossa in alto a destra per chiudere le finestre di modifica (brani, testi, biografie, Dizionario). Contiene anche la correzione della matita nelle finestre (4.26.170)."
 }

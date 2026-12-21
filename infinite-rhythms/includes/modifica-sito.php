@@ -96,8 +96,9 @@ add_action('wp_footer', function () {
 .ir-fe-pen:hover{background:#10B981;border-color:#10B981}
 :is(#irFe,#irFe2,#irFe3){position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.7);padding:16px}
 :is(#irFe,#irFe2,#irFe3)[hidden]{display:none !important}
-:is(#irFe,#irFe2,#irFe3) .irfe-box{width:100%;max-width:420px;background:#16191E;border:1px solid #262A33;border-radius:10px;padding:16px;color:#eee;font:15px/1.4 system-ui,sans-serif;box-sizing:border-box}
-:is(#irFe,#irFe2,#irFe3) h3{margin:0 0 10px;font-size:17px;color:#fff}
+:is(#irFe,#irFe2,#irFe3) .irfe-box{position:relative;width:100%;max-width:420px;background:#16191E;border:1px solid #262A33;border-radius:10px;padding:16px;color:#eee;font:15px/1.4 system-ui,sans-serif;box-sizing:border-box}
+:is(#irFe,#irFe2,#irFe3) .irfe-x{position:sticky;top:0;float:right;margin:-4px -4px 0 8px;width:34px;height:34px;padding:0;border-radius:6px;border:1px solid #fff;background:#ff3b3b !important;color:#fff;font-size:18px;line-height:32px;text-align:center;cursor:pointer;z-index:2}
+:is(#irFe,#irFe2,#irFe3) h3{padding-right:44px;margin:0 0 10px;font-size:17px;color:#fff}
 :is(#irFe,#irFe2,#irFe3) label{display:block;margin:10px 0 4px;font-size:13px;color:#aaa}
 :is(#irFe,#irFe2,#irFe3) .irfe-box{max-height:92vh;overflow:auto}
 :is(#irFe,#irFe2,#irFe3) input,:is(#irFe,#irFe2,#irFe3) select{width:100%;box-sizing:border-box;padding:10px;border-radius:6px;border:1px solid #333;background:#0D0F12;color:#fff;font-size:16px}
@@ -125,7 +126,7 @@ function pens(){document.querySelectorAll('.ir-card[data-vid]:not(.ir-card-full)
 var box,cur=null,old=null;
 function $(s){return box.querySelector(s);}
 function ui(){if(box)return box;box=document.createElement('div');box.id='irFe';box.hidden=true;
-  box.innerHTML='<div class="irfe-box" role="dialog" aria-modal="true" aria-label="Modifica il brano"><h3>✏ Modifica il brano</h3>'+
+  box.innerHTML='<div class="irfe-box" role="dialog" aria-modal="true" aria-label="Modifica il brano"><button type="button" class="irfe-no irfe-x" aria-label="Chiudi" title="Chiudi">✕</button><h3>✏ Modifica il brano</h3>'+
   '<label for="irFeA">Artista</label><input id="irFeA" type="text" autocomplete="off">'+
   '<label for="irFeT">Titolo</label><input id="irFeT" type="text" autocomplete="off">'+
   '<div class="irfe-two"><div><label for="irFeVe">Versione</label><input id="irFeVe" type="text" autocomplete="off" placeholder="es. Live, Remix"></div>'+
@@ -348,7 +349,7 @@ function ajax(act,data){var fd=new FormData();fd.append('action',act);fd.append(
 function esc(s){var d=document.createElement('div');d.textContent=s==null?'':s;return d.innerHTML;}
 var box,mode='',ctx=null;
 function ui(){if(box)return box;box=document.createElement('div');box.id='irFe2';box.hidden=true;
-  box.innerHTML='<div class="irfe-box" role="dialog" aria-modal="true"><h3></h3><div class="irfe-body"></div>'+
+  box.innerHTML='<div class="irfe-box" role="dialog" aria-modal="true"><button type="button" class="irfe-no irfe-x" aria-label="Chiudi" title="Chiudi">✕</button><h3></h3><div class="irfe-body"></div>'+
   '<div class="irfe-row"><button type="button" class="irfe-no">Annulla</button><button type="button" class="irfe-ok">Salva</button></div>'+
   '<div class="irfe-msg"></div><a class="irfe-link" href="#" target="_blank" rel="noopener">Apri nel pannello</a></div>';
   document.body.appendChild(box);
@@ -532,7 +533,7 @@ function ajax(data){var fd=new FormData();fd.append('action','ir_fe_diz');fd.app
 function esc(s){var d=document.createElement('div');d.textContent=s==null?'':s;return d.innerHTML;}
 var box,cur=null;
 function ui(){if(box)return box;box=document.createElement('div');box.id='irFe3';box.hidden=true;
-  box.innerHTML='<div class="irfe-box" role="dialog" aria-modal="true"><h3></h3><div class="irfe-body"></div><div class="irfe-row"><button type="button" class="irfe-no">Annulla</button><button type="button" class="irfe-ok">Salva</button></div><div class="irfe-msg"></div></div>';
+  box.innerHTML='<div class="irfe-box" role="dialog" aria-modal="true"><button type="button" class="irfe-no irfe-x" aria-label="Chiudi" title="Chiudi">✕</button><h3></h3><div class="irfe-body"></div><div class="irfe-row"><button type="button" class="irfe-no">Annulla</button><button type="button" class="irfe-ok">Salva</button></div><div class="irfe-msg"></div></div>';
   document.body.appendChild(box);
   box.addEventListener('click',function(e){if(e.target===box||e.target.closest('.irfe-no'))box.hidden=true;if(e.target.closest('.irfe-ok'))go();});
   box.addEventListener('keydown',function(e){if(e.key==='Escape')box.hidden=true;});return box;}
