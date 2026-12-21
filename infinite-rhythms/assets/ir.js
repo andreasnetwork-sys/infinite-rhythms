@@ -2439,12 +2439,14 @@
   var fitW = window.innerWidth; // 4.26.149: sul telefono la barra degli indirizzi che compare e sparisce mentre scorri non conta: si rifà solo se cambia la larghezza
   window.addEventListener('resize', function () { if (window.innerWidth === fitW) return; fitW = window.innerWidth; clearTimeout(fitCards._t); fitCards._t = setTimeout(function () { fitCards(true); fitBrand(); }, 150); }, { passive: true });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fitCards(true); fitBrand(); });
-  /* 4.26.47: dizionario, cerca una parola */
+  /* 4.26.168: dizionario, pulsanti dei decenni */
   function initDiz() {
-    var f = $('irDzFind'); if (!f) return;
-    f.addEventListener('input', function () {
-      var q = f.value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim(), n = 0;
-      each('#irDzList .ir-dz-card', function (c) { var ok = !q || c.getAttribute('data-q').indexOf(q) >= 0; c.hidden = !ok; if (ok) n++; });
+    var box = $('irDzChips'); if (!box || box._ir) return; box._ir = 1;
+    box.addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-dz]'); if (!b) return;
+      var d = b.getAttribute('data-dz'), n = 0;
+      each('#irDzChips button', function (x) { var on = x === b; x.classList.toggle('is-on', on); x.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+      each('#irDzList .ir-dz-card', function (c) { var ok = !d || (' ' + (c.getAttribute('data-dec') || '') + ' ').indexOf(' ' + d + ' ') >= 0; c.hidden = !ok; if (ok) n++; });
       var no = $('irDzNone'); if (no) no.hidden = n > 0;
     });
   }

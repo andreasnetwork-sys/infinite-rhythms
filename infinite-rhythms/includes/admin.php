@@ -889,6 +889,8 @@ function ir_sanitize_settings($in) {
     $out['cs_url'] = esc_url_raw($in['cs_url'] ?? '');
     $out['cs_menu'] = !empty($in['cs_menu']) ? 1 : 0;
     $out['dizionario'] = sanitize_textarea_field($in['dizionario'] ?? '');
+    $out['diz_foto'] = []; // 4.26.168: foto delle parole del Dizionario (chiave = parola semplificata)
+    if (!empty($in['diz_foto']) && is_array($in['diz_foto'])) foreach ($in['diz_foto'] as $k => $u) { $k = ir_diz_key($k); $u = trim((string) $u); $u = $u === 'none' ? 'none' : esc_url_raw($u); if ($k !== '' && $u !== '') $out['diz_foto'][$k] = $u; }
     $out['diz_url'] = esc_url_raw($in['diz_url'] ?? '');
     $out['diz_menu'] = !empty($in['diz_menu']) ? 1 : 0;
     $out['giochi_url'] = esc_url_raw($in['giochi_url'] ?? '');
@@ -1455,10 +1457,18 @@ function ir_settings_page() {
           <p class="ir-tab-intro">Tutto quello che riguarda il <strong>Dizionario</strong>.</p>
 <div class="card">
 <h2>Piccolo dizionario del passato</h2>
-            <p class="description">Una voce per riga, nella forma <code>Parola: spiegazione</code>. La pagina si aggiorna da sola.</p>
-            <textarea class="large-text" rows="14" name="ir_settings[dizionario]"><?php echo esc_textarea($s['dizionario']); ?></textarea>
+            <p class="description">Una parola per riga, divisa in quattro parti dalla sbarra <code>|</code>:<br><code>Parola | anni | spiegazione | Generazione: nota</code><br>Esempio: <code>Walkman | 1979 – anni ’90 | Il lettore di cassette portatile… | Generazione X: lo ha avuto da ragazzino…</code><br>Gli anni servono anche per i pulsanti dei decenni sulla pagina. Va bene anche la forma corta <code>Parola: spiegazione</code>. La pagina si aggiorna da sola.</p>
+            <textarea class="large-text" rows="18" name="ir_settings[dizionario]"><?php echo esc_textarea($s['dizionario']); ?></textarea>
             <p><label>Indirizzo della pagina<br><input type="url" class="regular-text" name="ir_settings[diz_url]" value="<?php echo esc_attr($s['diz_url']); ?>"></label><?php if ($s['diz_url']) echo ' <a class="button" target="_blank" href="' . esc_url($s['diz_url']) . '">Apri la pagina</a>'; ?></p>
 </div>
+          <div class="card ir-dzf-card"><h2>📷 Foto delle parole</h2>
+            <p class="description">Per ogni parola puoi mettere una foto (per esempio una musicassetta vera). Tocca <strong>Scegli dalla libreria</strong>, carica o scegli la foto e poi salva. Alcune parole hanno già una foto messa dal plugin (da Wikimedia Commons, con il nome dell’autore): lascia il campo vuoto per tenerla, oppure tocca <strong>Nessuna foto</strong> per avere solo il disegno. Usa solo foto tue o con licenza libera.</p>
+            <?php $dzf = (array) ($s['diz_foto'] ?? []); foreach (ir_diz_parse($s['dizionario']) as $e) { $k = ir_diz_key($e['w']); $u = (string) ($dzf[$k] ?? ''); $cur = ir_diz_foto($e['w']); $th = $cur ? $cur['url'] : ''; ?>
+            <div class="ir-dzf-row"><span class="ir-dzf-th"<?php if ($th) echo ' style="background-image:url(' . esc_url($th) . ')"'; ?>></span><div class="ir-dzf-in"><b><?php echo esc_html($e['w']); ?></b><div><input class="regular-text ir-bg-field ir-dzf-url" type="text" name="ir_settings[diz_foto][<?php echo esc_attr($k); ?>]" value="<?php echo esc_attr($u); ?>" placeholder="<?php echo $u === '' && $cur ? 'foto del plugin' : 'nessuna foto'; ?>"> <button type="button" class="button ir-media-btn">Scegli dalla libreria</button> <button type="button" class="button-link ir-dzf-x">Nessuna foto</button><?php if ($u === '' && $cur && $cur['cred']) echo '<br><small>Foto del plugin: ' . esc_html($cur['cred']) . '</small>'; ?></div></div></div>
+            <?php } ?>
+            <style>.ir-dzf-row{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid #eee}.ir-dzf-th{flex:none;width:56px;height:56px;border-radius:8px;background:#f0f0f1 center/cover no-repeat;border:1px solid #dcdcde}.ir-dzf-in{flex:1;min-width:0}.ir-dzf-in b{display:block;margin:0 0 4px}.ir-dzf-in input{max-width:100%}@media (max-width:760px){.ir-dzf-in input{width:100%;margin:0 0 6px}}</style>
+            <script>jQuery(function($){$(document).on('input change','.ir-dzf-url',function(){var v=this.value.trim(),r=$(this).closest('.ir-dzf-row');if(v&&v!=='none')r.find('.ir-dzf-th').css('background-image','url("'+v.replace(/"/g,'')+'")');if(v==='none')r.find('.ir-dzf-th').css('background-image','none');});$(document).on('click','.ir-dzf-x',function(e){e.preventDefault();$(this).closest('.ir-dzf-row').find('.ir-dzf-url').val('none').trigger('change');});});</script>
+          </div>
           <div class="card"><h2>Foto di sfondo</h2><table class="form-table"><tr><th>Dizionario</th><td><input class="regular-text ir-bg-field" type="url" name="ir_settings[bg_diz]" value="<?php echo esc_attr($s['bg_diz']); ?>" placeholder="vuoto = come la Home"> <button type="button" class="button ir-media-btn">Scegli dalla libreria</button></td></tr><tr><th>📱 Foto per il telefono <small>(facoltativa)</small></th><td><input class="regular-text ir-bg-field" type="url" name="ir_settings[bg_diz_m]" value="<?php echo esc_attr($s['bg_diz_m']); ?>" placeholder="vuoto = la stessa foto, tagliata"> <button type="button" class="button ir-media-btn">Scegli dalla libreria</button></td></tr><tr><th>Punto da tenere</th><td><select name="ir_settings[bg_diz_pos]"><?php foreach (ir_bgpos_list() as $pk => $pl) printf('<option value="%s"%s>%s</option>', esc_attr($pk), selected($s['bg_diz_pos'], $pk, false), esc_html($pl)); ?></select></td></tr><tr><th>👀 Anteprima</th><td><?php echo ir_bgprev_html('ir_settings[bg_diz]', 'ir_settings[bg_diz_m]', 'ir_settings[bg_diz_pos]', '', 'Dizionario'); ?></td></tr></table></div>
           <?php echo ir_admin_texts_card($texts, ['Dizionario del passato'], 'Testi del Dizionario'); ?>
         </div>

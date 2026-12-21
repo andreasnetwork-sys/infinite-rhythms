@@ -1056,3 +1056,42 @@ add_action('init', function () {
     }
     if ($ch && function_exists('ir_flush_cache')) ir_flush_cache();
 }, 71);
+
+/* =====================================================================
+   4.26.168: Dizionario più ricco (anni, generazione, tante parole nuove).
+   Le parole salvate nel pannello: quelle mai toccate da Andrea prendono la versione nuova,
+   quelle che ha riscritto lui tengono il suo testo (con anni e generazione aggiunti),
+   le sue parole in più restano in fondo, e le parole nuove si aggiungono.
+   ===================================================================== */
+add_action('init', function () {
+    if (get_option('ir_v426168_diz_done')) return;
+    update_option('ir_v426168_diz_done', 1, true);
+    $tx = get_option('ir_texts', []);
+    if (is_array($tx) && ($tx['dz_i'] ?? '') === 'Cassette, walkman, radio libere: le parole che chi è cresciuto negli anni ’80 e ’90 conosce a memoria, spiegate a chi è arrivato dopo. Per sorridere un po’ e capire meglio le canzoni di questo sito.') { unset($tx['dz_i']); update_option('ir_texts', $tx); }
+    $s = get_option('ir_settings', []); $s = is_array($s) ? $s : [];
+    $saved = trim((string) ($s['dizionario'] ?? ''));
+    if ($saved === '') return; // si usa già il file nuovo
+    $old = ['2381b7b42751a56718a4cc436273df00','7b21b9c00127b2ba201dd5142c800c62','b9ba95deae0b77c0ab188d4a659aaad7','23a316347688174bbff606ef99d01bad','d3295acc9a88b2de99354afbaf2115de','6d9398c5aedfdaf97df1c5f3a506c657','51439e797019f80d7207a32ff1e5d96b','e6436bafb7cf7757cd6e0882e38a75ad','08dfef7055865cd07e0ea5e1fd6da753','77d178a162e0cad8f63149a320d390f3','c3dd619a333fc8bbf70bf8e16e03dcf2','c754068787fbf03defe75783a64fefe3','5841301fb220011cba85997363095a6f','fb0bb94c272cc0124d30fd0607ea85f0','344213b6f1dd66f94c38ecf370937c96'];
+    $key = "ir_diz_key";
+    $mine = [];
+    foreach (ir_diz_parse($saved) as $e) $mine[$key($e['w'])] = $e;
+    $line = function ($e) { return $e['w'] . ' | ' . $e['ep'] . ' | ' . $e['d'] . ' | ' . ($e['gl'] !== '' ? $e['gl'] . ': ' : '') . $e['gt']; };
+    $out = [];
+    foreach (ir_diz_parse((string) @file_get_contents(IR_DIR . 'includes/dizionario.txt')) as $e) {
+        $k = $key($e['w']);
+        if (isset($mine[$k])) {
+            $m = $mine[$k]; unset($mine[$k]);
+            if (!in_array(md5(preg_replace('~\s+~u', ' ', $m['d'])), $old, true)) { // testo riscritto da Andrea: resta il suo
+                $e['w'] = $m['w']; $e['d'] = $m['d'];
+                if ($m['ep'] !== '') $e['ep'] = $m['ep'];
+                if ($m['gt'] !== '') { $e['gl'] = $m['gl']; $e['gt'] = $m['gt']; }
+            }
+        }
+        $out[] = $line($e);
+    }
+    foreach ($mine as $m) $out[] = $m['ep'] === '' && $m['gt'] === '' ? $m['w'] . ': ' . $m['d'] : $line($m); // parole aggiunte da Andrea
+    $s['dizionario'] = implode("\n", $out);
+    remove_all_filters('sanitize_option_ir_settings');
+    update_option('ir_settings', $s);
+    if (function_exists('ir_flush_cache')) ir_flush_cache();
+}, 72);

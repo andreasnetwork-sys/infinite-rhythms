@@ -1092,51 +1092,169 @@ function ir_render_privacy() {
    PICCOLO DIZIONARIO DEL PASSATO  →  shortcode [infinite_rhythms_dizionario]
    Le voci si modificano in Impostazioni e guida → Racconti ("Parola: spiegazione", una per riga)
    ===================================================================== */
-/** 4.25.6: piccole icone disegnate (originali) per le voci del Dizionario, scelte dalla parola chiave del titolo. */
+/** 4.26.168: icone disegnate a linea (originali) per le voci del Dizionario, scelte dalle parole del titolo. */
 function ir_diz_icon($w) {
-    $w = mb_strtolower($w);
-    $svg = function ($d) { return '<svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">' . $d . '</svg>'; };
-    if (strpos($w, 'compilation') !== false) return $svg('<path d="M24 40C8 28 8 12 18 12c4 0 6 3 6 5 0-2 2-5 6-5 10 0 10 16-6 28z"/>');
-    if (strpos($w, 'penna') !== false) return $svg('<path d="M10 38l3-9 20-20 6 6-20 20z"/><path d="M29 13l6 6M10 38l5-2"/>');
-    if (strpos($w, 'lato') !== false) return $svg('<circle cx="15" cy="24" r="10"/><circle cx="33" cy="24" r="10"/><text x="15" y="29" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor" stroke="none" font-family="Arial,sans-serif">A</text><text x="33" y="29" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor" stroke="none" font-family="Arial,sans-serif">B</text>');
-    if (strpos($w, 'walkman') !== false) return $svg('<rect x="14" y="14" width="20" height="28" rx="3"/><rect x="18" y="18" width="12" height="8" rx="1"/><circle cx="24" cy="34" r="3"/><path d="M8 28v-4a16 16 0 0 1 32 0v4"/><rect x="6" y="26" width="5" height="8" rx="2"/><rect x="37" y="26" width="5" height="8" rx="2"/>');
-    if (strpos($w, 'mangianastri') !== false) return $svg('<rect x="4" y="16" width="40" height="22" rx="3"/><path d="M12 16v-5h24v5"/><circle cx="14" cy="27" r="6"/><circle cx="34" cy="27" r="6"/><rect x="20" y="22" width="8" height="5" rx="1"/>');
-    if (strpos($w, 'registrare') !== false) return $svg('<circle cx="24" cy="24" r="17"/><circle cx="24" cy="24" r="7" fill="currentColor"/>');
-    if (strpos($w, 'giri') !== false) return $svg('<circle cx="24" cy="24" r="17"/><circle cx="24" cy="24" r="6"/><circle cx="24" cy="24" r="1.5" fill="currentColor"/><path d="M12 14a16 16 0 0 1 9-5"/>');
-    if (strpos($w, 'juke') !== false) return $svg('<path d="M10 42V20a14 14 0 0 1 28 0v22z"/><path d="M16 42V21a8 8 0 0 1 16 0v21"/><circle cx="24" cy="35" r="3"/>');
-    if (strpos($w, 'radio') !== false) return $svg('<rect x="5" y="19" width="38" height="21" rx="3"/><circle cx="32" cy="29.5" r="5"/><path d="M11 26h12M11 32h9M13 19L33 6"/>');
-    if (strpos($w, 'hit parade') !== false) return $svg('<rect x="7" y="26" width="10" height="14"/><rect x="19" y="12" width="10" height="28"/><rect x="31" y="21" width="10" height="19"/>');
-    if (strpos($w, 'festivalbar') !== false) return $svg('<path d="M24 5l5.4 11.4 12.4 1.5-9.2 8.5 2.4 12.3L24 32.7 13 38.7l2.4-12.3-9.2-8.5 12.4-1.5z"/>');
-    if (strpos($w, 'video') !== false) return $svg('<rect x="5" y="10" width="38" height="25" rx="3"/><path d="M20 17l9 5.5-9 5.5zM16 41h16"/>');
-    if (strpos($w, 'discoteca') !== false) return $svg('<circle cx="24" cy="27" r="14"/><path d="M10 27h28M24 13v28M14 17c6 4 14 4 20 0M14 37c6-4 14-4 20 0M24 5v8"/>');
-    if (preg_match('~\bcd\b~u', $w)) return $svg('<circle cx="24" cy="24" r="17"/><circle cx="24" cy="24" r="5"/><circle cx="24" cy="24" r="1.5" fill="currentColor"/><path d="M12 15a16 16 0 0 1 8-6"/>');
-    if (strpos($w, 'cassett') !== false) return $svg('<rect x="5" y="11" width="38" height="26" rx="3"/><circle cx="17" cy="23" r="4.5"/><circle cx="31" cy="23" r="4.5"/><path d="M14 37l3-6h14l3 6"/>');
-    return $svg('<path d="M19 36V13l17-4v23"/><circle cx="14" cy="36" r="5"/><circle cx="31" cy="32" r="5"/>');
+    $w = mb_strtolower(remove_accents($w));
+    $svg = function ($d) { return '<svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' . $d . '</svg>'; };
+    $ic = [
+        'disc'   => '<circle cx="24" cy="24" r="17"/><circle cx="24" cy="24" r="6"/><circle cx="24" cy="24" r="1.5" fill="currentColor"/><path d="M12 15a16 16 0 0 1 8-6M36 33a16 16 0 0 1-8 6"/>',
+        'cass'   => '<rect x="5" y="11" width="38" height="26" rx="3"/><circle cx="17" cy="23" r="4.5"/><circle cx="31" cy="23" r="4.5"/><path d="M21.5 23h5M14 37l3-6h14l3 6"/>',
+        'radio'  => '<rect x="5" y="19" width="38" height="21" rx="3"/><circle cx="32" cy="29.5" r="5"/><path d="M11 26h12M11 32h9M13 19L33 6"/>',
+        'tv'     => '<rect x="5" y="10" width="38" height="25" rx="3"/><path d="M20 17l9 5.5-9 5.5zM16 42h16M24 35v7"/>',
+        'cd'     => '<circle cx="24" cy="24" r="17"/><circle cx="24" cy="24" r="5"/><path d="M13 13a15 15 0 0 1 9-4M35 35a15 15 0 0 1-9 4"/>',
+        'bars'   => '<path d="M7 41h34"/><rect x="9" y="26" width="8" height="15"/><rect x="20" y="12" width="8" height="29"/><rect x="31" y="20" width="8" height="21"/>',
+        'star'   => '<path d="M24 5l5.4 11.4 12.4 1.5-9.2 8.5 2.4 12.3L24 32.7 13 38.7l2.4-12.3-9.2-8.5 12.4-1.5z"/>',
+        'ball'   => '<circle cx="24" cy="27" r="14"/><path d="M10 27h28M24 13v28M14 17c6 4 14 4 20 0M14 37c6-4 14-4 20 0M24 5v8"/>',
+        'heart'  => '<path d="M24 40C8 28 8 12 18 12c4 0 6 3 6 5 0-2 2-5 6-5 10 0 10 16-6 28z"/>',
+        'hearts' => '<path d="M18 36C6 27 6 15 14 15c3 0 4 2 4 4 0-2 1-4 4-4 8 0 8 12-4 21z"/><path d="M33 31c-6-4.5-6-11 0-11 2 0 3 1 3 3 0-2 1-3 3-3 5 0 5 6.5-3 11z"/>',
+        'pen'    => '<path d="M10 38l3-9 20-20 6 6-20 20z"/><path d="M29 13l6 6M10 38l5-2"/>',
+        'ab'     => '<circle cx="15" cy="24" r="10"/><circle cx="33" cy="24" r="10"/><text x="15" y="29" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor" stroke="none" font-family="Arial,sans-serif">A</text><text x="33" y="29" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor" stroke="none" font-family="Arial,sans-serif">B</text>',
+        'walk'   => '<rect x="14" y="14" width="20" height="28" rx="3"/><rect x="18" y="18" width="12" height="8" rx="1"/><circle cx="24" cy="34" r="3"/><path d="M8 28v-4a16 16 0 0 1 32 0v4"/><rect x="6" y="26" width="5" height="8" rx="2"/><rect x="37" y="26" width="5" height="8" rx="2"/>',
+        'boom'   => '<rect x="4" y="16" width="40" height="22" rx="3"/><path d="M12 16v-5h24v5"/><circle cx="13" cy="27" r="6"/><circle cx="35" cy="27" r="6"/><rect x="20" y="22" width="8" height="5" rx="1"/>',
+        'rec'    => '<circle cx="24" cy="24" r="17"/><circle cx="24" cy="24" r="7" fill="currentColor"/>',
+        'juke'   => '<path d="M10 42V20a14 14 0 0 1 28 0v22z"/><path d="M16 42V21a8 8 0 0 1 16 0v21"/><circle cx="24" cy="35" r="3"/>',
+        'mangia' => '<rect x="6" y="14" width="36" height="24" rx="4"/><path d="M12 20h24"/><circle cx="17" cy="30" r="3"/><path d="M26 28h10M26 32h7M10 14l6-6h16l6 6"/>',
+        'tran'   => '<rect x="11" y="9" width="26" height="33" rx="4"/><path d="M16 15h16M16 19h16M16 23h16"/><circle cx="24" cy="33" r="4"/><path d="M37 15c4 1 5 5 5 8"/>',
+        'token'  => '<circle cx="24" cy="24" r="16"/><path d="M15 21h18M15 27h18"/>',
+        'mobile' => '<rect x="15" y="5" width="18" height="38" rx="3"/><path d="M21 9h6M19 16h10v9H19zM20 31h1M24 31h1M28 31h1M20 35h1M24 35h1M28 35h1"/>',
+        'ring'   => '<rect x="11" y="9" width="16" height="32" rx="3"/><path d="M16 13h6"/><path d="M34 14a10 10 0 0 1 0 14M38 10a16 16 0 0 1 0 22"/><circle cx="19" cy="34" r="2"/>',
+        'sun'    => '<circle cx="24" cy="24" r="8"/><path d="M24 5v6M24 37v6M5 24h6M37 24h6M10.5 10.5l4.2 4.2M33.3 33.3l4.2 4.2M10.5 37.5l4.2-4.2M33.3 14.7l4.2-4.2"/>',
+        'cart'   => '<rect x="6" y="12" width="36" height="24" rx="3"/><path d="M6 18h36M14 30h20"/><circle cx="34" cy="25" r="2"/>',
+        'rack'   => '<rect x="10" y="5" width="28" height="38" rx="2"/><path d="M10 14h28M10 23h28M10 32h28"/><circle cx="31" cy="18.5" r="2"/><circle cx="31" cy="27.5" r="2"/><path d="M15 9.5h10M15 18.5h8M15 27.5h8M15 37.5h18"/>',
+        'eq'     => '<path d="M10 8v32M20 8v32M30 8v32M40 8v32"/><rect x="7" y="26" width="6" height="4" rx="1" fill="currentColor"/><rect x="17" y="14" width="6" height="4" rx="1" fill="currentColor"/><rect x="27" y="20" width="6" height="4" rx="1" fill="currentColor"/><rect x="37" y="30" width="6" height="4" rx="1" fill="currentColor"/>',
+        'rev'    => '<path d="M10 18h26l-6-6M38 30H12l6 6"/>',
+        'car'    => '<path d="M6 31v-6l5-9h26l5 9v6z"/><path d="M6 31v5h6v-5M36 31v5h6v-5M11 25h26"/><rect x="18" y="19" width="12" height="4" rx="1"/>',
+        'road'   => '<path d="M18 42l4-36M30 42l-4-36"/><path d="M24 10v4M24 20v5M24 31v6"/>',
+        'keys'   => '<rect x="5" y="14" width="38" height="22" rx="2"/><path d="M11 36V24M17 36V24M23 36V24M29 36V24M35 36V24"/><path d="M9 24h4v-10M15 24h4V14M27 24h4V14M33 24h4V14"/>',
+        'spin'   => '<circle cx="24" cy="12" r="4"/><path d="M14 40l6-10 8 2 6-12M24 16v8l-10 2"/><path d="M36 38a10 10 0 0 0 4-8"/>',
+        'jacket' => '<path d="M18 7l6 4 6-4 9 6v29H9V13z"/><path d="M24 11v31M9 22h10M29 22h10"/>',
+        'bolt'   => '<path d="M27 4L12 27h10l-3 17 17-25H26z"/>',
+        'poster' => '<rect x="10" y="6" width="28" height="36" rx="1"/><path d="M10 34l9-10 7 7 4-4 8 8"/><circle cx="30" cy="16" r="3"/>',
+        'book'   => '<path d="M8 10c6-3 11-3 16 1v30c-5-4-10-4-16-1zM40 10c-6-3-11-3-16 1v30c5-4 10-4 16-1z"/>',
+        'mail'   => '<rect x="5" y="12" width="38" height="25" rx="2"/><path d="M5 14l19 13 19-13"/>',
+        'shop'   => '<path d="M6 42h36M9 42V22M39 42V22"/><rect x="14" y="28" width="9" height="14"/><rect x="26" y="28" width="9" height="14"/><circle cx="24" cy="14" r="8"/><circle cx="24" cy="14" r="2"/>',
+        'flame'  => '<path d="M24 6c2 7 10 11 10 20a10 10 0 0 1-20 0c0-6 4-8 4-13 3 2 4 5 4 7 2-3 2-9 2-14z"/><path d="M19 42h10"/>',
+        'mic'    => '<rect x="18" y="5" width="12" height="20" rx="6"/><path d="M12 21a12 12 0 0 0 24 0M24 33v9M17 42h14"/>',
+        'cube'   => '<path d="M24 5l16 9v20l-16 9-16-9V14z"/><path d="M8 14l16 9 16-9M24 23v20"/>',
+        'ticket' => '<path d="M6 14h36v6a4 4 0 0 0 0 8v6H6v-6a4 4 0 0 0 0-8z"/><path d="M28 14v20" stroke-dasharray="2 3"/>',
+        'md'     => '<rect x="8" y="8" width="32" height="32" rx="3"/><rect x="14" y="8" width="16" height="10"/><circle cx="24" cy="29" r="5"/>',
+        'down'   => '<path d="M24 6v24M14 21l10 10 10-10M8 40h32"/>',
+        'ipod'   => '<rect x="13" y="4" width="22" height="40" rx="4"/><rect x="17" y="8" width="14" height="12" rx="1"/><circle cx="24" cy="32" r="7"/><circle cx="24" cy="32" r="2.5"/>',
+        'web'    => '<rect x="5" y="8" width="38" height="26" rx="2"/><path d="M16 42h16M24 34v8"/><path d="M22 27V15l9-2v11"/><circle cx="19.5" cy="27" r="2.5"/><circle cx="28.5" cy="24" r="2.5"/>',
+        'vhs'    => '<rect x="4" y="13" width="40" height="22" rx="2"/><rect x="10" y="18" width="28" height="12" rx="6"/><circle cx="16" cy="24" r="3"/><circle cx="32" cy="24" r="3"/>',
+        'note'   => '<path d="M19 36V13l17-4v23"/><circle cx="14" cy="36" r="5"/><circle cx="31" cy="32" r="5"/>',
+    ];
+    // l'ordine conta: le parole più precise prima di quelle generiche
+    $map = [
+        'compilation' => 'heart', 'penna' => 'pen', 'lato a' => 'ab', 'walkman' => 'walk', 'mangianastri' => 'boom', 'stereo portatile' => 'boom',
+        'videoreg' => 'vhs', 'registrare' => 'rec', 'mangiadischi' => 'mangia', 'transistor' => 'tran', 'radiolina' => 'tran', 'gettone' => 'token',
+        'squillo' => 'mobile', 'suoneri' => 'ring', 'stereo 8' => 'cart', 'hi-fi' => 'rack', 'equalizz' => 'eq', 'autoreverse' => 'rev',
+        'autoradio' => 'car', 'autogrill' => 'road', 'italo' => 'keys', 'breakdance' => 'spin', 'paninar' => 'jacket', 'metallar' => 'bolt',
+        'poster' => 'poster', 'cioe' => 'poster', 'diario' => 'book', 'fan club' => 'mail', 'negozio' => 'shop', 'accendin' => 'flame', 'karaoke' => 'mic',
+        'cubist' => 'cube', 'flyer' => 'ticket', 'minidisc' => 'md', 'napster' => 'down', 'mp3' => 'down', 'ipod' => 'ipod', 'myspace' => 'web',
+        'masterizz' => 'cd', 'discman' => 'cd', 'lento' => 'hearts', 'festa' => 'hearts', 'tormentone' => 'sun', 'afro' => 'sun', 'cosmic' => 'sun',
+        'juke' => 'juke', 'hit parade' => 'bars', 'classifica' => 'bars', 'festivalbar' => 'star', 'cantagiro' => 'star',
+        'discoteca' => 'ball', 'discoring' => 'tv', 'television' => 'tv', 'mtv' => 'tv', 'video' => 'tv', 'radio' => 'radio',
+        'giri' => 'disc', 'giradischi' => 'disc', 'vinil' => 'disc', 'nastro' => 'cass', 'cassett' => 'cass',
+    ];
+    foreach ($map as $k => $v) if (strpos($w, $k) !== false) return $svg($ic[$v]);
+    if (preg_match('~\bcd\b~u', $w)) return $svg($ic['cd']);
+    return $svg($ic['note']);
+}
+
+/** 4.26.168: legge le voci del Dizionario. Una per riga: "Parola | anni | spiegazione | Generazione: nota" (va bene anche il vecchio "Parola: spiegazione"). */
+function ir_diz_parse($text) {
+    $out = [];
+    foreach (preg_split('~\r?\n~', (string) $text) as $line) {
+        $line = trim($line);
+        if ($line === '') continue;
+        if (strpos($line, '|') !== false) {
+            $p = array_map('trim', explode('|', $line));
+            if (count($p) === 2) $p = [$p[0], '', $p[1], ''];
+            elseif (count($p) === 3) $p = [$p[0], $p[1], $p[2], ''];
+            $w = $p[0]; $ep = $p[1]; $d = $p[2]; $g = implode(' | ', array_slice($p, 3));
+        } elseif (strpos($line, ':') !== false) {
+            list($w, $d) = array_map('trim', explode(':', $line, 2)); $ep = ''; $g = '';
+        } else continue;
+        if ($w === '' || $d === '') continue;
+        $gl = ''; $gt = $g;
+        if ($g !== '' && preg_match('~^([^:]{2,60}):\s*(.+)$~u', $g, $m)) { $gl = trim($m[1]); $gt = trim($m[2]); $gt = mb_strtoupper(mb_substr($gt, 0, 1)) . mb_substr($gt, 1); }
+        $out[] = ['w' => $w, 'ep' => $ep, 'd' => $d, 'gl' => $gl, 'gt' => $gt, 'decs' => ir_diz_decs($ep)];
+    }
+    return $out;
+}
+
+/** 4.26.168: la chiave di una parola (per la sua foto): solo lettere e numeri minuscoli. */
+function ir_diz_key($w) { return substr(preg_replace('~[^a-z0-9]~', '', strtolower(remove_accents((string) $w))), 0, 60); }
+
+/** 4.26.168: la foto di una parola: quella scelta da Andrea nel pannello, altrimenti quella del plugin (Wikimedia Commons, licenza libera, con credito; l'immagine si carica da upload.wikimedia.org).
+ *  Restituisce ['url' => ..., 'cred' => testo del credito, 'src' => pagina della foto] oppure null. "none" nel pannello = nessuna foto. */
+function ir_diz_foto($w) {
+    static $def = null;
+    if ($def === null) { $def = json_decode((string) @file_get_contents(IR_DIR . 'includes/diz-foto.json'), true); $def = is_array($def) ? $def : []; }
+    $k = ir_diz_key($w); $mine = (string) (ir_settings()['diz_foto'][$k] ?? '');
+    if ($mine === 'none') return null;
+    if ($mine !== '') return ['url' => $mine, 'cred' => '', 'src' => ''];
+    if (empty($def[$k]['url'])) return null;
+    return ['url' => (string) $def[$k]['url'], 'cred' => (string) ($def[$k]['cred'] ?? ''), 'src' => (string) ($def[$k]['src'] ?? '')];
+}
+
+/** 4.26.168: i decenni di una voce, letti dagli anni scritti ("anni ’60 – ’80" → 60, 70, 80). */
+function ir_diz_decs($ep) {
+    $all = ['50', '60', '70', '80', '90', '2000']; $f = [];
+    if (preg_match_all('~(?:[’\'`]\s?([5-9]0)\b)|\b(19[5-9]\d)\b|\b(20[0-2]\d)\b~u', (string) $ep, $m, PREG_SET_ORDER)) {
+        foreach ($m as $x) {
+            if (!empty($x[1])) $f[] = $x[1];
+            elseif (!empty($x[2])) $f[] = substr($x[2], 2, 1) . '0';
+            elseif (!empty($x[3])) $f[] = '2000';
+        }
+    }
+    if (!$f) return [];
+    $ix = array_map(function ($d) use ($all) { return array_search($d, $all, true); }, array_unique($f));
+    $r = array_slice($all, min($ix), max($ix) - min($ix) + 1);
+    return array_values(array_diff($r, ['50']));
 }
 
 function ir_render_dizionario() {
     $s = ir_settings();
     $home = ir_home_page();
     $page = array_merge(ir_page_fields(), ['key' => 'dizionario', 'nome' => 'Dizionario', 'color' => '#ffd600', 'bg' => ir_settings()['bg_diz'] ?: ($home ? $home['bg'] : ''), 'bg_m' => ir_settings()['bg_diz'] ? ir_settings()['bg_diz_m'] : '', 'bgpos' => ir_settings()['bg_diz'] ? ir_settings()['bg_diz_pos'] : '']);
-    // 4.26.47: dizionario rifatto come uno schedario: voci numerate, colori del tema, lettere per saltare e casella per cercare
-    $items = ''; $letters = []; $i = 0;
-    foreach (preg_split('~\r?\n~', $s['dizionario']) as $line) {
-        $line = trim($line);
-        if ($line === '' || strpos($line, ':') === false) continue;
-        list($w, $d) = array_map('trim', explode(':', $line, 2));
-        $i++; $L = mb_strtoupper(mb_substr(remove_accents($w), 0, 1));
-        $aid = isset($letters[$L]) ? '' : ' id="diz-' . esc_attr(strtolower($L)) . '"'; $letters[$L] = 1;
-        $items .= '<article class="ir-dz-card"' . $aid . ' data-q="' . esc_attr(mb_strtolower(remove_accents($w . ' ' . $d))) . '">'
-            . '<div class="ir-dz-top"><span class="ir-dz-n">' . sprintf('%02d', $i) . '</span><span class="ir-dz-ic" aria-hidden="true">' . ir_diz_icon($w) . '</span></div>'
-            . '<h2 class="ir-dz-w">' . esc_html($w) . '</h2><p class="ir-dz-d" lang="it">' . esc_html($d) . '</p></article>';
+    // 4.26.168: schede d'archivio con anni, spiegazione e "biglietto" della generazione; filtro per decennio
+    $defs = ir_decade_defs(); $used = []; $items = ''; $i = 0;
+    foreach (ir_diz_parse($s['dizionario']) as $e) {
+        $i++;
+        foreach ($e['decs'] as $d) $used[$d] = 1;
+        $c = $e['decs'] ? $defs[$e['decs'][0]]['color'] : 'var(--pm-gold)';
+        $ic = ir_diz_icon($e['w']);
+        $ft = ir_diz_foto($e['w']);
+        $items .= '<article class="ir-dz-card' . ($ft ? ' has-ph' : '') . '" id="diz-' . esc_attr(sanitize_title($e['w'])) . '" data-dec="' . esc_attr(implode(' ', $e['decs'])) . '" style="--dz-c:' . esc_attr($c) . '">'
+            . '<span class="ir-dz-wm" aria-hidden="true">' . $ic . '</span>'
+            . '<div class="ir-dz-top"><span class="ir-dz-n">Nº ' . sprintf('%02d', $i) . '</span>' . ($e['ep'] !== '' ? '<span class="ir-dz-ep">' . esc_html($e['ep']) . '</span>' : '') . '</div>'
+            . '<div class="ir-dz-head"><span class="ir-dz-ic" aria-hidden="true">' . $ic . '</span><h2 class="ir-dz-w">' . esc_html($e['w']) . '</h2></div>'
+            . ($ft ? '<figure class="ir-dz-ph"><img src="' . esc_url($ft['url']) . '" alt="' . esc_attr($e['w']) . '" loading="lazy" decoding="async"></figure>'
+                . ($ft['cred'] !== '' ? '<small class="ir-dz-cr">Foto: ' . ($ft['src'] !== '' ? '<a href="' . esc_url($ft['src']) . '" target="_blank" rel="noopener nofollow">' . esc_html($ft['cred']) . '</a>' : esc_html($ft['cred'])) . '</small>' : '') : '')
+            . '<p class="ir-dz-d" lang="it">' . esc_html($e['d']) . '</p>'
+            . ($e['gt'] !== '' ? '<div class="ir-dz-gen"><span class="ir-dz-gl">' . esc_html($e['gl'] !== '' ? $e['gl'] : 'Chi c’era') . '</span><p lang="it">' . esc_html($e['gt']) . '</p></div>' : '')
+            . '</article>';
     }
-    ksort($letters);
-    $az = '';
-    foreach (array_keys($letters) as $L) $az .= '<a href="#diz-' . esc_attr(strtolower($L)) . '">' . esc_html($L) . '</a>';
+    // le generazioni, come biglietti (testo modificabile: "Nome: anni | Nome: anni")
+    $tx = ir_texts(); $gens = '';
+    if (isset($GLOBALS['ir_fe_used'])) $GLOBALS['ir_fe_used']['dz_gen'] = 1;
+    foreach (array_filter(array_map('trim', explode('|', (string) ($tx['dz_gen'] ?? '')))) as $g) {
+        $p = array_map('trim', explode(':', $g, 2));
+        $gens .= '<li><b>' . esc_html($p[0]) . '</b>' . (isset($p[1]) ? '<span>' . esc_html($p[1]) . '</span>' : '') . '</li>';
+    }
+    $chips = '';
+    if (count($used) > 1) {
+        $chips = '<div class="ir-dz-chips" id="irDzChips" role="group" aria-label="' . esc_attr(ir_t('dz_f')) . '"><button type="button" class="is-on" data-dz="" aria-pressed="true">' . ir_t('dz_all') . '</button>';
+        foreach ($defs as $k => $d) if (isset($used[$k])) $chips .= '<button type="button" data-dz="' . esc_attr($k) . '" style="--dz-c:' . esc_attr($d['color']) . '" aria-pressed="false">' . esc_html($d['b']) . '</button>';
+        $chips .= '</div>';
+    }
     $o = ir_open('dizionario', $page);
     $o .= '<section class="ir-wrap ir-section ir-dz"><p class="ir-kicker">' . ir_t('dz_k') . '</p><h1 class="ir-h2">' . ir_title('dz_t') . '</h1><p class="ir-intro">' . ir_t('dz_i') . '</p>'
-        // 4.26.87: tolte la casella di ricerca e le lettere (richiesta di Andrea)
-        . '<div class="ir-dz-list" id="irDzList">' . $items . '</div><p class="ir-dz-none" id="irDzNone" hidden>Nessuna parola trovata.</p></section>';
+        . ($gens !== '' ? '<ul class="ir-dz-gens" aria-label="Le generazioni">' . $gens . '</ul>' : '')
+        . $chips
+        . '<div class="ir-dz-list" id="irDzList">' . $items . '</div><p class="ir-dz-none" id="irDzNone" hidden>Nessuna parola per questo decennio.</p></section>';
     return $o . ir_close(['mode' => 'page', 'tracks' => []]);
 }
 
