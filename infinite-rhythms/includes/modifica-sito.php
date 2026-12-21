@@ -94,26 +94,26 @@ add_action('wp_footer', function () {
 .ir-card .ir-body{position:relative}
 .ir-fe-pen{position:absolute;top:6px;right:6px;z-index:5;width:30px;height:30px;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(10,10,14,.75);color:#fff;font-size:15px;line-height:28px;text-align:center;cursor:pointer}
 .ir-fe-pen:hover{background:#10B981;border-color:#10B981}
-#irFe{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.7);padding:16px}
-#irFe[hidden]{display:none !important}
-#irFe .irfe-box{width:100%;max-width:420px;background:#16191E;border:1px solid #262A33;border-radius:10px;padding:16px;color:#eee;font:15px/1.4 system-ui,sans-serif;box-sizing:border-box}
-#irFe h3{margin:0 0 10px;font-size:17px;color:#fff}
-#irFe label{display:block;margin:10px 0 4px;font-size:13px;color:#aaa}
-#irFe .irfe-box{max-height:92vh;overflow:auto}
-#irFe input,#irFe select{width:100%;box-sizing:border-box;padding:10px;border-radius:6px;border:1px solid #333;background:#0D0F12;color:#fff;font-size:16px}
-#irFe .irfe-two{display:flex;gap:8px}#irFe .irfe-two>div{flex:1;min-width:0}
-#irFe .irfe-cur{min-height:110px;max-height:40vh;overflow:auto;padding:10px;border-radius:6px;border:1px solid #333;background:#0D0F12;color:#fff;font-size:15px;line-height:1.45}
-#irFe .irfe-chk{display:flex;align-items:center;gap:8px;margin-top:12px;color:#eee;font-size:14px}#irFe .irfe-chk input{width:auto}
-#irFe .irfe-img{display:block;max-width:100%;max-height:90px;margin-top:6px;border-radius:4px}
-#irFe .irfe-prev{margin:10px 0 0;font-size:13px;color:#aaa}
-#irFe .irfe-prev b{color:#fff}
-#irFe .irfe-row{display:flex;gap:8px;margin-top:14px}
-#irFe .irfe-row button{flex:1;padding:11px;border-radius:6px;border:0;font-size:15px;cursor:pointer}
-#irFe .irfe-ok{background:#10B981;color:#fff}
-#irFe .irfe-no{background:#262A33;color:#eee}
-#irFe .irfe-msg{min-height:18px;margin-top:8px;font-size:13px}
-#irFe .irfe-msg.is-err{color:#ff6b6b}
-#irFe .irfe-link{display:block;margin-top:8px;font-size:12px;color:#8ab4f8;text-align:center}
+:is(#irFe,#irFe2){position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.7);padding:16px}
+:is(#irFe,#irFe2)[hidden]{display:none !important}
+:is(#irFe,#irFe2) .irfe-box{width:100%;max-width:420px;background:#16191E;border:1px solid #262A33;border-radius:10px;padding:16px;color:#eee;font:15px/1.4 system-ui,sans-serif;box-sizing:border-box}
+:is(#irFe,#irFe2) h3{margin:0 0 10px;font-size:17px;color:#fff}
+:is(#irFe,#irFe2) label{display:block;margin:10px 0 4px;font-size:13px;color:#aaa}
+:is(#irFe,#irFe2) .irfe-box{max-height:92vh;overflow:auto}
+:is(#irFe,#irFe2) input,:is(#irFe,#irFe2) select{width:100%;box-sizing:border-box;padding:10px;border-radius:6px;border:1px solid #333;background:#0D0F12;color:#fff;font-size:16px}
+:is(#irFe,#irFe2) .irfe-two{display:flex;gap:8px}:is(#irFe,#irFe2) .irfe-two>div{flex:1;min-width:0}
+:is(#irFe,#irFe2) .irfe-cur{min-height:110px;max-height:40vh;overflow:auto;padding:10px;border-radius:6px;border:1px solid #333;background:#0D0F12;color:#fff;font-size:15px;line-height:1.45}
+:is(#irFe,#irFe2) .irfe-chk{display:flex;align-items:center;gap:8px;margin-top:12px;color:#eee;font-size:14px}:is(#irFe,#irFe2) .irfe-chk input{width:auto}
+:is(#irFe,#irFe2) .irfe-img{display:block;max-width:100%;max-height:90px;margin-top:6px;border-radius:4px}
+:is(#irFe,#irFe2) .irfe-prev{margin:10px 0 0;font-size:13px;color:#aaa}
+:is(#irFe,#irFe2) .irfe-prev b{color:#fff}
+:is(#irFe,#irFe2) .irfe-row{display:flex;gap:8px;margin-top:14px}
+:is(#irFe,#irFe2) .irfe-row button{flex:1;padding:11px;border-radius:6px;border:0;font-size:15px;cursor:pointer}
+:is(#irFe,#irFe2) .irfe-ok{background:#10B981;color:#fff}
+:is(#irFe,#irFe2) .irfe-no{background:#262A33;color:#eee}
+:is(#irFe,#irFe2) .irfe-msg{min-height:18px;margin-top:8px;font-size:13px}
+:is(#irFe,#irFe2) .irfe-msg.is-err{color:#ff6b6b}
+:is(#irFe,#irFe2) .irfe-link{display:block;margin-top:8px;font-size:12px;color:#8ab4f8;text-align:center}
 </style>
 <script id="irFeJs">(function(){
 var U=<?php echo wp_json_encode(admin_url('admin-ajax.php')); ?>,N=<?php echo wp_json_encode(wp_create_nonce('ir_fe')); ?>;
@@ -175,3 +175,181 @@ pens();new MutationObserver(function(){clearTimeout(pens.t);pens.t=setTimeout(pe
 })();</script>
     <?php
 }, 99);
+
+/* =====================================================================
+   4.26.163 (21/12/2026) — ✏ Testi e biografie dal sito (Andrea: "dammi la possibilità dal sito di poter modificare tutto quello che posso").
+   - Pulsante "✏ Testi" in basso a sinistra: elenca i testi che compaiono nella pagina aperta (titolo, sopratitolo, introduzione
+     della pagina + le scritte del sito usate lì: Home, pulsanti, fondo pagina…) e li salva come dal pannello Testi.
+   - Nella finestra della biografia di un artista: matita per cambiare nome, foto, biografia e curiosità.
+   Solo per chi è entrato in WordPress e può modificare; i visitatori non vedono niente.
+   ===================================================================== */
+function ir_fe_can() { return !is_admin() && is_user_logged_in() && current_user_can('manage_options'); }
+
+add_action('template_redirect', function () { if (ir_fe_can()) $GLOBALS['ir_fe_used'] = []; }, 1);
+
+/** Campi della pagina che si possono cambiare dal sito. */
+function ir_fe_page_fields() {
+    return ['nome' => 'Nome della pagina (menu)', 'eyebrow' => 'Scritta piccola sopra il titolo', 'a' => 'Titolo (prima parte)', 'b' => 'Titolo (seconda parte, colorata)',
+        'lede' => 'Introduzione sotto il titolo', 'cassetta' => 'Etichetta della cassetta', 'desc' => 'Descrizione della cassetta in Home', 'msub' => 'Frase sotto il nome nel menu'];
+}
+
+/** Elemento nascosto dentro la pagina con la pagina aperta e i testi usati (si aggiorna anche cambiando pagina dentro il sito). */
+function ir_fe_marker() {
+    if (!ir_fe_can() || !isset($GLOBALS['ir_fe_used'])) return '';
+    $page = $GLOBALS['ir_cur_page'] ?? null;
+    $pk = (is_array($page) && !empty($page['key']) && ir_page($page['key'])) ? $page['key'] : '';
+    return '<div class="ir-fe-keys" hidden data-page="' . esc_attr($pk) . '" data-keys="' . esc_attr(implode(',', array_keys($GLOBALS['ir_fe_used']))) . '"></div>';
+}
+
+function ir_fe_admin_check($nonce = 'ir_fe') {
+    check_ajax_referer($nonce, 'nonce');
+    if (!current_user_can('manage_options')) wp_send_json_error(['msg' => 'Solo l\'amministratore può modificare i testi.']);
+}
+
+add_action('wp_ajax_ir_fe_tx_get', function () {
+    ir_fe_admin_check();
+    $want = array_filter(array_map('sanitize_key', explode(',', (string) wp_unslash($_POST['keys'] ?? ''))));
+    $saved = get_option('ir_texts', []); $saved = is_array($saved) ? $saved : [];
+    $tx = [];
+    foreach (ir_text_defs() as $grp => $items) foreach ($items as $k => $d) {
+        if (!in_array($k, $want, true)) continue;
+        $tx[] = ['k' => $k, 'l' => $d[0], 'g' => $grp, 'v' => (isset($saved[$k]) && trim($saved[$k]) !== '') ? $saved[$k] : $d[1], 'd' => $d[1]];
+    }
+    $pg = [];
+    $pk = sanitize_title(wp_unslash($_POST['page'] ?? ''));
+    if ($pk !== '' && ($p = ir_page($pk))) foreach (ir_fe_page_fields() as $f => $l) $pg[] = ['k' => $f, 'l' => $l, 'v' => (string) ($p[$f] ?? '')];
+    wp_send_json_success(['tx' => $tx, 'pg' => $pg, 'pname' => $pk !== '' && ($p = ir_page($pk)) ? $p['nome'] : '', 'admin' => admin_url('admin.php?page=ir-impostazioni')]);
+});
+
+add_action('wp_ajax_ir_fe_tx_save', function () {
+    ir_fe_admin_check();
+    $in = json_decode((string) wp_unslash($_POST['tx'] ?? '{}'), true); $in = is_array($in) ? $in : [];
+    $defs = [];
+    foreach (ir_text_defs() as $items) foreach ($items as $k => $d) $defs[$k] = $d[1];
+    $saved = get_option('ir_texts', []); $saved = is_array($saved) ? $saved : [];
+    foreach ($in as $k => $v) {
+        if (!isset($defs[$k]) || !is_string($v)) continue;
+        $v = sanitize_text_field($v);
+        if ($v === '' || $v === $defs[$k]) unset($saved[$k]); else $saved[$k] = $v; // vuoto = torna il testo predefinito
+    }
+    remove_all_filters('sanitize_option_ir_texts');
+    update_option('ir_texts', $saved);
+    $pk = sanitize_title(wp_unslash($_POST['page'] ?? ''));
+    $pin = json_decode((string) wp_unslash($_POST['pg'] ?? '{}'), true);
+    if ($pk !== '' && is_array($pin) && $pin) {
+        $list = get_option('ir_pages', null);
+        if (!is_array($list) || !$list) $list = array_values(ir_pages());
+        $fields = ir_fe_page_fields();
+        foreach ($list as $i => $p) {
+            if (!is_array($p) || ($p['key'] ?? '') !== $pk) continue;
+            foreach ($pin as $f => $v) {
+                if (!isset($fields[$f]) || !is_string($v)) continue;
+                $list[$i][$f] = $f === 'lede' ? sanitize_textarea_field($v) : sanitize_text_field($v);
+            }
+            if (trim((string) $list[$i]['nome']) === '') $list[$i]['nome'] = $pk;
+        }
+        remove_all_filters('sanitize_option_ir_pages');
+        update_option('ir_pages', $list);
+    }
+    $GLOBALS['ir_pages_dirty'] = true;
+    if (function_exists('ir_flush_cache')) ir_flush_cache();
+    wp_send_json_success();
+});
+
+/* ---------- biografie ---------- */
+add_action('wp_ajax_ir_fe_bio_get', function () {
+    ir_fe_admin_check();
+    $id = (int) ($_POST['id'] ?? 0);
+    if (get_post_type($id) !== 'ir_artista' || !current_user_can('edit_post', $id)) wp_send_json_error(['msg' => 'Biografia non trovata.']);
+    wp_send_json_success(['n' => html_entity_decode(get_post_field('post_title', $id, 'raw'), ENT_QUOTES, 'UTF-8'), 'b' => wpautop(wp_kses_post(get_post_field('post_content', $id, 'raw'))),
+        'c' => wpautop(wp_kses_post((string) get_post_meta($id, '_ir_art_cur', true))), 'f' => (string) get_post_meta($id, '_ir_foto', true),
+        'fc' => (string) get_post_meta($id, '_ir_foto_credit', true), 'edit' => get_edit_post_link($id, 'raw')]);
+});
+
+add_action('wp_ajax_ir_fe_bio_save', function () {
+    ir_fe_admin_check();
+    $id = (int) ($_POST['id'] ?? 0);
+    if (get_post_type($id) !== 'ir_artista' || !current_user_can('edit_post', $id)) wp_send_json_error(['msg' => 'Biografia non trovata.']);
+    $n = sanitize_text_field(wp_unslash($_POST['nome'] ?? ''));
+    if ($n === '') wp_send_json_error(['msg' => 'Il nome non può restare vuoto.']);
+    $f = esc_url_raw(trim((string) wp_unslash($_POST['foto'] ?? '')));
+    if ($f !== '' && !preg_match('~^https?://~i', $f)) wp_send_json_error(['msg' => 'La foto va scritta come link che inizia con https://']);
+    if ($f === '') delete_post_meta($id, '_ir_foto'); else update_post_meta($id, '_ir_foto', $f);
+    update_post_meta($id, '_ir_foto_credit', sanitize_text_field(wp_unslash($_POST['credito'] ?? '')));
+    update_post_meta($id, '_ir_art_cur', wp_kses_post(wp_unslash($_POST['cur'] ?? '')));
+    wp_update_post(['ID' => $id, 'post_title' => wp_slash($n), 'post_content' => wp_slash(wp_kses_post(wp_unslash($_POST['bio'] ?? '')))]);
+    clean_post_cache($id);
+    if (function_exists('ir_flush_cache')) ir_flush_cache();
+    wp_send_json_success();
+});
+
+add_action('wp_footer', function () {
+    if (!ir_fe_can()) return;
+    ?>
+<style id="irFe2Css">
+#irFeTxBtn{position:fixed;right:12px;bottom:12px;z-index:2147482000;padding:9px 14px;border-radius:20px;border:1px solid #10B981;background:rgba(10,10,14,.9);color:#fff;font:600 14px/1 system-ui,sans-serif;cursor:pointer}
+html.ir-pl-on #irFeTxBtn{left:12px;right:auto;bottom:calc(var(--ir-pl-b,300px) + 12px)}
+:is(#irFe,#irFe2) .irfe-grp{margin:14px 0 2px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#10B981}
+:is(#irFe,#irFe2) textarea{width:100%;box-sizing:border-box;padding:9px 10px;border-radius:6px;border:1px solid #333;background:#0D0F12;color:#fff;font-size:15px;line-height:1.4;resize:vertical;min-height:42px;font-family:system-ui,sans-serif}
+:is(#irFe,#irFe2) .irfe-def{display:block;margin-top:3px;font-size:11px;color:#777}
+.ir-fe-bio{margin-left:8px;width:30px;height:30px;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(10,10,14,.75);color:#fff;font-size:15px;cursor:pointer;vertical-align:middle}
+</style>
+<script id="irFe2Js">(function(){
+var U=<?php echo wp_json_encode(admin_url('admin-ajax.php')); ?>,N=<?php echo wp_json_encode(wp_create_nonce('ir_fe')); ?>;
+function ajax(act,data){var fd=new FormData();fd.append('action',act);fd.append('nonce',N);for(var k in data)fd.append(k,data[k]);
+  return fetch(U,{method:'POST',body:fd,credentials:'same-origin'}).then(function(r){return r.json();});}
+function esc(s){var d=document.createElement('div');d.textContent=s==null?'':s;return d.innerHTML;}
+var box,mode='',ctx=null;
+function ui(){if(box)return box;box=document.createElement('div');box.id='irFe2';box.hidden=true;
+  box.innerHTML='<div class="irfe-box" role="dialog" aria-modal="true"><h3></h3><div class="irfe-body"></div>'+
+  '<div class="irfe-row"><button type="button" class="irfe-no">Annulla</button><button type="button" class="irfe-ok">Salva</button></div>'+
+  '<div class="irfe-msg"></div><a class="irfe-link" href="#" target="_blank" rel="noopener">Apri nel pannello</a></div>';
+  document.body.appendChild(box);
+  box.addEventListener('click',function(e){if(e.target===box||e.target.closest('.irfe-no'))box.hidden=true;if(e.target.closest('.irfe-ok'))save();});
+  box.addEventListener('keydown',function(e){if(e.key==='Escape')box.hidden=true;});
+  return box;}
+function $(s){return box.querySelector(s);}
+function msg(t,err){var m=$('.irfe-msg');m.textContent=t||'';m.classList.toggle('is-err',!!err);}
+function show(title){ui();$('h3').textContent=title;$('.irfe-body').innerHTML='';$('.irfe-ok').disabled=true;msg('Carico…');box.hidden=false;}
+function field(id,l,v,multi,def){return '<label for="'+id+'">'+esc(l)+'</label>'+(multi?'<textarea id="'+id+'" rows="3">'+esc(v)+'</textarea>':'<input id="'+id+'" type="text" autocomplete="off" value="'+esc(v)+'">')+
+  (def!=null&&def!==v?'<small class="irfe-def">Predefinito: '+esc(def)+' (svuota per rimetterlo)</small>':'');}
+/* testi della pagina */
+function openTx(){var ks=document.querySelectorAll('.ir-fe-keys'),mk=ks[ks.length-1];
+  if(!mk){alertMsg();return;}
+  ctx={page:mk.getAttribute('data-page')};mode='tx';show('✏ Testi di questa pagina');
+  ajax('ir_fe_tx_get',{keys:mk.getAttribute('data-keys'),page:ctx.page}).then(function(r){if(!r||!r.success){msg((r&&r.data&&r.data.msg)||'Errore.',true);return;}
+    var h='';if(r.data.pg.length){h+='<div class="irfe-grp">Pagina «'+esc(r.data.pname)+'»</div>';r.data.pg.forEach(function(x){h+=field('irFeP_'+x.k,x.l,x.v,x.k==='lede');});}
+    var g='';r.data.tx.forEach(function(x){if(x.g!==g){g=x.g;h+='<div class="irfe-grp">'+esc(g)+'</div>';}h+=field('irFeT_'+x.k,x.l,x.v,x.v.length>60,x.d);});
+    $('.irfe-body').innerHTML=h||'<p>Nessun testo modificabile in questa pagina.</p>';$('.irfe-link').href=r.data.admin;
+    ctx.old=collect();$('.irfe-ok').disabled=false;msg('');})
+  .catch(function(){msg('Connessione assente, riprova.',true);});}
+function alertMsg(){show('✏ Testi di questa pagina');msg('In questa pagina non ci sono testi del sito da modificare.',true);}
+function collect(){var tx={},pg={};box.querySelectorAll('[id^="irFeT_"]').forEach(function(el){tx[el.id.slice(6)]=el.value;});
+  box.querySelectorAll('[id^="irFeP_"]').forEach(function(el){pg[el.id.slice(6)]=el.value;});return {tx:tx,pg:pg};}
+/* biografie */
+var lastBio=0;
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-bio]');if(b)lastBio=parseInt(b.getAttribute('data-bio'),10)||0;},true);
+function bioPen(){var t=document.getElementById('irArtTitle');if(!t||!lastBio||t.querySelector('.ir-fe-bio'))return;
+  var p=document.createElement('button');p.type='button';p.className='ir-fe-bio';p.textContent='✏';p.title='Modifica la biografia';p.setAttribute('data-fe-bio',lastBio);t.appendChild(p);}
+function openBio(id){ctx={id:id};mode='bio';show('✏ Biografia');
+  ajax('ir_fe_bio_get',{id:id}).then(function(r){if(!r||!r.success){msg((r&&r.data&&r.data.msg)||'Errore.',true);return;}var d=r.data;
+    $('.irfe-body').innerHTML=field('irFeBn','Nome',d.n)+field('irFeBf','Foto (link, solo immagini con licenza libera)',d.f)+field('irFeBfc','Autore e licenza della foto',d.fc)+
+      '<label>Biografia</label><div id="irFeBb" class="irfe-cur" contenteditable="true"></div><label>Curiosità</label><div id="irFeBc" class="irfe-cur" contenteditable="true"></div>';
+    $('#irFeBb').innerHTML=d.b;$('#irFeBc').innerHTML=d.c;$('.irfe-link').href=d.edit;$('.irfe-ok').disabled=false;msg('');})
+  .catch(function(){msg('Connessione assente, riprova.',true);});}
+function save(){var ok=$('.irfe-ok');if(ok.disabled)return;var req;
+  if(mode==='tx'){var n=collect(),tx={},pg={},ch=0;for(var k in n.tx)if(n.tx[k]!==ctx.old.tx[k]){tx[k]=n.tx[k];ch++;}for(k in n.pg)if(n.pg[k]!==ctx.old.pg[k]){pg[k]=n.pg[k];ch++;}
+    if(!ch){box.hidden=true;return;}req=ajax('ir_fe_tx_save',{tx:JSON.stringify(tx),pg:JSON.stringify(pg),page:ctx.page});}
+  else if(mode==='bio'){if(!$('#irFeBn').value.trim()){msg('Il nome non può restare vuoto.',true);return;}
+    req=ajax('ir_fe_bio_save',{id:ctx.id,nome:$('#irFeBn').value.trim(),foto:$('#irFeBf').value.trim(),credito:$('#irFeBfc').value.trim(),bio:$('#irFeBb').innerHTML,cur:$('#irFeBc').innerHTML});}
+  else return;
+  ok.disabled=true;msg('Salvo…');
+  req.then(function(r){ok.disabled=false;if(!r||!r.success){msg((r&&r.data&&r.data.msg)||'Errore.',true);return;}msg('✅ Salvato, aggiorno la pagina…');setTimeout(function(){location.reload();},600);})
+  .catch(function(){ok.disabled=false;msg('Connessione assente, riprova.',true);});}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#irFeTxBtn,.ir-fe-bio');if(!b)return;e.preventDefault();e.stopPropagation();
+  if(b.id==='irFeTxBtn')openTx();else openBio(parseInt(b.getAttribute('data-fe-bio'),10));},true);
+var tb=document.createElement('button');tb.type='button';tb.id='irFeTxBtn';tb.textContent='✏ Testi';tb.title='Modifica i testi di questa pagina';document.body.appendChild(tb);
+new MutationObserver(function(){clearTimeout(bioPen.t);bioPen.t=setTimeout(bioPen,120);}).observe(document.body,{childList:true,subtree:true});
+})();</script>
+    <?php
+}, 100);

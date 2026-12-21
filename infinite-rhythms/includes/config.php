@@ -702,6 +702,7 @@ function ir_texts() {
 
 /** Scritta semplice (già sicura per l'HTML). */
 function ir_t($k, $repl = []) {
+    if (isset($GLOBALS['ir_fe_used'])) $GLOBALS['ir_fe_used'][$k] = 1; // 4.26.163: testi usati in questa pagina (✏ Testi, solo amministratore)
     $t = ir_texts();
     $s = isset($t[$k]) ? $t[$k] : $k;
     foreach ($repl as $a => $b) $s = str_replace('{' . $a . '}', $b, $s);
@@ -710,6 +711,7 @@ function ir_t($k, $repl = []) {
 
 /** Titolo: *parola* diventa la parte al neon contornata. */
 function ir_title($k, $repl = []) {
+    if (isset($GLOBALS['ir_fe_used'])) $GLOBALS['ir_fe_used'][$k] = 1; // 4.26.163: testi usati in questa pagina (✏ Testi, solo amministratore)
     $t = ir_texts();
     $s = isset($t[$k]) ? $t[$k] : $k;
     foreach ($repl as $a => $b) $s = str_replace('{' . $a . '}', $b, $s);

@@ -1,5 +1,5 @@
 {
-  "version": "4.26.162",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.162.zip",
-  "notes": "4.26.162: matita ✏ su ogni brano del sito, solo per l'amministratore: modifichi artista, titolo, versione, anno, video, pagina, immagine, Lo sapevi che… e la stella delle scelte senza aprire il pannello. Le maiuscole sul sito restano automatiche (4.26.161)."
+  "version": "4.26.163",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.163.zip",
+  "notes": "4.26.163: pulsante \"✏ Testi\" sul sito (solo amministratore) per cambiare i testi della pagina aperta: titolo, sopratitolo, introduzione e scritte del sito. Matita nella finestra della biografia per cambiare nome, foto, biografia e curiosità dell'artista."
 }

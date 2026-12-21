@@ -307,6 +307,7 @@ function ir_close($data) {
         . ($s['app_on'] ? '<div class="ir-app-install"><button type="button" class="ir-btn ir-btn-sm" data-app-install hidden>' . ir_icon('phone') . ir_t('app_btn') . '</button></div>' : '')
         . '<div class="ir-legal-links">' . ($s['privacy_url'] ? '<a href="' . esc_url($s['privacy_url']) . '">' . ir_t('ck_link') . '</a>' : '') . ($s['privacy_on'] ? '<button type="button" data-consent-manage>' . ir_t('ck_manage') . '</button>' : '') . '</div>'
         . '</div></footer>';
+    if (function_exists('ir_fe_marker')) $o .= ir_fe_marker(); // 4.26.163: elenco dei testi di questa pagina per ✏ Testi (solo amministratore)
     $o .= '</div>'; // .ir
     static $player = false;
     if (!$player) { $player = true; $o .= ir_player_html(); }
