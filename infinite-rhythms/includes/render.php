@@ -1245,7 +1245,7 @@ function ir_render_dizionario() {
         $gens .= '<li><b>' . esc_html($p[0]) . '</b>' . (isset($p[1]) ? '<span>' . esc_html($p[1]) . '</span>' : '') . '</li>';
     }
     $chips = '';
-    if (count($used) > 1) {
+    if (false && count($used) > 1) { // 4.26.176 (Andrea): niente pulsanti dei decenni sulla pagina Dizionario
         $chips = '<div class="ir-dz-chips" id="irDzChips" role="group" aria-label="' . esc_attr(ir_t('dz_f')) . '"><button type="button" class="is-on" data-dz="" aria-pressed="true">' . ir_t('dz_all') . '</button>';
         foreach ($defs as $k => $d) if (isset($used[$k])) $chips .= '<button type="button" data-dz="' . esc_attr($k) . '" style="--dz-c:' . esc_attr($d['color']) . '" aria-pressed="false">' . esc_html($d['b']) . '</button>';
         $chips .= '</div>';

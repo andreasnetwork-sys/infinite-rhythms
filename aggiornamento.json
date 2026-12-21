@@ -1,5 +1,5 @@
 {
-  "version": "4.26.175",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.175.zip",
-  "notes": "4.26.175: Dizionario dal sito: i decenni si toccano (gli anni si scrivono da soli), la generazione si sceglie dall'elenco, casella \"Nessuna foto\". \"Anni 60\" diventa \"anni ’60\" così il filtro per decennio la trova."
+  "version": "4.26.176",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.176.zip",
+  "notes": "4.26.176: tolti i pulsanti dei decenni (Tutte, '60, '70…) dalla pagina Dizionario."
 }
