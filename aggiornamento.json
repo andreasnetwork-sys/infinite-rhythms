@@ -1,5 +1,5 @@
 {
-  "version": "4.26.171",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.171.zip",
-  "notes": "4.26.171: X rossa in alto a destra per chiudere le finestre di modifica (brani, testi, biografie, Dizionario). Contiene anche la correzione della matita nelle finestre (4.26.170)."
+  "version": "4.26.172",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.172.zip",
+  "notes": "4.26.172: nei campi foto delle finestre di modifica: anteprima subito, avviso se il link non è una foto, i link di pagina di Wikimedia/Wikipedia e Google Immagini diventano da soli il link della foto, tasto \"📷 Carica dal telefono\"."
 }

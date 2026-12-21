@@ -8,6 +8,17 @@ if (!defined('ABSPATH')) exit;
    I visitatori non vedono niente (lo script e la matita si scrivono solo per l'amministratore).
    Le maiuscole si sistemano da sole come in ogni salvataggio (maiuscole.php). I live set di Live Party (titolo intero da YouTube) restano esclusi. */
 
+/** 4.26.172: un link di foto "da pagina" diventa il link diretto dell'immagine.
+    Wikimedia Commons / Wikipedia (pagina del file o #/media/File:…) → Special:FilePath; Google Immagini (imgurl=) → l'immagine. */
+function ir_fe_img_url($u) {
+    $u = trim((string) $u);
+    if ($u === '' || $u === 'none') return $u;
+    if (preg_match('~[?&]imgurl=([^&]+)~', $u, $m)) $u = rawurldecode($m[1]);
+    if (preg_match('~(?:wikimedia|wikipedia)\.org/.*?(?:File|Immagine|Image|Datei|Fichier|Archivo):([^?#&/]+)~iu', $u, $m))
+        $u = 'https://commons.wikimedia.org/wiki/Special:FilePath/' . rawurlencode(rawurldecode($m[1])) . '?width=1000';
+    return esc_url_raw($u);
+}
+
 /** Il brano dal video YouTube della scheda. */
 function ir_fe_post($vid) {
     if (!preg_match('~^[A-Za-z0-9_-]{11}$~', (string) $vid)) return 0;
@@ -53,7 +64,7 @@ add_action('wp_ajax_ir_fe_save', function () {
     $v = $vr === '' ? '' : ir_youtube_id($vr);
     if ($vr !== '' && $v === '') wp_send_json_error(['msg' => 'Link del video non valido: incolla un link di YouTube.']);
     if ($v === '') wp_send_json_error(['msg' => 'Il video serve: senza, il brano sparisce dal sito.']);
-    $cv = esc_url_raw(trim((string) wp_unslash($_POST['cover'] ?? '')));
+    $cv = ir_fe_img_url(wp_unslash($_POST['cover'] ?? ''));
     if ($cv !== '' && !preg_match('~^https?://~i', $cv)) wp_send_json_error(['msg' => 'L\'immagine va scritta come link che inizia con https://']);
     $ng = sanitize_key(wp_unslash($_POST['genere'] ?? ''));
     if ($ng !== '' && (!array_key_exists($ng, ir_genres()) || ir_is_live_page($ng))) $ng = '';
@@ -144,7 +155,7 @@ function ui(){if(box)return box;box=document.createElement('div');box.id='irFe';
   box.addEventListener('keydown',function(e){if(e.key==='Escape')close();if(e.key==='Enter'&&e.target.tagName==='INPUT')save();});
   $('#irFeM').addEventListener('input',img);
   return box;}
-function img(){var u=$('#irFeM').value.trim(),im=$('.irfe-img');if(/^https?:\/\//i.test(u)){im.src=u;im.hidden=false;}else im.hidden=true;}
+function img(){if(window.irFeImg)irFeImg($('#irFeM'));}
 function msg(t,err){var m=$('.irfe-msg');m.textContent=t||'';m.classList.toggle('is-err',!!err);}
 function close(){if(box)box.hidden=true;cur=null;}
 function vals(){return {artista:$('#irFeA').value.trim(),titolo:$('#irFeT').value.trim(),versione:$('#irFeVe').value.trim(),anno:$('#irFeY').value.trim(),
@@ -312,7 +323,7 @@ add_action('wp_ajax_ir_fe_bio_save', function () {
     if (get_post_type($id) !== 'ir_artista' || !current_user_can('edit_post', $id)) wp_send_json_error(['msg' => 'Biografia non trovata.']);
     $n = sanitize_text_field(wp_unslash($_POST['nome'] ?? ''));
     if ($n === '') wp_send_json_error(['msg' => 'Il nome non può restare vuoto.']);
-    $f = esc_url_raw(trim((string) wp_unslash($_POST['foto'] ?? '')));
+    $f = ir_fe_img_url(wp_unslash($_POST['foto'] ?? ''));
     if ($f !== '' && !preg_match('~^https?://~i', $f)) wp_send_json_error(['msg' => 'La foto va scritta come link che inizia con https://']);
     if ($f === '') delete_post_meta($id, '_ir_foto'); else update_post_meta($id, '_ir_foto', $f);
     update_post_meta($id, '_ir_foto_credit', sanitize_text_field(wp_unslash($_POST['credito'] ?? '')));
@@ -390,7 +401,7 @@ function openBio(id){ctx={id:id};mode='bio';show('✏ Biografia');
   ajax('ir_fe_bio_get',{id:id}).then(function(r){if(!r||!r.success){msg((r&&r.data&&r.data.msg)||'Errore.',true);return;}var d=r.data;
     $('.irfe-body').innerHTML=field('irFeBn','Nome',d.n)+field('irFeBf','Foto (link, solo immagini con licenza libera)',d.f)+field('irFeBfc','Autore e licenza della foto',d.fc)+
       '<label>Biografia</label><div id="irFeBb" class="irfe-cur" contenteditable="true"></div><label>Curiosità</label><div id="irFeBc" class="irfe-cur" contenteditable="true"></div>';
-    $('#irFeBb').innerHTML=d.b;$('#irFeBc').innerHTML=d.c;$('.irfe-link').href=d.edit;$('.irfe-ok').disabled=false;msg('');})
+    $('#irFeBb').innerHTML=d.b;if(window.irFeImg)irFeImg($('#irFeBf'));$('#irFeBc').innerHTML=d.c;$('.irfe-link').href=d.edit;$('.irfe-ok').disabled=false;msg('');})
   .catch(function(){msg('Connessione assente, riprova.',true);});}
 function save(){var ok=$('.irfe-ok');if(ok.disabled)return;var req;
   if(mode==='tx'){var n=collect(),tx={},pg={},ch=0;for(var k in n.tx)if(n.tx[k]!==ctx.old.tx[k]){tx[k]=n.tx[k];ch++;}for(k in n.pg)if(n.pg[k]!==ctx.old.pg[k]){pg[k]=n.pg[k];ch++;}var ex={};for(k in n.ex)if(n.ex[k]!==ctx.old.ex[k]){ex[k]=n.ex[k];ch++;}
@@ -493,7 +504,7 @@ add_action('wp_ajax_ir_fe_diz', function () {
         $w = str_replace(':', ' ', $w);
         $ep = ir_fe_diz_clean($_POST['ep'] ?? ''); $gl = str_replace(':', ' ', ir_fe_diz_clean($_POST['gl'] ?? '')); $gt = ir_fe_diz_clean($_POST['gt'] ?? '');
         $line = $w . ' | ' . $ep . ' | ' . $d . ($gt !== '' ? ' | ' . ($gl !== '' ? $gl : 'Chi c’era') . ': ' . $gt : '');
-        $fr = trim((string) wp_unslash($_POST['f'] ?? '')); $fu = $fr === 'none' ? 'none' : esc_url_raw($fr);
+        $fr = trim((string) wp_unslash($_POST['f'] ?? '')); $fu = ir_fe_img_url($fr);
         if ($fr !== '' && $fr !== 'none' && !preg_match('~^https?://~i', $fu)) wp_send_json_error(['msg' => 'La foto va scritta come link che inizia con https:// (solo immagini con licenza libera).']);
         list($lines, $map) = ir_fe_diz_lines();
         foreach ($map as $n => $li) { // niente doppioni
@@ -542,7 +553,7 @@ function msg(t,err){var m=$('.irfe-msg');m.textContent=t||'';m.classList.toggle(
 function field(id,l,v,multi,ph){return '<label for="'+id+'">'+esc(l)+'</label>'+(multi?'<textarea id="'+id+'" rows="4" placeholder="'+esc(ph||'')+'">'+esc(v)+'</textarea>':'<input id="'+id+'" type="text" autocomplete="off" placeholder="'+esc(ph||'')+'" value="'+esc(v)+'">');}
 function form(d){$('.irfe-body').innerHTML=field('irDzW','Parola',d.w,0,'es. Walkman')+field('irDzE','Anni',d.ep,0,'es. 1979 – metà anni ’90')+
   field('irDzD','Spiegazione',d.d,1,'Cos’era e come si usava')+field('irDzGl','Generazione (nome)',d.gl,0,'es. Generazione X')+field('irDzGt','Il ricordo di quella generazione',d.gt,1,'facoltativo')+
-  field('irDzF','Foto (link a un’immagine con licenza libera; vuoto = foto automatica; scrivi none = nessuna foto)',d.f,0,'https://…');}
+  field('irDzF','Foto (link a un’immagine con licenza libera; vuoto = foto automatica; scrivi none = nessuna foto)',d.f,0,'https://…');if(window.irFeImg)irFeImg($('#irDzF'));}
 function cardInfo(c){var all=[].slice.call(document.querySelectorAll('#irDzList .ir-dz-card'));return {i:all.indexOf(c),old:((c.querySelector('.ir-dz-w')||{}).textContent||'').trim()};}
 function open(kind,card){ui();cur={kind:kind};$('.irfe-ok').disabled=true;$('.irfe-ok').className='irfe-ok';msg('');box.hidden=false;
   if(kind==='add'){$('h3').textContent='＋ Nuova parola';form({w:'',ep:'',d:'',gl:'',gt:'',f:''});$('.irfe-ok').textContent='Aggiungi';$('.irfe-ok').disabled=false;$('#irDzW').focus();return;}
@@ -570,3 +581,58 @@ tools();new MutationObserver(function(){if(tools.t)return;tools.t=setTimeout(fun
 })();</script>
     <?php
 }, 102);
+
+/* =====================================================================
+   4.26.172 (21/12/2026) — Foto nelle finestre di modifica (Andrea: "ho inserito il link di una foto ma non mi compare").
+   Sotto ogni campo "foto": anteprima subito, avviso se il link non è un'immagine, i link di pagina di Wikimedia/Wikipedia
+   e di Google Immagini diventano da soli il link della foto, e il tasto "📷 Carica dal telefono" (la foto va nella Libreria media).
+   ===================================================================== */
+add_action('wp_ajax_ir_fe_upload', function () {
+    check_ajax_referer('ir_fe', 'nonce');
+    if (!current_user_can('upload_files')) wp_send_json_error(['msg' => 'Non puoi caricare file.']);
+    if (empty($_FILES['file']['name'])) wp_send_json_error(['msg' => 'Nessuna foto scelta.']);
+    $ft = wp_check_filetype((string) $_FILES['file']['name']);
+    if (!in_array(strtolower((string) $ft['ext']), ['jpg', 'jpeg', 'png', 'webp', 'gif'], true)) wp_send_json_error(['msg' => 'Va bene solo una foto (jpg, png, webp, gif).']);
+    require_once ABSPATH . 'wp-admin/includes/file.php'; require_once ABSPATH . 'wp-admin/includes/media.php'; require_once ABSPATH . 'wp-admin/includes/image.php';
+    $id = media_handle_upload('file', 0);
+    if (is_wp_error($id)) wp_send_json_error(['msg' => 'Caricamento non riuscito: ' . $id->get_error_message()]);
+    $url = wp_get_attachment_image_url($id, 'large') ?: wp_get_attachment_url($id);
+    wp_send_json_success(['url' => $url]);
+});
+add_action('wp_ajax_ir_fe_imgurl', function () { check_ajax_referer('ir_fe', 'nonce'); wp_send_json_success(['url' => ir_fe_img_url(wp_unslash($_POST['u'] ?? ''))]); });
+
+add_action('wp_footer', function () {
+    if (is_admin() || !is_user_logged_in() || !current_user_can('edit_posts')) return;
+    ?>
+<style id="irFeImgCss">
+.irfe-imgbox{margin-top:6px}
+.irfe-imgbox img{display:block;max-width:100%;max-height:140px;border-radius:6px;margin-top:6px;background:#0D0F12}
+.irfe-imgbox .irfe-imgwarn{margin:6px 0 0;font-size:13px;color:#ffb347}
+.irfe-imgbox .irfe-imgup{margin-top:6px;padding:9px 12px;border-radius:6px;border:1px dashed #10B981;background:rgba(16,185,129,.12);color:#fff;font-size:14px;cursor:pointer}
+</style>
+<script id="irFeImgJs">(function(){
+var U=<?php echo wp_json_encode(admin_url('admin-ajax.php')); ?>,N=<?php echo wp_json_encode(wp_create_nonce('ir_fe')); ?>;
+function fix(u){u=(u||'').trim();var m=u.match(/[?&]imgurl=([^&]+)/);if(m){try{u=decodeURIComponent(m[1]);}catch(e){}}
+  m=u.match(/(?:wikimedia|wikipedia)\.org\/.*?(?:File|Immagine|Image|Datei|Fichier|Archivo):([^?#&\/]+)/i);
+  if(m){var n=m[1];try{n=decodeURIComponent(n);}catch(e){}u='https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(n)+'?width=1000';}return u;}
+window.irFeImg=function(inp){if(!inp)return;var box=inp.nextElementSibling&&inp.nextElementSibling.classList&&inp.nextElementSibling.classList.contains('irfe-imgbox')?inp.nextElementSibling:null;
+  if(!box){box=document.createElement('div');box.className='irfe-imgbox';
+    box.innerHTML='<img alt="" hidden><p class="irfe-imgwarn" hidden></p><button type="button" class="irfe-imgup">📷 Carica dal telefono</button><input type="file" accept="image/*" hidden>';
+    inp.parentNode.insertBefore(box,inp.nextSibling);
+    var im=box.querySelector('img'),w=box.querySelector('.irfe-imgwarn'),fi=box.querySelector('input[type=file]');
+    im.onload=function(){w.hidden=true;im.hidden=false;};
+    im.onerror=function(){im.hidden=true;w.hidden=false;w.textContent='⚠ Con questo link la foto non si vede. Serve il link della foto stessa (tieni premuto sulla foto → "Copia indirizzo immagine"), oppure caricala dal telefono.';};
+    inp.addEventListener('change',function(){inp.value=fix(inp.value);show();});inp.addEventListener('blur',function(){inp.value=fix(inp.value);show();});
+    box.querySelector('.irfe-imgup').addEventListener('click',function(){fi.click();});
+    fi.addEventListener('change',function(){if(!fi.files||!fi.files[0])return;var b=box.querySelector('.irfe-imgup');b.disabled=true;b.textContent='Carico la foto…';
+      var fd=new FormData();fd.append('action','ir_fe_upload');fd.append('nonce',N);fd.append('file',fi.files[0]);
+      fetch(U,{method:'POST',body:fd,credentials:'same-origin'}).then(function(r){return r.json();}).then(function(r){b.disabled=false;b.textContent='📷 Carica dal telefono';
+        if(!r||!r.success){w.hidden=false;w.textContent=(r&&r.data&&r.data.msg)||'Caricamento non riuscito.';return;}inp.value=r.data.url;show();})
+      .catch(function(){b.disabled=false;b.textContent='📷 Carica dal telefono';w.hidden=false;w.textContent='Connessione assente, riprova.';});fi.value='';});
+    box._show=show;}
+  function show(){var im=box.querySelector('img'),w=box.querySelector('.irfe-imgwarn'),u=inp.value.trim();
+    if(/^https?:\/\//i.test(u)){im.src=u;}else{im.hidden=true;w.hidden=true;im.removeAttribute('src');}}
+  (box._show||show)();};
+})();</script>
+    <?php
+}, 98);
