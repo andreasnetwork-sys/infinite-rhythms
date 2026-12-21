@@ -1279,7 +1279,7 @@ function ir_render_dizionario() {
         . '<div class="ir-win-bar"><span class="ir-win-dots"><i></i><i></i><i></i></span><span>Il racconto</span><button class="ir-win-x" type="button" data-close aria-label="Chiudi">' . ir_icon('close') . '</button></div>'
         . '<div class="ir-win-body"><article class="ir-dzst-in"><p class="ir-dzst-k">' . ir_t('dz_st_k') . '</p><h2 class="ir-dzst-t" id="irDzStT">' . ir_title('dz_st_t') . '</h2>'
         . '<div class="ir-dzst-txt" lang="it">' . wp_kses_post((string) ($s['diz_storia'] ?? '')) . '</div>'
-        . '<p class="ir-dzst-end"><button type="button" class="ir-dz-stbtn" data-close>' . 'Torna alle parole' . '</button></p></article></div></div></div>'
+        . '<p class="ir-dzst-end"><button type="button" class="ir-dz-stbtn" data-close>← Torna alle parole</button></p></article></div></div></div>'
         ;
     return $o . ir_close(['mode' => 'page', 'tracks' => []]);
 }

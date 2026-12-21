@@ -2334,11 +2334,12 @@ html body #irRoot #irDzStory .ir-dzst-txt h2 { display: flex !important; align-i
 html body #irRoot #irDzStory .ir-dzst-txt h2::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, color-mix(in srgb, var(--pm-gold) 50%, transparent), transparent); }
 html body #irRoot #irDzStory .ir-dzst-txt > p:last-child { font-family: var(--cam-display) !important; font-style: italic; color: rgba(255, 241, 228, .9) !important; }
 html body #irRoot #irDzStory .ir-dzst-end { text-align: center; margin: 24px 0 0; }
-html body #irRoot #irDzStory .ir-dz-stbtn { -webkit-appearance: none; appearance: none; min-height: 44px; padding: 0 22px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--pm-gold) 55%, transparent); background: transparent; color: var(--pm-gold2); font-family: var(--cam-mono); font-size: 13px; letter-spacing: .08em; cursor: pointer; }
+html body #irRoot #irDzStory .ir-dz-stbtn { -webkit-appearance: none; appearance: none; display: inline-flex !important; align-items: center; justify-content: center; min-height: 48px; padding: 0 26px !important; border-radius: 999px !important; border: 0 !important; background: var(--pm-grad) !important; color: #1a1209 !important; font-family: var(--cam-mono) !important; font-size: 14px !important; font-weight: 700 !important; letter-spacing: .06em; opacity: 1 !important; cursor: pointer; }
 @media (max-width: 760px) {
   html body #irRoot .ir-dz .ir-dz-stbtn { font-size: 16px !important; padding: 0 18px !important; }
-  html body #irRoot #irDzStory.ir-modal { padding: 10px !important; }
-  html body #irRoot #irDzStory .ir-win { max-height: calc(100dvh - 20px) !important; }
-  html body #irRoot #irDzStory .ir-win-body { padding: 20px 18px 26px !important; }
+  /* 4.26.181 (Andrea): la finestra finisce sopra la barra in basso, così "Torna alle parole" si vede intero */
+  html body #irRoot #irDzStory.ir-modal { padding: 10px 10px calc(96px + env(safe-area-inset-bottom, 0px)) !important; align-items: flex-start !important; }
+  html body #irRoot #irDzStory .ir-win { max-height: calc(100dvh - 106px - env(safe-area-inset-bottom, 0px)) !important; }
+  html body #irRoot #irDzStory .ir-win-body { padding: 20px 18px 84px !important; }
   html body #irRoot #irDzStory .ir-dzst-txt > p:first-child { font-size: 17.5px !important; }
 }
