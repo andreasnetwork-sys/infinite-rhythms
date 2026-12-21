@@ -1,5 +1,5 @@
 {
-  "version": "4.26.164",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.164.zip",
-  "notes": "4.26.164: sul telefono il pulsante ✏ Testi è un tondo a sinistra sopra la barra in basso, così non copre più Dizionario."
+  "version": "4.26.165",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.165.zip",
+  "notes": "4.26.165: il pulsante ✏ Testi mostra solo i testi della pagina che stai guardando (niente menu, barra in alto e fondo pagina). Nel Dizionario si modificano anche le parole."
 }

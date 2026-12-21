@@ -100,6 +100,7 @@ function ir_open($key, $page) {
     $velo = !empty(ir_settings()['velo_on']); // 4.26.14: velatura scura uniforme (scritte bianche sempre leggibili)
     $o .= '<div class="ir-bg-shade' . ($velo ? ' ir-velo' : '') . '"' . ($velo ? ' style="' . esc_attr(ir_velo_vars()) . '"' : '') . ' aria-hidden="true"></div><div class="ir-scan" aria-hidden="true"></div>' . (ir_stile() === 'club' ? '<div class="ir-fx ir-fx-b" aria-hidden="true"></div><div class="ir-fx ir-fx-t" aria-hidden="true"></div>' : '');
     $o .= '<div class="ir' . (ir_stile_cam() ? ' ir-cam' : '') . (ir_stile_noir() ? ' ir-noir' : '') . (ir_stile() === 'club' ? ' ir-club' : '') . '" id="irRoot">' . ir_topbar($key);
+    if (isset($GLOBALS['ir_fe_used'])) $GLOBALS['ir_fe_used'] = []; // 4.26.165: ✏ Testi conta solo i testi della pagina, non menu e barra in alto
     return $o;
 }
 
@@ -283,6 +284,7 @@ function ir_man_svg() {
 
 /** Chiusura comune: sostegno, footer con contatore, player, script. */
 function ir_close($data) {
+    if (isset($GLOBALS['ir_fe_used'])) $GLOBALS['ir_fe_snap'] = $GLOBALS['ir_fe_used']; // 4.26.165: e non il fondo pagina
     $s = ir_settings();
     $links = '';
     foreach (ir_pages() as $p) if (!empty($p['menu'])) $links .= '<a href="' . esc_url($p['url']) . '">' . esc_html($p['nome']) . '</a>';

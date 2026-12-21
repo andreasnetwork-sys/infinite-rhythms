@@ -193,12 +193,22 @@ function ir_fe_page_fields() {
         'lede' => 'Introduzione sotto il titolo', 'cassetta' => 'Etichetta della cassetta', 'desc' => 'Descrizione della cassetta in Home', 'msub' => 'Frase sotto il nome nel menu'];
 }
 
+/** 4.26.165: dati in più di pagine speciali (es. le parole del Dizionario), modificabili dal pulsante ✏ della pagina.
+    [chiave pagina => [campo => [etichetta, get(), set($v)]]]. Altre pagine si aggiungono col filtro ir_fe_extra. */
+function ir_fe_extra() {
+    $ex = ['dizionario' => ['diz' => ['Parole del dizionario: una per riga, scritta così → Parola: spiegazione',
+        function () { return (string) (ir_settings()['dizionario'] ?? ''); },
+        function ($v) { $s = get_option('ir_settings', []); $s = is_array($s) ? $s : []; $s['dizionario'] = sanitize_textarea_field($v);
+            remove_all_filters('sanitize_option_ir_settings'); update_option('ir_settings', $s); }]]];
+    return apply_filters('ir_fe_extra', $ex);
+}
+
 /** Elemento nascosto dentro la pagina con la pagina aperta e i testi usati (si aggiorna anche cambiando pagina dentro il sito). */
 function ir_fe_marker() {
     if (!ir_fe_can() || !isset($GLOBALS['ir_fe_used'])) return '';
     $page = $GLOBALS['ir_cur_page'] ?? null;
-    $pk = (is_array($page) && !empty($page['key']) && ir_page($page['key'])) ? $page['key'] : '';
-    return '<div class="ir-fe-keys" hidden data-page="' . esc_attr($pk) . '" data-keys="' . esc_attr(implode(',', array_keys($GLOBALS['ir_fe_used']))) . '"></div>';
+    $pk = (is_array($page) && !empty($page['key']) && (ir_page($page['key']) || isset(ir_fe_extra()[$page['key']]))) ? $page['key'] : '';
+    return '<div class="ir-fe-keys" hidden data-page="' . esc_attr($pk) . '" data-keys="' . esc_attr(implode(',', array_keys($GLOBALS['ir_fe_snap'] ?? $GLOBALS['ir_fe_used']))) . '"></div>';
 }
 
 function ir_fe_admin_check($nonce = 'ir_fe') {
@@ -218,7 +228,10 @@ add_action('wp_ajax_ir_fe_tx_get', function () {
     $pg = [];
     $pk = sanitize_title(wp_unslash($_POST['page'] ?? ''));
     if ($pk !== '' && ($p = ir_page($pk))) foreach (ir_fe_page_fields() as $f => $l) $pg[] = ['k' => $f, 'l' => $l, 'v' => (string) ($p[$f] ?? '')];
-    wp_send_json_success(['tx' => $tx, 'pg' => $pg, 'pname' => $pk !== '' && ($p = ir_page($pk)) ? $p['nome'] : '', 'admin' => admin_url('admin.php?page=ir-impostazioni')]);
+    $ex = [];
+    foreach ((ir_fe_extra()[$pk] ?? []) as $f => $d) $ex[] = ['k' => $f, 'l' => $d[0], 'v' => (string) call_user_func($d[1])];
+    $pname = $pk !== '' && ($p = ir_page($pk)) ? $p['nome'] : ucfirst($pk);
+    wp_send_json_success(['tx' => $tx, 'pg' => $pg, 'ex' => $ex, 'pname' => $pname, 'admin' => admin_url('admin.php?page=ir-impostazioni')]);
 });
 
 add_action('wp_ajax_ir_fe_tx_save', function () {
@@ -251,6 +264,8 @@ add_action('wp_ajax_ir_fe_tx_save', function () {
         remove_all_filters('sanitize_option_ir_pages');
         update_option('ir_pages', $list);
     }
+    $xin = json_decode((string) wp_unslash($_POST['ex'] ?? '{}'), true);
+    if ($pk !== '' && is_array($xin)) foreach ((ir_fe_extra()[$pk] ?? []) as $f => $d) if (isset($xin[$f]) && is_string($xin[$f])) call_user_func($d[2], $xin[$f]);
     $GLOBALS['ir_pages_dirty'] = true;
     if (function_exists('ir_flush_cache')) ir_flush_cache();
     wp_send_json_success();
@@ -324,13 +339,14 @@ function openTx(){var ks=document.querySelectorAll('.ir-fe-keys'),mk=ks[ks.lengt
   ctx={page:mk.getAttribute('data-page')};mode='tx';show('✏ Testi di questa pagina');
   ajax('ir_fe_tx_get',{keys:mk.getAttribute('data-keys'),page:ctx.page}).then(function(r){if(!r||!r.success){msg((r&&r.data&&r.data.msg)||'Errore.',true);return;}
     var h='';if(r.data.pg.length){h+='<div class="irfe-grp">Pagina «'+esc(r.data.pname)+'»</div>';r.data.pg.forEach(function(x){h+=field('irFeP_'+x.k,x.l,x.v,x.k==='lede');});}
-    var g='';r.data.tx.forEach(function(x){if(x.g!==g){g=x.g;h+='<div class="irfe-grp">'+esc(g)+'</div>';}h+=field('irFeT_'+x.k,x.l,x.v,x.v.length>60,x.d);});
-    $('.irfe-body').innerHTML=h||'<p>Nessun testo modificabile in questa pagina.</p>';$('.irfe-link').href=r.data.admin;
+    if(r.data.ex.length){if(!r.data.pg.length)h+='<div class="irfe-grp">Pagina «'+esc(r.data.pname)+'»</div>';r.data.ex.forEach(function(x){h+='<label for="irFeX_'+x.k+'">'+esc(x.l)+'</label><textarea id="irFeX_'+x.k+'" rows="12">'+esc(x.v)+'</textarea>';});}
+    var g='';r.data.tx.forEach(function(x){if(x.g!==g){g=x.g;h+='<div class="irfe-grp">Scritte · '+esc(g)+'</div>';}h+=field('irFeT_'+x.k,x.l,x.v,x.v.length>60,x.d);});
+    $('.irfe-body').innerHTML=h||'<p>In questa pagina non ci sono testi da modificare.</p>';$('.irfe-link').href=r.data.admin;
     ctx.old=collect();$('.irfe-ok').disabled=false;msg('');})
   .catch(function(){msg('Connessione assente, riprova.',true);});}
 function alertMsg(){show('✏ Testi di questa pagina');msg('In questa pagina non ci sono testi del sito da modificare.',true);}
 function collect(){var tx={},pg={};box.querySelectorAll('[id^="irFeT_"]').forEach(function(el){tx[el.id.slice(6)]=el.value;});
-  box.querySelectorAll('[id^="irFeP_"]').forEach(function(el){pg[el.id.slice(6)]=el.value;});return {tx:tx,pg:pg};}
+  box.querySelectorAll('[id^="irFeP_"]').forEach(function(el){pg[el.id.slice(6)]=el.value;});var ex={};box.querySelectorAll('[id^="irFeX_"]').forEach(function(el){ex[el.id.slice(6)]=el.value;});return {tx:tx,pg:pg,ex:ex};}
 /* biografie */
 var lastBio=0;
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-bio]');if(b)lastBio=parseInt(b.getAttribute('data-bio'),10)||0;},true);
@@ -343,8 +359,8 @@ function openBio(id){ctx={id:id};mode='bio';show('✏ Biografia');
     $('#irFeBb').innerHTML=d.b;$('#irFeBc').innerHTML=d.c;$('.irfe-link').href=d.edit;$('.irfe-ok').disabled=false;msg('');})
   .catch(function(){msg('Connessione assente, riprova.',true);});}
 function save(){var ok=$('.irfe-ok');if(ok.disabled)return;var req;
-  if(mode==='tx'){var n=collect(),tx={},pg={},ch=0;for(var k in n.tx)if(n.tx[k]!==ctx.old.tx[k]){tx[k]=n.tx[k];ch++;}for(k in n.pg)if(n.pg[k]!==ctx.old.pg[k]){pg[k]=n.pg[k];ch++;}
-    if(!ch){box.hidden=true;return;}req=ajax('ir_fe_tx_save',{tx:JSON.stringify(tx),pg:JSON.stringify(pg),page:ctx.page});}
+  if(mode==='tx'){var n=collect(),tx={},pg={},ch=0;for(var k in n.tx)if(n.tx[k]!==ctx.old.tx[k]){tx[k]=n.tx[k];ch++;}for(k in n.pg)if(n.pg[k]!==ctx.old.pg[k]){pg[k]=n.pg[k];ch++;}var ex={};for(k in n.ex)if(n.ex[k]!==ctx.old.ex[k]){ex[k]=n.ex[k];ch++;}
+    if(!ch){box.hidden=true;return;}req=ajax('ir_fe_tx_save',{tx:JSON.stringify(tx),pg:JSON.stringify(pg),ex:JSON.stringify(ex),page:ctx.page});}
   else if(mode==='bio'){if(!$('#irFeBn').value.trim()){msg('Il nome non può restare vuoto.',true);return;}
     req=ajax('ir_fe_bio_save',{id:ctx.id,nome:$('#irFeBn').value.trim(),foto:$('#irFeBf').value.trim(),credito:$('#irFeBfc').value.trim(),bio:$('#irFeBb').innerHTML,cur:$('#irFeBc').innerHTML});}
   else return;
