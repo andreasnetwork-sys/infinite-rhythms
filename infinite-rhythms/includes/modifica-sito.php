@@ -211,6 +211,29 @@ function ir_fe_marker() {
     return '<div class="ir-fe-keys" hidden data-page="' . esc_attr($pk) . '" data-keys="' . esc_attr(implode(',', array_keys($GLOBALS['ir_fe_snap'] ?? $GLOBALS['ir_fe_used']))) . '"></div>';
 }
 
+/** 4.26.166: quali testi del sito compaiono in una finestra aperta (Dedica.txt, Curiosità…): si confrontano le scritte della finestra
+    con i testi attuali. Poi si aggiungono i testi "fratelli" (stesso inizio della chiave, es. dd_ per la Dedica), anche quelli che
+    non si vedono subito (messaggio di WhatsApp, avvisi, dedica ricevuta). */
+function ir_fe_find_keys($texts) {
+    if (!is_array($texts)) return [];
+    $norm = function ($x) { return trim(preg_replace('~\s+~u', ' ', mb_strtolower(str_replace('*', '', html_entity_decode((string) $x, ENT_QUOTES, 'UTF-8')), 'UTF-8'))); };
+    $hay = ' ' . implode(' | ', array_map($norm, array_slice(array_filter($texts, 'is_string'), 0, 400))) . ' ';
+    if (mb_strlen($hay) > 60000) $hay = mb_substr($hay, 0, 60000);
+    $all = ir_texts(); $defs = [];
+    foreach (ir_text_defs() as $items) foreach ($items as $k => $d) $defs[$k] = 1;
+    $hit = [];
+    foreach ($all as $k => $v) {
+        if (!isset($defs[$k])) continue;
+        $best = '';
+        foreach (preg_split('~\{[a-z_]+\}~', (string) $v) as $ch) { $ch = $norm($ch); if (mb_strlen($ch) > mb_strlen($best)) $best = $ch; }
+        if (mb_strlen($best) >= 4 && mb_strpos($hay, $best) !== false && preg_match('~(?<![\\p{L}\\p{N}])' . preg_quote($best, '~') . '(?![\\p{L}\\p{N}])~u', $hay)) $hit[$k] = 1; // parola intera
+    }
+    $pre = [];
+    foreach (array_keys($hit) as $k) { $p = strstr($k, '_', true); if ($p !== false) $pre[$p] = ($pre[$p] ?? 0) + 1; }
+    foreach ($pre as $p => $n) if ($n >= 3) foreach (array_keys($defs) as $k) if (strpos($k, $p . '_') === 0) $hit[$k] = 1;
+    return array_keys($hit);
+}
+
 function ir_fe_admin_check($nonce = 'ir_fe') {
     check_ajax_referer($nonce, 'nonce');
     if (!current_user_can('manage_options')) wp_send_json_error(['msg' => 'Solo l\'amministratore può modificare i testi.']);
@@ -219,6 +242,7 @@ function ir_fe_admin_check($nonce = 'ir_fe') {
 add_action('wp_ajax_ir_fe_tx_get', function () {
     ir_fe_admin_check();
     $want = array_filter(array_map('sanitize_key', explode(',', (string) wp_unslash($_POST['keys'] ?? ''))));
+    if (isset($_POST['texts'])) $want = ir_fe_find_keys(json_decode((string) wp_unslash($_POST['texts']), true)); // 4.26.166: finestra aperta
     $saved = get_option('ir_texts', []); $saved = is_array($saved) ? $saved : [];
     $tx = [];
     foreach (ir_text_defs() as $grp => $items) foreach ($items as $k => $d) {
@@ -304,6 +328,9 @@ add_action('wp_footer', function () {
 <style id="irFe2Css">
 #irFeTxBtn{position:fixed;right:12px;bottom:12px;z-index:2147482000;padding:9px 14px;border-radius:20px;border:1px solid #10B981;background:rgba(10,10,14,.9);color:#fff;font:600 14px/1 system-ui,sans-serif;cursor:pointer}
 html.ir-pl-on #irFeTxBtn{left:12px;right:auto;bottom:calc(var(--ir-pl-b,300px) + 12px)}
+.ir-fe-hide{display:none !important}
+.ir-win-bar:has(.ir-artmodal-x) .ir-fe-winpen{margin-right:56px}
+.ir-fe-winpen{margin-left:auto;margin-right:8px;width:32px;height:32px;padding:0;border-radius:50%;border:1px solid #10B981;background:rgba(10,10,14,.85);color:#fff;font-size:15px;line-height:30px;cursor:pointer;flex:0 0 auto}
 @media (max-width:760px){ /* 4.26.164: sul telefono tondo a sinistra, sopra la barra in basso (Giochi, Amarcord, Dizionario), alla stessa altezza della freccia "torna su" */
 #irFeTxBtn{left:14px;right:auto;bottom:calc(var(--cl-bb,64px) + 40px + env(safe-area-inset-bottom,0px));width:46px;height:46px;padding:0;border-radius:50%;font-size:0;line-height:0}
 #irFeTxBtn::before{content:"\270F";font-size:20px;line-height:44px}
@@ -334,10 +361,16 @@ function show(title){ui();$('h3').textContent=title;$('.irfe-body').innerHTML=''
 function field(id,l,v,multi,def){return '<label for="'+id+'">'+esc(l)+'</label>'+(multi?'<textarea id="'+id+'" rows="3">'+esc(v)+'</textarea>':'<input id="'+id+'" type="text" autocomplete="off" value="'+esc(v)+'">')+
   (def!=null&&def!==v?'<small class="irfe-def">Predefinito: '+esc(def)+' (svuota per rimetterlo)</small>':'');}
 /* testi della pagina */
-function openTx(){var ks=document.querySelectorAll('.ir-fe-keys'),mk=ks[ks.length-1];
-  if(!mk){alertMsg();return;}
-  ctx={page:mk.getAttribute('data-page')};mode='tx';show('✏ Testi di questa pagina');
-  ajax('ir_fe_tx_get',{keys:mk.getAttribute('data-keys'),page:ctx.page}).then(function(r){if(!r||!r.success){msg((r&&r.data&&r.data.msg)||'Errore.',true);return;}
+function winTexts(w){var out=[],seen={};function add(t){t=(t||'').replace(/\s+/g,' ').trim();if(t&&!seen[t]){seen[t]=1;out.push(t);}}
+  w.querySelectorAll('*').forEach(function(el){if(el.closest('.ir-fe-winpen'))return;['placeholder','aria-label','title','alt','value'].forEach(function(a){if(el.getAttribute&&el.getAttribute(a)&&!(a==='value'&&/^(INPUT|TEXTAREA)$/.test(el.tagName)))add(el.getAttribute(a));});
+    if(!el.children.length)add(el.textContent);else{var d='';el.childNodes.forEach(function(n){if(n.nodeType===3)d+=n.textContent;});add(d);}});
+  w.querySelectorAll('[hidden]').forEach(function(el){add(el.textContent);});return out;}
+function openTx(win){var data,title;
+  if(win){data={texts:JSON.stringify(winTexts(win)),page:''};ctx={page:''};title='✏ Testi di questa finestra';}
+  else{var ks=document.querySelectorAll('.ir-fe-keys'),mk=ks[ks.length-1];if(!mk){alertMsg();return;}
+    ctx={page:mk.getAttribute('data-page')};data={keys:mk.getAttribute('data-keys'),page:ctx.page};title='✏ Testi di questa pagina';}
+  mode='tx';show(title);
+  ajax('ir_fe_tx_get',data).then(function(r){if(!r||!r.success){msg((r&&r.data&&r.data.msg)||'Errore.',true);return;}
     var h='';if(r.data.pg.length){h+='<div class="irfe-grp">Pagina «'+esc(r.data.pname)+'»</div>';r.data.pg.forEach(function(x){h+=field('irFeP_'+x.k,x.l,x.v,x.k==='lede');});}
     if(r.data.ex.length){if(!r.data.pg.length)h+='<div class="irfe-grp">Pagina «'+esc(r.data.pname)+'»</div>';r.data.ex.forEach(function(x){h+='<label for="irFeX_'+x.k+'">'+esc(x.l)+'</label><textarea id="irFeX_'+x.k+'" rows="12">'+esc(x.v)+'</textarea>';});}
     var g='';r.data.tx.forEach(function(x){if(x.g!==g){g=x.g;h+='<div class="irfe-grp">Scritte · '+esc(g)+'</div>';}h+=field('irFeT_'+x.k,x.l,x.v,x.v.length>60,x.d);});
@@ -368,9 +401,19 @@ function save(){var ok=$('.irfe-ok');if(ok.disabled)return;var req;
   req.then(function(r){ok.disabled=false;if(!r||!r.success){msg((r&&r.data&&r.data.msg)||'Errore.',true);return;}msg('✅ Salvato, aggiorno la pagina…');setTimeout(function(){location.reload();},600);})
   .catch(function(){ok.disabled=false;msg('Connessione assente, riprova.',true);});}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#irFeTxBtn,.ir-fe-bio');if(!b)return;e.preventDefault();e.stopPropagation();
-  if(b.id==='irFeTxBtn')openTx();else openBio(parseInt(b.getAttribute('data-fe-bio'),10));},true);
+  if(b.id==='irFeTxBtn')openTx(null);else openBio(parseInt(b.getAttribute('data-fe-bio'),10));},true);
+function openWin(){var all=document.querySelectorAll('.ir-win,[role="dialog"][aria-modal="true"]');
+  for(var i=all.length-1;i>=0;i--){var w=all[i];if(w.closest('#irFe,#irFe2'))continue;if(w.getAttribute('role')==='dialog'){var iw=w.querySelector('.ir-win');if(iw)continue;}
+    var r=w.getBoundingClientRect();if(!r.width||!r.height)continue;var fx=w.closest('.ir-fixed,[role="dialog"]');if(!fx)continue;if(fx.hidden||getComputedStyle(fx).display==='none'||getComputedStyle(fx).visibility==='hidden')continue;return w;}
+  return null;}
+function winCheck(){var w=openWin();tb.classList.toggle('ir-fe-hide',!!w);if(!w)return;
+  if(w.querySelector('#irArtTitle')||w.closest('[aria-labelledby="irArtTitle"]')||w.querySelector('.ir-fe-winpen'))return; // la biografia ha già la sua matitavar bar=w.querySelector('.ir-win-bar');if(!bar)return;
+  var p=document.createElement('button');p.type='button';p.className='ir-fe-winpen';p.textContent='✏';p.title='Modifica i testi di questa finestra';p.setAttribute('aria-label','Modifica i testi di questa finestra');
+  var x=bar.querySelector('.ir-win-x,.ir-artmodal-x');if(x)bar.insertBefore(p,x);else bar.appendChild(p);}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.ir-fe-winpen');if(!b)return;e.preventDefault();e.stopPropagation();openTx(b.closest('.ir-win')||b.closest('[role="dialog"]'));},true);
 var tb=document.createElement('button');tb.type='button';tb.id='irFeTxBtn';tb.textContent='✏ Testi';tb.title='Modifica i testi di questa pagina';tb.setAttribute('aria-label','Modifica i testi di questa pagina');document.body.appendChild(tb);
-new MutationObserver(function(){clearTimeout(bioPen.t);bioPen.t=setTimeout(bioPen,120);}).observe(document.body,{childList:true,subtree:true});
+new MutationObserver(function(){if(bioPen.t)return;bioPen.t=setTimeout(function(){bioPen.t=0;bioPen();winCheck();},150);}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','class','style','open']});
+winCheck();
 })();</script>
     <?php
 }, 100);

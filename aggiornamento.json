@@ -1,5 +1,5 @@
 {
-  "version": "4.26.165",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.165.zip",
-  "notes": "4.26.165: il pulsante ✏ Testi mostra solo i testi della pagina che stai guardando (niente menu, barra in alto e fondo pagina). Nel Dizionario si modificano anche le parole."
+  "version": "4.26.166",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.166.zip",
+  "notes": "4.26.166: con una finestra aperta (es. Dedica.txt) la matita ✏ si sposta nella barra in alto della finestra e modifica i testi di quella finestra; il pulsante tondo sparisce e non copre più i campi."
 }
