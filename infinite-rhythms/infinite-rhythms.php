@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Infinite Rhythms
  * Description: Le pagine musicali di Infinite Rhythms in stile anni '80: le canzoni che hanno segnato ogni decennio, scelte una per una, player YouTube, curiosità e contatore visite. I brani si gestiscono dal menu "Brani musicali", senza toccare il codice.
- * Version: 4.26.191
+ * Version: 4.26.192
  * Author: Andrea
  * Requires at least: 5.8
  * Requires PHP: 7.4
@@ -11,11 +11,12 @@
 
 if (!defined('ABSPATH')) exit;
 
-define('IR_VER', '4.26.191');
+define('IR_VER', '4.26.192');
 define('IR_FILE', __FILE__);
 define('IR_DIR', plugin_dir_path(__FILE__));
 define('IR_URL', plugin_dir_url(__FILE__));
 
+require_once IR_DIR . 'includes/salva-sicuro.php'; // 4.26.192: il database di Andrea rifiutava alcuni caratteri
 require_once IR_DIR . 'includes/config.php';
 require_once IR_DIR . 'includes/admin.php';
 require_once IR_DIR . 'includes/render.php';

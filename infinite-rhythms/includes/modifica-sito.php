@@ -508,6 +508,7 @@ function ir_fe_diz_store($lines, $foto, $cred = null) {
     remove_all_filters('sanitize_option_ir_settings');
     global $wpdb; $GLOBALS['ir_fe_dberr'] = ''; $wpdb->last_error = '';
     $GLOBALS['ir_fe_sterr'] = update_option('ir_settings', $s) ? '' : ($wpdb->last_error ?: 'non scritto');
+    if ($GLOBALS['ir_fe_sterr'] !== '' && function_exists('ir_ss_bad_keys')) { $bk = ir_ss_bad_keys(ir_ss_fix($s)); $GLOBALS['ir_fe_sterr'] .= ' [tabella: ' . ir_ss_charset() . ($bk ? '; parti rifiutate: ' . implode(', ', $bk) : '') . ']'; } // 4.26.192
     // 4.26.190: foto e autori anche in opzioni separate, non caricate in automatico (sono quelle che contano)
     if (get_option('ir_diz_foto', null) === null) add_option('ir_diz_foto', $foto, '', 'no'); else update_option('ir_diz_foto', $foto, false);
     if ($wpdb->last_error) $GLOBALS['ir_fe_dberr'] = $wpdb->last_error;
