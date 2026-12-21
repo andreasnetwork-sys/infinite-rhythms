@@ -1,0 +1,177 @@
+<?php
+if (!defined('ABSPATH')) exit;
+/* 4.26.162 (21/12/2026) — ✏ Correggi dal sito (richiesta di Andrea: "dal sito posso modificare direttamente eventuali titoli?").
+   Solo per chi è entrato in WordPress e può modificare i brani: su ogni scheda del sito compare una matita ✏.
+   La tocchi e si apre una finestra con tutti i dati del brano (Andrea, 21/12: "anche anno, link del video, immagine e quant'altro"):
+   artista, titolo, versione, anno, link del video, pagina, immagine di "Lo sapevi che…", "Lo sapevi che…", ⭐ scelta di Andrea.
+   Artista, titolo, versione e anno si aggiornano subito nella scheda; se cambi video, pagina, immagine o curiosità la pagina si ricarica.
+   I visitatori non vedono niente (lo script e la matita si scrivono solo per l'amministratore).
+   Le maiuscole si sistemano da sole come in ogni salvataggio (maiuscole.php). I live set di Live Party (titolo intero da YouTube) restano esclusi. */
+
+/** Il brano dal video YouTube della scheda. */
+function ir_fe_post($vid) {
+    if (!preg_match('~^[A-Za-z0-9_-]{11}$~', (string) $vid)) return 0;
+    $ids = get_posts(['post_type' => 'ir_brano', 'post_status' => ['publish', 'draft', 'pending', 'private', 'future'], 'numberposts' => 1, 'fields' => 'ids',
+        'no_found_rows' => true, 'orderby' => 'ID', 'order' => 'ASC', 'meta_query' => [['key' => '_ir_youtube', 'value' => $vid]]]);
+    return $ids ? (int) $ids[0] : 0;
+}
+
+function ir_fe_check() {
+    check_ajax_referer('ir_fe', 'nonce');
+    $id = ir_fe_post(sanitize_text_field(wp_unslash($_POST['vid'] ?? '')));
+    if (!$id || !current_user_can('edit_post', $id)) wp_send_json_error(['msg' => 'Brano non trovato o non puoi modificarlo.']);
+    if (ir_is_live_page((string) get_post_meta($id, '_ir_genere', true))) wp_send_json_error(['msg' => 'I live set di Live Party si correggono dal pannello.']);
+    return $id;
+}
+
+function ir_fe_reply($id) {
+    $a = (string) get_post_meta($id, '_ir_artista', true);
+    $t = html_entity_decode(get_post_field('post_title', $id, 'raw'), ENT_QUOTES, 'UTF-8');
+    $g = (string) get_post_meta($id, '_ir_genere', true);
+    $x = ['a' => $a, 't' => $t, 'g' => $g];
+    if (function_exists('ir_case_show')) ir_case_show($x); // come si vede sul sito
+    $vid = (string) get_post_meta($id, '_ir_youtube', true);
+    $gen = [];
+    foreach (ir_genres() as $k => $v) if (!ir_is_live_page($k)) $gen[] = [$k, (string) $v['label']];
+    return ['a' => $a, 't' => $t, 'sa' => $x['a'], 'st' => $x['t'], 've' => (string) get_post_meta($id, '_ir_versione', true),
+        'y' => (string) get_post_meta($id, '_ir_anno', true), 'v' => $vid ? 'https://www.youtube.com/watch?v=' . $vid : '', 'vid' => $vid,
+        'g' => $g, 'gen' => $gen, 'm' => (string) get_post_meta($id, '_ir_cover', true),
+        'c' => function_exists('ir_cur_html') ? ir_cur_html(get_post_meta($id, '_ir_curiosita', true)) : (string) get_post_meta($id, '_ir_curiosita', true),
+        'nc' => ir_no_cur($g) ? 1 : 0, 'k' => get_post_meta($id, '_ir_scelta', true) ? 1 : 0, 'edit' => get_edit_post_link($id, 'raw')];
+}
+
+add_action('wp_ajax_ir_fe_get', function () { wp_send_json_success(ir_fe_reply(ir_fe_check())); });
+
+add_action('wp_ajax_ir_fe_save', function () {
+    $id = ir_fe_check();
+    $a = sanitize_text_field(wp_unslash($_POST['artista'] ?? ''));
+    $t = sanitize_text_field(wp_unslash($_POST['titolo'] ?? ''));
+    if ($t === '') wp_send_json_error(['msg' => 'Il titolo non può restare vuoto.']);
+    $raw = trim((string) wp_unslash($_POST['anno'] ?? ''));
+    if ($raw !== '' && (!preg_match('/^\d{4}$/', $raw) || (int) $raw < 1900 || (int) $raw > (int) gmdate('Y') + 1)) wp_send_json_error(['msg' => 'Scrivi l\'anno con 4 cifre (es. 1987).']);
+    $vr = trim((string) wp_unslash($_POST['video'] ?? ''));
+    $v = $vr === '' ? '' : ir_youtube_id($vr);
+    if ($vr !== '' && $v === '') wp_send_json_error(['msg' => 'Link del video non valido: incolla un link di YouTube.']);
+    if ($v === '') wp_send_json_error(['msg' => 'Il video serve: senza, il brano sparisce dal sito.']);
+    $cv = esc_url_raw(trim((string) wp_unslash($_POST['cover'] ?? '')));
+    if ($cv !== '' && !preg_match('~^https?://~i', $cv)) wp_send_json_error(['msg' => 'L\'immagine va scritta come link che inizia con https://']);
+    $ng = sanitize_key(wp_unslash($_POST['genere'] ?? ''));
+    if ($ng !== '' && (!array_key_exists($ng, ir_genres()) || ir_is_live_page($ng))) $ng = '';
+
+    $GLOBALS['ir_manual_edit'] = true; // scritto a mano: la divisione automatica artista/titolo non lo tocca
+    if ($a !== (string) get_post_meta($id, '_ir_artista', true)) update_post_meta($id, '_ir_artista', $a);
+    if ($t !== html_entity_decode(get_post_field('post_title', $id, 'raw'), ENT_QUOTES, 'UTF-8')) wp_update_post(['ID' => $id, 'post_title' => wp_slash($t)]);
+    update_post_meta($id, '_ir_versione', sanitize_text_field(wp_unslash($_POST['versione'] ?? '')));
+    if ($raw === '') delete_post_meta($id, '_ir_anno'); else update_post_meta($id, '_ir_anno', (string) (int) $raw);
+    if ($v !== (string) get_post_meta($id, '_ir_youtube', true)) {
+        update_post_meta($id, '_ir_youtube', $v);
+        delete_post_meta($id, '_ir_yt_prop'); delete_post_meta($id, '_ir_yt_auto'); delete_transient('ir_like_ids');
+    }
+    if ($cv === '') delete_post_meta($id, '_ir_cover'); else update_post_meta($id, '_ir_cover', $cv);
+    if (isset($_POST['cur']) && function_exists('ir_cur_clean')) update_post_meta($id, '_ir_curiosita', ir_cur_clean(wp_unslash($_POST['cur'])));
+    if (!empty($_POST['scelta'])) { if (!get_post_meta($id, '_ir_scelta', true)) update_post_meta($id, '_ir_scelta', time()); }
+    else delete_post_meta($id, '_ir_scelta');
+    $prevG = (string) get_post_meta($id, '_ir_genere', true);
+    if ($ng !== '' && $ng !== $prevG) { // come dall'elenco Brani: il brano va in fondo alla nuova pagina
+        global $wpdb;
+        $max = (int) $wpdb->get_var($wpdb->prepare("SELECT MAX(p.menu_order) FROM {$wpdb->posts} p JOIN {$wpdb->postmeta} m ON m.post_id=p.ID AND m.meta_key='_ir_genere' WHERE p.post_type='ir_brano' AND p.post_status NOT IN ('trash','auto-draft') AND m.meta_value=%s", $ng));
+        update_post_meta($id, '_ir_genere', $ng);
+        wp_update_post(['ID' => $id, 'menu_order' => $max + 1]);
+        if (function_exists('ir_ro_where')) { $pw = ir_ro_where($prevG); $nw = ir_ro_where($ng); if ($prevG !== '' && (!$pw || !$nw || $pw[0] !== $nw[0])) update_post_meta($id, '_ir_gen_ok', 'andrea'); }
+        if (function_exists('ir_ro_renumber') && $prevG !== '') ir_ro_renumber($prevG);
+    }
+    if (function_exists('ir_ro_auto') && ir_ro_auto() && function_exists('ir_ro_fix_one')) ir_ro_fix_one($id);
+    clean_post_cache($id);
+    if (function_exists('ir_flush_cache')) ir_flush_cache();
+    if (function_exists('ir_auto_connected') && ir_auto_connected() && !wp_next_scheduled('ir_auto_cron_once')) wp_schedule_single_event(time() + 120, 'ir_auto_cron_once');
+    wp_send_json_success(ir_fe_reply($id));
+});
+
+add_action('wp_footer', function () {
+    if (is_admin() || !is_user_logged_in() || !current_user_can('edit_posts')) return;
+    ?>
+<style id="irFeCss">
+.ir-card .ir-body{position:relative}
+.ir-fe-pen{position:absolute;top:6px;right:6px;z-index:5;width:30px;height:30px;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(10,10,14,.75);color:#fff;font-size:15px;line-height:28px;text-align:center;cursor:pointer}
+.ir-fe-pen:hover{background:#10B981;border-color:#10B981}
+#irFe{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.7);padding:16px}
+#irFe[hidden]{display:none !important}
+#irFe .irfe-box{width:100%;max-width:420px;background:#16191E;border:1px solid #262A33;border-radius:10px;padding:16px;color:#eee;font:15px/1.4 system-ui,sans-serif;box-sizing:border-box}
+#irFe h3{margin:0 0 10px;font-size:17px;color:#fff}
+#irFe label{display:block;margin:10px 0 4px;font-size:13px;color:#aaa}
+#irFe .irfe-box{max-height:92vh;overflow:auto}
+#irFe input,#irFe select{width:100%;box-sizing:border-box;padding:10px;border-radius:6px;border:1px solid #333;background:#0D0F12;color:#fff;font-size:16px}
+#irFe .irfe-two{display:flex;gap:8px}#irFe .irfe-two>div{flex:1;min-width:0}
+#irFe .irfe-cur{min-height:110px;max-height:40vh;overflow:auto;padding:10px;border-radius:6px;border:1px solid #333;background:#0D0F12;color:#fff;font-size:15px;line-height:1.45}
+#irFe .irfe-chk{display:flex;align-items:center;gap:8px;margin-top:12px;color:#eee;font-size:14px}#irFe .irfe-chk input{width:auto}
+#irFe .irfe-img{display:block;max-width:100%;max-height:90px;margin-top:6px;border-radius:4px}
+#irFe .irfe-prev{margin:10px 0 0;font-size:13px;color:#aaa}
+#irFe .irfe-prev b{color:#fff}
+#irFe .irfe-row{display:flex;gap:8px;margin-top:14px}
+#irFe .irfe-row button{flex:1;padding:11px;border-radius:6px;border:0;font-size:15px;cursor:pointer}
+#irFe .irfe-ok{background:#10B981;color:#fff}
+#irFe .irfe-no{background:#262A33;color:#eee}
+#irFe .irfe-msg{min-height:18px;margin-top:8px;font-size:13px}
+#irFe .irfe-msg.is-err{color:#ff6b6b}
+#irFe .irfe-link{display:block;margin-top:8px;font-size:12px;color:#8ab4f8;text-align:center}
+</style>
+<script id="irFeJs">(function(){
+var U=<?php echo wp_json_encode(admin_url('admin-ajax.php')); ?>,N=<?php echo wp_json_encode(wp_create_nonce('ir_fe')); ?>;
+function ajax(act,data){var fd=new FormData();fd.append('action',act);fd.append('nonce',N);for(var k in data)fd.append(k,data[k]);
+  return fetch(U,{method:'POST',body:fd,credentials:'same-origin'}).then(function(r){return r.json();});}
+function pens(){document.querySelectorAll('.ir-card[data-vid]:not(.ir-card-full)').forEach(function(c){var b=c.querySelector('.ir-body');
+  if(!b||b.querySelector('.ir-fe-pen'))return;var p=document.createElement('button');p.type='button';p.className='ir-fe-pen';p.textContent='✏';
+  p.title='Modifica il brano';p.setAttribute('aria-label','Modifica il brano');b.appendChild(p);});}
+var box,cur=null,old=null;
+function $(s){return box.querySelector(s);}
+function ui(){if(box)return box;box=document.createElement('div');box.id='irFe';box.hidden=true;
+  box.innerHTML='<div class="irfe-box" role="dialog" aria-modal="true" aria-label="Modifica il brano"><h3>✏ Modifica il brano</h3>'+
+  '<label for="irFeA">Artista</label><input id="irFeA" type="text" autocomplete="off">'+
+  '<label for="irFeT">Titolo</label><input id="irFeT" type="text" autocomplete="off">'+
+  '<div class="irfe-two"><div><label for="irFeVe">Versione</label><input id="irFeVe" type="text" autocomplete="off" placeholder="es. Live, Remix"></div>'+
+  '<div style="flex:0 0 90px"><label for="irFeY">Anno</label><input id="irFeY" type="text" inputmode="numeric" maxlength="4" autocomplete="off"></div></div>'+
+  '<label for="irFeV">Link del video YouTube</label><input id="irFeV" type="url" autocomplete="off">'+
+  '<label for="irFeG">Pagina</label><select id="irFeG"></select>'+
+  '<div class="irfe-cw"><label for="irFeM">Immagine di «Lo sapevi che…» (link, vuoto = copertina del video)</label><input id="irFeM" type="url" autocomplete="off" placeholder="https://…"><img class="irfe-img" alt="" hidden>'+
+  '<label>Lo sapevi che…</label><div id="irFeC" class="irfe-cur" contenteditable="true"></div></div>'+
+  '<label class="irfe-chk"><input id="irFeK" type="checkbox"> ⭐ Tra «Le scelte di Andrea»</label>'+
+  '<p class="irfe-prev">Artista e titolo: le maiuscole si sistemano da sole.</p>'+
+  '<div class="irfe-row"><button type="button" class="irfe-no">Annulla</button><button type="button" class="irfe-ok">Salva</button></div>'+
+  '<div class="irfe-msg"></div><a class="irfe-link" href="#" target="_blank" rel="noopener">Apri la scheda completa nel pannello</a></div>';
+  document.body.appendChild(box);
+  box.addEventListener('click',function(e){if(e.target===box||e.target.closest('.irfe-no'))close();if(e.target.closest('.irfe-ok'))save();});
+  box.addEventListener('keydown',function(e){if(e.key==='Escape')close();if(e.key==='Enter'&&e.target.tagName==='INPUT')save();});
+  $('#irFeM').addEventListener('input',img);
+  return box;}
+function img(){var u=$('#irFeM').value.trim(),im=$('.irfe-img');if(/^https?:\/\//i.test(u)){im.src=u;im.hidden=false;}else im.hidden=true;}
+function msg(t,err){var m=$('.irfe-msg');m.textContent=t||'';m.classList.toggle('is-err',!!err);}
+function close(){if(box)box.hidden=true;cur=null;}
+function vals(){return {artista:$('#irFeA').value.trim(),titolo:$('#irFeT').value.trim(),versione:$('#irFeVe').value.trim(),anno:$('#irFeY').value.trim(),
+  video:$('#irFeV').value.trim(),genere:$('#irFeG').value,cover:$('#irFeM').value.trim(),cur:$('#irFeC').innerHTML,scelta:$('#irFeK').checked?'1':''};}
+function open(card){ui();cur=card;
+  $('#irFeA').value=(card.querySelector('.ir-artist')||{}).textContent||'';$('#irFeT').value=(card.querySelector('.ir-ttl')||{}).textContent||'';
+  $('.irfe-ok').disabled=true;msg('Carico…');box.hidden=false;
+  ajax('ir_fe_get',{vid:card.getAttribute('data-vid')}).then(function(r){if(!r||!r.success){msg((r&&r.data&&r.data.msg)||'Errore.',true);return;}fill(r.data);msg('');$('#irFeA').focus();})
+  .catch(function(){msg('Connessione assente, riprova.',true);});}
+function fill(d){$('#irFeA').value=d.a;$('#irFeT').value=d.t;$('#irFeVe').value=d.ve;$('#irFeY').value=d.y;$('#irFeV').value=d.v;
+  var g=$('#irFeG');g.innerHTML='';d.gen.forEach(function(x){var o=document.createElement('option');o.value=x[0];o.textContent=x[1];if(x[0]===d.g)o.selected=true;g.appendChild(o);});
+  $('#irFeM').value=d.m;img();$('#irFeC').innerHTML=d.c;$('.irfe-cw').hidden=!!d.nc;$('#irFeK').checked=!!d.k;$('.irfe-link').href=d.edit;
+  $('.irfe-ok').disabled=false;old=vals();old.sa=d.sa;old.st=d.st;old.y0=d.y;}
+function swap(vid,oa,ot,d){document.querySelectorAll('.ir-card[data-vid="'+vid+'"]').forEach(function(c){
+  c.querySelectorAll('.ir-artist,.ir-ttl,.ir-artist-btn').forEach(function(el){if(el.children.length&&!el.classList.contains('ir-artist-btn'))return;
+    var s=el.textContent;if(s===oa)el.textContent=d.sa;else if(s===ot)el.textContent=d.st;});
+  var ve=c.querySelector('.ir-ver');if(ve)ve.textContent=d.ve;var y=c.querySelector('.ir-year');if(y)y.textContent=d.y;});}
+function save(){if(!cur||!old)return;var ok=$('.irfe-ok');if(ok.disabled)return;var card=cur,vid=card.getAttribute('data-vid'),n=vals();
+  if(!n.titolo){msg('Il titolo non può restare vuoto.',true);return;}
+  var big=n.video!==old.video||n.genere!==old.genere||n.cover!==old.cover||n.cur!==old.cur||n.scelta!==old.scelta||(n.versione!==old.versione&&!card.querySelector('.ir-ver'))||(n.anno!==old.anno&&!card.querySelector('.ir-year'));
+  var oa=old.sa,ot=old.st;ok.disabled=true;msg('Salvo…');
+  ajax('ir_fe_save',Object.assign({vid:vid},n)).then(function(r){ok.disabled=false;if(!r||!r.success){msg((r&&r.data&&r.data.msg)||'Errore.',true);return;}
+    if(big){msg('✅ Salvato, aggiorno la pagina…');setTimeout(function(){location.reload();},600);return;}
+    swap(vid,oa,ot,r.data);msg('✅ Salvato');setTimeout(close,700);})
+  .catch(function(){ok.disabled=false;msg('Connessione assente, riprova.',true);});}
+document.addEventListener('click',function(e){var p=e.target.closest&&e.target.closest('.ir-fe-pen');if(!p)return;
+  e.preventDefault();e.stopPropagation();var c=p.closest('.ir-card');if(c)open(c);},true);
+pens();new MutationObserver(function(){clearTimeout(pens.t);pens.t=setTimeout(pens,150);}).observe(document.body,{childList:true,subtree:true});
+})();</script>
+    <?php
+}, 99);

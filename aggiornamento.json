@@ -1,5 +1,5 @@
 {
-  "version": "4.26.161",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.161.zip",
-  "notes": "4.26.161: sul sito artista e titolo si vedono sempre con l'iniziale di ogni parola maiuscola e il resto minuscolo, comunque siano scritti nel pannello (sigle come AC/DC e titoli Live Party esclusi)."
+  "version": "4.26.162",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.162.zip",
+  "notes": "4.26.162: matita ✏ su ogni brano del sito, solo per l'amministratore: modifichi artista, titolo, versione, anno, video, pagina, immagine, Lo sapevi che… e la stella delle scelte senza aprire il pannello. Le maiuscole sul sito restano automatiche (4.26.161)."
 }
