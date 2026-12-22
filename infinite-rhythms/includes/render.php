@@ -1289,7 +1289,7 @@ function ir_diz_extra_all() {
 function ir_diz_extra($w) {
     $e = ir_diz_extra_all()[ir_diz_key($w)] ?? [];
     $e = is_array($e) ? $e : [];
-    $o = ['t' => [], 'f' => '', 'fc' => '', 'r' => '', 'c' => '', 'v' => [], 'b' => '', 'y' => '', 'yk' => '', 'yq' => '', 'yt' => ''];
+    $o = ['t' => [], 'f' => '', 'fc' => '', 'r' => '', 'c' => '', 'v' => [], 'b' => '', 'y' => '', 'yk' => '', 'yq' => '', 'yt' => '', 'yp' => ''];
     foreach ($o as $k => $v) if (isset($e[$k])) $o[$k] = is_array($v) ? array_values(array_filter(array_map('strval', (array) $e[$k]), 'strlen')) : trim((string) $e[$k]);
     // 4.26.205 (Andrea): le scene stanno dentro la scheda dell'attore, quante se ne vuole:
     // [['t' => titolo, 'd' => descrizione, 'f' => frase, 'fc' => chi la dice, 'y' => id YouTube (anche vuoto), 'q' => cosa cercare, 'k' => vecchia scheda], …]
@@ -1377,27 +1377,32 @@ function ir_render_dizionario() {
         $btn = function ($id, $ico, $txt, $shl = '') use ($e) { return '<div class="ir-dz-row"><button type="button" class="ir-dz-btn" data-dzy="' . esc_attr($id) . '"><span aria-hidden="true">' . $ico . '</span>' . esc_html($txt) . '</button>'
             . '<button type="button" class="ir-dz-sh" data-dzsh="' . esc_attr($id) . '" data-dzst="' . esc_attr($e['w'] . ' – ' . ($shl !== '' ? $shl : $txt)) . '" aria-label="Condividi: ' . esc_attr($txt) . '" title="Condividi">' . ir_icon('share') . '</button></div>'; };
         $acts = ''; $seen = [];
-        if ($x['y'] !== '') { $seen[$x['y']] = 1; $acts .= $btn($x['y'], $x['yk'] === 'sketch' ? '🎬' : '▶', $x['yt'] !== '' ? $x['yt'] : ($x['yk'] === 'sigla' ? 'Guarda la sigla' : ($x['yk'] === 'sketch' ? 'Guarda la scena' : 'Guarda il video'))); } // 4.26.215: il pulsante può avere un titolo suo (yt)
-        // 4.26.205: le scene dell'attore, ognuna con titolo, racconto, frase e il suo pulsante
-        // 4.26.215 (Andrea: "deve essere più chiaro veloce e intuitivo… guarda la scena non va bene"): il pulsante porta il titolo del video;
-        // il titolo sopra compare solo se c'è un racconto o una frase; le sigle aggiunte non si chiamano "scene"
+        // 4.26.216 (Andrea: "devo poterle ordinare… perché sigla festivalbar 2000 sta sotto"): il video della scheda e quelli aggiunti stanno in UN elenco,
+        // nell'ordine scelto da Andrea (yp = posizione del video della scheda fra gli altri). Il pulsante porta il titolo del video.
+        $vl = [];
+        foreach ($x['sc'] as $n => $sc) $vl[] = ['si' => (string) $n] + $sc;
+        if ($x['y'] !== '') {
+            $mt = $x['yt'] !== '' ? $x['yt'] : ($x['yk'] === 'sigla' ? 'La sigla' : ($x['yk'] === 'sketch' ? 'La scena' : 'Il video'));
+            $mi = ['si' => 'main', 't' => $x['yt'], 'lab' => $mt, 'sg' => $x['yk'] === 'sigla', 'd' => '', 'f' => '', 'fc' => '', 'y' => $x['y'], 'q' => ''];
+            $yp = $x['yp'] === '' ? 0 : max(0, min(count($vl), (int) $x['yp']));
+            array_splice($vl, $yp, 0, [$mi]);
+        }
         $scs = ''; $nsig = 0;
-        foreach ($x['sc'] as $n => $sc) {
+        foreach ($vl as $sc) {
             if ($sc['y'] !== '') $seen[$sc['y']] = 1;
-            $isg = (bool) preg_match('~^\s*sigl~iu', $sc['t']); if ($isg) $nsig++;
-            $lab = $sc['t'] !== '' ? $sc['t'] : ($isg ? 'La sigla' : 'La scena ' . ($n + 1));
+            $isg = !empty($sc['sg']) || (bool) preg_match('~^\s*sigl~iu', $sc['t']); if ($isg) $nsig++;
+            $lab = $sc['lab'] ?? ($sc['t'] !== '' ? $sc['t'] : ($isg ? 'La sigla' : 'La scena ' . ((int) $sc['si'] + 1)));
             $long = $sc['d'] !== '' || $sc['f'] !== '';
-            $scs .= '<div class="ir-dz-scena' . ($long ? '' : ' is-short') . '" data-si="' . (int) $n . '" data-t="' . esc_attr($sc['t']) . '"' . ($sc['q'] !== '' ? ' data-q="' . esc_attr($sc['q']) . '"' : '') . ($sc['y'] !== '' ? ' data-y="' . esc_attr($sc['y']) . '"' : '') . '>'
+            $scs .= '<div class="ir-dz-scena' . ($long ? '' : ' is-short') . '" data-si="' . esc_attr($sc['si']) . '" data-t="' . esc_attr($sc['t']) . '"' . ($sc['q'] !== '' ? ' data-q="' . esc_attr($sc['q']) . '"' : '') . ($sc['y'] !== '' ? ' data-y="' . esc_attr($sc['y']) . '"' : '') . '>'
                 . ($long || $sc['y'] === '' ? '<h3 class="ir-dz-sct"><span aria-hidden="true">' . ($isg ? '📺' : '🎬') . '</span>' . esc_html($lab) . '</h3>' : '')
                 . ($sc['d'] !== '' ? '<p lang="it">' . esc_html($sc['d']) . '</p>' : '')
                 . ($sc['f'] !== '' ? '<blockquote class="ir-dz-q"><p lang="it">“' . esc_html(trim($sc['f'], '“”"')) . '”</p>' . ($sc['fc'] !== '' ? '<cite>' . esc_html($sc['fc']) . '</cite>' : '') . '</blockquote>' : '')
                 . ($sc['y'] !== '' ? '<div class="ir-dz-acts">' . $btn($sc['y'], '▶', $long ? 'Guarda' : $lab, $lab) . '</div>' : '')
                 . '</div>';
         }
-        // 4.26.209 (Andrea: "deve esserci un pulsante che apre le scene perché se metto 10 scene poi diventa troppo lunga"): scene chiuse dietro un pulsante
-        if ($scs !== '') { $nsc = count($x['sc']); $lid = 'dzsc-' . $id;
+        if ($scs !== '') { $nsc = count($vl); $lid = 'dzsc-' . $id;
             $all = $nsig === $nsc; $mix = $nsig > 0 && !$all;
-            $hd = $all ? ($nsc > 1 ? 'Le sigle' : ($x['y'] !== '' && $x['yk'] === 'sigla' ? 'Un’altra sigla' : 'La sigla')) : ($mix ? 'I video da ricordare' : ($nsc > 1 ? 'Le scene da ricordare' : 'La scena da ricordare'));
+            $hd = $all ? ($nsc > 1 ? 'Le sigle' : 'La sigla') : ($mix ? 'I video da ricordare' : ($nsc > 1 ? 'Le scene da ricordare' : 'La scena da ricordare'));
             $more .= '<div class="ir-dz-scene' . ($nsc === 1 ? ' is-one is-open' : '') . '"><b class="ir-dz-sck">' . $hd . '</b>';
             if ($nsc === 1) $more .= '<div class="ir-dz-scl" id="' . esc_attr($lid) . '">' . $scs . '</div></div>'; // un solo video: un tocco e parte
             else $more .= '<button type="button" class="ir-dz-btn ir-dz-scbtn" aria-expanded="false" aria-controls="' . esc_attr($lid) . '"><span aria-hidden="true">' . ($all ? '📺' : '🎬') . '</span>' . ($all ? 'Guarda le sigle' : ($mix ? 'Guarda i video' : 'Guarda le scene')) . '<i class="ir-dz-scn" aria-hidden="true"></i></button>'

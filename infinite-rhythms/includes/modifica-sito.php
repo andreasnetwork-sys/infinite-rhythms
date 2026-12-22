@@ -563,7 +563,7 @@ function ir_fe_diz_extra_read() {
     return ['t' => array_values(array_intersect(array_map('sanitize_key', (array) ($x['t'] ?? [])), $temi)), 'f' => $t($x['f'] ?? ''), 'fc' => $t($x['fc'] ?? ''),
         'r' => $t($x['r'] ?? ''), 'c' => $t($x['c'] ?? ''), 'v' => array_slice($v, 0, 12), 'b' => $t($x['b'] ?? ''),
         'y' => function_exists('ir_youtube_id') ? (string) ir_youtube_id((string) ($x['y'] ?? '')) : '', // 4.26.204: sigla, sketch o scena
-        'yk' => in_array($x['yk'] ?? '', ['sigla', 'sketch', 'video'], true) ? $x['yk'] : '', 'yq' => $t($x['yq'] ?? ''), 'yt' => $t($x['yt'] ?? ''), 'sc' => ir_fe_sc_parse((string) ($x['sc'] ?? ''))];
+        'yk' => in_array($x['yk'] ?? '', ['sigla', 'sketch', 'video'], true) ? $x['yk'] : '', 'yq' => $t($x['yq'] ?? ''), 'yt' => $t($x['yt'] ?? ''), 'yp' => preg_match('~^\d{1,3}$~', (string) ($x['yp'] ?? '')) ? (string) $x['yp'] : '', 'sc' => ir_fe_sc_parse((string) ($x['sc'] ?? ''))];
 }
 /** La scheda n° $i, controllando che sia proprio quella parola (se nel frattempo l'elenco è cambiato, si ferma). */
 function ir_fe_diz_find($i, $w) {
@@ -643,10 +643,37 @@ add_action('wp_ajax_ir_fe_ytset', function () {
         if (function_exists('ir_flush_cache')) ir_flush_cache();
         wp_send_json_success(['id' => 'diz-' . sanitize_title($w)]);
     }
+    // 4.26.216: ordine dei video della scheda. ord = ["main", "0", "2", …]: "main" è il video della scheda, i numeri sono i video aggiunti
+    if (isset($_POST['ord'])) {
+        $ord = json_decode(wp_unslash((string) $_POST['ord']), true); $ord = is_array($ord) ? array_map('strval', $ord) : [];
+        $want = array_map('strval', array_keys($ex['sc'])); if ($ex['y'] !== '') $want[] = 'main';
+        $a1 = $ord; $a2 = $want; sort($a1); sort($a2);
+        if ($a1 !== $a2) wp_send_json_error(['msg' => 'L’elenco è cambiato: ricarica la pagina e riprova.']);
+        $nsc = []; $yp = '';
+        foreach ($ord as $tk) { if ($tk === 'main') { $yp = (string) count($nsc); continue; } $nsc[] = $ex['sc'][(int) $tk]; }
+        $ex['sc'] = $nsc; $ex['yp'] = $yp;
+        if ($ex['yq'] === '' && !empty($raw['yq'])) $ex['yq'] = (string) $raw['yq'];
+        ir_fe_diz_extra_save($k, $ex);
+        if (function_exists('ir_flush_cache')) ir_flush_cache();
+        wp_send_json_success(['id' => 'diz-' . sanitize_title($w)]);
+    }
+    if (!empty($_POST['sdel']) && (string) ($_POST['si'] ?? '') === 'main') { // il video della scheda
+        $ex['y'] = ''; $ex['yt'] = ''; $ex['yp'] = '';
+        ir_fe_diz_extra_save($k, $ex);
+        if (function_exists('ir_flush_cache')) ir_flush_cache();
+        wp_send_json_success(['id' => 'diz-' . sanitize_title($w)]);
+    }
     if (!empty($_POST['sdel'])) {
         $si = (int) ($_POST['si'] ?? -1);
         if (!isset($ex['sc'][$si])) wp_send_json_error(['msg' => 'Video non trovato: ricarica la pagina.']);
         array_splice($ex['sc'], $si, 1);
+        if ($ex['yq'] === '' && !empty($raw['yq'])) $ex['yq'] = (string) $raw['yq'];
+        ir_fe_diz_extra_save($k, $ex);
+        if (function_exists('ir_flush_cache')) ir_flush_cache();
+        wp_send_json_success(['id' => 'diz-' . sanitize_title($w)]);
+    }
+    if ((string) ($_POST['si'] ?? '') === 'main') { // 4.26.216: il video della scheda, scelto dall'elenco
+        $ex['y'] = $y; if ($ex['yk'] === '') $ex['yk'] = 'video';
         if ($ex['yq'] === '' && !empty($raw['yq'])) $ex['yq'] = (string) $raw['yq'];
         ir_fe_diz_extra_save($k, $ex);
         if (function_exists('ir_flush_cache')) ir_flush_cache();
@@ -750,6 +777,8 @@ add_action('wp_footer', function () {
 .ir-dz-scena .ir-fe-dzyt{margin:10px 0 0}
 .ir-fe-qbar{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}
 .ir-fe-qbar>button{flex:1 1 auto;width:auto !important;margin:0 !important;padding:8px 10px;border-radius:8px;border:1px dashed #10B981;background:rgba(16,185,129,.12);color:#fff;font:600 13.5px/1.2 system-ui,sans-serif;cursor:pointer}
+.ir-fe-qbar>.ir-fe-qmv{flex:0 0 40px;padding:8px 0}
+.ir-fe-qsort{display:block;width:100%;margin:0 0 10px;padding:10px 14px;border-radius:10px;border:1px dashed #10B981;background:rgba(16,185,129,.14);color:#fff;font:600 14px/1.2 system-ui,sans-serif;cursor:pointer}
 .ir-fe-qbar>.ir-fe-qdel{flex:0 0 auto;border-color:#ff6b6b;background:rgba(255,80,80,.12)}
 .ir-fe-qbar>.ir-fe-qdel.is-sure{background:#c0392b}
 .ir-fe-qbar .ir-fe-qin{flex:1 1 100%;min-width:0;padding:9px 10px;border-radius:8px;border:1px solid #10B981;background:#0d0f12;color:#fff;font:15px system-ui,sans-serif}
@@ -817,7 +846,7 @@ function extra(x){var h='<p class="irfe-grp">Il resto della scheda (tutto facolt
   for(var k in TEMI)h+='<button type="button" data-t="'+k+'" aria-pressed="'+((x.t||[]).indexOf(k)>=0)+'">'+esc(TEMI[k])+'</button>';
   return h+'</div>'+field('irDzXf','Frase simbolo (solo se è vera)',x.f||'',0,'es. Allegria!')+field('irDzXfc','Chi la dice, o da dove viene',x.fc||'',0,'es. Il saluto di Mike Bongiorno')+
   field('irDzXr','Il retroscena',x.r||'',1,'Una curiosità vera, poco conosciuta')+field('irDzXc','Come lo vedevamo',x.c||'',1,'es. La domenica pomeriggio su Rai 1')+
-  '<input type="hidden" id="irDzXv" value="'+esc(x.v||'')+'"><input type="hidden" id="irDzXyt" value="'+esc(x.yt||'')+'">'+field('irDzXb','Canzone del sito da collegare (titolo o artista)',x.b||'',0,'es. Heidi')+
+  '<input type="hidden" id="irDzXv" value="'+esc(x.v||'')+'"><input type="hidden" id="irDzXyt" value="'+esc(x.yt||'')+'"><input type="hidden" id="irDzXyp" value="'+esc(x.yp||'')+'">'+field('irDzXb','Canzone del sito da collegare (titolo o artista)',x.b||'',0,'es. Heidi')+
   '<p class="irfe-grp">Video: sigla, sketch o scena</p><label for="irDzXyk">Che video è</label><select id="irDzXyk"><option value="">Nessun video</option><option value="sigla"'+(x.yk==='sigla'?' selected':'')+'>La sigla</option><option value="sketch"'+(x.yk==='sketch'?' selected':'')+'>Sketch o scena da film</option><option value="video"'+(x.yk==='video'?' selected':'')+'>Altro video</option></select>'+
   field('irDzXy','Link del video YouTube',x.y?'https://youtu.be/'+x.y:'',0,'https://youtu.be/…')+'<input id="irDzXyq" type="hidden" value="'+esc(x.yq||'')+'">'+
   '<button type="button" class="irfe-ytbtn" id="irDzXys">🔎 Cerca su YouTube</button><div class="irfe-ytres" id="irDzXyr"></div>'+
@@ -852,7 +881,7 @@ function go(){var ok=$('.irfe-ok');if(ok.disabled||!cur)return;var data={op:cur.
     if($('#irDzNo')&&$('#irDzNo').checked&&!data.f)data.f='none';
     if($('#irDzT'))data.ex=JSON.stringify({t:[].slice.call(box.querySelectorAll('#irDzT [aria-pressed="true"]')).map(function(b){return b.getAttribute('data-t');}),
       f:$('#irDzXf').value.trim(),fc:$('#irDzXfc').value.trim(),r:$('#irDzXr').value.trim(),c:$('#irDzXc').value.trim(),v:$('#irDzXv').value.trim(),b:$('#irDzXb').value.trim(),
-      y:$('#irDzXyk').value?$('#irDzXy').value.trim():'',yk:$('#irDzXyk').value,yq:$('#irDzXyq').value,yt:$('#irDzXyt')?$('#irDzXyt').value:'',sc:JSON.stringify(scRead())});
+      y:$('#irDzXyk').value?$('#irDzXy').value.trim():'',yk:$('#irDzXyk').value,yq:$('#irDzXyq').value,yt:$('#irDzXyt')?$('#irDzXyt').value:'',yp:$('#irDzXyp')?$('#irDzXyp').value:'',sc:JSON.stringify(scRead())});
     if(!data.w||!data.d){msg('Servono almeno la parola e la spiegazione.',true);return;}}
   ok.disabled=true;msg('Salvo…');
   ajax(data).then(function(r){ok.disabled=false;if(!r||!r.success){msg((r&&r.data&&r.data.msg)||'Errore.',true);return;}
@@ -864,19 +893,26 @@ function go(){var ok=$('.irfe-ok');if(ok.disabled||!cur)return;var data={op:cur.
 function tools(){var list=document.getElementById('irDzList');if(!list)return;
   if(!document.querySelector('.ir-fe-dzadd')){var a=document.createElement('button');a.type='button';a.className='ir-fe-dzadd';a.textContent='＋ Aggiungi una parola';list.parentNode.insertBefore(a,list);}
   list.querySelectorAll('.ir-dz-card').forEach(function(c){if(c.querySelector('.ir-fe-dzbar'))return;var b=document.createElement('div');b.className='ir-fe-dzbar';
-    b.innerHTML='<button type="button" class="ir-fe-dzsc" title="Aggiungi una scena">＋ Scena</button><button type="button" class="ir-fe-dzed" title="Modifica la voce">✏ Modifica</button><button type="button" class="ir-fe-dzdel" title="Cancella la voce">🗑</button>';c.appendChild(b);
+    b.innerHTML='<button type="button" class="ir-fe-dzsc" title="Aggiungi un video (sigla o scena)">＋ Video</button><button type="button" class="ir-fe-dzed" title="Modifica la voce">✏ Modifica</button><button type="button" class="ir-fe-dzdel" title="Cancella la voce">🗑</button>';c.appendChild(b);
     /* 4.26.204: sigla o scena da scegliere: un tasto grande sulla scheda */
-    var yk=c.getAttribute('data-yk');if(yk&&!c.querySelector('.ir-fe-dzyt')){var y=document.createElement('button');y.type='button';y.className='ir-fe-dzyt'+(c.getAttribute('data-y')?' is-has':'');
+    var yk=c.getAttribute('data-yk');if(yk&&!c.getAttribute('data-y')&&!c.querySelector('.ir-fe-dzyt')){ /* 4.26.216: con il video già messo si cambia dall'elenco dei video, come gli altri */var y=document.createElement('button');y.type='button';y.className='ir-fe-dzyt'+(c.getAttribute('data-y')?' is-has':'');
       y.textContent=(c.getAttribute('data-y')?'🎬 Cambia ':'🎬 Scegli ')+(yk==='sigla'?'la sigla':yk==='sketch'?'la scena':'il video');
       var d=c.querySelector('.ir-dz-d');if(d)d.parentNode.insertBefore(y,d.nextSibling);else c.appendChild(y);}
     c.querySelectorAll('.ir-dz-scena').forEach(function(sc){if(sc.querySelector('.ir-fe-dzsy'))return;var z=document.createElement('div');z.className='ir-fe-qbar';
       z.innerHTML='<button type="button" class="ir-fe-qt" data-si="'+sc.getAttribute('data-si')+'">✏ Titolo</button><button type="button" class="ir-fe-dzyt ir-fe-dzsy'+(sc.getAttribute('data-y')?' is-has':'')+'">🎬 '+(sc.getAttribute('data-y')?'Cambia video':'Scegli video')+'</button><button type="button" class="ir-fe-qdel" data-si="'+sc.getAttribute('data-si')+'">🗑</button>';sc.appendChild(z);});
-    /* 4.26.215: ✏ anche accanto al pulsante del video della scheda, per cambiargli il titolo al volo */
-    var my=c.getAttribute('data-y'),mb=my?c.querySelector('.ir-dz-foot button[data-dzy="'+my+'"]'):null,mr=mb&&mb.closest('.ir-dz-row');
-    if(mr&&!(mr.nextElementSibling&&mr.nextElementSibling.classList.contains('ir-fe-qbar'))){var q=document.createElement('div');q.className='ir-fe-qbar';q.innerHTML='<button type="button" class="ir-fe-qt" data-si="main">✏ Titolo del pulsante</button>';mr.parentNode.insertBefore(q,mr.nextSibling);}});}
+    /* 4.26.216: frecce per spostare i video e «Ordina per anno» */
+    var scl=c.querySelector('.ir-dz-scl');if(scl&&scl.querySelectorAll('.ir-dz-scena').length>1&&!scl.querySelector('.ir-fe-qsort')){var so=document.createElement('button');so.type='button';so.className='ir-fe-qsort';so.textContent='↕ Ordina per anno';scl.insertBefore(so,scl.firstChild);}
+    c.querySelectorAll('.ir-dz-scena .ir-fe-qbar').forEach(function(q){if(q.querySelector('.ir-fe-qmv'))return;q.insertAdjacentHTML('afterbegin','<button type="button" class="ir-fe-qmv" data-mv="-1" aria-label="Sposta su">▲</button><button type="button" class="ir-fe-qmv" data-mv="1" aria-label="Sposta giù">▼</button>');});});}
+function qOrd(card,toks,el){var w=((card.querySelector('.ir-dz-w')||{}).textContent||'').trim();if(el)el.textContent='…';
+  ytAjax({action:'ir_fe_ytset',w:w,ord:JSON.stringify(toks)}).then(function(r){if(!r||!r.success){if(el)el.textContent=(r&&r.data&&r.data.msg)||'Errore';return;}ui();dzDone(card,r.data.id,{sc:1});}).catch(function(){if(el)el.textContent='Riprova';});}
+function qToks(card){return [].map.call(card.querySelectorAll('.ir-dz-scl .ir-dz-scena'),function(x){return x.getAttribute('data-si');});}
+function qMove(t){var sc=t.closest('.ir-dz-scena'),card=t.closest('.ir-dz-card'),tk=qToks(card),i=tk.indexOf(sc.getAttribute('data-si')),j=i+(+t.getAttribute('data-mv'));
+  if(i<0||j<0||j>=tk.length)return;var x=tk[i];tk[i]=tk[j];tk[j]=x;qOrd(card,tk,t);}
+function qSort(t){var card=t.closest('.ir-dz-card'),it=[].map.call(card.querySelectorAll('.ir-dz-scl .ir-dz-scena'),function(x,n){var tt=(x.getAttribute('data-t')||'')+' '+((x.querySelector('.ir-dz-btn')||{}).textContent||'');var m=tt.match(/\b(19[2-9]\d|20[0-4]\d)\b/);return {k:x.getAttribute('data-si'),y:m?+m[1]:99999,n:n};});
+  it.sort(function(a,b){return a.y-b.y||a.n-b.n;});qOrd(card,it.map(function(a){return a.k;}),t);}
 /* 4.26.215 (Andrea: "se voglio modificare il titolo devo poterlo fare subito"): titolo scritto lì sulla scheda, senza la finestra grande */
 function qEdit(t){var card=t.closest('.ir-dz-card'),si=t.getAttribute('data-si'),w=((card.querySelector('.ir-dz-w')||{}).textContent||'').trim();
-  var cur0=si==='main'?((t.closest('.ir-fe-qbar').previousElementSibling||{}).textContent||'').replace(/^[\s▶🎬]+/u,'').trim():(t.closest('.ir-dz-scena').getAttribute('data-t')||'');
+  var cur0=t.closest('.ir-dz-scena').getAttribute('data-t')||'';
   var bar=t.closest('.ir-fe-qbar'),old=bar.innerHTML;
   bar.innerHTML='<input type="text" class="ir-fe-qin" value="'+esc(cur0)+'" placeholder="es. Sigla Festivalbar 1999"><button type="button" class="ir-fe-qok">Salva</button><button type="button" class="ir-fe-qno">✕</button><p class="ir-fe-qmsg"></p>';
   var inp=bar.querySelector('input');inp.focus();inp.select();
@@ -888,7 +924,8 @@ function qEdit(t){var card=t.closest('.ir-dz-card'),si=t.getAttribute('data-si')
 function qDel(t){if(!t.classList.contains('is-sure')){t.classList.add('is-sure');t.textContent='Togliere? Tocca ancora';setTimeout(function(){if(document.contains(t)){t.classList.remove('is-sure');t.textContent='🗑';}},4000);return;}
   var card=t.closest('.ir-dz-card'),w=((card.querySelector('.ir-dz-w')||{}).textContent||'').trim();t.textContent='Tolgo…';
   ytAjax({action:'ir_fe_ytset',w:w,si:t.getAttribute('data-si'),sdel:1}).then(function(r){if(!r||!r.success){t.textContent=(r&&r.data&&r.data.msg)||'Errore.';return;}ui();dzDone(card,r.data.id,{sc:1});}).catch(function(){t.textContent='Riprova';});}
-document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('.ir-fe-qt,.ir-fe-qdel');if(!t)return;e.preventDefault();e.stopPropagation();if(t.classList.contains('ir-fe-qt'))qEdit(t);else qDel(t);},true);
+document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('.ir-fe-qt,.ir-fe-qdel,.ir-fe-qmv,.ir-fe-qsort');if(!t)return;e.preventDefault();e.stopPropagation();
+  if(t.classList.contains('ir-fe-qt'))qEdit(t);else if(t.classList.contains('ir-fe-qmv'))qMove(t);else if(t.classList.contains('ir-fe-qsort'))qSort(t);else qDel(t);},true);
 /* 4.26.212 (Andrea: "quando salvo qualcosa devo restare su quello che ho salvato… sale in cima alla pagina"): nell'Enciclopop
    la pagina NON si ricarica più. Dopo il salvataggio si prende la scheda nuova dal server e si sostituisce sul posto:
    filtri, posizione e scene aperte restano come erano. Se qualcosa va storto, si ricarica come prima (irFeReload). */
@@ -915,11 +952,11 @@ function pasteOn(fn){var b=$('#irYtLok'),i=$('#irYtL');if(!b||!i)return;var run=
   b.onclick=run;i.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();run();}};}
 function ytPick(card,add,sc){ui();cur=null;var w=((card.querySelector('.ir-dz-w')||{}).textContent||'').trim(),yk=sc?'sketch':(card.getAttribute('data-yk')||'video');
   $('.irfe-ok').style.display='none';
-  if(add){$('h3').textContent='＋ Una scena per «'+w+'»';msg('');box.hidden=false;
-    $('.irfe-body').innerHTML='<label for="irYtT">Titolo della scena</label><input id="irYtT" type="text" placeholder="es. La lettera"><label for="irYtD">Il racconto (facoltativo)</label><textarea id="irYtD" rows="3" placeholder="Cosa succede, in che film"></textarea>'+PASTE+'<label for="irYtQ">Oppure cerca su YouTube</label><div class="irfe-two"><div><input id="irYtQ" type="text" value="'+esc(w)+' scena"></div><button type="button" class="irfe-ytbtn" id="irYtGo" style="flex:none;width:auto;margin:0">Cerca</button></div><div class="irfe-ytres" id="irYtR"></div><p class="irfe-prev">Per cambiare o togliere le scene: ✏ Modifica, in fondo alla finestra.</p>';
-    var go2=function(){ytList($('#irYtR'),$('#irYtQ').value.trim(),function(id,it){var t=$('#irYtT').value.trim();if(!t){msg('Scrivi prima il titolo della scena (es. La lettera).',true);$('#irYtT').focus();return;}msg('Salvo…');
+  if(add){$('h3').textContent='＋ Un video per «'+w+'»';msg('');box.hidden=false;
+    $('.irfe-body').innerHTML='<label for="irYtT">Titolo del pulsante</label><input id="irYtT" type="text" placeholder="es. Sigla Festivalbar 2001 oppure La lettera"><label for="irYtD">Il racconto (facoltativo)</label><textarea id="irYtD" rows="3" placeholder="Cosa succede, in che film"></textarea>'+PASTE+'<label for="irYtQ">Oppure cerca su YouTube</label><div class="irfe-two"><div><input id="irYtQ" type="text" value="'+esc(card.getAttribute('data-yk')==='sigla'?'sigla '+w:w+' scena')+'"></div><button type="button" class="irfe-ytbtn" id="irYtGo" style="flex:none;width:auto;margin:0">Cerca</button></div><div class="irfe-ytres" id="irYtR"></div>';
+    var go2=function(){ytList($('#irYtR'),$('#irYtQ').value.trim(),function(id,it){var t=$('#irYtT').value.trim();if(!t){msg('Scrivi prima il titolo (es. Sigla Festivalbar 2001).',true);$('#irYtT').focus();return;}msg('Salvo…');
       ytAjax({action:'ir_fe_ytset',w:w,y:id,add:1,t:t,d:$('#irYtD').value.trim()}).then(function(r){if(!r||!r.success){msg((r&&r.data&&r.data.msg)||'Errore.',true);return;}dzDone(card,r.data.id,{sc:1});}).catch(function(){msg('Connessione assente, riprova.',true);});});};
-    var add2=function(id){var t=$('#irYtT').value.trim();if(!t){msg('Scrivi prima il titolo della scena (es. La lettera).',true);$('#irYtT').focus();return;}msg('Salvo…');
+    var add2=function(id){var t=$('#irYtT').value.trim();if(!t){msg('Scrivi prima il titolo (es. Sigla Festivalbar 2001).',true);$('#irYtT').focus();return;}msg('Salvo…');
       ytAjax({action:'ir_fe_ytset',w:w,y:id,add:1,t:t,d:$('#irYtD').value.trim()}).then(function(r){if(!r||!r.success){msg((r&&r.data&&r.data.msg)||'Errore.',true);return;}dzDone(card,r.data.id,{sc:1});}).catch(function(){msg('Connessione assente, riprova.',true);});};
     pasteOn(add2);
     $('#irYtGo').onclick=go2;$('#irYtQ').onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();go2();}};go2();$('#irYtT').focus();return;}

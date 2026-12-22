@@ -1,5 +1,5 @@
 {
-  "version": "4.26.215",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.215.zip",
-  "notes": "4.26.215: Enciclopop, i pulsanti dei video portano il loro titolo (es. «Sigla Festivalbar 1999»), le sigle aggiunte non si chiamano più scene, con un solo video basta un tocco. Sulla scheda ✏ Titolo e 🗑 per cambiare o togliere un video al volo. Tolta la striscia «Stai vedendo solo…»."
+  "version": "4.26.216",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.216.zip",
+  "notes": "4.26.216: Enciclopop, tutti i video di una scheda in un solo elenco, senza un video «principale». Da amministratore frecce ▲▼ per spostarli e «Ordina per anno»; «＋ Video» per aggiungerne uno (sigla o scena)."
 }
