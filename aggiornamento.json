@@ -1,5 +1,5 @@
 {
-  "version": "4.26.207",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.207.zip",
-  "notes": "4.26.207: nella pagina Giochi il tasto Gioca è al centro della scheda. In Fuga dagli anni '80 si tocca la miniatura di un livello e si legge la sua storia; si gioca sempre partendo dal primo."
+  "version": "4.26.208",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.208.zip",
+  "notes": "4.26.208: Enciclopop, nella finestra Modifica «Usa questo» sotto i video di YouTube ora salva subito il video nella scheda (prima bisognava scendere fino a Salva, che non si vedeva). Salva e Annulla restano sempre in fondo alla finestra e la X non copre più i titoli."
 }

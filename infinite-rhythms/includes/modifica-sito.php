@@ -712,6 +712,14 @@ add_action('wp_footer', function () {
 #irFe3 .irfe-sc{position:relative;margin-top:10px;padding:8px 10px 10px;border:1px solid #333;border-radius:8px;background:#121418}
 #irFe3 .irfe-scx{float:right;margin:0 0 4px 8px;padding:5px 10px;border-radius:6px;border:0;background:#3a1d1d;color:#fff;font-size:13px;cursor:pointer}
 .ir-fe-dzyt.is-has{border-style:solid;background:rgba(16,185,129,.06);font-weight:500;font-size:13px;padding:8px 12px}
+#irFe3 .irfe-x{position:absolute !important;top:12px;right:12px;margin:0 !important;float:none !important}
+#irFe3 .irfe-foot{position:sticky;bottom:-16px;z-index:3;margin:14px -16px -16px;padding:8px 16px 14px;background:#16191E;border-top:1px solid #262A33}
+#irFe3 .irfe-foot .irfe-row{margin-top:6px}
+#irFe3 .irfe-foot .irfe-msg{margin-top:0}
+#irFe3 h3{padding-right:48px}
+#irFe3 .irfe-ytpick{display:flex;gap:10px;align-items:center;margin-top:10px;padding:8px;border:1px solid #10B981;border-radius:8px;background:rgba(16,185,129,.1)}
+#irFe3 .irfe-ytpick img{width:40%;aspect-ratio:16/9;object-fit:cover;border-radius:4px}
+#irFe3 .irfe-ytpick p{margin:0;font-size:13px;line-height:1.35;color:#eee}
 #irFe3 .irfe-ytbtn{display:block;width:100%;margin:10px 0 0;padding:10px;border-radius:6px;border:0;background:#1f6feb;color:#fff;font-size:15px;cursor:pointer}
 #irFe3 .irfe-yt{display:flex;gap:10px;margin-top:10px;padding:8px;border:1px solid #333;border-radius:8px;background:#0D0F12}
 #irFe3 .irfe-yt.is-on{border-color:#10B981}
@@ -733,11 +741,14 @@ function ajax(data){var fd=new FormData();fd.append('action','ir_fe_diz');fd.app
 function esc(s){var d=document.createElement('div');d.textContent=s==null?'':s;return d.innerHTML;}
 var box,cur=null;
 function ui(){if(box)return box;box=document.createElement('div');box.id='irFe3';box.hidden=true;
-  box.innerHTML='<div class="irfe-box" role="dialog" aria-modal="true"><button type="button" class="irfe-no irfe-x" aria-label="Chiudi" title="Chiudi">✕</button><h3></h3><div class="irfe-body"></div><div class="irfe-row"><button type="button" class="irfe-no">Annulla</button><button type="button" class="irfe-ok">Salva</button></div><div class="irfe-msg"></div></div>';
+  box.innerHTML='<div class="irfe-box" role="dialog" aria-modal="true"><button type="button" class="irfe-no irfe-x" aria-label="Chiudi" title="Chiudi">✕</button><h3></h3><div class="irfe-body"></div><div class="irfe-foot"><div class="irfe-msg"></div><div class="irfe-row"><button type="button" class="irfe-no">Annulla</button><button type="button" class="irfe-ok">Salva</button></div></div></div>';
   document.body.appendChild(box);
   box.addEventListener('click',function(e){if(e.target===box||e.target.closest('.irfe-no'))box.hidden=true;if(e.target.closest('.irfe-ok'))go();
     if(e.target.closest('#irDzXys')){var q=($('#irDzXyq').value||'').trim()||(($('#irDzXyk').value==='sigla'?'sigla ':'')+$('#irDzW').value.trim());
-      ytList($('#irDzXyr'),q,function(id,it){$('#irDzXy').value='https://youtu.be/'+id;if(!$('#irDzXyk').value)$('#irDzXyk').value='video';[].forEach.call(box.querySelectorAll('.irfe-yt'),function(x){x.classList.toggle('is-on',x===it);});msg('Video scelto: ora tocca Salva.');});return;}
+      ytList($('#irDzXyr'),q,function(id,it){$('#irDzXy').value='https://youtu.be/'+id;if(!$('#irDzXyk').value)$('#irDzXyk').value='video';
+        /* 4.26.208 (Andrea: "clicco su usa questo ma non succede niente"): l'elenco si chiude e si vede subito il video scelto, con Salva sempre in vista */
+        var tt=(it.querySelector('.irfe-ytt b')||{}).textContent||'';$('#irDzXyr').innerHTML='<div class="irfe-ytpick"><img src="https://i.ytimg.com/vi/'+id+'/mqdefault.jpg" alt=""><p>✅ Scelto: <b>'+esc(tt)+'</b><br>Lo salvo nella scheda…</p></div>';
+        $('#irDzXy').scrollIntoView({block:'center',behavior:'smooth'});var ok=$('.irfe-ok');if(!ok.disabled){msg('✅ Video scelto, salvo…');go();}else msg('✅ Video scelto: tocca Salva per metterlo nella scheda.');});return;}
     if(e.target.closest('#irDzScAdd')){$('#irDzSc').insertAdjacentHTML('beforeend',scBox({}));var nb=box.querySelectorAll('#irDzSc .irfe-sc');nb[nb.length-1].querySelector('input').focus();return;}
     var sx=e.target.closest('.irfe-scx');if(sx){sx.parentNode.remove();return;}
     var tc=e.target.closest('#irDzT button');if(tc){tc.setAttribute('aria-pressed',tc.getAttribute('aria-pressed')==='true'?'false':'true');return;}
