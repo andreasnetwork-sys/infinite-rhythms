@@ -523,6 +523,18 @@ function ir_fe_diz_extra_save($k, $ex, $old = '') {
     if (is_array($ex)) $all[$k] = $ex; else unset($all[$k]);
     if (!$had) add_option('ir_diz_extra', $all, '', 'no'); else update_option('ir_diz_extra', $all, false);
 }
+/** 4.26.205: le scene della scheda, mandate dalla finestra come elenco JSON [{t, d, f, fc, y, q, k}]. */
+function ir_fe_sc_parse($json) {
+    $in = json_decode((string) $json, true); $out = [];
+    foreach ((array) $in as $sc) {
+        if (!is_array($sc)) continue;
+        $t = function ($v) { return trim(preg_replace('~\s+~u', ' ', sanitize_text_field((string) $v))); };
+        $y = function_exists('ir_youtube_id') ? (string) ir_youtube_id((string) ($sc['y'] ?? '')) : '';
+        $it = ['t' => $t($sc['t'] ?? ''), 'd' => $t($sc['d'] ?? ''), 'f' => $t($sc['f'] ?? ''), 'fc' => $t($sc['fc'] ?? ''), 'y' => $y, 'q' => $t($sc['q'] ?? ''), 'k' => sanitize_key($sc['k'] ?? '')];
+        if ($it['t'] !== '' || $it['y'] !== '' || $it['d'] !== '') $out[] = $it;
+    }
+    return array_slice($out, 0, 30);
+}
 function ir_fe_diz_extra_read() {
     $x = json_decode(wp_unslash((string) ($_POST['ex'] ?? '')), true);
     if (!is_array($x)) return null;
@@ -532,7 +544,7 @@ function ir_fe_diz_extra_read() {
     return ['t' => array_values(array_intersect(array_map('sanitize_key', (array) ($x['t'] ?? [])), $temi)), 'f' => $t($x['f'] ?? ''), 'fc' => $t($x['fc'] ?? ''),
         'r' => $t($x['r'] ?? ''), 'c' => $t($x['c'] ?? ''), 'v' => array_slice($v, 0, 12), 'b' => $t($x['b'] ?? ''),
         'y' => function_exists('ir_youtube_id') ? (string) ir_youtube_id((string) ($x['y'] ?? '')) : '', // 4.26.204: sigla, sketch o scena
-        'yk' => in_array($x['yk'] ?? '', ['sigla', 'sketch', 'video'], true) ? $x['yk'] : '', 'yq' => $t($x['yq'] ?? '')];
+        'yk' => in_array($x['yk'] ?? '', ['sigla', 'sketch', 'video'], true) ? $x['yk'] : '', 'yq' => $t($x['yq'] ?? ''), 'sc' => ir_fe_sc_parse((string) ($x['sc'] ?? ''))];
 }
 /** La scheda n° $i, controllando che sia proprio quella parola (se nel frattempo l'elenco è cambiato, si ferma). */
 function ir_fe_diz_find($i, $w) {
@@ -592,6 +604,24 @@ add_action('wp_ajax_ir_fe_ytset', function () {
     $ex = ir_diz_extra($w); $k = ir_diz_key($w);
     $raw = (array) (ir_diz_extra_all()[$k] ?? []);
     $ex['t'] = array_values(array_diff($ex['t'], ['sigle', 'sketch']));
+    if (!empty($_POST['add'])) { // 4.26.205: una scena in più, con il suo titolo
+        if ($y === '') wp_send_json_error(['msg' => 'Video non valido.']);
+        foreach ($ex['sc'] as $sc) if ($sc['y'] === $y) wp_send_json_error(['msg' => 'Questa scena c’è già.']);
+        $ex['sc'][] = ['t' => sanitize_text_field(wp_unslash($_POST['t'] ?? '')), 'd' => sanitize_text_field(wp_unslash($_POST['d'] ?? '')), 'f' => '', 'fc' => '', 'y' => $y, 'q' => '', 'k' => ''];
+        if ($ex['yq'] === '' && !empty($raw['yq'])) $ex['yq'] = (string) $raw['yq'];
+        ir_fe_diz_extra_save($k, $ex);
+        if (function_exists('ir_flush_cache')) ir_flush_cache();
+        wp_send_json_success(['id' => 'diz-' . sanitize_title($w)]);
+    }
+    if (isset($_POST['si']) && $_POST['si'] !== '') { // 4.26.205: il video di una delle scene
+        $si = (int) $_POST['si'];
+        if (!isset($ex['sc'][$si])) wp_send_json_error(['msg' => 'Scena non trovata: ricarica la pagina.']);
+        $ex['sc'][$si]['y'] = $y;
+        if ($ex['yq'] === '' && !empty($raw['yq'])) $ex['yq'] = (string) $raw['yq'];
+        ir_fe_diz_extra_save($k, $ex);
+        if (function_exists('ir_flush_cache')) ir_flush_cache();
+        wp_send_json_success(['id' => 'diz-' . sanitize_title($w)]);
+    }
     $ex['y'] = $y;
     $yk = sanitize_key($_POST['yk'] ?? ''); if (in_array($yk, ['sigla', 'sketch', 'video'], true)) $ex['yk'] = $yk;
     if ($ex['yq'] === '' && !empty($raw['yq'])) $ex['yq'] = (string) $raw['yq'];
@@ -668,9 +698,9 @@ add_action('wp_footer', function () {
     ?>
 <style id="irFe3Css">
 .ir-dz-card{position:relative}
-.ir-dz-card:has(.ir-fe-dzbar){padding-bottom:52px !important}
-.ir-fe-dzbar{position:absolute;bottom:10px;right:10px;z-index:6;display:flex;gap:6px}
-.ir-fe-dzbar button{width:32px;height:32px;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(10,10,14,.85);color:#fff;font-size:15px;line-height:30px;cursor:pointer}
+/* 4.26.205: Modifica e Cancella in una riga al centro, in fondo alla scheda (prima stavano nell'angolo, sotto la freccia "torna su") */
+.ir-fe-dzbar{position:static;display:flex;justify-content:center;gap:10px;margin:14px 0 16px}
+.ir-fe-dzbar button{height:36px;padding:0 14px;border-radius:18px;border:1px solid rgba(255,255,255,.35);background:rgba(10,10,14,.85);color:#fff;font:500 14px/34px system-ui,sans-serif;cursor:pointer;white-space:nowrap}
 .ir-fe-dzbar .ir-fe-dzdel:hover{background:#d63638;border-color:#d63638}
 .ir-fe-dzadd{display:block;width:100%;max-width:420px;margin:14px auto;padding:12px 16px;border-radius:8px;border:1px dashed #10B981;background:rgba(16,185,129,.12);color:#fff;font:600 15px/1.2 system-ui,sans-serif;cursor:pointer}
 #irFe3 .irfe-del{background:#d63638;color:#fff}
@@ -678,6 +708,9 @@ add_action('wp_footer', function () {
 #irFe3 .irfe-chips button{padding:8px 12px;border-radius:18px;border:1px solid #444;background:#0D0F12;color:#ddd;font-size:15px;cursor:pointer}
 #irFe3 .irfe-chips button[aria-pressed="true"]{background:#10B981;border-color:#10B981;color:#fff}
 .ir-fe-dzyt{display:block;width:100%;margin:0 0 14px;padding:11px 14px;border-radius:10px;border:1px dashed #10B981;background:rgba(16,185,129,.14);color:#fff;font:600 15px/1.2 system-ui,sans-serif;cursor:pointer}
+.ir-dz-scena .ir-fe-dzyt{margin:10px 0 0}
+#irFe3 .irfe-sc{position:relative;margin-top:10px;padding:8px 10px 10px;border:1px solid #333;border-radius:8px;background:#121418}
+#irFe3 .irfe-scx{float:right;margin:0 0 4px 8px;padding:5px 10px;border-radius:6px;border:0;background:#3a1d1d;color:#fff;font-size:13px;cursor:pointer}
 .ir-fe-dzyt.is-has{border-style:solid;background:rgba(16,185,129,.06);font-weight:500;font-size:13px;padding:8px 12px}
 #irFe3 .irfe-ytbtn{display:block;width:100%;margin:10px 0 0;padding:10px;border-radius:6px;border:0;background:#1f6feb;color:#fff;font-size:15px;cursor:pointer}
 #irFe3 .irfe-yt{display:flex;gap:10px;margin-top:10px;padding:8px;border:1px solid #333;border-radius:8px;background:#0D0F12}
@@ -705,6 +738,8 @@ function ui(){if(box)return box;box=document.createElement('div');box.id='irFe3'
   box.addEventListener('click',function(e){if(e.target===box||e.target.closest('.irfe-no'))box.hidden=true;if(e.target.closest('.irfe-ok'))go();
     if(e.target.closest('#irDzXys')){var q=($('#irDzXyq').value||'').trim()||(($('#irDzXyk').value==='sigla'?'sigla ':'')+$('#irDzW').value.trim());
       ytList($('#irDzXyr'),q,function(id,it){$('#irDzXy').value='https://youtu.be/'+id;if(!$('#irDzXyk').value)$('#irDzXyk').value='video';[].forEach.call(box.querySelectorAll('.irfe-yt'),function(x){x.classList.toggle('is-on',x===it);});msg('Video scelto: ora tocca Salva.');});return;}
+    if(e.target.closest('#irDzScAdd')){$('#irDzSc').insertAdjacentHTML('beforeend',scBox({}));var nb=box.querySelectorAll('#irDzSc .irfe-sc');nb[nb.length-1].querySelector('input').focus();return;}
+    var sx=e.target.closest('.irfe-scx');if(sx){sx.parentNode.remove();return;}
     var tc=e.target.closest('#irDzT button');if(tc){tc.setAttribute('aria-pressed',tc.getAttribute('aria-pressed')==='true'?'false':'true');return;}
     var c=e.target.closest('#irDzC button');if(c){c.setAttribute('aria-pressed',c.getAttribute('aria-pressed')==='true'?'false':'true');$('#irDzE').value=epFrom();}});
   box.addEventListener('keydown',function(e){if(e.key==='Escape')box.hidden=true;});return box;}
@@ -725,10 +760,14 @@ function extra(x){var h='<p class="irfe-grp">Il resto della scheda (tutto facolt
   for(var k in TEMI)h+='<button type="button" data-t="'+k+'" aria-pressed="'+((x.t||[]).indexOf(k)>=0)+'">'+esc(TEMI[k])+'</button>';
   return h+'</div>'+field('irDzXf','Frase simbolo (solo se è vera)',x.f||'',0,'es. Allegria!')+field('irDzXfc','Chi la dice, o da dove viene',x.fc||'',0,'es. Il saluto di Mike Bongiorno')+
   field('irDzXr','Il retroscena',x.r||'',1,'Una curiosità vera, poco conosciuta')+field('irDzXc','Come lo vedevamo',x.c||'',1,'es. La domenica pomeriggio su Rai 1')+
-  field('irDzXv','Voci collegate (nomi delle voci, separati da ;)',x.v||'',0,'es. Mike Bongiorno; Rischiatutto')+field('irDzXb','Canzone del sito da collegare (titolo o artista)',x.b||'',0,'es. Heidi')+
+  field('irDzXv','Voci collegate: le loro sigle e scene diventano pulsanti qui (nomi separati da ;)',x.v||'',0,'es. Mike Bongiorno; Rischiatutto')+field('irDzXb','Canzone del sito da collegare (titolo o artista)',x.b||'',0,'es. Heidi')+
   '<p class="irfe-grp">Video: sigla, sketch o scena</p><label for="irDzXyk">Che video è</label><select id="irDzXyk"><option value="">Nessun video</option><option value="sigla"'+(x.yk==='sigla'?' selected':'')+'>La sigla</option><option value="sketch"'+(x.yk==='sketch'?' selected':'')+'>Sketch o scena da film</option><option value="video"'+(x.yk==='video'?' selected':'')+'>Altro video</option></select>'+
   field('irDzXy','Link del video YouTube',x.y?'https://youtu.be/'+x.y:'',0,'https://youtu.be/…')+'<input id="irDzXyq" type="hidden" value="'+esc(x.yq||'')+'">'+
-  '<button type="button" class="irfe-ytbtn" id="irDzXys">🔎 Cerca su YouTube</button><div class="irfe-ytres" id="irDzXyr"></div>';}
+  '<button type="button" class="irfe-ytbtn" id="irDzXys">🔎 Cerca su YouTube</button><div class="irfe-ytres" id="irDzXyr"></div>'+
+  '<p class="irfe-grp">Le scene da ricordare</p><div id="irDzSc">'+(x.sc||[]).map(scBox).join('')+'</div><button type="button" class="irfe-ytbtn" id="irDzScAdd" style="background:#262A33">＋ Aggiungi una scena</button>';}
+function scBox(c){c=c||{};var id='s'+Math.random().toString(36).slice(2,8);return '<div class="irfe-sc" data-k="'+esc(c.k||'')+'" data-q="'+esc(c.q||'')+'"><button type="button" class="irfe-scx" title="Togli questa scena">✕ Togli</button>'+
+  field(id+'t','Titolo della scena',c.t||'',0,'es. La lettera')+field(id+'d','Il racconto della scena',c.d||'',1,'Cosa succede, in che film')+field(id+'f','Frase (solo se è vera)',c.f||'',0,'')+field(id+'c','Chi la dice',c.fc||'',0,'')+field(id+'y','Link del video YouTube',c.y?'https://youtu.be/'+c.y:'',0,'https://youtu.be/…')+'</div>';}
+function scRead(){return [].map.call(box.querySelectorAll('#irDzSc .irfe-sc'),function(b){var f=b.querySelectorAll('input,textarea');return {t:f[0].value.trim(),d:f[1].value.trim(),f:f[2].value.trim(),fc:f[3].value.trim(),y:f[4].value.trim(),k:b.getAttribute('data-k'),q:b.getAttribute('data-q')};});}
 /* 4.26.204: ricerca dei video su YouTube (dal server del sito) con anteprime da scegliere */
 function ytAjax(data){var fd=new FormData();fd.append('nonce',N);for(var k in data)fd.append(k,data[k]);return fetch(U,{method:'POST',body:fd,credentials:'same-origin'}).then(function(r){return r.json();});}
 function ytList(el,q,pick){el.innerHTML='<p class="irfe-prev">Cerco «'+esc(q)+'»…</p>';
@@ -756,7 +795,7 @@ function go(){var ok=$('.irfe-ok');if(ok.disabled||!cur)return;var data={op:cur.
     if($('#irDzNo')&&$('#irDzNo').checked&&!data.f)data.f='none';
     if($('#irDzT'))data.ex=JSON.stringify({t:[].slice.call(box.querySelectorAll('#irDzT [aria-pressed="true"]')).map(function(b){return b.getAttribute('data-t');}),
       f:$('#irDzXf').value.trim(),fc:$('#irDzXfc').value.trim(),r:$('#irDzXr').value.trim(),c:$('#irDzXc').value.trim(),v:$('#irDzXv').value.trim(),b:$('#irDzXb').value.trim(),
-      y:$('#irDzXyk').value?$('#irDzXy').value.trim():'',yk:$('#irDzXyk').value,yq:$('#irDzXyq').value});
+      y:$('#irDzXyk').value?$('#irDzXy').value.trim():'',yk:$('#irDzXyk').value,yq:$('#irDzXyq').value,sc:JSON.stringify(scRead())});
     if(!data.w||!data.d){msg('Servono almeno la parola e la spiegazione.',true);return;}}
   ok.disabled=true;msg('Salvo…');
   ajax(data).then(function(r){ok.disabled=false;if(!r||!r.success){msg((r&&r.data&&r.data.msg)||'Errore.',true);return;}
@@ -766,22 +805,33 @@ function go(){var ok=$('.irfe-ok');if(ok.disabled||!cur)return;var data={op:cur.
 function tools(){var list=document.getElementById('irDzList');if(!list)return;
   if(!document.querySelector('.ir-fe-dzadd')){var a=document.createElement('button');a.type='button';a.className='ir-fe-dzadd';a.textContent='＋ Aggiungi una parola';list.parentNode.insertBefore(a,list);}
   list.querySelectorAll('.ir-dz-card').forEach(function(c){if(c.querySelector('.ir-fe-dzbar'))return;var b=document.createElement('div');b.className='ir-fe-dzbar';
-    b.innerHTML='<button type="button" class="ir-fe-dzed" title="Modifica la parola" aria-label="Modifica la parola">✏</button><button type="button" class="ir-fe-dzdel" title="Cancella la parola" aria-label="Cancella la parola">🗑</button>';c.appendChild(b);
+    b.innerHTML='<button type="button" class="ir-fe-dzsc" title="Aggiungi una scena">＋ Scena</button><button type="button" class="ir-fe-dzed" title="Modifica la voce">✏ Modifica</button><button type="button" class="ir-fe-dzdel" title="Cancella la voce">🗑</button>';c.appendChild(b);
     /* 4.26.204: sigla o scena da scegliere: un tasto grande sulla scheda */
     var yk=c.getAttribute('data-yk');if(yk&&!c.querySelector('.ir-fe-dzyt')){var y=document.createElement('button');y.type='button';y.className='ir-fe-dzyt'+(c.getAttribute('data-y')?' is-has':'');
       y.textContent=(c.getAttribute('data-y')?'🎬 Cambia ':'🎬 Scegli ')+(yk==='sigla'?'la sigla':yk==='sketch'?'la scena':'il video');
-      var d=c.querySelector('.ir-dz-d');if(d)d.parentNode.insertBefore(y,d.nextSibling);else c.appendChild(y);}});}
-function ytPick(card){ui();cur=null;var w=((card.querySelector('.ir-dz-w')||{}).textContent||'').trim(),yk=card.getAttribute('data-yk')||'video';
+      var d=c.querySelector('.ir-dz-d');if(d)d.parentNode.insertBefore(y,d.nextSibling);else c.appendChild(y);}
+    c.querySelectorAll('.ir-dz-scena').forEach(function(sc){if(sc.querySelector('.ir-fe-dzsy'))return;var z=document.createElement('button');z.type='button';z.className='ir-fe-dzyt ir-fe-dzsy'+(sc.getAttribute('data-y')?' is-has':'');
+      z.textContent=sc.getAttribute('data-y')?'🎬 Cambia il video della scena':'🎬 Scegli il video della scena';sc.appendChild(z);});});}
+function ytPick(card,add,sc){ui();cur=null;var w=((card.querySelector('.ir-dz-w')||{}).textContent||'').trim(),yk=sc?'sketch':(card.getAttribute('data-yk')||'video');
   $('.irfe-ok').style.display='none';
+  if(add){$('h3').textContent='＋ Una scena per «'+w+'»';msg('');box.hidden=false;
+    $('.irfe-body').innerHTML='<label for="irYtT">Titolo della scena</label><input id="irYtT" type="text" placeholder="es. La lettera"><label for="irYtD">Il racconto (facoltativo)</label><textarea id="irYtD" rows="3" placeholder="Cosa succede, in che film"></textarea><label for="irYtQ">Cerca su YouTube</label><div class="irfe-two"><div><input id="irYtQ" type="text" value="'+esc(w)+' scena"></div><button type="button" class="irfe-ytbtn" id="irYtGo" style="flex:none;width:auto;margin:0">Cerca</button></div><div class="irfe-ytres" id="irYtR"></div><p class="irfe-prev">Per cambiare o togliere le scene: ✏ Modifica, in fondo alla finestra.</p>';
+    var go2=function(){ytList($('#irYtR'),$('#irYtQ').value.trim(),function(id,it){var t=$('#irYtT').value.trim();if(!t){msg('Scrivi prima il titolo della scena (es. La lettera).',true);$('#irYtT').focus();return;}msg('Salvo…');
+      ytAjax({action:'ir_fe_ytset',w:w,y:id,add:1,t:t,d:$('#irYtD').value.trim()}).then(function(r){if(!r||!r.success){msg((r&&r.data&&r.data.msg)||'Errore.',true);return;}msg('✅ Fatto, aggiorno la pagina…');
+        setTimeout(function(){if(window.irFeReload)irFeReload({sel:'#'+CSS.escape(r.data.id)});else location.reload();},500);}).catch(function(){msg('Connessione assente, riprova.',true);});});};
+    $('#irYtGo').onclick=go2;$('#irYtQ').onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();go2();}};go2();$('#irYtT').focus();return;}
   $('h3').textContent='🎬 '+(yk==='sigla'?'La sigla di «':yk==='sketch'?'La scena «':'Il video di «')+w+'»';$('.irfe-ok').disabled=true;$('.irfe-ok').className='irfe-ok';$('.irfe-ok').textContent='Salva';msg('');box.hidden=false;
-  $('.irfe-body').innerHTML='<label for="irYtQ">Cerca su YouTube</label><div class="irfe-two"><div><input id="irYtQ" type="text" value="'+esc(card.getAttribute('data-yq')||w)+'"></div><button type="button" class="irfe-ytbtn" id="irYtGo" style="flex:none;width:auto;margin:0">Cerca</button></div><div class="irfe-ytres" id="irYtR"></div>'+
-    (card.getAttribute('data-y')?'<button type="button" class="irfe-ytbtn" id="irYtDel" style="background:#3a1d1d">Togli il video</button>':'');
+  var st=sc?((sc.querySelector('.ir-dz-sct')||{}).textContent||'').replace(/^🎬/,'').trim():'';if(sc)$('h3').textContent='🎬 La scena «'+st+'»';
+  $('.irfe-body').innerHTML='<label for="irYtQ">Cerca su YouTube</label><div class="irfe-two"><div><input id="irYtQ" type="text" value="'+esc(sc?(sc.getAttribute('data-q')||w+' '+st):(card.getAttribute('data-yq')||w))+'"></div><button type="button" class="irfe-ytbtn" id="irYtGo" style="flex:none;width:auto;margin:0">Cerca</button></div><div class="irfe-ytres" id="irYtR"></div>'+
+    ((sc?sc:card).getAttribute('data-y')?'<button type="button" class="irfe-ytbtn" id="irYtDel" style="background:#3a1d1d">Togli il video</button>':'');
   var go=function(){ytList($('#irYtR'),$('#irYtQ').value.trim(),function(id){save(id);});},save=function(id){msg('Salvo…');
-    ytAjax({action:'ir_fe_ytset',w:w,y:id,yk:yk}).then(function(r){if(!r||!r.success){msg((r&&r.data&&r.data.msg)||'Errore.',true);return;}msg('✅ Fatto, aggiorno la pagina…');
+    ytAjax(sc?{action:'ir_fe_ytset',w:w,y:id,si:sc.getAttribute('data-si')}:{action:'ir_fe_ytset',w:w,y:id,yk:yk}).then(function(r){if(!r||!r.success){msg((r&&r.data&&r.data.msg)||'Errore.',true);return;}msg('✅ Fatto, aggiorno la pagina…');
       setTimeout(function(){if(window.irFeReload)irFeReload({sel:'#'+CSS.escape(r.data.id)});else location.reload();},500);}).catch(function(){msg('Connessione assente, riprova.',true);});};
   $('#irYtGo').onclick=go;$('#irYtQ').onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();go();}};if($('#irYtDel'))$('#irYtDel').onclick=function(){save('');};go();}
-document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('.ir-fe-dzadd,.ir-fe-dzed,.ir-fe-dzdel,.ir-fe-dzyt');if(!t)return;e.preventDefault();e.stopPropagation();
+document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('.ir-fe-dzadd,.ir-fe-dzed,.ir-fe-dzdel,.ir-fe-dzyt,.ir-fe-dzsc');if(!t)return;e.preventDefault();e.stopPropagation();
+  if(t.classList.contains('ir-fe-dzsy'))return ytPick(t.closest('.ir-dz-card'),0,t.closest('.ir-dz-scena'));
   if(t.classList.contains('ir-fe-dzyt'))return ytPick(t.closest('.ir-dz-card'));
+  if(t.classList.contains('ir-fe-dzsc'))return ytPick(t.closest('.ir-dz-card'),1);
   if(t.classList.contains('ir-fe-dzadd'))open('add');else open(t.classList.contains('ir-fe-dzdel')?'del':'edit',t.closest('.ir-dz-card'));},true);
 tools();new MutationObserver(function(){if(tools.t)return;tools.t=setTimeout(function(){tools.t=0;tools();},200);}).observe(document.body,{childList:true,subtree:true});
 })();</script>

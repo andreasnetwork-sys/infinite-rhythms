@@ -1325,3 +1325,55 @@ add_action('init', function () {
     else { remove_all_filters('sanitize_option_ir_settings'); update_option('ir_settings', $s); }
     if (function_exists('ir_flush_cache')) ir_flush_cache();
 }, 82);
+
+/* 4.26.205 (Andrea): le scene non hanno più una scheda a parte, stanno dentro la scheda dell'attore (Totò, Ugo Tognazzi, Lino Banfi…).
+   Le 15 schede degli sketch si tolgono dall'elenco salvato; il video già scelto da Andrea e il testo, se l'ha cambiato, passano alla scena dell'attore.
+   Si aggiungono le schede di Ugo Tognazzi e del Trio, se mancano. */
+add_action('init', function () {
+    if (get_option('ir_v426205_scene_done')) return;
+    update_option('ir_v426205_scene_done', 1, true);
+    if (!function_exists('ir_diz_parse') || !function_exists('ir_diz_key')) return;
+    $s = get_option('ir_settings', []); $s = is_array($s) ? $s : [];
+    $saved = (string) ($s['dizionario'] ?? '');
+    $def = json_decode((string) @file_get_contents(IR_DIR . 'includes/diz-extra.json'), true); $def = is_array($def) ? $def : [];
+    $opt = get_option('ir_diz_extra', null); $hadOpt = is_array($opt); $opt = $hadOpt ? $opt : [];
+    $old = []; // vecchia scheda => chiave dell'attore
+    foreach ($def as $ak => $e) foreach ((array) ($e['sc'] ?? []) as $sc) if (!empty($sc['k'])) $old[$sc['k']] = $ak;
+    $keep = []; $txt = []; $have = [];
+    foreach (preg_split('~\r?\n~', $saved) as $line) {
+        $p = ir_diz_parse($line);
+        if ($p) { $k = ir_diz_key($p[0]['w']); if (isset($old[$k])) { $txt[$k] = $p[0]['d']; continue; } $have[$k] = 1; }
+        if (trim($line) !== '') $keep[] = $line;
+    }
+    $touch = [];
+    foreach ($old as $ok => $ak) {
+        $y = isset($opt[$ok]['y']) ? (string) $opt[$ok]['y'] : '';
+        $sameTxt = true;
+        foreach ((array) ($def[$ak]['sc'] ?? []) as $sc) if (($sc['k'] ?? '') === $ok && isset($txt[$ok]) && trim($txt[$ok]) !== '' && strpos((string) $sc['d'], trim($txt[$ok])) !== 0) $sameTxt = false;
+        if ($y !== '' || !$sameTxt || isset($opt[$ak])) $touch[$ak][] = $ok;
+        unset($opt[$ok]);
+    }
+    foreach ($touch as $ak => $oks) {
+        $e = isset($opt[$ak]) && is_array($opt[$ak]) ? $opt[$ak] : (array) ($def[$ak] ?? []);
+        if (empty($e['sc'])) $e['sc'] = (array) ($def[$ak]['sc'] ?? []);
+        foreach ($e['sc'] as $i => $sc) {
+            $ok = (string) ($sc['k'] ?? ''); if (!in_array($ok, $oks, true)) continue;
+            $oldOpt = (array) ((get_option('ir_diz_extra', []) ?: [])[$ok] ?? []);
+            if (!empty($oldOpt['y'])) $e['sc'][$i]['y'] = (string) $oldOpt['y'];
+            if (isset($txt[$ok]) && trim($txt[$ok]) !== '' && strpos((string) $sc['d'], trim($txt[$ok])) !== 0) $e['sc'][$i]['d'] = trim($txt[$ok]);
+        }
+        $opt[$ak] = $e;
+    }
+    foreach (preg_split('~\r?\n~', (string) @file_get_contents(IR_DIR . 'includes/dizionario.txt')) as $line) {
+        $p = ir_diz_parse($line); if (!$p) continue;
+        $k = ir_diz_key($p[0]['w']);
+        if (in_array($k, ['ugotognazzi', 'iltriomarchesinilopezesolenghi'], true) && !isset($have[$k])) { $keep[] = trim($line); $have[$k] = 1; }
+    }
+    if (trim($saved) !== '') {
+        $s['dizionario'] = implode("\n", $keep);
+        if (function_exists('ir_update_option_safe')) { ir_update_option_safe('ir_settings', $s); }
+        else { remove_all_filters('sanitize_option_ir_settings'); update_option('ir_settings', $s); }
+    }
+    if ($hadOpt) update_option('ir_diz_extra', $opt, false);
+    if (function_exists('ir_flush_cache')) ir_flush_cache();
+}, 83);

@@ -1291,12 +1291,22 @@ function ir_diz_extra($w) {
     $e = is_array($e) ? $e : [];
     $o = ['t' => [], 'f' => '', 'fc' => '', 'r' => '', 'c' => '', 'v' => [], 'b' => '', 'y' => '', 'yk' => '', 'yq' => ''];
     foreach ($o as $k => $v) if (isset($e[$k])) $o[$k] = is_array($v) ? array_values(array_filter(array_map('strval', (array) $e[$k]), 'strlen')) : trim((string) $e[$k]);
+    // 4.26.205 (Andrea): le scene stanno dentro la scheda dell'attore, quante se ne vuole:
+    // [['t' => titolo, 'd' => descrizione, 'f' => frase, 'fc' => chi la dice, 'y' => id YouTube (anche vuoto), 'q' => cosa cercare, 'k' => vecchia scheda], …]
+    $o['sc'] = [];
+    foreach ((array) ($e['sc'] ?? []) as $sc) {
+        if (!is_array($sc)) continue;
+        $sy = trim((string) ($sc['y'] ?? '')); $sy = $sy !== '' && function_exists('ir_youtube_id') ? (string) ir_youtube_id($sy) : $sy;
+        if (!preg_match('~^[A-Za-z0-9_-]{11}$~', $sy)) $sy = '';
+        $it = ['t' => trim((string) ($sc['t'] ?? '')), 'd' => trim((string) ($sc['d'] ?? '')), 'f' => trim((string) ($sc['f'] ?? '')), 'fc' => trim((string) ($sc['fc'] ?? '')), 'y' => $sy, 'q' => trim((string) ($sc['q'] ?? '')), 'k' => (string) ($sc['k'] ?? '')];
+        if ($it['t'] !== '' || $it['y'] !== '' || $it['d'] !== '') $o['sc'][] = $it;
+    }
     // 4.26.204: il video YouTube della scheda (sigla, sketch o scena) e il suo tipo
     $o['y'] = $o['y'] !== '' && function_exists('ir_youtube_id') ? (string) ir_youtube_id($o['y']) : (preg_match('~^[A-Za-z0-9_-]{11}$~', $o['y']) ? $o['y'] : '');
     if (!in_array($o['yk'], ['sigla', 'sketch', 'video'], true)) $o['yk'] = $o['y'] !== '' ? 'video' : '';
     $o['t'] = array_values(array_diff($o['t'], ['sigle', 'sketch']));
     if ($o['y'] !== '' && $o['yk'] === 'sigla') $o['t'][] = 'sigle';
-    if ($o['yk'] === 'sketch') $o['t'][] = 'sketch'; // le schede degli sketch restano nel tema anche prima di avere il video
+    if ($o['yk'] === 'sketch' || $o['sc']) $o['t'][] = 'sketch'; // le schede degli sketch restano nel tema anche prima di avere il video
     $o['t'] = array_values(array_intersect($o['t'], array_keys(ir_diz_temi())));
     return $o;
 }
@@ -1360,14 +1370,33 @@ function ir_render_dizionario() {
         $more = ($x['f'] !== '' ? '<blockquote class="ir-dz-q"><p lang="it">“' . esc_html(trim($x['f'], '“”"')) . '”</p>' . ($x['fc'] !== '' ? '<cite>' . esc_html($x['fc']) . '</cite>' : '') . '</blockquote>' : '')
             . ($x['r'] !== '' ? '<div class="ir-dz-x ir-dz-retro"><b>Il retroscena</b><p lang="it">' . esc_html($x['r']) . '</p></div>' : '')
             . ($x['c'] !== '' ? '<div class="ir-dz-x ir-dz-come"><b>Come lo vedevamo</b><p lang="it">' . esc_html($x['c']) . '</p></div>' : '');
-        // 4.26.204: il video si apre dentro la scheda (YouTube senza cookie), la musica del sito va in pausa
-        if ($x['y'] !== '') $more .= '<div class="ir-dz-vid"><button type="button" class="ir-dz-play" data-dzy="' . esc_attr($x['y']) . '" aria-label="' . esc_attr(($x['yk'] === 'sigla' ? 'Guarda la sigla' : ($x['yk'] === 'sketch' ? 'Guarda la scena' : 'Guarda il video')) . ': ' . $e['w']) . '">'
-            . '<img src="https://i.ytimg.com/vi/' . esc_attr($x['y']) . '/hqdefault.jpg" alt="" loading="lazy" decoding="async"><span class="ir-dz-pl"><i aria-hidden="true">▶</i>' . ($x['yk'] === 'sigla' ? 'Guarda la sigla' : ($x['yk'] === 'sketch' ? 'Guarda la scena' : 'Guarda il video')) . '</span></button></div>';
+        // 4.26.205 (Andrea): niente "Voci collegate"; al loro posto pulsanti, solo quando c'è qualcosa da aprire:
+        // la sigla o la scena della voce, le altre scene, le sigle e le scene delle voci collegate (da Lino Banfi si vede il dottor Tomas), la canzone del sito.
+        // Il video si apre dentro la scheda (YouTube senza cookie) e la musica del sito va in pausa.
+        $btn = function ($id, $ico, $txt) { return '<button type="button" class="ir-dz-btn" data-dzy="' . esc_attr($id) . '"><span aria-hidden="true">' . $ico . '</span>' . esc_html($txt) . '</button>'; };
+        $acts = ''; $seen = [];
+        if ($x['y'] !== '') { $seen[$x['y']] = 1; $acts .= $btn($x['y'], $x['yk'] === 'sketch' ? '🎬' : '▶', $x['yk'] === 'sigla' ? 'Guarda la sigla' : ($x['yk'] === 'sketch' ? 'Guarda la scena' : 'Guarda il video')); }
+        // 4.26.205: le scene dell'attore, ognuna con titolo, racconto, frase e il suo pulsante
+        $scs = '';
+        foreach ($x['sc'] as $n => $sc) {
+            if ($sc['y'] !== '') $seen[$sc['y']] = 1;
+            $scs .= '<div class="ir-dz-scena" data-si="' . (int) $n . '"' . ($sc['q'] !== '' ? ' data-q="' . esc_attr($sc['q']) . '"' : '') . ($sc['y'] !== '' ? ' data-y="' . esc_attr($sc['y']) . '"' : '') . '>'
+                . '<h3 class="ir-dz-sct"><span aria-hidden="true">🎬</span>' . esc_html($sc['t'] !== '' ? $sc['t'] : 'La scena ' . ($n + 1)) . '</h3>'
+                . ($sc['d'] !== '' ? '<p lang="it">' . esc_html($sc['d']) . '</p>' : '')
+                . ($sc['f'] !== '' ? '<blockquote class="ir-dz-q"><p lang="it">“' . esc_html(trim($sc['f'], '“”"')) . '”</p>' . ($sc['fc'] !== '' ? '<cite>' . esc_html($sc['fc']) . '</cite>' : '') . '</blockquote>' : '')
+                . ($sc['y'] !== '' ? '<div class="ir-dz-acts">' . $btn($sc['y'], '▶', 'Guarda la scena') . '</div>' : '')
+                . '</div>';
+        }
+        if ($scs !== '') $more .= '<div class="ir-dz-scene"><b class="ir-dz-sck">' . (count($x['sc']) > 1 ? 'Le scene da ricordare' : 'La scena da ricordare') . '</b>' . $scs . '</div>';
+        $nl = 0;
+        foreach ($x['v'] as $vn) {
+            if ($nl >= 4 || ir_diz_key($vn) === ir_diz_key($e['w'])) continue;
+            $vx = ir_diz_extra($vn);
+            if ($vx['y'] !== '' && !isset($seen[$vx['y']])) { $seen[$vx['y']] = 1; $nl++; $acts .= $btn($vx['y'], $vx['yk'] === 'sketch' ? '🎬' : '▶', $vx['yk'] === 'sigla' ? 'La sigla di ' . $vn : $vn); }
+        }
         $song = $x['b'] !== '' ? ir_diz_song($x['b']) : null;
-        $links = '';
-        foreach ($x['v'] as $vn) { $vk = ir_diz_key($vn); if ($vk !== ir_diz_key($e['w'])) $links .= '<a href="#diz-@@' . $vk . '@@" data-dzv="' . esc_attr($vk) . '">' . esc_html($vn) . '</a>'; }
-        $foot = ($song && function_exists('ir_br_target') && !empty($song['p']) ? '<a class="ir-dz-song" href="' . esc_url(ir_br_target($song['p'])) . '"><span aria-hidden="true">♪</span> Ascolta sul sito: <b>' . esc_html($song['t']) . '</b>' . ($song['a'] !== '' ? ' · ' . esc_html($song['a']) : '') . '</a>' : '')
-            . ($links !== '' ? '<nav class="ir-dz-vedi" aria-label="Voci collegate"><b>Voci collegate</b>' . $links . '</nav>' : '');
+        if ($song && function_exists('ir_br_target') && !empty($song['p'])) $acts .= '<a class="ir-dz-btn ir-dz-song" href="' . esc_url(ir_br_target($song['p'])) . '"><span aria-hidden="true">🎵</span>Ascolta la canzone<small>' . esc_html($song['t']) . ($song['a'] !== '' ? ' · ' . esc_html($song['a']) : '') . '</small></a>';
+        $foot = $acts !== '' ? '<div class="ir-dz-acts">' . $acts . '</div>' : '';
         if ($foot !== '') $foot = '<div class="ir-dz-foot">' . $foot . '</div>';
         $items .= '<article class="ir-dz-card' . ($ft ? ' has-ph' : '') . '" id="diz-' . esc_attr(sanitize_title($e['w'])) . '" data-k="' . esc_attr(ir_diz_key($e['w'])) . '" data-dec="' . esc_attr(implode(' ', $e['decs'])) . '" data-gen="' . esc_attr(mb_strtolower($e['gl'])) . '" data-tema="' . esc_attr(implode(' ', $x['t'])) . '"' . ($x['yk'] !== '' ? ' data-yk="' . esc_attr($x['yk']) . '" data-yq="' . esc_attr($x['yq'] !== '' ? $x['yq'] : $e['w']) . '"' . ($x['y'] !== '' ? ' data-y="' . esc_attr($x['y']) . '"' : '') : '') . ' style="--dz-c:' . esc_attr($c) . '">'
             . '<span class="ir-dz-wm" aria-hidden="true">' . $ic . '</span>'
@@ -1382,9 +1411,6 @@ function ir_render_dizionario() {
             . '</article>';
         $ids[ir_diz_key($e['w'])] = sanitize_title($e['w']);
     }
-    // 4.26.202: le voci collegate puntano solo a schede che ci sono davvero
-    $items = preg_replace_callback('~<a href="#diz-@@([a-z0-9]*)@@" data-dzv="[a-z0-9]*">[^<]*</a>~', function ($m) use ($ids) { return isset($ids[$m[1]]) ? str_replace('@@' . $m[1] . '@@', esc_attr($ids[$m[1]]), $m[0]) : ''; }, $items);
-    $items = str_replace(['<nav class="ir-dz-vedi" aria-label="Voci collegate"><b>Voci collegate</b></nav>', '<div class="ir-dz-foot"></div>'], '', $items);
     // 4.26.202: i temi, sotto le generazioni (solo quelli che hanno almeno una voce)
     $temi = '';
     foreach (ir_diz_temi() as $tk => $tl) if (!empty($tcount[$tk])) $temi .= '<button type="button" data-dzt="' . esc_attr($tk) . '" aria-pressed="false">' . esc_html($tl) . '<small>' . (int) $tcount[$tk] . '</small></button>';
