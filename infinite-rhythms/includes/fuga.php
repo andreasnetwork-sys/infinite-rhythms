@@ -154,6 +154,8 @@ function ir_fuga_text_defs() {
         'fg_o_lucchetto' => ['Ricordo: lucchetto del telefono', 'Si infilava in un foro del disco e impediva di fare i numeri. In tante case arrivava dopo una bolletta troppo alta. Rispondere si poteva ancora, chiamare no.'],
         // 4.26.200: i cinque livelli
         'fg_five' => ['Inizio: titolo sopra i cinque livelli', 'Un gioco, *cinque livelli*'],
+        'fg_tapl' => ['Inizio: invito sotto il titolo', 'Tocca un livello per leggere la sua storia.'],
+        'fg_locked' => ['Inizio: livello ancora chiuso ({livello})', 'Si gioca dopo aver superato il livello {livello}.'],
         'fg_lev' => ['Parola livello', 'Livello'],
         'fg_quit' => ['Pulsante per fermarsi', 'Termina'],
         'fg_l1_n' => ['Livello 1: nome', 'La cameretta'],
