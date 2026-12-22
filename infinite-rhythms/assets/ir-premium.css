@@ -2351,3 +2351,36 @@ html body #irRoot #irDzStory .ir-dzst-txt > p.ir-dzst-pre::first-letter { float:
 html body #irRoot #irDzStory .ir-dzst-txt > p.ir-dzst-pre + p { font-family: var(--cam-display) !important; font-size: 19px !important; line-height: 1.55 !important; color: #fff !important; }
 html body #irRoot #irDzStory .ir-dzst-txt > p.ir-dzst-pre + p::first-letter { float: left; font-size: 3.3em; line-height: .85; padding: 6px 10px 0 0; color: var(--pm-gold2); font-family: var(--cam-display); }
 @media (max-width: 760px) { html body #irRoot #irDzStory .ir-dzst-txt > p.ir-dzst-pre + p { font-size: 17.5px !important; } }
+
+/* 4.26.199 — Home: "Tutto di quegli anni", sei riquadri sotto le cassette (foto sempre intere, mai tagliate) */
+html body #irRoot.ir-club #quegli-anni { --sec: #e0785a; }
+html body #irRoot .ir-qa { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; margin: 22px 0 0; }
+html body #irRoot .ir-qa-t { display: flex !important; flex-direction: column; align-items: center; min-width: 0; padding: 14px 8px 12px; box-sizing: border-box; border-radius: 14px; text-align: center; text-decoration: none !important; color: #fff !important;
+  background: radial-gradient(90% 62% at 50% 30%, color-mix(in srgb, var(--q) 34%, transparent), transparent 75%), #17171b; border: 1px solid color-mix(in srgb, var(--q) 34%, rgba(255, 255, 255, .06)); transition: border-color .2s, transform .2s; }
+html body #irRoot .ir-qa-p { display: flex; align-items: center; justify-content: center; width: 100%; height: 118px; margin-bottom: 10px; }
+html body #irRoot .ir-qa-p img { display: block; width: auto !important; height: auto !important; max-width: 92% !important; max-height: 100% !important; object-fit: contain !important; }
+html body #irRoot .ir-qa-p img.is-ph { border-radius: 6px; border: 3px solid #f1ebdf; box-sizing: border-box; }
+html body #irRoot .ir-qa-y { font-family: var(--cam-display, inherit); font-weight: 700; font-size: 50px; line-height: 1; letter-spacing: -.02em; color: color-mix(in srgb, var(--q) 55%, #fff); }
+html body #irRoot .ir-qa-t b { font-size: 16px; font-weight: 700; line-height: 1.25; white-space: nowrap; }
+html body #irRoot .ir-qa-t small { font-size: 13px; line-height: 1.35; white-space: nowrap; color: color-mix(in srgb, var(--q) 45%, #fff); }
+html body #irRoot #quegli-anni .ir-qa-i { margin: 18px auto 0 !important; }
+html body #irRoot #quegli-anni .ir-qa-cr { margin: 4px 0 0 !important; font-size: 11px !important; line-height: 1.4 !important; text-align: center !important; color: rgba(255, 255, 255, .5) !important; }
+html body #irRoot #quegli-anni .ir-qa-cr summary { display: inline-block; padding: 4px 10px; cursor: pointer; list-style: none; }
+html body #irRoot #quegli-anni .ir-qa-cr summary::-webkit-details-marker { display: none; }
+html body #irRoot #quegli-anni .ir-qa-cr a { color: inherit !important; text-decoration: none !important; }
+html body #irRoot .ir-qa-t:focus-visible { outline: 2px solid var(--q); outline-offset: 2px; }
+@media (hover: hover) { html body #irRoot .ir-qa-t:hover { border-color: var(--q); transform: translateY(-2px); } }
+html body #irRoot .ir-dz .ir-dz-card.is-here { border-color: var(--dz-c) !important; }
+@media (max-width: 760px) {
+  html body #irRoot.ir-club #quegli-anni.ir-section { margin-top: 14px !important; padding: 11px 12px 8px !important; }
+  html body #irRoot #quegli-anni > .ir-kicker { display: none !important; }
+  html body #irRoot #quegli-anni > .ir-h2 { margin: 0 !important; }
+  html body #irRoot .ir-qa { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+  html body #irRoot .ir-qa-t { padding: 8px 4px 7px; border-radius: 12px; }
+  html body #irRoot .ir-qa-p { height: 52px; margin-bottom: 4px; }
+  html body #irRoot .ir-qa-p img.is-ph { border-width: 2px; border-radius: 4px; }
+  html body #irRoot .ir-qa-y { font-size: 32px; }
+  html body #irRoot .ir-qa-t b { font-size: 14px; }
+  html body #irRoot .ir-qa-t small { font-size: 12px; }
+  html body #irRoot #quegli-anni .ir-qa-i { margin-top: 10px !important; font-size: 14px !important; line-height: 1.45 !important; }
+}

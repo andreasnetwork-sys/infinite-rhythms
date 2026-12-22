@@ -1,5 +1,5 @@
 {
-  "version": "4.26.197",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.197.zip",
-  "notes": "4.26.197: il logo della web app è senza sfondo. All'apertura la cassetta appare direttamente sul nero, senza il riquadro grigio intorno. Le icone scelte dal pannello restano trasparenti se l'immagine è trasparente."
+  "version": "4.26.199",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.199.zip",
+  "notes": "4.26.199: nella Home, subito sotto le cassette, c'è la finestra \"Tutto di quegli anni\": TV, cinema, personaggi, oggetti, giochi e anno per anno. Ogni giorno mostra voci diverse dell'Enciclopop e un anno di Amarcord. Si sposta o si spegne dall'ordine della Home nel pannello; le scritte si cambiano in Testi → Home."
 }

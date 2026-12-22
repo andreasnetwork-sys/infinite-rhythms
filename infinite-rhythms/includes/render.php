@@ -559,6 +559,8 @@ function ir_render_home($page = null) {
     $o = ir_open($page['key'], $page) . ir_hero($page, $actions, ir_t('h_deck', ['n' => count($tracks), 'artisti' => '']));
     $sec = function ($id, $k, $body, $extra = '') { return '<section class="ir-wrap ir-section"' . ($id ? ' id="' . $id . '"' : '') . '><p class="ir-kicker">' . ir_t($k . '_k') . '</p><h2 class="ir-h2">' . ir_title($k . '_t') . '</h2>' . $extra . $body . '</section>'; };
 
+    $qaSec = function () use ($sec) { $b = function_exists('ir_qa_section') ? ir_qa_section() : ''; return $b !== '' ? $sec('quegli-anni', 'h_qa', $b) : ''; };
+
     // brano del giorno: scelto dal server, uguale per tutto il giorno
     $with = [];
     foreach ($tracks as $i => $t) if ($t['c'] !== '') $with[] = $i;
@@ -588,7 +590,13 @@ function ir_render_home($page = null) {
                 // 4.26.103: sul telefono la scritta sopra il titolo e il titolo stanno qui, sotto "Le mie cassette" (in alto c'è subito la cassetta); sul computer restano in alto
                 $pay = $GLOBALS['ir_home_pay'] ?? null;
                 $payM = $pay ? '<div class="ir-home-pay-m">' . ($pay['e'] !== '' ? '<p class="ir-hpm-e">' . esc_html($pay['e']) . '</p>' : '') . '<p class="ir-hpm-t">' . $pay['t'] . '</p></div>' : '';
+                // 4.26.199: "Tutto di quegli anni" va attaccato alle cassette, così sul telefono si vede già nella prima schermata; la frase viene dopo
+                $hk = array_keys(array_filter(ir_home_sections())); $ci = array_search('cassette', $hk, true);
+                if (($hk[$ci + 1] ?? '') === 'quegli') { $o .= $qaSec(); $qaDone = true; }
                 if (!empty($GLOBALS['ir_home_rest']) || $payM !== '') $o .= '<section class="ir-wrap ir-home-rest">' . $payM . (!empty($GLOBALS['ir_home_rest']) ? '<p class="ir-home-rest-t" lang="it">' . esc_html($GLOBALS['ir_home_rest']) . '</p>' : '') . '</section>';
+                break;
+            case 'quegli':
+                if (empty($qaDone)) $o .= $qaSec();
                 break;
             case 'feature':
                 // 4.26.38: "Oggi" = brano del giorno + artista del giorno nello stesso riquadro

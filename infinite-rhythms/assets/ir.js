@@ -2439,8 +2439,22 @@
   var fitW = window.innerWidth; // 4.26.149: sul telefono la barra degli indirizzi che compare e sparisce mentre scorri non conta: si rifà solo se cambia la larghezza
   window.addEventListener('resize', function () { if (window.innerWidth === fitW) return; fitW = window.innerWidth; clearTimeout(fitCards._t); fitCards._t = setTimeout(function () { fitCards(true); fitBrand(); }, 150); }, { passive: true });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fitCards(true); fitBrand(); });
+  /* 4.26.199: si arriva dalla Home su una voce precisa (#diz-…): la scheda resta in vista anche mentre le foto sopra si caricano, finché non tocchi lo schermo */
+  function dizGoto() {
+    var id = location.hash.slice(1), el = /^diz-/.test(id) && $('irDzList') ? $(id) : null; if (!el) return;
+    var stop = false, end = Date.now() + 3000, off = function () { stop = true; }, evs = ['touchstart', 'wheel', 'keydown', 'mousedown'];
+    evs.forEach(function (ev) { window.addEventListener(ev, off, { passive: true, once: true }); });
+    el.classList.add('is-here');
+    (function hold() {
+      if (stop || !document.body.contains(el) || Date.now() > end) { evs.forEach(function (ev) { window.removeEventListener(ev, off); }); return; }
+      var want = parseFloat(getComputedStyle(el).scrollMarginTop) || 90, d = el.getBoundingClientRect().top - want;
+      if (Math.abs(d) > 4) window.scrollBy({ top: d, behavior: 'instant' });
+      setTimeout(hold, 120);
+    })();
+  }
   /* 4.26.168: dizionario, pulsanti dei decenni */
   function initDiz() {
+    dizGoto();
     /* 4.26.180: il racconto "C'era un tempo" in una finestra */
     var sb = $('irDzStBtn'), st = $('irDzStory');
     if (sb && st && !sb._ir) {

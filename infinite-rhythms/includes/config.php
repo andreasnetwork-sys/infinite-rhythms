@@ -557,6 +557,16 @@ function ir_text_defs() {
             'h_tapes_t' => ['Cassette: titolo', 'Le mie *cassette*'],
             'h_tapes_i' => ['Cassette: introduzione', 'Ogni cassetta raccoglie le canzoni che hanno segnato il suo decennio, scelte una per una, con la storia dietro ogni canzone.'],
             'h_tapes_n' => ['Cassette: numero brani ({n})', '{n} brani'],
+            'h_qa_k' => ['Tutto di quegli anni: scritta sopra', 'Non solo canzoni'],
+            'h_qa_t' => ['Tutto di quegli anni: titolo', 'Tutto *di quegli anni*'],
+            'h_qa_i' => ['Tutto di quegli anni: frase sotto i riquadri', 'Quello che c’era in TV, al cinema e in cameretta mentre la radio passava queste canzoni.'],
+            'h_qa_tv' => ['Tutto di quegli anni: riquadro TV', 'TV'],
+            'h_qa_cinema' => ['Tutto di quegli anni: riquadro cinema', 'Cinema'],
+            'h_qa_pers' => ['Tutto di quegli anni: riquadro personaggi', 'Personaggi'],
+            'h_qa_ogg' => ['Tutto di quegli anni: riquadro oggetti', 'Oggetti'],
+            'h_qa_gio' => ['Tutto di quegli anni: riquadro giochi', 'Giochi'],
+            'h_qa_anno' => ['Tutto di quegli anni: riquadro degli anni', 'Anno per anno'],
+            'h_qa_anno_s' => ['Tutto di quegli anni: sotto il riquadro degli anni', 'Fatti e hit'],
             'h_res_k' => ['Riprendi: scritta sopra', 'Bentornato'],
             'h_res_t' => ['Riprendi: testo', 'Riprendi da dove eri'],
             'h_res_btn' => ['Riprendi: pulsante', 'Riprendi'],
@@ -761,7 +771,7 @@ function ir_colors() {
    SEZIONI DELLA HOME (ordine e visibilità)
    ===================================================================== */
 function ir_home_defs() {
-    return ['cassette' => 'Le cassette', 'resume' => 'Riprendi da dove eri (solo per chi torna)', 'feature' => 'Il brano del giorno', 'shorts' => 'Gli ultimi Shorts del canale (se ce ne sono)', 'artist' => 'L’artista del giorno', 'decades' => 'Radio per decennio',
+    return ['cassette' => 'Le cassette', 'quegli' => 'Tutto di quegli anni (TV, cinema, personaggi, oggetti, giochi, anni)', 'resume' => 'Riprendi da dove eri (solo per chi torna)', 'feature' => 'Il brano del giorno', 'shorts' => 'Gli ultimi Shorts del canale (se ce ne sono)', 'artist' => 'L’artista del giorno', 'decades' => 'Radio per decennio',
         'anniv' => 'Compiono gli anni', 'picks' => 'Le scelte di Andrea', 'loved' => 'I più amati dagli ascoltatori (cuori ❤️)', 'muro' => 'Il muro dei ricordi (commenti)', 'voti' => 'Il voto al sito (stelline e pareri)', 'campioni' => 'I campioni del quiz (Giochi)', 'ricordo' => 'Chi c’è dietro Infinite Rhythms (racconto)'];
 }
 function ir_home_sections() {
