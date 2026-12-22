@@ -45,7 +45,7 @@ function ir_qa_section() {
                 } else {
                     $ft = ir_diz_foto($w); if (!$ft) continue;
                     $u = str_replace('/960px-', '/330px-', $ft['url']); // miniatura Wikimedia più leggera (misura standard)
-                    $pic = '<img class="is-ph" src="' . esc_url($u) . '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">';
+                    $pic = '<img class="is-ph" src="' . esc_url($u) . '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><i class="ir-qa-ic" hidden>' . ir_diz_icon($w) . '</i>'; // se la foto non arriva, il disegno della voce
                     $cr = $ft['cred'] !== '' ? [str_replace(' · Wikimedia Commons', '', $ft['cred']), $ft['src']] : null;
                 }
                 $tile($k, $def[0], $dz . '#diz-' . sanitize_title($have[$key]), $pic, $name);
