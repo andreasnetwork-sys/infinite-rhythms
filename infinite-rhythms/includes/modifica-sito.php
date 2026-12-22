@@ -793,7 +793,7 @@ function ytList(el,q,pick){el.innerHTML='<p class="irfe-prev">Cerco «'+esc(q)+'
 function cardInfo(c){var all=[].slice.call(document.querySelectorAll('#irDzList .ir-dz-card'));return {i:all.indexOf(c),old:((c.querySelector('.ir-dz-w')||{}).textContent||'').trim()};}
 function open(kind,card){ui();cur={kind:kind};$('.irfe-ok').style.display='';$('.irfe-ok').disabled=true;$('.irfe-ok').className='irfe-ok';msg('');box.hidden=false;
   if(kind==='add'){$('h3').textContent='＋ Nuova parola';form({w:'',ep:'',d:'',gl:'',gt:'',f:'',ex:{}});$('.irfe-ok').textContent='Aggiungi';$('.irfe-ok').disabled=false;$('#irDzW').focus();return;}
-  var ci=cardInfo(card);cur.i=ci.i;cur.old=ci.old;
+  var ci=cardInfo(card);cur.i=ci.i;cur.old=ci.old;cur.card=card;
   if(kind==='del'){$('h3').textContent='🗑 Cancellare «'+ci.old+'»?';$('.irfe-body').innerHTML='<p>La voce sparisce dall’Enciclopop. Se cambi idea dovrai riscriverla.</p>';
     $('.irfe-ok').textContent='Sì, cancella';$('.irfe-ok').className='irfe-ok irfe-del';$('.irfe-ok').disabled=false;return;}
   $('h3').textContent='✏ Modifica la parola';$('.irfe-body').innerHTML='';$('.irfe-ok').textContent='Salva';msg('Carico…');
@@ -811,7 +811,9 @@ function go(){var ok=$('.irfe-ok');if(ok.disabled||!cur)return;var data={op:cur.
   ok.disabled=true;msg('Salvo…');
   ajax(data).then(function(r){ok.disabled=false;if(!r||!r.success){msg((r&&r.data&&r.data.msg)||'Errore.',true);return;}
     if(r.data&&(r.data.why||r.data.txt)){msg('⚠ Non è rimasto tutto salvato ('+[r.data.why,r.data.txt].filter(Boolean).join(' · ')+'). Mandami uno screenshot di questo messaggio.',true);return;}
-    msg('✅ Fatto, aggiorno la pagina…');setTimeout(function(){var id=r.data&&r.data.id;if(window.irFeReload)irFeReload(id?{sel:'#'+CSS.escape(id)}:{});else{if(id)location.hash=id;location.reload();}},600);})
+    var id=r.data&&r.data.id;if(cur&&cur.kind==='del'){dzDone(cur.card,'',{del:1});return;}
+    if(id){dzDone(cur&&cur.card,id);return;}
+    msg('✅ Fatto, aggiorno la pagina…');setTimeout(function(){if(window.irFeReload)irFeReload({});else location.reload();},600);})
   .catch(function(){ok.disabled=false;msg('Connessione assente, riprova.',true);});}
 function tools(){var list=document.getElementById('irDzList');if(!list)return;
   if(!document.querySelector('.ir-fe-dzadd')){var a=document.createElement('button');a.type='button';a.className='ir-fe-dzadd';a.textContent='＋ Aggiungi una parola';list.parentNode.insertBefore(a,list);}
@@ -823,6 +825,25 @@ function tools(){var list=document.getElementById('irDzList');if(!list)return;
       var d=c.querySelector('.ir-dz-d');if(d)d.parentNode.insertBefore(y,d.nextSibling);else c.appendChild(y);}
     c.querySelectorAll('.ir-dz-scena').forEach(function(sc){if(sc.querySelector('.ir-fe-dzsy'))return;var z=document.createElement('button');z.type='button';z.className='ir-fe-dzyt ir-fe-dzsy'+(sc.getAttribute('data-y')?' is-has':'');
       z.textContent=sc.getAttribute('data-y')?'🎬 Cambia il video della scena':'🎬 Scegli il video della scena';sc.appendChild(z);});});}
+/* 4.26.212 (Andrea: "quando salvo qualcosa devo restare su quello che ho salvato… sale in cima alla pagina"): nell'Enciclopop
+   la pagina NON si ricarica più. Dopo il salvataggio si prende la scheda nuova dal server e si sostituisce sul posto:
+   filtri, posizione e scene aperte restano come erano. Se qualcosa va storto, si ricarica come prima (irFeReload). */
+function dzDone(old,id,opts){opts=opts||{};var list=document.getElementById('irDzList');
+  if(opts.del){if(old&&old.parentNode)old.remove();box.hidden=true;return;}
+  msg('✅ Salvato, aggiorno la scheda…');
+  var u=new URL(location.href);u.hash='';u.searchParams.set('irfe',String(Date.now()));
+  fetch(u.toString(),{credentials:'same-origin',cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.text();}).then(function(h){
+    var d=new DOMParser().parseFromString(h,'text/html'),nc=d.getElementById(id);if(!nc||!list)throw 0;
+    var n=document.importNode(nc,true),y0=window.pageYOffset,t0=old&&old.parentNode?old.getBoundingClientRect().top:null;
+    var openSc=opts.sc||(old&&old.querySelector('.ir-dz-scene.is-open'));
+    if(old&&old.parentNode){n.hidden=old.hidden;old.parentNode.replaceChild(n,old);}
+    else{var pv=nc.previousElementSibling,pe=pv&&pv.id?document.getElementById(pv.id):null;if(pe&&pe.parentNode===list)pe.after(n);else list.insertBefore(n,list.firstChild);}
+    if(openSc){var w=n.querySelector('.ir-dz-scene'),sl=w&&w.querySelector('.ir-dz-scl'),sb=w&&w.querySelector('.ir-dz-scbtn');if(sl){sl.hidden=false;w.classList.add('is-open');if(sb)sb.setAttribute('aria-expanded','true');}}
+    box.hidden=true;n.style.contentVisibility='visible';
+    if(t0!==null)window.scrollTo(0,y0+n.getBoundingClientRect().top-t0);
+    var r2=n.getBoundingClientRect();if(r2.top<70||r2.top>window.innerHeight-80)n.scrollIntoView({block:'center'});
+    n.classList.add('is-here');setTimeout(function(){n.classList.remove('is-here');},2500);
+  }).catch(function(){if(window.irFeReload)irFeReload({sel:'#'+CSS.escape(id)});else location.reload();});}
 /* 4.26.210 (Andrea: "se voglio inserire il link di youtube devo avere la possibilità"): in cima alla finestra si incolla il link */
 var PASTE='<label for="irYtL">Incolla il link di YouTube</label><div class="irfe-two"><div><input id="irYtL" type="url" inputmode="url" placeholder="https://youtu.be/…"></div><button type="button" class="irfe-ytbtn" id="irYtLok" style="flex:none;width:auto;margin:0;background:#10B981">Usa il link</button></div>';
 function ytId(v){v=String(v||'').trim();var m=v.match(/(?:youtu\.be\/|[?&]v=|\/(?:embed|shorts|live|v)\/)([A-Za-z0-9_-]{11})/);if(m)return m[1];return /^[A-Za-z0-9_-]{11}$/.test(v)?v:'';}
@@ -833,11 +854,9 @@ function ytPick(card,add,sc){ui();cur=null;var w=((card.querySelector('.ir-dz-w'
   if(add){$('h3').textContent='＋ Una scena per «'+w+'»';msg('');box.hidden=false;
     $('.irfe-body').innerHTML='<label for="irYtT">Titolo della scena</label><input id="irYtT" type="text" placeholder="es. La lettera"><label for="irYtD">Il racconto (facoltativo)</label><textarea id="irYtD" rows="3" placeholder="Cosa succede, in che film"></textarea>'+PASTE+'<label for="irYtQ">Oppure cerca su YouTube</label><div class="irfe-two"><div><input id="irYtQ" type="text" value="'+esc(w)+' scena"></div><button type="button" class="irfe-ytbtn" id="irYtGo" style="flex:none;width:auto;margin:0">Cerca</button></div><div class="irfe-ytres" id="irYtR"></div><p class="irfe-prev">Per cambiare o togliere le scene: ✏ Modifica, in fondo alla finestra.</p>';
     var go2=function(){ytList($('#irYtR'),$('#irYtQ').value.trim(),function(id,it){var t=$('#irYtT').value.trim();if(!t){msg('Scrivi prima il titolo della scena (es. La lettera).',true);$('#irYtT').focus();return;}msg('Salvo…');
-      ytAjax({action:'ir_fe_ytset',w:w,y:id,add:1,t:t,d:$('#irYtD').value.trim()}).then(function(r){if(!r||!r.success){msg((r&&r.data&&r.data.msg)||'Errore.',true);return;}msg('✅ Fatto, aggiorno la pagina…');
-        setTimeout(function(){if(window.irFeReload)irFeReload({sel:'#'+CSS.escape(r.data.id)});else location.reload();},500);}).catch(function(){msg('Connessione assente, riprova.',true);});});};
+      ytAjax({action:'ir_fe_ytset',w:w,y:id,add:1,t:t,d:$('#irYtD').value.trim()}).then(function(r){if(!r||!r.success){msg((r&&r.data&&r.data.msg)||'Errore.',true);return;}dzDone(card,r.data.id,{sc:1});}).catch(function(){msg('Connessione assente, riprova.',true);});});};
     var add2=function(id){var t=$('#irYtT').value.trim();if(!t){msg('Scrivi prima il titolo della scena (es. La lettera).',true);$('#irYtT').focus();return;}msg('Salvo…');
-      ytAjax({action:'ir_fe_ytset',w:w,y:id,add:1,t:t,d:$('#irYtD').value.trim()}).then(function(r){if(!r||!r.success){msg((r&&r.data&&r.data.msg)||'Errore.',true);return;}msg('✅ Fatto, aggiorno la pagina…');
-        setTimeout(function(){if(window.irFeReload)irFeReload({sel:'#'+CSS.escape(r.data.id)});else location.reload();},500);}).catch(function(){msg('Connessione assente, riprova.',true);});};
+      ytAjax({action:'ir_fe_ytset',w:w,y:id,add:1,t:t,d:$('#irYtD').value.trim()}).then(function(r){if(!r||!r.success){msg((r&&r.data&&r.data.msg)||'Errore.',true);return;}dzDone(card,r.data.id,{sc:1});}).catch(function(){msg('Connessione assente, riprova.',true);});};
     pasteOn(add2);
     $('#irYtGo').onclick=go2;$('#irYtQ').onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();go2();}};go2();$('#irYtT').focus();return;}
   $('h3').textContent='🎬 '+(yk==='sigla'?'La sigla di «':yk==='sketch'?'La scena «':'Il video di «')+w+'»';$('.irfe-ok').disabled=true;$('.irfe-ok').className='irfe-ok';$('.irfe-ok').textContent='Salva';msg('');box.hidden=false;
@@ -845,8 +864,7 @@ function ytPick(card,add,sc){ui();cur=null;var w=((card.querySelector('.ir-dz-w'
   $('.irfe-body').innerHTML=PASTE+'<label for="irYtQ">Oppure cerca su YouTube</label><div class="irfe-two"><div><input id="irYtQ" type="text" value="'+esc(sc?(sc.getAttribute('data-q')||w+' '+st):(card.getAttribute('data-yq')||w))+'"></div><button type="button" class="irfe-ytbtn" id="irYtGo" style="flex:none;width:auto;margin:0">Cerca</button></div><div class="irfe-ytres" id="irYtR"></div>'+
     ((sc?sc:card).getAttribute('data-y')?'<button type="button" class="irfe-ytbtn" id="irYtDel" style="background:#3a1d1d">Togli il video</button>':'');
   var go=function(){ytList($('#irYtR'),$('#irYtQ').value.trim(),function(id){save(id);});},save=function(id){msg('Salvo…');
-    ytAjax(sc?{action:'ir_fe_ytset',w:w,y:id,si:sc.getAttribute('data-si')}:{action:'ir_fe_ytset',w:w,y:id,yk:yk}).then(function(r){if(!r||!r.success){msg((r&&r.data&&r.data.msg)||'Errore.',true);return;}msg('✅ Fatto, aggiorno la pagina…');
-      setTimeout(function(){if(window.irFeReload)irFeReload({sel:'#'+CSS.escape(r.data.id)});else location.reload();},500);}).catch(function(){msg('Connessione assente, riprova.',true);});};
+    ytAjax(sc?{action:'ir_fe_ytset',w:w,y:id,si:sc.getAttribute('data-si')}:{action:'ir_fe_ytset',w:w,y:id,yk:yk}).then(function(r){if(!r||!r.success){msg((r&&r.data&&r.data.msg)||'Errore.',true);return;}dzDone(card,r.data.id,{sc:!!sc});}).catch(function(){msg('Connessione assente, riprova.',true);});};
   pasteOn(save);$('#irYtGo').onclick=go;$('#irYtQ').onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();go();}};if($('#irYtDel'))$('#irYtDel').onclick=function(){save('');};go();}
 document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('.ir-fe-dzadd,.ir-fe-dzed,.ir-fe-dzdel,.ir-fe-dzyt,.ir-fe-dzsc');if(!t)return;e.preventDefault();e.stopPropagation();
   if(t.classList.contains('ir-fe-dzsy'))return ytPick(t.closest('.ir-dz-card'),0,t.closest('.ir-dz-scena'));

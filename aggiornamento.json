@@ -1,5 +1,5 @@
 {
-  "version": "4.26.211",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.211.zip",
-  "notes": "4.26.211: Enciclopop, sul telefono i temi sono tutti in vista in una griglia (niente più scorrimento verso destra), con «Tutte» per primo."
+  "version": "4.26.212",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.212.zip",
+  "notes": "4.26.212: Enciclopop, dopo un salvataggio dal sito (testi, foto, sigla, scena, link) la pagina non si ricarica più: la scheda si aggiorna sul posto, resti dov'eri con gli stessi filtri e le scene aperte."
 }
