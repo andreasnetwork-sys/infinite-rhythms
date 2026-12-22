@@ -2473,7 +2473,7 @@
       var apply = function () {
         var n = 0;
         each('#irRoot .ir-dz-gens li', function (x) { var s = !!F.g && x.getAttribute('data-dzg') === F.g; x.classList.toggle('is-on', s); x.setAttribute('aria-pressed', s ? 'true' : 'false'); });
-        each('#irDzTemi button', function (x) { var s = !!F.t && x.getAttribute('data-dzt') === F.t; x.classList.toggle('is-on', s); x.setAttribute('aria-pressed', s ? 'true' : 'false'); });
+        each('#irDzTemi button', function (x) { var s = x.getAttribute('data-dzt') === F.t; /* 4.26.211: «Tutte» (data-dzt vuoto) acceso senza tema */ x.classList.toggle('is-on', s); x.setAttribute('aria-pressed', s ? 'true' : 'false'); });
         each('#irDzList .ir-dz-card', function (c) {
           var ok = (!F.g || (c.getAttribute('data-gen') || '').indexOf(F.g) >= 0) && (!F.t || (' ' + (c.getAttribute('data-tema') || '') + ' ').indexOf(' ' + F.t + ' ') >= 0);
           c.hidden = !ok; if (ok) n++;
@@ -2494,7 +2494,7 @@
         gb.addEventListener('click', function (e) { var li = e.target.closest('li[data-dzg]'); if (li) pickG(li); });
         gb.addEventListener('keydown', function (e) { var li = e.target.closest('li[data-dzg]'); if (li && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pickG(li); } });
       }
-      if (tb) tb.addEventListener('click', function (e) { var b = e.target.closest('button[data-dzt]'); if (!b) return; var t = b.getAttribute('data-dzt'); F.t = F.t === t ? '' : t; apply(); });
+      if (tb) tb.addEventListener('click', function (e) { var b = e.target.closest('button[data-dzt]'); if (!b) return; var t = b.getAttribute('data-dzt'); F.t = (!t || F.t === t) ? '' : t; apply(); });
       try { var qv = (new URLSearchParams(location.search).get('dzv') || '').replace(/[^A-Za-z0-9_-]/g, ''), hc = /^#diz-/.test(location.hash) ? document.getElementById(location.hash.slice(1)) : null;
         if (qv && hc) { var vb = hc.querySelector('button[data-dzy="' + qv + '"]'); if (vb) setTimeout(function () { var sl = vb.closest('.ir-dz-scl'); if (sl) scOpen(sl, true); vb.click(); }, 300); } } catch (e) {}
       try { var qt = new URLSearchParams(location.search).get('tema'); if (qt && tb && tb.querySelector('button[data-dzt="' + qt.replace(/[^a-z]/g, '') + '"]') && !/^#diz-/.test(location.hash)) { F.t = qt.replace(/[^a-z]/g, ''); apply(); } } catch (e) {}

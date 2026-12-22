@@ -1,5 +1,5 @@
 {
-  "version": "4.26.210",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.210.zip",
-  "notes": "4.26.210: Enciclopop, quando è acceso un filtro (anche arrivando dalle finestre della Home, es. Personaggi) una striscia in cima dice «Stai vedendo solo…» e il tasto «Mostra tutte le voci» le riporta tutte. Nella finestra della sigla o della scena si può incollare direttamente il link di YouTube."
+  "version": "4.26.211",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.211.zip",
+  "notes": "4.26.211: Enciclopop, sul telefono i temi sono tutti in vista in una griglia (niente più scorrimento verso destra), con «Tutte» per primo."
 }

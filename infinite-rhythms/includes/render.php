@@ -1421,7 +1421,7 @@ function ir_render_dizionario() {
     // 4.26.202: i temi, sotto le generazioni (solo quelli che hanno almeno una voce)
     $temi = '';
     foreach (ir_diz_temi() as $tk => $tl) if (!empty($tcount[$tk])) $temi .= '<button type="button" data-dzt="' . esc_attr($tk) . '" aria-pressed="false">' . esc_html($tl) . '<small>' . (int) $tcount[$tk] . '</small></button>';
-    if ($temi !== '') $temi = '<div class="ir-dz-temi" id="irDzTemi" role="group" aria-label="Scegli un tema"><span class="ir-dz-temi-k">Per tema</span>' . $temi . '</div>';
+    if ($temi !== '') $temi = '<div class="ir-dz-temi" id="irDzTemi" role="group" aria-label="Scegli un tema"><span class="ir-dz-temi-k">Per tema</span><button type="button" data-dzt="" aria-pressed="true" class="is-on ir-dz-tall">Tutte<small>' . (int) $i . '</small></button>' . $temi . '</div>';
     // le generazioni, come biglietti (testo modificabile: "Nome: anni | Nome: anni")
     $tx = ir_texts(); $gens = '';
     if (isset($GLOBALS['ir_fe_used'])) $GLOBALS['ir_fe_used']['dz_gen'] = 1;

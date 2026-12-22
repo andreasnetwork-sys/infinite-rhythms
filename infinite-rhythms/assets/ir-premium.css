@@ -2403,10 +2403,11 @@ html body #irRoot .ir-dz .ir-dz-vedi a { display: inline-block; padding: 5px 10p
 @media (hover: hover) { html body #irRoot .ir-dz .ir-dz-vedi a:hover { border-color: var(--dz-c); color: #fff !important; } }
 html body #irRoot .ir-dz .ir-dz-card.is-here { outline: 2px solid var(--dz-c); outline-offset: 2px; }
 @media (max-width: 760px) {
-  html body #irRoot .ir-dz .ir-dz-temi { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; margin: 14px calc(-1 * var(--ir-m-gut, 16px)) 20px; padding: 2px var(--ir-m-gut, 16px); }
-  html body #irRoot .ir-dz .ir-dz-temi::-webkit-scrollbar { display: none; }
-  html body #irRoot .ir-dz .ir-dz-temi-k { width: auto; flex: none; margin-right: 2px; }
-  html body #irRoot .ir-dz .ir-dz-temi button { flex: none; }
+  /* 4.26.211 (Andrea: "è poco intuibile che bisogna andare verso destra"): tutti i temi in vista, griglia a 3 colonne, niente scorrimento di lato */
+  html body #irRoot .ir-dz .ir-dz-temi { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 14px 0 18px; padding: 0; }
+  html body #irRoot .ir-dz .ir-dz-temi-k { grid-column: 1 / -1; width: auto; margin: 0 0 2px; }
+  html body #irRoot .ir-dz .ir-dz-temi button { min-width: 0; height: auto; min-height: 40px; padding: 5px 6px !important; justify-content: center; flex-wrap: wrap; gap: 1px 5px; border-radius: 10px !important; font-size: 12.5px !important; line-height: 1.15; white-space: normal; text-align: center; }
+  html body #irRoot .ir-dz .ir-dz-temi button small { font-size: 9.5px; }
   html body #irRoot .ir-dz .ir-dz-foot { margin: auto -16px 0 -20px; padding: 12px 16px 14px 20px; }
   html body #irRoot .ir-dz .ir-dz-gen + .ir-dz-foot { margin-top: 0; }
   html body #irRoot .ir-dz .ir-dz-x p { text-align: justify; text-align-last: left; hyphens: auto; -webkit-hyphens: auto; }
@@ -2466,3 +2467,6 @@ html body #irRoot .ir-dz .ir-dz-scx { display: block; width: 100%; margin: 4px 0
 html body #irRoot .ir-dz .ir-dz-filt { position: sticky; top: calc(var(--ir-head-h, 64px) + 6px); z-index: 5; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 12px; margin: 0 0 14px; padding: 10px 14px; border-radius: 12px; border: 1px solid rgba(255, 214, 0, .45); background: rgba(20, 18, 10, .94); color: #fff; font-size: 14px; text-align: center; }
 html body #irRoot .ir-dz .ir-dz-filt[hidden] { display: none !important; }
 html body #irRoot .ir-dz .ir-dz-filt button { -webkit-appearance: none; appearance: none; padding: 7px 14px !important; border-radius: 999px !important; border: 0 !important; background: #ffd600 !important; color: #111 !important; font: inherit; font-weight: 700; cursor: pointer; }
+
+/* 4.26.211: «Tutte» primo e ben visibile */
+html body #irRoot .ir-dz .ir-dz-temi button.ir-dz-tall { border-color: var(--pm-gold) !important; font-weight: 700 !important; }
