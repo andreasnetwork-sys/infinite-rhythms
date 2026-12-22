@@ -2449,3 +2449,15 @@ html body #irRoot .ir-dz .ir-dz-sh { -webkit-appearance: none; appearance: none;
 html body #irRoot .ir-dz .ir-dz-sh svg { width: 19px; height: 19px; }
 html body #irRoot .ir-dz .ir-dz-topr .ir-dz-sh { width: 32px; min-height: 32px; height: 32px; border-radius: 50% !important; }
 html body #irRoot .ir-dz .ir-dz-topr .ir-dz-sh svg { width: 15px; height: 15px; }
+
+/* 4.26.209: scene dietro il pulsante «Apri le scene»; sul telefono Condividi a sinistra, così la freccia «torna su» non lo copre */
+html body #irRoot .ir-dz .ir-dz-scl[hidden] { display: none !important; }
+html body #irRoot .ir-dz .ir-dz-scbtn { width: 100%; }
+html body #irRoot .ir-dz .ir-dz-scbtn .ir-dz-scn { margin-left: auto; font-style: normal; color: color-mix(in srgb, var(--dz-c) 70%, #fff); transition: transform .2s; }
+html body #irRoot .ir-dz .ir-dz-scbtn .ir-dz-scn::before { content: ''; display: block; width: 8px; height: 8px; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); }
+html body #irRoot .ir-dz .ir-dz-scene.is-open .ir-dz-scbtn .ir-dz-scn { transform: rotate(180deg); }
+html body #irRoot .ir-dz .ir-dz-scl { margin-top: 10px; }
+html body #irRoot .ir-dz .ir-dz-scx { display: block; width: 100%; margin: 4px 0 0; padding: 10px; background: transparent; border: 1px dashed color-mix(in srgb, var(--dz-c) 45%, transparent); border-radius: 10px; color: color-mix(in srgb, var(--dz-c) 70%, #fff); font: inherit; font-size: 14px; cursor: pointer; }
+@media (max-width: 760px) {
+  html body #irRoot .ir-dz .ir-dz-row { flex-direction: row-reverse; }
+}

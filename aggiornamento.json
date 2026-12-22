@@ -1,5 +1,5 @@
 {
-  "version": "4.26.208",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.208.zip",
-  "notes": "4.26.208: Enciclopop, nella finestra Modifica «Usa questo» sotto i video di YouTube ora salva subito il video nella scheda (prima bisognava scendere fino a Salva, che non si vedeva). Salva e Annulla restano sempre in fondo alla finestra e la X non copre più i titoli."
+  "version": "4.26.209",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.209.zip",
+  "notes": "4.26.209: Enciclopop, le scene delle schede stanno dietro il pulsante «Guarda le scene» e si chiudono con «Chiudi le scene»; i link condivisi di una scena la aprono da soli. Sul telefono Condividi sta a sinistra, così la freccia «torna su» non lo copre."
 }

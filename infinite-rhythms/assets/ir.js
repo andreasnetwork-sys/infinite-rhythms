@@ -2487,10 +2487,15 @@
       }
       if (tb) tb.addEventListener('click', function (e) { var b = e.target.closest('button[data-dzt]'); if (!b) return; var t = b.getAttribute('data-dzt'); F.t = F.t === t ? '' : t; apply(); });
       try { var qv = (new URLSearchParams(location.search).get('dzv') || '').replace(/[^A-Za-z0-9_-]/g, ''), hc = /^#diz-/.test(location.hash) ? document.getElementById(location.hash.slice(1)) : null;
-        if (qv && hc) { var vb = hc.querySelector('button[data-dzy="' + qv + '"]'); if (vb) setTimeout(function () { vb.click(); }, 300); } } catch (e) {}
+        if (qv && hc) { var vb = hc.querySelector('button[data-dzy="' + qv + '"]'); if (vb) setTimeout(function () { var sl = vb.closest('.ir-dz-scl'); if (sl) scOpen(sl, true); vb.click(); }, 300); } } catch (e) {}
       try { var qt = new URLSearchParams(location.search).get('tema'); if (qt && tb && tb.querySelector('button[data-dzt="' + qt.replace(/[^a-z]/g, '') + '"]') && !/^#diz-/.test(location.hash)) { F.t = qt.replace(/[^a-z]/g, ''); apply(); } } catch (e) {}
       /* 4.26.202: "Voci collegate": porta alla scheda e la illumina; se un filtro la nasconde, i filtri si spengono */
+      /* 4.26.209: le scene si aprono e si chiudono con un pulsante; chiudendo, il video della scena si ferma */
+      function scOpen(sl, on) { var w = sl.closest('.ir-dz-scene'), b = w && w.querySelector('.ir-dz-scbtn'); sl.hidden = !on; if (b) b.setAttribute('aria-expanded', on ? 'true' : 'false'); if (w) w.classList.toggle('is-open', on);
+        if (!on) { each('#' + sl.id + ' .ir-dz-vid', function (v) { v.remove(); }); each('#' + sl.id + ' button[data-dzy].is-on', function (x) { x.classList.remove('is-on'); }); if (b && b.getBoundingClientRect().top < 0) b.scrollIntoView({ block: 'center' }); } }
       list.addEventListener('click', function (e) {
+        var so = e.target.closest('.ir-dz-scbtn, .ir-dz-scx');
+        if (so) { var sw = so.closest('.ir-dz-scene'), sl2 = sw && sw.querySelector('.ir-dz-scl'); if (sl2) scOpen(sl2, so.classList.contains('ir-dz-scbtn') ? sl2.hidden : false); return; }
         /* 4.26.204: sigla o scena: il video parte dentro la scheda, la musica del sito va in pausa.
            4.26.205: i pulsanti sono più d'uno (sigla, scene, voci collegate): il video si apre sopra i pulsanti e si cambia toccandone un altro */
         /* 4.26.206: Condividi la scheda, la sigla o la scena: chi apre il link arriva su quella scheda e il video si apre */

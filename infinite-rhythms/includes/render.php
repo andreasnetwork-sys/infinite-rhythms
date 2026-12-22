@@ -1389,7 +1389,11 @@ function ir_render_dizionario() {
                 . ($sc['y'] !== '' ? '<div class="ir-dz-acts">' . $btn($sc['y'], '▶', 'Guarda la scena', $sc['t']) . '</div>' : '')
                 . '</div>';
         }
-        if ($scs !== '') $more .= '<div class="ir-dz-scene"><b class="ir-dz-sck">' . (count($x['sc']) > 1 ? 'Le scene da ricordare' : 'La scena da ricordare') . '</b>' . $scs . '</div>';
+        // 4.26.209 (Andrea: "deve esserci un pulsante che apre le scene perché se metto 10 scene poi diventa troppo lunga"): scene chiuse dietro un pulsante
+        if ($scs !== '') { $nsc = count($x['sc']); $lid = 'dzsc-' . $id;
+            $more .= '<div class="ir-dz-scene"><b class="ir-dz-sck">' . ($nsc > 1 ? 'Le scene da ricordare' : 'La scena da ricordare') . '</b>'
+                . '<button type="button" class="ir-dz-btn ir-dz-scbtn" aria-expanded="false" aria-controls="' . esc_attr($lid) . '"><span aria-hidden="true">🎬</span>' . ($nsc > 1 ? 'Guarda le scene' : 'Guarda la scena') . '<i class="ir-dz-scn" aria-hidden="true"></i></button>'
+                . '<div class="ir-dz-scl" id="' . esc_attr($lid) . '" hidden>' . $scs . '<button type="button" class="ir-dz-scx">Chiudi le scene ▴</button></div></div>'; }
         $nl = 0;
         foreach ($x['v'] as $vn) {
             if ($nl >= 4 || ir_diz_key($vn) === ir_diz_key($e['w'])) continue;
