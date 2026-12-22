@@ -1373,7 +1373,9 @@ function ir_render_dizionario() {
         // 4.26.205 (Andrea): niente "Voci collegate"; al loro posto pulsanti, solo quando c'è qualcosa da aprire:
         // la sigla o la scena della voce, le altre scene, le sigle e le scene delle voci collegate (da Lino Banfi si vede il dottor Tomas), la canzone del sito.
         // Il video si apre dentro la scheda (YouTube senza cookie) e la musica del sito va in pausa.
-        $btn = function ($id, $ico, $txt) { return '<button type="button" class="ir-dz-btn" data-dzy="' . esc_attr($id) . '"><span aria-hidden="true">' . $ico . '</span>' . esc_html($txt) . '</button>'; };
+        // 4.26.206 (Andrea): accanto a ogni sigla o scena il tasto Condividi; il link riapre la scheda con quel video
+        $btn = function ($id, $ico, $txt, $shl = '') use ($e) { return '<div class="ir-dz-row"><button type="button" class="ir-dz-btn" data-dzy="' . esc_attr($id) . '"><span aria-hidden="true">' . $ico . '</span>' . esc_html($txt) . '</button>'
+            . '<button type="button" class="ir-dz-sh" data-dzsh="' . esc_attr($id) . '" data-dzst="' . esc_attr($e['w'] . ' – ' . ($shl !== '' ? $shl : $txt)) . '" aria-label="Condividi: ' . esc_attr($txt) . '" title="Condividi">' . ir_icon('share') . '</button></div>'; };
         $acts = ''; $seen = [];
         if ($x['y'] !== '') { $seen[$x['y']] = 1; $acts .= $btn($x['y'], $x['yk'] === 'sketch' ? '🎬' : '▶', $x['yk'] === 'sigla' ? 'Guarda la sigla' : ($x['yk'] === 'sketch' ? 'Guarda la scena' : 'Guarda il video')); }
         // 4.26.205: le scene dell'attore, ognuna con titolo, racconto, frase e il suo pulsante
@@ -1384,7 +1386,7 @@ function ir_render_dizionario() {
                 . '<h3 class="ir-dz-sct"><span aria-hidden="true">🎬</span>' . esc_html($sc['t'] !== '' ? $sc['t'] : 'La scena ' . ($n + 1)) . '</h3>'
                 . ($sc['d'] !== '' ? '<p lang="it">' . esc_html($sc['d']) . '</p>' : '')
                 . ($sc['f'] !== '' ? '<blockquote class="ir-dz-q"><p lang="it">“' . esc_html(trim($sc['f'], '“”"')) . '”</p>' . ($sc['fc'] !== '' ? '<cite>' . esc_html($sc['fc']) . '</cite>' : '') . '</blockquote>' : '')
-                . ($sc['y'] !== '' ? '<div class="ir-dz-acts">' . $btn($sc['y'], '▶', 'Guarda la scena') . '</div>' : '')
+                . ($sc['y'] !== '' ? '<div class="ir-dz-acts">' . $btn($sc['y'], '▶', 'Guarda la scena', $sc['t']) . '</div>' : '')
                 . '</div>';
         }
         if ($scs !== '') $more .= '<div class="ir-dz-scene"><b class="ir-dz-sck">' . (count($x['sc']) > 1 ? 'Le scene da ricordare' : 'La scena da ricordare') . '</b>' . $scs . '</div>';
@@ -1400,7 +1402,8 @@ function ir_render_dizionario() {
         if ($foot !== '') $foot = '<div class="ir-dz-foot">' . $foot . '</div>';
         $items .= '<article class="ir-dz-card' . ($ft ? ' has-ph' : '') . '" id="diz-' . esc_attr(sanitize_title($e['w'])) . '" data-k="' . esc_attr(ir_diz_key($e['w'])) . '" data-dec="' . esc_attr(implode(' ', $e['decs'])) . '" data-gen="' . esc_attr(mb_strtolower($e['gl'])) . '" data-tema="' . esc_attr(implode(' ', $x['t'])) . '"' . ($x['yk'] !== '' ? ' data-yk="' . esc_attr($x['yk']) . '" data-yq="' . esc_attr($x['yq'] !== '' ? $x['yq'] : $e['w']) . '"' . ($x['y'] !== '' ? ' data-y="' . esc_attr($x['y']) . '"' : '') : '') . ' style="--dz-c:' . esc_attr($c) . '">'
             . '<span class="ir-dz-wm" aria-hidden="true">' . $ic . '</span>'
-            . '<div class="ir-dz-top"><span class="ir-dz-n">Nº ' . sprintf('%02d', $i) . '</span>' . ($e['ep'] !== '' ? '<span class="ir-dz-ep">' . esc_html($e['ep']) . '</span>' : '') . '</div>'
+            . '<div class="ir-dz-top"><span class="ir-dz-n">Nº ' . sprintf('%02d', $i) . '</span><span class="ir-dz-topr">' . ($e['ep'] !== '' ? '<span class="ir-dz-ep">' . esc_html($e['ep']) . '</span>' : '')
+            . '<button type="button" class="ir-dz-sh" data-dzsh="" data-dzst="' . esc_attr($e['w']) . '" aria-label="Condividi questa scheda" title="Condividi">' . ir_icon('share') . '</button></span></div>'
             . '<div class="ir-dz-head"><span class="ir-dz-ic" aria-hidden="true">' . $ic . '</span><h2 class="ir-dz-w">' . esc_html($e['w']) . '</h2></div>'
             . ($ft ? '<figure class="ir-dz-ph"><img src="' . esc_url($ft['url']) . '" alt="' . esc_attr($e['w']) . '" loading="lazy" decoding="async" referrerpolicy="no-referrer"></figure>'
                 . ($ft['cred'] !== '' ? '<small class="ir-dz-cr">Foto: ' . ($ft['src'] !== '' ? '<a href="' . esc_url($ft['src']) . '" target="_blank" rel="noopener nofollow">' . esc_html($ft['cred']) . '</a>' : esc_html($ft['cred'])) . '</small>' : '') : '')

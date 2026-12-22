@@ -2486,11 +2486,22 @@
         gb.addEventListener('keydown', function (e) { var li = e.target.closest('li[data-dzg]'); if (li && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pickG(li); } });
       }
       if (tb) tb.addEventListener('click', function (e) { var b = e.target.closest('button[data-dzt]'); if (!b) return; var t = b.getAttribute('data-dzt'); F.t = F.t === t ? '' : t; apply(); });
+      try { var qv = (new URLSearchParams(location.search).get('dzv') || '').replace(/[^A-Za-z0-9_-]/g, ''), hc = /^#diz-/.test(location.hash) ? document.getElementById(location.hash.slice(1)) : null;
+        if (qv && hc) { var vb = hc.querySelector('button[data-dzy="' + qv + '"]'); if (vb) setTimeout(function () { vb.click(); }, 300); } } catch (e) {}
       try { var qt = new URLSearchParams(location.search).get('tema'); if (qt && tb && tb.querySelector('button[data-dzt="' + qt.replace(/[^a-z]/g, '') + '"]') && !/^#diz-/.test(location.hash)) { F.t = qt.replace(/[^a-z]/g, ''); apply(); } } catch (e) {}
       /* 4.26.202: "Voci collegate": porta alla scheda e la illumina; se un filtro la nasconde, i filtri si spengono */
       list.addEventListener('click', function (e) {
         /* 4.26.204: sigla o scena: il video parte dentro la scheda, la musica del sito va in pausa.
            4.26.205: i pulsanti sono più d'uno (sigla, scene, voci collegate): il video si apre sopra i pulsanti e si cambia toccandone un altro */
+        /* 4.26.206: Condividi la scheda, la sigla o la scena: chi apre il link arriva su quella scheda e il video si apre */
+        var sh = e.target.closest('button[data-dzsh]');
+        if (sh) {
+          var sc = sh.closest('.ir-dz-card'); if (!sc) return;
+          var u = new URL(location.href); u.hash = ''; u.search = ''; var vy = sh.getAttribute('data-dzsh');
+          if (vy) u.searchParams.set('dzv', vy);
+          sendLink('«' + sh.getAttribute('data-dzst') + '» sull’Enciclopop di Infinite Rhythms:', u.toString() + '#' + sc.id, 'Infinite Rhythms');
+          return;
+        }
         var pl = e.target.closest('button[data-dzy]');
         if (pl) {
           var id = pl.getAttribute('data-dzy'), card = pl.closest('.ir-dz-card'); if (!/^[A-Za-z0-9_-]{11}$/.test(id) || !card) return;

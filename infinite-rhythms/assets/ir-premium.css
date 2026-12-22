@@ -2441,3 +2441,11 @@ html body #irRoot .ir-dz .ir-dz-scena .ir-dz-q { margin: 0 0 10px; }
 html body #irRoot .ir-dz .ir-dz-scena .ir-dz-vid { margin: 0 0 8px; }
 html body #irRoot .ir-dz .ir-dz-scena > :last-child { margin-bottom: 0; }
 @media (max-width: 760px) { html body #irRoot .ir-dz .ir-dz-scena > p { text-align: justify; text-align-last: left; hyphens: auto; -webkit-hyphens: auto; } }
+/* 4.26.206: tasto Condividi su schede, sigle e scene */
+html body #irRoot .ir-dz .ir-dz-row { display: flex; align-items: stretch; gap: 8px; }
+html body #irRoot .ir-dz .ir-dz-row .ir-dz-btn { flex: 1; min-width: 0; }
+html body #irRoot .ir-dz .ir-dz-topr { display: inline-flex; align-items: center; gap: 8px; }
+html body #irRoot .ir-dz .ir-dz-sh { -webkit-appearance: none; appearance: none; flex: none; display: grid !important; place-items: center; width: 46px; min-height: 46px; padding: 0 !important; border-radius: 12px !important; border: 1px solid color-mix(in srgb, #25d366 55%, transparent) !important; background: color-mix(in srgb, #25d366 12%, #121215) !important; color: #fff !important; cursor: pointer; }
+html body #irRoot .ir-dz .ir-dz-sh svg { width: 19px; height: 19px; }
+html body #irRoot .ir-dz .ir-dz-topr .ir-dz-sh { width: 32px; min-height: 32px; height: 32px; border-radius: 50% !important; }
+html body #irRoot .ir-dz .ir-dz-topr .ir-dz-sh svg { width: 15px; height: 15px; }

@@ -927,7 +927,7 @@ function fix(u){u=(u||'').trim();var m=u.match(/[?&]imgurl=([^&]+)/);if(m){try{u
 window.irFeImg=function(inp,opt){opt=opt||{};if(!inp)return;var box=inp.nextElementSibling&&inp.nextElementSibling.classList&&inp.nextElementSibling.classList.contains('irfe-imgbox')?inp.nextElementSibling:null;
   if(!box){box=document.createElement('div');box.className='irfe-imgbox';
     box.innerHTML='<img alt="" hidden><p class="irfe-imgwarn" hidden></p><p class="irfe-imgcr" hidden></p><div class="irfe-imgbtns"><button type="button" class="irfe-imgwm">🔎 Cerca una foto libera</button><button type="button" class="irfe-imgup">📷 Carica dal telefono</button></div><input type="file" accept="image/*" hidden>'+
-      '<div class="irfe-wm" hidden><div class="irfe-wmrow"><input type="search" class="irfe-wmq" placeholder="Cosa cerco? (anche in inglese)"><button type="button" class="irfe-wmgo">Cerca</button></div><p class="irfe-wmmsg"></p><div class="irfe-wmgrid"></div><small>Foto da Wikimedia Commons, tutte con licenza libera. Tocca quella giusta.</small></div>';
+      '<div class="irfe-wm" hidden><div class="irfe-wmrow"><input type="search" class="irfe-wmq" placeholder="Cosa cerco? (anche in inglese)"><button type="button" class="irfe-wmgo">Cerca</button></div><p class="irfe-wmmsg"></p><div class="irfe-wmgrid"></div><small>Foto da Wikimedia Commons, Flickr e altri archivi (Openverse), solo con licenza libera che permette l’uso sul sito. Prima le orizzontali e le più grandi. Tocca quella giusta.</small></div>';
     inp.parentNode.insertBefore(box,inp.nextSibling);
     var im=box.querySelector('img'),w=box.querySelector('.irfe-imgwarn'),fi=box.querySelector('input[type=file]');
     im.onload=function(){w.hidden=true;im.hidden=false;};im.setAttribute('referrerpolicy','no-referrer');
@@ -944,13 +944,24 @@ window.irFeImg=function(inp,opt){opt=opt||{};if(!inp)return;var box=inp.nextElem
     function wmTxt(h){try{return (new DOMParser().parseFromString('<body>'+(h||''),'text/html').body.textContent||'').replace(/\s+/g,' ').trim();}catch(e){return '';}}
     function wmParse(j){var p=(j&&j.query&&j.query.pages)||[],o=[];p.sort(function(a,b){return (a.index||0)-(b.index||0);});
       p.forEach(function(x){var ii=x.imageinfo&&x.imageinfo[0];if(!ii||!ii.thumburl||o.length>=12)return;if(['image/jpeg','image/png','image/webp','image/gif'].indexOf(ii.mime)<0)return;
-        var m=ii.extmetadata||{},l=wmTxt(m.LicenseShortName&&m.LicenseShortName.value);if(!l||/fair use|non[- ]?free/i.test(l))return;
+        var m=ii.extmetadata||{},l=wmTxt(m.LicenseShortName&&m.LicenseShortName.value);if(!l||/fair use|non[- ]?free|\bNC\b/i.test(l))return;
         var a=wmTxt(m.Artist&&m.Artist.value);if(a.length>80)a=a.slice(0,77)+'…';
-        o.push({u:ii.thumburl,t:ii.thumburl.replace('/960px-','/330px-'),a:a||'Autore sconosciuto',l:l,s:ii.descriptionurl||''});});return o;}
-    function wmShow(r){res=r;wmsg.textContent=r.length?'':'Nessuna foto libera trovata: prova con altre parole (anche in inglese).';wg.innerHTML=r.map(function(x,i){var d=document.createElement('div');d.textContent=x.a+' · '+x.l;return '<button type="button" data-i="'+i+'"><img src="'+x.t.replace(/"/g,'&quot;')+'" alt="" loading="lazy" referrerpolicy="no-referrer"><span>'+d.innerHTML+'</span></button>';}).join('');
+        o.push({u:ii.thumburl,t:ii.thumburl.replace('/960px-','/330px-'),a:a||'Autore sconosciuto',l:l,s:ii.descriptionurl||'',w:ii.width||0,h:ii.height||0,src:'Wikimedia Commons'});});return o;}
+    /* 4.26.206 (Andrea): più archivi di foto libere (Openverse: Flickr e altri musei e archivi), solo licenze che permettono anche l'uso commerciale
+       (sul sito c'è il tasto delle donazioni); prima le orizzontali e le più grandi */
+    function ovParse(j){var o=[];((j&&j.results)||[]).forEach(function(x){if(!x.url||o.length>=16)return;var lic=(x.license||'').toLowerCase();if(/nc|nd/.test(lic))return;
+      var l=lic==='pdm'||lic==='cc0'?(lic==='cc0'?'CC0':'Pubblico dominio'):'CC '+lic.toUpperCase().replace(/-/g,'-')+(x.license_version?' '+x.license_version:'');
+      var a=(x.creator||'').replace(/\s+/g,' ').trim();if(a.length>80)a=a.slice(0,77)+'…';var srcN=(x.source||x.provider||'').replace(/^./,function(c){return c.toUpperCase();});
+      o.push({u:x.url,t:x.thumbnail||x.url,a:a||'Autore sconosciuto',l:l,s:x.foreign_landing_url||'',w:x.width||0,h:x.height||0,src:srcN==='Wikimedia'?'Wikimedia Commons':(srcN||'Openverse')});});return o;}
+    function best(r){var seen={};r=r.filter(function(x){var k=x.u.split('?')[0];if(seen[k])return false;seen[k]=1;return true;});
+      return r.map(function(x,i){x._i=i;x._o=x.w&&x.h?(x.w/x.h>=1.2?2:(x.w/x.h>=0.95?1:0)):1;x._p=Math.min(x.w||0,4000)*Math.min(x.h||0,3000);return x;})
+        .sort(function(a,b){return (b._o-a._o)||((b._p>=600*400)-(a._p>=600*400))||(a._i-b._i);});}
+    function ovGo(q,base){var u='https://api.openverse.org/v1/images/?'+new URLSearchParams({q:q,license_type:'commercial',page_size:'20',mature:'false'}).toString();
+      return fetch(u,{credentials:'omit',referrerPolicy:'no-referrer'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}).then(function(j){return ovParse(j);}).catch(function(){return [];});}
+    function wmShow(r){res=r;wmsg.textContent=r.length?'':'Nessuna foto libera trovata: prova con altre parole (anche in inglese).';wg.innerHTML=r.map(function(x,i){var d=document.createElement('div');d.textContent=(x._o===2?'▭ orizzontale · ':'')+(x.w?x.w+'×'+x.h+' · ':'')+x.a+' · '+x.l+' · '+(x.src||'Wikimedia Commons');return '<button type="button" data-i="'+i+'"><img src="'+x.t.replace(/"/g,'&quot;')+'" alt="" loading="lazy" referrerpolicy="no-referrer"><span>'+d.innerHTML+'</span></button>';}).join('');
       wg.querySelectorAll('img').forEach(function(im){im.addEventListener('error',function(){var x=res[+im.parentNode.getAttribute('data-i')];if(x&&im.getAttribute('src')!==x.u){im.setAttribute('src',x.u);}else{im.parentNode.hidden=true;if(!wg.querySelector('button:not([hidden])'))wmsg.textContent='Le foto trovate non si aprono: prova con altre parole.';}});});}
     function wmSrv(q,why){var fd=new FormData();fd.append('action','ir_fe_wmsearch');fd.append('nonce',N);fd.append('q',q);
-      fetch(U,{method:'POST',body:fd,credentials:'same-origin'}).then(function(r){return r.json();}).then(function(r){if(!r||!r.success){wmsg.textContent=((r&&r.data&&r.data.msg)||'Errore.')+(why?' ('+why+')':'');return;}wmShow(r.data.r);})
+      fetch(U,{method:'POST',body:fd,credentials:'same-origin'}).then(function(r){return r.json();}).then(function(r){if(!r||!r.success){wmsg.textContent=((r&&r.data&&r.data.msg)||'Errore.')+(why?' ('+why+')':'');return;}wmShow(best(r.data.r));})
       .catch(function(){wmsg.textContent='Connessione assente, riprova.'+(why?' ('+why+')':'');});}
     var WSTOP=' il lo la i gli le un uno una di da del dello della dei degli delle dal dalla dai al allo alla ai agli alle nel nella nei nelle sul sulla sui con per tra fra via e ed o a ad in che come anni the of and ',
       WEN={canzoni:'songs',canzone:'song',musica:'music',telefono:'phone',telefonino:'mobile phone',cellulare:'mobile phone',cellulari:'mobile phones',macchina:'car',scuola:'school',gioco:'game',giochi:'games',televisione:'television',bambini:'children',calcio:'football',mare:'beach',vacanze:'holiday',cassetta:'cassette',disco:'record',radio:'radio',computer:'computer',zaino:'backpack',moneta:'coin',gettone:'token',bicicletta:'bicycle',festa:'party',ballo:'dance',discoteca:'discotheque',cantante:'singer'};
@@ -958,18 +969,20 @@ window.irFeImg=function(inp,opt){opt=opt||{};if(!inp)return;var box=inp.nextElem
       var en=w.map(function(x){return WEN[x]||x;}).join(' ');if(w.length&&en!==w.join(' '))out.push(en);
       w.slice().sort(function(a,b){return b.length-a.length;}).slice(0,3).forEach(function(x){out.push(WEN[x]||x);});
       return out.filter(function(x,k){return x&&out.indexOf(x)===k;});}
-    function wmGo(){var q=wq.value.trim();if(!q){wmsg.textContent='Scrivi cosa cercare.';return;}wmsg.textContent='Cerco su Wikimedia…';wg.innerHTML='';wmStep(q,wmQs(q),0,0);}
+    function wmGo(){var q=wq.value.trim();if(!q){wmsg.textContent='Scrivi cosa cercare.';return;}wmsg.textContent='Cerco su Wikimedia e negli altri archivi liberi…';wg.innerHTML='';wmStep(q,wmQs(q),0,0);}
     function wmStep(q0,qs,k,n){var q=qs[k];
-      var u='https://commons.wikimedia.org/w/api.php?'+new URLSearchParams({action:'query',format:'json',formatversion:'2',origin:'*',generator:'search',gsrnamespace:'6',gsrlimit:'20',gsrsearch:q+' filetype:bitmap',prop:'imageinfo',iiprop:'url|extmetadata|mime',iiurlwidth:'960',iiextmetadatafilter:'Artist|LicenseShortName'}).toString();
+      var u='https://commons.wikimedia.org/w/api.php?'+new URLSearchParams({action:'query',format:'json',formatversion:'2',origin:'*',generator:'search',gsrnamespace:'6',gsrlimit:'20',gsrsearch:q+' filetype:bitmap',prop:'imageinfo',iiprop:'url|extmetadata|mime|size',iiurlwidth:'960',iiextmetadatafilter:'Artist|LicenseShortName'}).toString();
       fetch(u,{credentials:'omit',referrerPolicy:'no-referrer'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}).then(function(j){if(j&&j.error)throw new Error(j.error.code||'errore');
-          var r=(j&&j.query)?wmParse(j):[];if(!r.length&&k+1<qs.length){wmsg.textContent='Niente per «'+q+'», provo con «'+qs[k+1]+'»…';wmStep(q0,qs,k+1,0);return;}
-          wmShow(r);if(r.length&&k>0)wmsg.textContent='Niente per «'+q0+'»: ecco le foto per «'+q+'».';})
-      .catch(function(e){var w=(e&&e.message)||'errore';if(!n&&/busy|429|5\d\d/i.test(w)){wmsg.textContent='Wikimedia è lento, riprovo…';setTimeout(function(){wmStep(q0,qs,k,1);},2500);return;}wmSrv(q,'telefono: '+w);});}
+          var r=(j&&j.query)?wmParse(j):[];
+          return ovGo(q).then(function(ov){r=best(r.concat(ov));
+            if(!r.length&&k+1<qs.length){wmsg.textContent='Niente per «'+q+'», provo con «'+qs[k+1]+'»…';wmStep(q0,qs,k+1,0);return;}
+            wmShow(r);if(r.length&&k>0)wmsg.textContent='Niente per «'+q0+'»: ecco le foto per «'+q+'».';});})
+      .catch(function(e){var w=(e&&e.message)||'errore';if(!n&&/busy|429|5\d\d/i.test(w)){wmsg.textContent='Wikimedia è lento, riprovo…';setTimeout(function(){wmStep(q0,qs,k,1);},2500);return;}ovGo(q).then(function(ov){if(ov.length){wmShow(best(ov));return;}wmSrv(q,'telefono: '+w);});});}
     box.querySelector('.irfe-imgwm').addEventListener('click',function(){wm.hidden=!wm.hidden;if(!wm.hidden){if(!wq.value)wq.value=(opt.q?opt.q():'')||'';if(wq.value)wmGo();else wq.focus();}});
     box.querySelector('.irfe-wmgo').addEventListener('click',wmGo);
     wq.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();e.stopPropagation();wmGo();}});
     wg.addEventListener('click',function(e){var b=e.target.closest('button[data-i]');if(!b)return;var x=res[+b.getAttribute('data-i')];
-      inp.value=x.u;last=x.u;inp.dispatchEvent(new Event('change'));var c=x.a+' · '+x.l+' · Wikimedia Commons';if(opt.cred)opt.cred.value=c;if(opt.src)opt.src.value=x.s;crShow(c);wm.hidden=true;show();});
+      inp.value=x.u;last=x.u;inp.dispatchEvent(new Event('change'));var c=x.a+' · '+x.l+' · '+(x.src||'Wikimedia Commons');if(opt.cred)opt.cred.value=c;if(opt.src)opt.src.value=x.s;crShow(c);wm.hidden=true;show();});
     inp.addEventListener('input',function(){if(opt.cred&&opt.cred.type==='hidden'){opt.cred.value='';if(opt.src)opt.src.value='';crShow('');}});
     fi.addEventListener('change',function(){if(!fi.files||!fi.files[0])return;var b=box.querySelector('.irfe-imgup');b.disabled=true;b.textContent='Carico la foto…';
       var fd=new FormData();fd.append('action','ir_fe_upload');fd.append('nonce',N);fd.append('file',fi.files[0]);
