@@ -1441,7 +1441,7 @@ function ir_render_dizionario() {
         . ($gens !== '' ? '<ul class="ir-dz-gens" aria-label="Le generazioni">' . $gens . '</ul>' : '')
         . $chips
         . $temi
-        . '<div class="ir-dz-list" id="irDzList">' . $items . '</div><p class="ir-dz-none" id="irDzNone" hidden>Nessuna voce per questa scelta.</p>'
+        . '<div class="ir-dz-filt" id="irDzFilt" hidden><span></span><button type="button" id="irDzAll">Mostra tutte le ' . (int) $i . ' voci</button></div><div class="ir-dz-list" id="irDzList">' . $items . '</div><p class="ir-dz-none" id="irDzNone" hidden>Nessuna voce per questa scelta.</p>'
         . '</section>'
         // 4.26.180: il racconto "C'era un tempo", in una finestra (fuori dalla sezione, come le altre finestre)
         . '<div class="ir-fixed ir-modal ir-dzst" id="irDzStory" hidden role="dialog" aria-modal="true" aria-labelledby="irDzStT"><div class="ir-modal-back" data-close></div><div class="ir-win">'

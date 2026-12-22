@@ -2461,3 +2461,8 @@ html body #irRoot .ir-dz .ir-dz-scx { display: block; width: 100%; margin: 4px 0
 @media (max-width: 760px) {
   html body #irRoot .ir-dz .ir-dz-row { flex-direction: row-reverse; }
 }
+
+/* 4.26.210: striscia «Stai vedendo solo…» con «Mostra tutte» */
+html body #irRoot .ir-dz .ir-dz-filt { position: sticky; top: calc(var(--ir-head-h, 64px) + 6px); z-index: 5; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 12px; margin: 0 0 14px; padding: 10px 14px; border-radius: 12px; border: 1px solid rgba(255, 214, 0, .45); background: rgba(20, 18, 10, .94); color: #fff; font-size: 14px; text-align: center; }
+html body #irRoot .ir-dz .ir-dz-filt[hidden] { display: none !important; }
+html body #irRoot .ir-dz .ir-dz-filt button { -webkit-appearance: none; appearance: none; padding: 7px 14px !important; border-radius: 999px !important; border: 0 !important; background: #ffd600 !important; color: #111 !important; font: inherit; font-weight: 700; cursor: pointer; }

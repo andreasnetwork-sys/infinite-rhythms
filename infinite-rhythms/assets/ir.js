@@ -2479,7 +2479,16 @@
           c.hidden = !ok; if (ok) n++;
         });
         var no = $('irDzNone'); if (no) no.hidden = n > 0;
+        /* 4.26.210 (Andrea: "in enciclopop ci sono solo gli attori…"): con un filtro acceso (anche arrivando da una finestra della Home, es. Personaggi)
+           una striscia in cima dice cosa si sta vedendo e riporta a tutte le voci con un tocco */
+        var fl = $('irDzFilt');
+        if (fl) { var nm = [];
+          if (F.g) { var gl = document.querySelector('#irRoot .ir-dz-gens li[data-dzg="' + F.g + '"]'); nm.push(gl ? (gl.querySelector('b') || gl).textContent.trim() : F.g); }
+          if (F.t) { var tl = document.querySelector('#irDzTemi button[data-dzt="' + F.t + '"]'); nm.push(tl ? tl.textContent.replace(/\s*\d+\s*$/, '').trim() : F.t); }
+          fl.hidden = !nm.length; fl.querySelector('span').textContent = 'Stai vedendo solo: ' + nm.join(' + ') + ' (' + n + (n === 1 ? ' voce)' : ' voci)'); }
+        try { var u0 = new URL(location.href); if (!F.t && u0.searchParams.has('tema')) { u0.searchParams.delete('tema'); history.replaceState(history.state, '', u0.toString()); } } catch (e) {}
       };
+      if ($('irDzAll')) $('irDzAll').addEventListener('click', function () { F.g = F.t = ''; apply(); var tp = $('irDzFilt').getBoundingClientRect().top; if (tp < 0) $('irDzFilt').scrollIntoView({ block: 'start' }); });
       var pickG = function (li) { var g = li.getAttribute('data-dzg'); F.g = F.g === g ? '' : g; apply(); };
       if (gb) {
         gb.addEventListener('click', function (e) { var li = e.target.closest('li[data-dzg]'); if (li) pickG(li); });

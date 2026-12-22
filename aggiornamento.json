@@ -1,5 +1,5 @@
 {
-  "version": "4.26.209",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.209.zip",
-  "notes": "4.26.209: Enciclopop, le scene delle schede stanno dietro il pulsante «Guarda le scene» e si chiudono con «Chiudi le scene»; i link condivisi di una scena la aprono da soli. Sul telefono Condividi sta a sinistra, così la freccia «torna su» non lo copre."
+  "version": "4.26.210",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.210.zip",
+  "notes": "4.26.210: Enciclopop, quando è acceso un filtro (anche arrivando dalle finestre della Home, es. Personaggi) una striscia in cima dice «Stai vedendo solo…» e il tasto «Mostra tutte le voci» le riporta tutte. Nella finestra della sigla o della scena si può incollare direttamente il link di YouTube."
 }
