@@ -790,7 +790,7 @@ function extra(x){var h='<p class="irfe-grp">Il resto della scheda (tutto facolt
   for(var k in TEMI)h+='<button type="button" data-t="'+k+'" aria-pressed="'+((x.t||[]).indexOf(k)>=0)+'">'+esc(TEMI[k])+'</button>';
   return h+'</div>'+field('irDzXf','Frase simbolo (solo se è vera)',x.f||'',0,'es. Allegria!')+field('irDzXfc','Chi la dice, o da dove viene',x.fc||'',0,'es. Il saluto di Mike Bongiorno')+
   field('irDzXr','Il retroscena',x.r||'',1,'Una curiosità vera, poco conosciuta')+field('irDzXc','Come lo vedevamo',x.c||'',1,'es. La domenica pomeriggio su Rai 1')+
-  field('irDzXv','Voci collegate: le loro sigle e scene diventano pulsanti qui (nomi separati da ;)',x.v||'',0,'es. Mike Bongiorno; Rischiatutto')+field('irDzXb','Canzone del sito da collegare (titolo o artista)',x.b||'',0,'es. Heidi')+
+  '<input type="hidden" id="irDzXv" value="'+esc(x.v||'')+'">'+field('irDzXb','Canzone del sito da collegare (titolo o artista)',x.b||'',0,'es. Heidi')+
   '<p class="irfe-grp">Video: sigla, sketch o scena</p><label for="irDzXyk">Che video è</label><select id="irDzXyk"><option value="">Nessun video</option><option value="sigla"'+(x.yk==='sigla'?' selected':'')+'>La sigla</option><option value="sketch"'+(x.yk==='sketch'?' selected':'')+'>Sketch o scena da film</option><option value="video"'+(x.yk==='video'?' selected':'')+'>Altro video</option></select>'+
   field('irDzXy','Link del video YouTube',x.y?'https://youtu.be/'+x.y:'',0,'https://youtu.be/…')+'<input id="irDzXyq" type="hidden" value="'+esc(x.yq||'')+'">'+
   '<button type="button" class="irfe-ytbtn" id="irDzXys">🔎 Cerca su YouTube</button><div class="irfe-ytres" id="irDzXyr"></div>'+

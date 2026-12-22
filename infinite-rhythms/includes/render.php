@@ -1394,12 +1394,7 @@ function ir_render_dizionario() {
             $more .= '<div class="ir-dz-scene"><b class="ir-dz-sck">' . ($nsc > 1 ? 'Le scene da ricordare' : 'La scena da ricordare') . '</b>'
                 . '<button type="button" class="ir-dz-btn ir-dz-scbtn" aria-expanded="false" aria-controls="' . esc_attr($lid) . '"><span aria-hidden="true">🎬</span>' . ($nsc > 1 ? 'Guarda le scene' : 'Guarda la scena') . '<i class="ir-dz-scn" aria-hidden="true"></i></button>'
                 . '<div class="ir-dz-scl" id="' . esc_attr($lid) . '" hidden>' . $scs . '<button type="button" class="ir-dz-scx">Chiudi le scene ▴</button></div></div>'; }
-        $nl = 0;
-        foreach ($x['v'] as $vn) {
-            if ($nl >= 4 || ir_diz_key($vn) === ir_diz_key($e['w'])) continue;
-            $vx = ir_diz_extra($vn);
-            if ($vx['y'] !== '' && !isset($seen[$vx['y']])) { $seen[$vx['y']] = 1; $nl++; $acts .= $btn($vx['y'], $vx['yk'] === 'sketch' ? '🎬' : '▶', $vx['yk'] === 'sigla' ? 'La sigla di ' . $vn : $vn); }
-        }
+        // 4.26.214 (Andrea: "ho salvato la sigla di Furore in Furore e mi trovo anche sarabanda"): ogni scheda mostra solo la sua sigla e le sue scene, niente video delle voci collegate
         $song = $x['b'] !== '' ? ir_diz_song($x['b']) : null;
         if ($song && function_exists('ir_br_target') && !empty($song['p'])) $acts .= '<a class="ir-dz-btn ir-dz-song" href="' . esc_url(ir_br_target($song['p'])) . '"><span aria-hidden="true">🎵</span>Ascolta la canzone<small>' . esc_html($song['t']) . ($song['a'] !== '' ? ' · ' . esc_html($song['a']) : '') . '</small></a>';
         $foot = $acts !== '' ? '<div class="ir-dz-acts">' . $acts . '</div>' : '';
