@@ -566,7 +566,6 @@ function ir_text_defs() {
             'h_qa_ogg' => ['Tutto di quegli anni: riquadro oggetti', 'Oggetti'],
             'h_qa_gio' => ['Tutto di quegli anni: riquadro giochi', 'Giochi'],
             'h_qa_anno' => ['Tutto di quegli anni: riquadro degli anni', 'Anno per anno'],
-            'h_qa_anno_s' => ['Tutto di quegli anni: sotto il riquadro degli anni', 'Fatti e hit'],
             'h_res_k' => ['Riprendi: scritta sopra', 'Bentornato'],
             'h_res_t' => ['Riprendi: testo', 'Riprendi da dove eri'],
             'h_res_btn' => ['Riprendi: pulsante', 'Riprendi'],
