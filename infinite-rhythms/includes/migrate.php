@@ -1251,3 +1251,35 @@ add_action('init', function () {
     delete_option('ir_app_icons');
     if (function_exists('ir_flush_cache')) ir_flush_cache();
 }, 79);
+
+/* 4.26.202: Enciclopop, i programmi TV chiesti da Andrea, le curiosità verificate (pappagallo di Portobello, Uan, Signor No…)
+   e altre voci che mancavano (cartoni, oggetti, giochi). Come sempre si aggiungono in fondo solo le voci che mancano. */
+add_action('init', function () {
+    if (get_option('ir_v426202_diz_done')) return;
+    update_option('ir_v426202_diz_done', 1, true);
+    $s = get_option('ir_settings', []); $s = is_array($s) ? $s : [];
+    $saved = trim((string) ($s['dizionario'] ?? ''));
+    if ($saved === '' || !function_exists('ir_diz_parse')) return;
+    $have = [];
+    foreach (ir_diz_parse($saved) as $e) $have[ir_diz_key($e['w'])] = 1;
+    $nuove = [
+        'domenicain','quellicheilcalcio','ladomenicasportiva','ilprocessodellunedi','pressing','milleluci','scommettiamoche','mauriziocostanzoshow',
+        'scherziaparte','lisoladeifamosi','cepostaperte','ilgiocodellecoppie','stranamore','okilprezzoegiusto','beatotraledonne','furore','colpodifu
+        lmine','target','blob','mixer','chivuolesseremilionario','superquark','ciaodarwin','emilio','ilbagaglino','macao','ilpappagallodiportobello'
+        ,'uan','cacaomeravigliao','ilpendolinodimauriziomosca','luomogattodisarabanda','ilsignorno','lauricolarediambra','iltelegattone','albertoman
+        zi','lasciaoraddoppia','indietrotutta','calimero','goldrake','heidi','candycandy','ladyoscar','hollyebenji','lupiniii','ipuffi','cristinadav
+        ena','laschedinadeltotocalcio','fiat500','fiatunoepanda','ciaopiaggio','barbieebigjim','pacman','tetris','nokia3310','mulinobianco','italia9
+        0','ilmurodiberlino','unmedicoinfamiglia','carrambachesorpresa'
+    ];
+    $add = [];
+    foreach (preg_split('~\r?\n~', (string) @file_get_contents(IR_DIR . 'includes/dizionario.txt')) as $line) {
+        $p = ir_diz_parse($line); if (!$p) continue;
+        $k = ir_diz_key($p[0]['w']);
+        if (in_array($k, $nuove, true) && !isset($have[$k])) { $add[] = trim($line); $have[$k] = 1; }
+    }
+    if (!$add) return;
+    $s['dizionario'] = $saved . "\n" . implode("\n", $add);
+    if (function_exists('ir_update_option_safe')) { ir_update_option_safe('ir_settings', $s); }
+    else { remove_all_filters('sanitize_option_ir_settings'); update_option('ir_settings', $s); }
+    if (function_exists('ir_flush_cache')) ir_flush_cache();
+}, 81);

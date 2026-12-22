@@ -516,6 +516,22 @@ function ir_fe_diz_store($lines, $foto, $cred = null) {
     $GLOBALS['ir_pages_dirty'] = true;
     if (function_exists('ir_flush_cache')) ir_flush_cache();
 }
+/** 4.26.202: il resto della scheda (temi, frase simbolo, retroscena, come lo vedevamo, voci collegate, canzone) salvato da Andrea. */
+function ir_fe_diz_extra_save($k, $ex, $old = '') {
+    $all = get_option('ir_diz_extra', null); $had = is_array($all); $all = $had ? $all : [];
+    if ($old !== '' && $old !== $k) unset($all[$old]);
+    if (is_array($ex)) $all[$k] = $ex; else unset($all[$k]);
+    if (!$had) add_option('ir_diz_extra', $all, '', 'no'); else update_option('ir_diz_extra', $all, false);
+}
+function ir_fe_diz_extra_read() {
+    $x = json_decode(wp_unslash((string) ($_POST['ex'] ?? '')), true);
+    if (!is_array($x)) return null;
+    $t = function ($v) { return trim(preg_replace('~\s+~u', ' ', sanitize_text_field((string) $v))); };
+    $temi = function_exists('ir_diz_temi') ? array_keys(ir_diz_temi()) : [];
+    $v = array_values(array_filter(array_map($t, preg_split('~[;\n]+~u', (string) ($x['v'] ?? ''))), 'strlen'));
+    return ['t' => array_values(array_intersect(array_map('sanitize_key', (array) ($x['t'] ?? [])), $temi)), 'f' => $t($x['f'] ?? ''), 'fc' => $t($x['fc'] ?? ''),
+        'r' => $t($x['r'] ?? ''), 'c' => $t($x['c'] ?? ''), 'v' => array_slice($v, 0, 12), 'b' => $t($x['b'] ?? '')];
+}
 /** La scheda n° $i, controllando che sia proprio quella parola (se nel frattempo l'elenco è cambiato, si ferma). */
 function ir_fe_diz_find($i, $w) {
     list($lines, $map) = ir_fe_diz_lines();
@@ -534,13 +550,16 @@ add_action('wp_ajax_ir_fe_diz', function () {
     if ($op === 'get') {
         list(, , $e) = ir_fe_diz_find($i, $ow);
         $k = ir_diz_key($e['w']);
-        wp_send_json_success(['decs' => $e['decs'], 'w' => $e['w'], 'ep' => $e['ep'], 'd' => $e['d'], 'gl' => $e['gl'] === 'Chi c’era' ? '' : $e['gl'], 'gt' => $e['gt'], 'f' => (string) ($foto[$k] ?? ''), 'fc' => (string) ((ir_settings()['diz_foto_cred'][$k]['c'] ?? '')), 'fs' => (string) ((ir_settings()['diz_foto_cred'][$k]['s'] ?? ''))]);
+        $ex = function_exists('ir_diz_extra') ? ir_diz_extra($e['w']) : [];
+        if ($ex) $ex['v'] = implode('; ', $ex['v']);
+        wp_send_json_success(['ex' => $ex, 'decs' => $e['decs'], 'w' => $e['w'], 'ep' => $e['ep'], 'd' => $e['d'], 'gl' => $e['gl'] === 'Chi c’era' ? '' : $e['gl'], 'gt' => $e['gt'], 'f' => (string) ($foto[$k] ?? ''), 'fc' => (string) ((ir_settings()['diz_foto_cred'][$k]['c'] ?? '')), 'fs' => (string) ((ir_settings()['diz_foto_cred'][$k]['s'] ?? ''))]);
     }
     if ($op === 'del') {
         list($lines, $li, $e) = ir_fe_diz_find($i, $ow);
         unset($lines[$li]); unset($foto[ir_diz_key($e['w'])]);
         $cred = (array) (ir_settings()['diz_foto_cred'] ?? []); unset($cred[ir_diz_key($e['w'])]);
         ir_fe_diz_store($lines, $foto, $cred);
+        if (is_array(get_option('ir_diz_extra', null))) ir_fe_diz_extra_save(ir_diz_key($e['w']), null);
         wp_send_json_success(['msg' => 'Cancellata «' . $e['w'] . '».']);
     }
     if ($op === 'add' || $op === 'edit') {
@@ -570,6 +589,8 @@ add_action('wp_ajax_ir_fe_diz', function () {
         $cc = sanitize_text_field(wp_unslash($_POST['fc'] ?? '')); $cs = esc_url_raw(trim((string) wp_unslash($_POST['fs'] ?? '')));
         if ($fu === '' || $fu === 'none' || $cc === '') unset($cred[$k]); else $cred[$k] = ['c' => $cc, 's' => $cs];
         ir_fe_diz_store($lines, $foto, $cred);
+        $exn = ir_fe_diz_extra_read(); // 4.26.202: temi, frase simbolo, retroscena, come lo vedevamo, voci collegate, canzone
+        if ($exn !== null) ir_fe_diz_extra_save($k, $exn, $op === 'edit' && isset($ok) ? $ok : '');
         // 4.26.190: si rilegge dal database (non dalla memoria) quello che è stato salvato davvero
         global $wpdb; wp_cache_delete('ir_diz_foto', 'options'); wp_cache_delete('alloptions', 'options');
         $raw = $wpdb->get_var($wpdb->prepare("SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", 'ir_diz_foto'));
@@ -600,6 +621,7 @@ add_action('wp_footer', function () {
 </style>
 <script id="irFe3Js">(function(){
 var GENS=<?php $gn = []; foreach (array_filter(array_map('trim', explode('|', (string) (ir_texts()['dz_gen'] ?? '')))) as $g) { $x = array_map('trim', explode(':', $g, 2)); $gn[] = [$x[0], $x[1] ?? '']; } echo wp_json_encode($gn); ?>;
+var TEMI=<?php echo wp_json_encode(function_exists('ir_diz_temi') ? ir_diz_temi() : new stdClass()); ?>;
 var DECS=[['50','’50'],['60','’60'],['70','’70'],['80','’80'],['90','’90'],['2000','2000']];
 var U=<?php echo wp_json_encode(admin_url('admin-ajax.php')); ?>,N=<?php echo wp_json_encode(wp_create_nonce('ir_fe')); ?>;
 function ajax(data){var fd=new FormData();fd.append('action','ir_fe_diz');fd.append('nonce',N);for(var k in data)fd.append(k,data[k]);
@@ -610,6 +632,7 @@ function ui(){if(box)return box;box=document.createElement('div');box.id='irFe3'
   box.innerHTML='<div class="irfe-box" role="dialog" aria-modal="true"><button type="button" class="irfe-no irfe-x" aria-label="Chiudi" title="Chiudi">✕</button><h3></h3><div class="irfe-body"></div><div class="irfe-row"><button type="button" class="irfe-no">Annulla</button><button type="button" class="irfe-ok">Salva</button></div><div class="irfe-msg"></div></div>';
   document.body.appendChild(box);
   box.addEventListener('click',function(e){if(e.target===box||e.target.closest('.irfe-no'))box.hidden=true;if(e.target.closest('.irfe-ok'))go();
+    var tc=e.target.closest('#irDzT button');if(tc){tc.setAttribute('aria-pressed',tc.getAttribute('aria-pressed')==='true'?'false':'true');return;}
     var c=e.target.closest('#irDzC button');if(c){c.setAttribute('aria-pressed',c.getAttribute('aria-pressed')==='true'?'false':'true');$('#irDzE').value=epFrom();}});
   box.addEventListener('keydown',function(e){if(e.key==='Escape')box.hidden=true;});return box;}
 function $(s){return box.querySelector(s);}
@@ -622,12 +645,17 @@ function gsel(v){var h='<select id="irDzGl"><option value="">(nessuna)</option>'
   if(v&&!has)h+='<option value="'+esc(v)+'" selected>'+esc(v)+'</option>';return '<label for="irDzGl">Generazione</label>'+h+'</select>';}
 function form(d){$('.irfe-body').innerHTML=field('irDzW','Parola',d.w,0,'es. Walkman')+'<label>Anni: tocca i decenni</label>'+chips(d)+field('irDzE','Anni (si scrive da solo, puoi correggerlo)',d.ep,0,'es. anni ’60 – ’70')+
   field('irDzD','Spiegazione',d.d,1,'Cos’era e come si usava')+gsel(d.gl)+field('irDzGt','Il ricordo di quella generazione',d.gt,1,'facoltativo')+
-  field('irDzF','Foto (link a un’immagine con licenza libera; vuoto = foto automatica)',d.f==='none'?'':d.f,0,'https://…')+'<input id="irDzFc" type="hidden" value="'+esc(d.fc||'')+'"><input id="irDzFs" type="hidden" value="'+esc(d.fs||'')+'"><label class="irfe-chk"><input id="irDzNo" type="checkbox"'+(d.f==='none'?' checked':'')+'> 🚫 Nessuna foto per questa parola</label>';
+  field('irDzF','Foto (link a un’immagine con licenza libera; vuoto = foto automatica)',d.f==='none'?'':d.f,0,'https://…')+'<input id="irDzFc" type="hidden" value="'+esc(d.fc||'')+'"><input id="irDzFs" type="hidden" value="'+esc(d.fs||'')+'"><label class="irfe-chk"><input id="irDzNo" type="checkbox"'+(d.f==='none'?' checked':'')+'> 🚫 Nessuna foto per questa parola</label>'+extra(d.ex||{});
   if(window.irFeImg)irFeImg($('#irDzF'),{q:function(){return $('#irDzW').value;},cred:$('#irDzFc'),src:$('#irDzFs')});
   (function(f,no){if(!f||!no)return;var un=function(){if(f.value.trim())no.checked=false;};f.addEventListener('input',un);f.addEventListener('change',un);no.addEventListener('change',function(){if(no.checked&&f.value.trim()){f.value='';f.dispatchEvent(new Event('change'));}});})($('#irDzF'),$('#irDzNo'));}
+function extra(x){var h='<p class="irfe-grp">Il resto della scheda (tutto facoltativo)</p><label>Temi: tocca quelli giusti</label><div class="irfe-chips" id="irDzT">';
+  for(var k in TEMI)h+='<button type="button" data-t="'+k+'" aria-pressed="'+((x.t||[]).indexOf(k)>=0)+'">'+esc(TEMI[k])+'</button>';
+  return h+'</div>'+field('irDzXf','Frase simbolo (solo se è vera)',x.f||'',0,'es. Allegria!')+field('irDzXfc','Chi la dice, o da dove viene',x.fc||'',0,'es. Il saluto di Mike Bongiorno')+
+  field('irDzXr','Il retroscena',x.r||'',1,'Una curiosità vera, poco conosciuta')+field('irDzXc','Come lo vedevamo',x.c||'',1,'es. La domenica pomeriggio su Rai 1')+
+  field('irDzXv','Voci collegate (nomi delle voci, separati da ;)',x.v||'',0,'es. Mike Bongiorno; Rischiatutto')+field('irDzXb','Canzone del sito da collegare (titolo o artista)',x.b||'',0,'es. Heidi');}
 function cardInfo(c){var all=[].slice.call(document.querySelectorAll('#irDzList .ir-dz-card'));return {i:all.indexOf(c),old:((c.querySelector('.ir-dz-w')||{}).textContent||'').trim()};}
 function open(kind,card){ui();cur={kind:kind};$('.irfe-ok').disabled=true;$('.irfe-ok').className='irfe-ok';msg('');box.hidden=false;
-  if(kind==='add'){$('h3').textContent='＋ Nuova parola';form({w:'',ep:'',d:'',gl:'',gt:'',f:''});$('.irfe-ok').textContent='Aggiungi';$('.irfe-ok').disabled=false;$('#irDzW').focus();return;}
+  if(kind==='add'){$('h3').textContent='＋ Nuova parola';form({w:'',ep:'',d:'',gl:'',gt:'',f:'',ex:{}});$('.irfe-ok').textContent='Aggiungi';$('.irfe-ok').disabled=false;$('#irDzW').focus();return;}
   var ci=cardInfo(card);cur.i=ci.i;cur.old=ci.old;
   if(kind==='del'){$('h3').textContent='🗑 Cancellare «'+ci.old+'»?';$('.irfe-body').innerHTML='<p>La voce sparisce dall’Enciclopop. Se cambi idea dovrai riscriverla.</p>';
     $('.irfe-ok').textContent='Sì, cancella';$('.irfe-ok').className='irfe-ok irfe-del';$('.irfe-ok').disabled=false;return;}
@@ -639,6 +667,8 @@ function go(){var ok=$('.irfe-ok');if(ok.disabled||!cur)return;var data={op:cur.
   if(cur.kind!=='del'){['W','E','D','Gl','Gt','F'].forEach(function(k){data[{W:'w',E:'ep',D:'d',Gl:'gl',Gt:'gt',F:'f'}[k]]=$('#irDz'+k).value.trim();});
     data.fc=$('#irDzFc')?$('#irDzFc').value:'';data.fs=$('#irDzFs')?$('#irDzFs').value:'';
     if($('#irDzNo')&&$('#irDzNo').checked&&!data.f)data.f='none';
+    if($('#irDzT'))data.ex=JSON.stringify({t:[].slice.call(box.querySelectorAll('#irDzT [aria-pressed="true"]')).map(function(b){return b.getAttribute('data-t');}),
+      f:$('#irDzXf').value.trim(),fc:$('#irDzXfc').value.trim(),r:$('#irDzXr').value.trim(),c:$('#irDzXc').value.trim(),v:$('#irDzXv').value.trim(),b:$('#irDzXb').value.trim()});
     if(!data.w||!data.d){msg('Servono almeno la parola e la spiegazione.',true);return;}}
   ok.disabled=true;msg('Salvo…');
   ajax(data).then(function(r){ok.disabled=false;if(!r||!r.success){msg((r&&r.data&&r.data.msg)||'Errore.',true);return;}

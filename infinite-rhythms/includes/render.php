@@ -1178,6 +1178,18 @@ function ir_diz_icon($w) {
     ];
     // l'ordine conta: le parole più precise prima di quelle generiche
     $map = [
+        // 4.26.202: TV, curiosità, cartoni, oggetti e giochi
+        'domenica in' => 'tv', 'quelli che il calcio' => 'soccer', 'domenica sportiva' => 'soccer', 'processo del lunedi' => 'soccer',
+        'pressing' => 'soccer', 'pendolino' => 'soccer', 'totocalcio' => 'soccer', 'italia ' => 'soccer', 'holly e benji' => 'soccer',
+        'milleluci' => 'star', 'scommettiamo' => 'tv', 'costanzo' => 'mic', 'scherzi a parte' => 'tv', 'isola dei famosi' => 'sun',
+        'posta per te' => 'mail', 'gioco delle coppie' => 'hearts', 'stranamore' => 'hearts', 'prezzo e giusto' => 'cart',
+        'beato tra le donne' => 'hearts', 'furore' => 'mic', 'colpo di fulmine' => 'hearts', 'target' => 'tv', 'blob' => 'tv', 'mixer' => 'tv',
+        'milionario' => 'coin', 'superquark' => 'book', 'ciao darwin' => 'tv', 'emilio' => 'tv', 'bagaglino' => 'tv', 'macao' => 'tv',
+        'pappagallo' => 'tv', 'uan' => 'tv', 'meravigliao' => 'sun', 'uomo gatto' => 'tv', 'signor no' => 'tv', 'auricolare' => 'mic',
+        'telegattone' => 'star', 'manzi' => 'book', 'lascia o raddoppia' => 'tv', 'indietro tutta' => 'tv', 'calimero' => 'tv',
+        'goldrake' => 'star', 'heidi' => 'tv', 'candy candy' => 'tv', 'lady oscar' => 'tv', 'lupin' => 'tv', 'puffi' => 'tv',
+        'cristina d' => 'mic', 'fiat' => 'car', 'ciao piaggio' => 'scooter', 'barbie' => 'star', 'pac-man' => 'arcade', 'tetris' => 'gb',
+        'nokia' => 'mobile', 'mulino bianco' => 'shop', 'muro di berlino' => 'flag', 'medico in famiglia' => 'tv', 'carramba' => 'tv',
         // 4.26.193: TV, cinema, sport, personaggi e oggetti
         'schwarzenegger' => 'film', 'sapore di mare' => 'film', 'tempo delle mele' => 'film', 'febbre da cavallo' => 'film', 'pierino' => 'film',
         'franco e ciccio' => 'film', 'loren' => 'film', 'mastroianni' => 'film', 'manfredi' => 'film', 'volonte' => 'film', 'proietti' => 'film',
@@ -1252,6 +1264,41 @@ function ir_diz_parse($text) {
     return $out;
 }
 
+/** 4.26.202: i temi dell'Enciclopop (filtri sotto le generazioni). Le chiavi servono anche nell'indirizzo: ?tema=tv */
+function ir_diz_temi() {
+    return ['musica' => 'Musica e radio', 'tv' => 'Quiz e varietà', 'serie' => 'Serie e sceneggiati', 'ragazzi' => 'TV dei ragazzi e cartoni',
+        'cinema' => 'Cinema e attori', 'sport' => 'Sport', 'storia' => 'Personaggi e storia', 'giochi' => 'Giochi e giocattoli',
+        'oggetti' => 'Oggetti e vita quotidiana', 'tech' => 'Tecnologia', 'mode' => 'Mode e modi di dire', 'pub' => 'Pubblicità e tormentoni'];
+}
+/** 4.26.202: il resto della scheda: temi (t), frase simbolo (f) e da dove viene (fc), il retroscena (r), come lo vedevamo (c),
+ *  voci collegate (v, nomi delle voci) e una canzone del sito (b, titolo o artista). Di base includes/diz-extra.json;
+ *  quello che Andrea salva dal sito sta nell'opzione ir_diz_extra[chiave] e vince sempre (anche se vuoto). */
+function ir_diz_extra_all() {
+    static $all = null;
+    if ($all !== null) return $all;
+    $def = json_decode((string) @file_get_contents(IR_DIR . 'includes/diz-extra.json'), true); $def = is_array($def) ? $def : [];
+    $mine = get_option('ir_diz_extra', []); $mine = is_array($mine) ? $mine : [];
+    return $all = $mine + $def;
+}
+function ir_diz_extra($w) {
+    $e = ir_diz_extra_all()[ir_diz_key($w)] ?? [];
+    $e = is_array($e) ? $e : [];
+    $o = ['t' => [], 'f' => '', 'fc' => '', 'r' => '', 'c' => '', 'v' => [], 'b' => ''];
+    foreach ($o as $k => $v) if (isset($e[$k])) $o[$k] = is_array($v) ? array_values(array_filter(array_map('strval', (array) $e[$k]), 'strlen')) : trim((string) $e[$k]);
+    $o['t'] = array_values(array_intersect($o['t'], array_keys(ir_diz_temi())));
+    return $o;
+}
+/** 4.26.202: la canzone del sito da collegare a una voce: prima un artista con quel nome, poi un titolo che lo contiene. */
+function ir_diz_song($q) {
+    static $tr = null;
+    $n = function ($x) { return trim(preg_replace('~[^a-z0-9]+~', ' ', strtolower(remove_accents(html_entity_decode((string) $x, ENT_QUOTES, 'UTF-8'))))); };
+    $q = $n($q); if (strlen($q) < 3) return null;
+    if ($tr === null) $tr = function_exists('ir_get_tracks') ? (array) ir_get_tracks() : [];
+    foreach ($tr as $t) if ($n($t['a']) === $q) return $t;
+    foreach ($tr as $t) if (strpos(' ' . $n($t['t']) . ' ', ' ' . $q . ' ') !== false) return $t;
+    return null;
+}
+
 /** 4.26.168: la chiave di una parola (per la sua foto): solo lettere e numeri minuscoli. */
 function ir_diz_key($w) { return substr(preg_replace('~[^a-z0-9]~', '', strtolower(remove_accents((string) $w))), 0, 60); }
 
@@ -1288,23 +1335,45 @@ function ir_render_dizionario() {
     $home = ir_home_page();
     $page = array_merge(ir_page_fields(), ['key' => 'dizionario', 'nome' => 'Enciclopop', 'color' => '#ffd600', 'bg' => ir_settings()['bg_diz'] ?: ($home ? $home['bg'] : ''), 'bg_m' => ir_settings()['bg_diz'] ? ir_settings()['bg_diz_m'] : '', 'bgpos' => ir_settings()['bg_diz'] ? ir_settings()['bg_diz_pos'] : '']);
     // 4.26.168: schede d'archivio con anni, spiegazione e "biglietto" della generazione; filtro per decennio
-    $defs = ir_decade_defs(); $used = []; $items = ''; $i = 0;
+    $defs = ir_decade_defs(); $used = []; $items = ''; $i = 0; $tcount = []; $ids = [];
     foreach (ir_diz_parse($s['dizionario']) as $e) {
         $i++;
         foreach ($e['decs'] as $d) $used[$d] = 1;
         $c = $e['decs'] ? $defs[$e['decs'][0]]['color'] : 'var(--pm-gold)';
         $ic = ir_diz_icon($e['w']);
         $ft = ir_diz_foto($e['w']);
-        $items .= '<article class="ir-dz-card' . ($ft ? ' has-ph' : '') . '" id="diz-' . esc_attr(sanitize_title($e['w'])) . '" data-dec="' . esc_attr(implode(' ', $e['decs'])) . '" data-gen="' . esc_attr(mb_strtolower($e['gl'])) . '" style="--dz-c:' . esc_attr($c) . '">'
+        $x = ir_diz_extra($e['w']);
+        foreach ($x['t'] as $t) $tcount[$t] = ($tcount[$t] ?? 0) + 1;
+        // 4.26.202: frase simbolo, retroscena e "come lo vedevamo" solo se c'è qualcosa di vero da dire
+        $more = ($x['f'] !== '' ? '<blockquote class="ir-dz-q"><p lang="it">“' . esc_html(trim($x['f'], '“”"')) . '”</p>' . ($x['fc'] !== '' ? '<cite>' . esc_html($x['fc']) . '</cite>' : '') . '</blockquote>' : '')
+            . ($x['r'] !== '' ? '<div class="ir-dz-x ir-dz-retro"><b>Il retroscena</b><p lang="it">' . esc_html($x['r']) . '</p></div>' : '')
+            . ($x['c'] !== '' ? '<div class="ir-dz-x ir-dz-come"><b>Come lo vedevamo</b><p lang="it">' . esc_html($x['c']) . '</p></div>' : '');
+        $song = $x['b'] !== '' ? ir_diz_song($x['b']) : null;
+        $links = '';
+        foreach ($x['v'] as $vn) { $vk = ir_diz_key($vn); if ($vk !== ir_diz_key($e['w'])) $links .= '<a href="#diz-@@' . $vk . '@@" data-dzv="' . esc_attr($vk) . '">' . esc_html($vn) . '</a>'; }
+        $foot = ($song && function_exists('ir_br_target') && !empty($song['p']) ? '<a class="ir-dz-song" href="' . esc_url(ir_br_target($song['p'])) . '"><span aria-hidden="true">♪</span> Ascolta sul sito: <b>' . esc_html($song['t']) . '</b>' . ($song['a'] !== '' ? ' · ' . esc_html($song['a']) : '') . '</a>' : '')
+            . ($links !== '' ? '<nav class="ir-dz-vedi" aria-label="Voci collegate"><b>Voci collegate</b>' . $links . '</nav>' : '');
+        if ($foot !== '') $foot = '<div class="ir-dz-foot">' . $foot . '</div>';
+        $items .= '<article class="ir-dz-card' . ($ft ? ' has-ph' : '') . '" id="diz-' . esc_attr(sanitize_title($e['w'])) . '" data-k="' . esc_attr(ir_diz_key($e['w'])) . '" data-dec="' . esc_attr(implode(' ', $e['decs'])) . '" data-gen="' . esc_attr(mb_strtolower($e['gl'])) . '" data-tema="' . esc_attr(implode(' ', $x['t'])) . '" style="--dz-c:' . esc_attr($c) . '">'
             . '<span class="ir-dz-wm" aria-hidden="true">' . $ic . '</span>'
             . '<div class="ir-dz-top"><span class="ir-dz-n">Nº ' . sprintf('%02d', $i) . '</span>' . ($e['ep'] !== '' ? '<span class="ir-dz-ep">' . esc_html($e['ep']) . '</span>' : '') . '</div>'
             . '<div class="ir-dz-head"><span class="ir-dz-ic" aria-hidden="true">' . $ic . '</span><h2 class="ir-dz-w">' . esc_html($e['w']) . '</h2></div>'
             . ($ft ? '<figure class="ir-dz-ph"><img src="' . esc_url($ft['url']) . '" alt="' . esc_attr($e['w']) . '" loading="lazy" decoding="async" referrerpolicy="no-referrer"></figure>'
                 . ($ft['cred'] !== '' ? '<small class="ir-dz-cr">Foto: ' . ($ft['src'] !== '' ? '<a href="' . esc_url($ft['src']) . '" target="_blank" rel="noopener nofollow">' . esc_html($ft['cred']) . '</a>' : esc_html($ft['cred'])) . '</small>' : '') : '')
             . '<p class="ir-dz-d" lang="it">' . esc_html($e['d']) . '</p>'
+            . $more
             . ($e['gt'] !== '' || $e['gl'] !== '' ? '<div class="ir-dz-gen"><span class="ir-dz-gl">' . esc_html($e['gl'] !== '' ? $e['gl'] : 'Chi c’era') . '</span>' . ($e['gt'] !== '' ? '<p lang="it">' . esc_html($e['gt']) . '</p>' : '') . '</div>' : '')
+            . $foot
             . '</article>';
+        $ids[ir_diz_key($e['w'])] = sanitize_title($e['w']);
     }
+    // 4.26.202: le voci collegate puntano solo a schede che ci sono davvero
+    $items = preg_replace_callback('~<a href="#diz-@@([a-z0-9]*)@@" data-dzv="[a-z0-9]*">[^<]*</a>~', function ($m) use ($ids) { return isset($ids[$m[1]]) ? str_replace('@@' . $m[1] . '@@', esc_attr($ids[$m[1]]), $m[0]) : ''; }, $items);
+    $items = str_replace(['<nav class="ir-dz-vedi" aria-label="Voci collegate"><b>Voci collegate</b></nav>', '<div class="ir-dz-foot"></div>'], '', $items);
+    // 4.26.202: i temi, sotto le generazioni (solo quelli che hanno almeno una voce)
+    $temi = '';
+    foreach (ir_diz_temi() as $tk => $tl) if (!empty($tcount[$tk])) $temi .= '<button type="button" data-dzt="' . esc_attr($tk) . '" aria-pressed="false">' . esc_html($tl) . '<small>' . (int) $tcount[$tk] . '</small></button>';
+    if ($temi !== '') $temi = '<div class="ir-dz-temi" id="irDzTemi" role="group" aria-label="Scegli un tema"><span class="ir-dz-temi-k">Per tema</span>' . $temi . '</div>';
     // le generazioni, come biglietti (testo modificabile: "Nome: anni | Nome: anni")
     $tx = ir_texts(); $gens = '';
     if (isset($GLOBALS['ir_fe_used'])) $GLOBALS['ir_fe_used']['dz_gen'] = 1;
@@ -1323,7 +1392,8 @@ function ir_render_dizionario() {
         . (trim(wp_strip_all_tags((string) ($s['diz_storia'] ?? ''))) !== '' ? '<p class="ir-dz-stbtn-row"><button type="button" class="ir-dz-stbtn" id="irDzStBtn" aria-haspopup="dialog" aria-controls="irDzStory"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5c3-1.5 5.5-1.5 8 .5v14c-2.5-2-5-2-8-.5zM20 5c-3-1.5-5.5-1.5-8 .5v14c2.5-2 5-2 8-.5z"/></svg><span>' . ir_t('dz_st_btn') . '</span></button></p>' : '')
         . ($gens !== '' ? '<ul class="ir-dz-gens" aria-label="Le generazioni">' . $gens . '</ul>' : '')
         . $chips
-        . '<div class="ir-dz-list" id="irDzList">' . $items . '</div><p class="ir-dz-none" id="irDzNone" hidden>Nessuna parola per questa scelta.</p>'
+        . $temi
+        . '<div class="ir-dz-list" id="irDzList">' . $items . '</div><p class="ir-dz-none" id="irDzNone" hidden>Nessuna voce per questa scelta.</p>'
         . '</section>'
         // 4.26.180: il racconto "C'era un tempo", in una finestra (fuori dalla sezione, come le altre finestre)
         . '<div class="ir-fixed ir-modal ir-dzst" id="irDzStory" hidden role="dialog" aria-modal="true" aria-labelledby="irDzStT"><div class="ir-modal-back" data-close></div><div class="ir-win">'

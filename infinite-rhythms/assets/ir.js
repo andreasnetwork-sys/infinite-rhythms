@@ -2464,18 +2464,39 @@
       st.addEventListener('click', function (e) { if (e.target.closest('[data-close]')) { try { IRS.play('close'); } catch (er) {} shut(); } });
       document.addEventListener('keydown', function (e) { if (!st.hidden && e.key === 'Escape') shut(); });
     }
-    /* 4.26.177 (Andrea): tocchi una generazione e restano solo le sue parole; ritocchi e tornano tutte */
-    var gb = document.querySelector('#irRoot .ir-dz-gens');
-    if (gb && !gb._ir) {
-      gb._ir = 1;
-      var pick = function (li) {
-        var on = li.getAttribute('aria-pressed') !== 'true', g = on ? li.getAttribute('data-dzg') : '', n = 0;
-        each('#irRoot .ir-dz-gens li', function (x) { var s = x === li && on; x.classList.toggle('is-on', s); x.setAttribute('aria-pressed', s ? 'true' : 'false'); });
-        each('#irDzList .ir-dz-card', function (c) { var ok = !g || (c.getAttribute('data-gen') || '').indexOf(g) >= 0; c.hidden = !ok; if (ok) n++; });
+    /* 4.26.177 (Andrea): tocchi una generazione e restano solo le sue parole; ritocchi e tornano tutte.
+       4.26.202: in più i temi (TV, cinema, sport…): generazione e tema si sommano; ?tema=tv nell'indirizzo lo accende all'apertura */
+    var gb = document.querySelector('#irRoot .ir-dz-gens'), tb = $('irDzTemi'), list = $('irDzList');
+    if (list && !list._ir) {
+      list._ir = 1;
+      var F = { g: '', t: '' };
+      var apply = function () {
+        var n = 0;
+        each('#irRoot .ir-dz-gens li', function (x) { var s = !!F.g && x.getAttribute('data-dzg') === F.g; x.classList.toggle('is-on', s); x.setAttribute('aria-pressed', s ? 'true' : 'false'); });
+        each('#irDzTemi button', function (x) { var s = !!F.t && x.getAttribute('data-dzt') === F.t; x.classList.toggle('is-on', s); x.setAttribute('aria-pressed', s ? 'true' : 'false'); });
+        each('#irDzList .ir-dz-card', function (c) {
+          var ok = (!F.g || (c.getAttribute('data-gen') || '').indexOf(F.g) >= 0) && (!F.t || (' ' + (c.getAttribute('data-tema') || '') + ' ').indexOf(' ' + F.t + ' ') >= 0);
+          c.hidden = !ok; if (ok) n++;
+        });
         var no = $('irDzNone'); if (no) no.hidden = n > 0;
       };
-      gb.addEventListener('click', function (e) { var li = e.target.closest('li[data-dzg]'); if (li) pick(li); });
-      gb.addEventListener('keydown', function (e) { var li = e.target.closest('li[data-dzg]'); if (li && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pick(li); } });
+      var pickG = function (li) { var g = li.getAttribute('data-dzg'); F.g = F.g === g ? '' : g; apply(); };
+      if (gb) {
+        gb.addEventListener('click', function (e) { var li = e.target.closest('li[data-dzg]'); if (li) pickG(li); });
+        gb.addEventListener('keydown', function (e) { var li = e.target.closest('li[data-dzg]'); if (li && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pickG(li); } });
+      }
+      if (tb) tb.addEventListener('click', function (e) { var b = e.target.closest('button[data-dzt]'); if (!b) return; var t = b.getAttribute('data-dzt'); F.t = F.t === t ? '' : t; apply(); });
+      try { var qt = new URLSearchParams(location.search).get('tema'); if (qt && tb && tb.querySelector('button[data-dzt="' + qt.replace(/[^a-z]/g, '') + '"]') && !/^#diz-/.test(location.hash)) { F.t = qt.replace(/[^a-z]/g, ''); apply(); } } catch (e) {}
+      /* 4.26.202: "Voci collegate": porta alla scheda e la illumina; se un filtro la nasconde, i filtri si spengono */
+      list.addEventListener('click', function (e) {
+        var a = e.target.closest('a[data-dzv]'); if (!a) return;
+        var el = document.getElementById(a.getAttribute('href').slice(1)); if (!el) return;
+        e.preventDefault();
+        if (el.hidden) { F.g = F.t = ''; apply(); }
+        each('#irDzList .ir-dz-card.is-here', function (c) { c.classList.remove('is-here'); });
+        try { history.replaceState(history.state, '', '#' + el.id); } catch (er) {}
+        dizGoto();
+      });
     }
     var box = $('irDzChips'); if (!box || box._ir) return; box._ir = 1;
     box.addEventListener('click', function (e) {
