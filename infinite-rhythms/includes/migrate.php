@@ -1377,3 +1377,19 @@ add_action('init', function () {
     if ($hadOpt) update_option('ir_diz_extra', $opt, false);
     if (function_exists('ir_flush_cache')) ir_flush_cache();
 }, 83);
+
+/* 4.26.217 (Andrea: "perché se clicco su cinema e attori esce il videoregistratore"): temi corretti anche nelle schede già salvate dal sito */
+add_action('init', function () {
+    if (get_option('ir_v426217_temi_done')) return;
+    update_option('ir_v426217_temi_done', 1, true);
+    $opt = get_option('ir_diz_extra', null); if (!is_array($opt)) return;
+    $fix = ['videoregistratore' => [['cinema'], []], 'videoteca' => [['cinema'], ['oggetti']], 'lalira' => [['storia'], []], 'tormentone' => [['pub'], []]];
+    $ch = false;
+    foreach ($fix as $k => $f) {
+        if (!isset($opt[$k]['t']) || !is_array($opt[$k]['t'])) continue;
+        $t = array_values(array_diff($opt[$k]['t'], $f[0]));
+        foreach ($f[1] as $a) if (!in_array($a, $t, true)) $t[] = $a;
+        if ($t !== $opt[$k]['t']) { $opt[$k]['t'] = $t; $ch = true; }
+    }
+    if ($ch) { update_option('ir_diz_extra', $opt, false); if (function_exists('ir_flush_cache')) ir_flush_cache(); }
+}, 84);

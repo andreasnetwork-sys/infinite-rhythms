@@ -1,5 +1,5 @@
 {
-  "version": "4.26.216",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.216.zip",
-  "notes": "4.26.216: Enciclopop, tutti i video di una scheda in un solo elenco, senza un video «principale». Da amministratore frecce ▲▼ per spostarli e «Ordina per anno»; «＋ Video» per aggiungerne uno (sigla o scena)."
+  "version": "4.26.217",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.217.zip",
+  "notes": "4.26.217: Enciclopop, temi corretti: videoregistratore e videoteca non sono più in «Cinema e attori» (restano negli oggetti), la lira non è più fra i personaggi, il tormentone non è più fra le pubblicità."
 }
