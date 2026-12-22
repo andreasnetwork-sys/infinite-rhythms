@@ -1322,6 +1322,15 @@
     return b ? '<button type="button" class="ir-artist-btn" data-bio="' + b + '" data-snd="open">' + esc(t.a) + '</button>' : esc(t.a);
   }
   var bioCache = {};
+  /* 4.26.213: biografia salvata dal sito: si riprende fresca e la finestra aperta si aggiorna sul posto */
+  window.irBioReload = function (id) {
+    id = String(id); delete bioCache[id];
+    if (!D.ajax) return; var fd = new FormData(); fd.append('action', 'ir_art_get'); fd.append('id', id);
+    fetch(D.ajax, { method: 'POST', body: fd, credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (r) {
+      if (!r || !r.success) return; bioCache[id] = r.data; var m = $('irBioModal'), body = $('irBioBody');
+      if (m && body && !m.hidden) { var slot = body.querySelector('.ir-bio-play'), keep = slot ? slot.innerHTML : ''; body.innerHTML = r.data.html; var s2 = body.querySelector('.ir-bio-play'); if (s2 && keep) s2.innerHTML = keep; }
+    }).catch(function () {});
+  };
   function openBio(id) {
     var m = $('irBioModal');
     if (!m) {
@@ -1439,6 +1448,17 @@
     function all() { clearTimeout(timer); timer = 0; more(tracks.length); }
     return { start: start, all: all };
   })();
+  /* 4.26.213: dopo un salvataggio dal sito (✏ sul brano) la scheda si ridisegna sul posto, senza ricaricare la pagina */
+  window.irTrackUpdate = function (oldId, d) {
+    if (!d) return false; var hit = null;
+    tracks.forEach(function (t) { if (!t || t.id !== oldId) return; hit = t;
+      t.a = d.sa; t.t = d.st; t.v = d.ve || ''; t.y = d.y || ''; t.m = d.nc ? '' : (d.m || ''); if (d.cr != null && !d.nc) t.c = d.cr; t.k = +d.k || 0; if (d.g) t.g = d.g; if (d.vid) t.id = d.vid; });
+    if (!hit) return false;
+    var cs = document.querySelectorAll('#irList .ir-card[data-vid="' + oldId + '"]'); if (!cs.length) return false;
+    cs.forEach(function (c) { var an = (c.id.match(/^brano-(\d+)$/) || [])[1], w = document.createElement('div'); w.innerHTML = card(hit, { anchor: an ? +an : 0 });
+      var n = w.firstElementChild; if (!n) return; c.parentNode.replaceChild(n, c); n.style.contentVisibility = 'visible'; });
+    return true;
+  };
   function initChart() {
     var list = $('irList'); if (!list) return;
     // 4.26.149: prima le schede che si vedono, le altre a piccoli gruppi subito dopo (il telefono non si blocca a ogni cambio di pagina o decennio)

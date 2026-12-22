@@ -65,7 +65,7 @@ function ir_fe_reply($id) {
         'y' => (string) get_post_meta($id, '_ir_anno', true), 'v' => $vid ? 'https://www.youtube.com/watch?v=' . $vid : '', 'vid' => $vid,
         'g' => $g, 'gen' => $gen, 'm' => (string) get_post_meta($id, '_ir_cover', true),
         'c' => function_exists('ir_cur_html') ? ir_cur_html(get_post_meta($id, '_ir_curiosita', true)) : (string) get_post_meta($id, '_ir_curiosita', true),
-        'nc' => ir_no_cur($g) ? 1 : 0, 'k' => get_post_meta($id, '_ir_scelta', true) ? 1 : 0, 'edit' => get_edit_post_link($id, 'raw')];
+        'cr' => (string) get_post_meta($id, '_ir_curiosita', true), 'nc' => ir_no_cur($g) ? 1 : 0, 'k' => get_post_meta($id, '_ir_scelta', true) ? 1 : 0, 'edit' => get_edit_post_link($id, 'raw')];
 }
 
 add_action('wp_ajax_ir_fe_get', function () { wp_send_json_success(ir_fe_reply(ir_fe_check())); });
@@ -195,6 +195,8 @@ function save(){if(!cur||!old)return;var ok=$('.irfe-ok');if(ok.disabled)return;
   var big=n.video!==old.video||n.genere!==old.genere||n.cover!==old.cover||n.cur!==old.cur||n.scelta!==old.scelta||(n.versione!==old.versione&&!card.querySelector('.ir-ver'))||(n.anno!==old.anno&&!card.querySelector('.ir-year'));
   var oa=old.sa,ot=old.st;ok.disabled=true;msg('Salvo…');
   ajax('ir_fe_save',Object.assign({vid:vid},n)).then(function(r){ok.disabled=false;if(!r||!r.success){msg((r&&r.data&&r.data.msg)||'Errore.',true);return;}
+    /* 4.26.213 (Andrea: dopo il salvataggio restare dove si era, in tutte le finestre): la scheda del brano si ridisegna sul posto, senza ricaricare */
+    if(big&&window.irTrackUpdate&&irTrackUpdate(vid,r.data)){msg('✅ Salvato');setTimeout(close,700);return;}
     if(big){msg('✅ Salvato, aggiorno la pagina…');setTimeout(function(){window.irFeReload?irFeReload({vid:vid}):location.reload();},600);return;}
     swap(vid,oa,ot,r.data);msg('✅ Salvato');setTimeout(close,700);})
   .catch(function(){ok.disabled=false;msg('Connessione assente, riprova.',true);});}
@@ -422,13 +424,22 @@ function openTx(win){var data,title;
     var h='';if(r.data.wt){ctx.wto=r.data.wt.o;h+='<div class="irfe-grp">Finestra</div>'+field('irFeW','Nome della finestra (in alto, accanto ai tre pallini)',r.data.wt.v);}
     if(r.data.pg.length){h+='<div class="irfe-grp">Pagina «'+esc(r.data.pname)+'»</div>';r.data.pg.forEach(function(x){h+=field('irFeP_'+x.k,x.l,x.v,x.k==='lede');});}
     if(r.data.ex.length){if(!r.data.pg.length)h+='<div class="irfe-grp">Pagina «'+esc(r.data.pname)+'»</div>';r.data.ex.forEach(function(x){h+='<label for="irFeX_'+x.k+'">'+esc(x.l)+'</label><textarea id="irFeX_'+x.k+'" rows="12">'+esc(x.v)+'</textarea>';});}
-    var g='';r.data.tx.forEach(function(x){if(x.g!==g){g=x.g;h+='<div class="irfe-grp">Scritte · '+esc(g)+'</div>';}h+=field('irFeT_'+x.k,x.l,x.v,x.v.length>60,x.d);});
+    var g='';ctx.def={};r.data.tx.forEach(function(x){ctx.def[x.k]=x.d;if(x.g!==g){g=x.g;h+='<div class="irfe-grp">Scritte · '+esc(g)+'</div>';}h+=field('irFeT_'+x.k,x.l,x.v,x.v.length>60,x.d);});
     $('.irfe-body').innerHTML=h||'<p>In questa pagina non ci sono testi da modificare.</p>';$('.irfe-link').href=r.data.admin;
     ctx.old=collect();$('.irfe-ok').disabled=false;msg('');})
   .catch(function(){msg('Connessione assente, riprova.',true);});}
 function alertMsg(){show('✏ Testi di questa pagina');msg('In questa pagina non ci sono testi del sito da modificare.',true);}
 function collect(){var tx={},pg={};box.querySelectorAll('[id^="irFeT_"]').forEach(function(el){tx[el.id.slice(6)]=el.value;});
   box.querySelectorAll('[id^="irFeP_"]').forEach(function(el){pg[el.id.slice(6)]=el.value;});var ex={};var wf=box.querySelector('#irFeW');box.querySelectorAll('[id^="irFeX_"]').forEach(function(el){ex[el.id.slice(6)]=el.value;});return {tx:tx,pg:pg,ex:ex,wt:wf?wf.value:null};}
+function txNorm(t){return String(t==null?'':t).replace(/\s+/g,' ').trim();}
+function txSwap(pairs){var miss=0,skip='#irFe,#irFe2,#irFe3,script,style,textarea';
+  pairs.forEach(function(p){var o=txNorm(p[0]),n=String(p[1]==null?'':p[1]).trim();if(!o||o===txNorm(n))return;var hit=0;
+    document.body.querySelectorAll('*').forEach(function(el){if(el.closest(skip))return;
+      ['placeholder','aria-label','title','alt'].forEach(function(a){var v=el.getAttribute(a);if(v&&txNorm(v)===o){el.setAttribute(a,n);hit++;}});
+      var tn=[],d='';el.childNodes.forEach(function(c){if(c.nodeType===3){tn.push(c);d+=c.nodeValue;}});
+      if(tn.length&&txNorm(d)===o){var lead=(d.match(/^\s*/)||[''])[0],trail=(d.match(/\s*$/)||[''])[0];tn[0].nodeValue=lead+n+trail;for(var i=1;i<tn.length;i++)tn[i].nodeValue='';hit++;}});
+    if(!hit)miss++;});
+  return !miss;}
 /* biografie */
 var lastBio=0;
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-bio]');if(b)lastBio=parseInt(b.getAttribute('data-bio'),10)||0;},true);
@@ -447,7 +458,15 @@ function save(){var ok=$('.irfe-ok');if(ok.disabled)return;var req;
     req=ajax('ir_fe_bio_save',{id:ctx.id,nome:$('#irFeBn').value.trim(),foto:$('#irFeBf').value.trim(),credito:$('#irFeBfc').value.trim(),bio:$('#irFeBb').innerHTML,cur:$('#irFeBc').innerHTML});}
   else return;
   ok.disabled=true;msg('Salvo…');
-  req.then(function(r){ok.disabled=false;if(!r||!r.success){msg((r&&r.data&&r.data.msg)||'Errore.',true);return;}msg('✅ Salvato, aggiorno la pagina…');setTimeout(function(){window.irFeReload?irFeReload({}):location.reload();},600);})
+  var sm=mode,pairs=[];
+  if(sm==='tx'){var D0=ctx.def||{};for(var k2 in tx){var ov=ctx.old.tx[k2]!==''?ctx.old.tx[k2]:(D0[k2]||''),nv=tx[k2]!==''?tx[k2]:(D0[k2]||'');pairs.push([ov,nv]);}
+    for(k2 in pg)pairs.push([ctx.old.pg[k2],pg[k2]]);if(wtn!==null)pairs.push([ctx.wto,wtn]);}
+  req.then(function(r){ok.disabled=false;if(!r||!r.success){msg((r&&r.data&&r.data.msg)||'Errore.',true);return;}
+    /* 4.26.213 (Andrea: "deve tornare precisamente sulla finestra… e così per tutte le altre finestre"): niente ricarica.
+       Testi: le scritte cambiate si sostituiscono sul posto. Biografia: la finestra si riempie di nuovo. Solo se una scritta non si trova si ricarica come prima. */
+    if(sm==='tx'&&!Object.keys(ex||{}).length&&txSwap(pairs)){msg('✅ Salvato');setTimeout(function(){box.hidden=true;},600);return;}
+    if(sm==='bio'&&window.irBioReload){irBioReload(ctx.id,$('#irFeBn').value.trim());msg('✅ Salvato');setTimeout(function(){box.hidden=true;},600);return;}
+    msg('✅ Salvato, aggiorno la pagina…');setTimeout(function(){window.irFeReload?irFeReload({}):location.reload();},600);})
   .catch(function(){ok.disabled=false;msg('Connessione assente, riprova.',true);});}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#irFeTxBtn,.ir-fe-bio');if(!b)return;e.preventDefault();e.stopPropagation();
   if(b.id==='irFeTxBtn')openTx(null);else openBio(parseInt(b.getAttribute('data-fe-bio'),10));},true);

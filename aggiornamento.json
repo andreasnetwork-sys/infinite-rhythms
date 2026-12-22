@@ -1,5 +1,5 @@
 {
-  "version": "4.26.212",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.212.zip",
-  "notes": "4.26.212: Enciclopop, dopo un salvataggio dal sito (testi, foto, sigla, scena, link) la pagina non si ricarica più: la scheda si aggiorna sul posto, resti dov'eri con gli stessi filtri e le scene aperte."
+  "version": "4.26.213",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.213.zip",
+  "notes": "4.26.213: salvataggi dal sito senza ricaricare la pagina anche per brani (video, copertina, genere, curiosità), testi delle pagine e delle finestre, biografie: resti dove eri. Solo se una scritta non si trova la pagina si ricarica come prima."
 }
