@@ -1,5 +1,5 @@
 {
-  "version": "4.26.193",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.193.zip",
-  "notes": "4.26.193: Dizionario con 144 voci nuove (programmi TV, film, attori, sportivi, personaggi storici, oggetti di casa e di scuola), 77 foto libere da Wikimedia Commons e un nuovo racconto \"C'era un tempo\" con premessa, le quattro generazioni e le frasi celebri."
+  "version": "4.26.194",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.194.zip",
+  "notes": "4.26.194: dopo aver salvato una modifica dal sito si torna esattamente sulla scheda o finestra modificata, anche quando sopra arrivano le foto e la pagina cambia altezza."
 }
