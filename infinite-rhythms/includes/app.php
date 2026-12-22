@@ -19,12 +19,22 @@ function ir_app_icons() {
         if (is_array($gen) && ($gen['src'] ?? '') === $s['app_icon'] && !empty($gen['512'])) return $gen; // icone già preparate dalla tua immagine
         return ['192' => $s['app_icon'], '512' => $s['app_icon'], 'mask' => $s['app_icon'], 'apple' => $s['app_icon']];
     }
-    return ['192' => $base . 'icon-192.png', '512' => $base . 'icon-512.png', 'mask' => $base . 'icon-maskable-512.png', 'apple' => $base . 'apple-touch-icon.png'];
+    return ['192' => $base . 'logo-192.png', '512' => $base . 'logo-512.png', 'mask' => $base . 'logo-maskable-512.png', 'apple' => $base . 'logo-apple-180.png'];
+}
+
+/**
+ * 4.26.197: colore della schermata di apertura. Deve essere identico al fondo dell'icona "maskable",
+ * altrimenti all'apertura si vede un riquadro intorno al logo. Le icone del plugin hanno il fondo #070708.
+ */
+function ir_app_bg() {
+    if (empty(ir_settings()['app_icon']) || ir_stile() === 'club') return '#070708';
+    return ir_colors()['bg'];
 }
 
 /**
  * Dalla tua immagine (anche JPG, anche non quadrata) prepara le icone giuste per telefoni e computer:
  * quadrate, in PNG, nelle misure richieste, più la versione "maskable" con un margine (Android ritaglia gli angoli).
+ * Se l'immagine è trasparente resta trasparente; fondo pieno solo per "maskable" e iPhone, che lo richiedono.
  * Il nome dei file cambia a ogni nuova immagine: così i telefoni capiscono che l'icona è cambiata.
  */
 function ir_app_make_icons($url) {
@@ -40,14 +50,17 @@ function ir_app_make_icons($url) {
     $dir = trailingslashit($up['basedir']) . 'infinite-rhythms';
     wp_mkdir_p($dir);
     $tag = substr(md5($url . filemtime($path)), 0, 8);
-    $bg = ir_colors()['bg'];
+    $bg = ir_app_bg();
     $rgb = sscanf(ltrim($bg, '#'), '%02x%02x%02x');
     $out = ['src' => $url];
     foreach (['192' => [192, 1], '512' => [512, 1], 'apple' => [180, 1], 'mask' => [512, .78]] as $k => $cfg) {
         list($size, $fill) = $cfg;
         $im = imagecreatetruecolor($size, $size);
-        imagealphablending($im, true);
-        imagefill($im, 0, 0, imagecolorallocate($im, $rgb[0] ?? 7, $rgb[1] ?? 5, $rgb[2] ?? 13));
+        $full = $k === 'mask' || $k === 'apple';
+        imagealphablending($im, false);
+        imagesavealpha($im, !$full);
+        imagefill($im, 0, 0, imagecolorallocatealpha($im, $rgb[0] ?? 7, $rgb[1] ?? 7, $rgb[2] ?? 8, $full ? 0 : 127));
+        imagealphablending($im, $full);
         $in = (int) round($size * $fill); $off = (int) round(($size - $in) / 2);
         // ritaglio centrale quadrato dell'immagine
         imagecopyresampled($im, $src, $off, $off, (int) (($w - $side) / 2), (int) (($h - $side) / 2), $in, $in, $side, $side);
@@ -81,7 +94,7 @@ add_action('init', function () {
         $m = [
             'name' => $s['app_name'], 'short_name' => $s['app_short'], 'description' => ir_t('app_desc'),
             'lang' => 'it', 'dir' => 'ltr', 'start_url' => $home ? $home['url'] : home_url('/'), 'scope' => home_url('/'), 'id' => home_url('/'),
-            'display' => 'standalone', 'orientation' => 'any', 'background_color' => (ir_stile() === 'club' ? '#070708' : $c['bg']), 'theme_color' => (ir_stile() === 'club' ? '#070708' : $c['bg']),
+            'display' => 'standalone', 'orientation' => 'any', 'background_color' => ir_app_bg(), 'theme_color' => (ir_stile() === 'club' ? '#070708' : $c['bg']),
             'categories' => ['music', 'entertainment'],
             'icons' => [
                 ['src' => $ic['192'], 'sizes' => '192x192', 'type' => 'image/png', 'purpose' => 'any'],
@@ -104,7 +117,7 @@ add_action('init', function () {
         }
         $ver = IR_VER . '-' . (int) get_option('ir_cache_ver', 1);
         $offline = add_query_arg('ir_app', 'offline', home_url('/'));
-        $pre = [$offline, IR_URL . 'assets/ir.css?ver=' . IR_VER, IR_URL . 'assets/ir.js?ver=' . IR_VER, IR_URL . 'assets/app/icon-192.png'];
+        $pre = [$offline, IR_URL . 'assets/ir.css?ver=' . IR_VER, IR_URL . 'assets/ir.js?ver=' . IR_VER, ir_app_icons()['192']];
         if (function_exists('ir_fonts_url') && ir_fonts_url()) $pre[] = ir_fonts_url();
         echo "/* Infinite Rhythms – service worker */\n"
             . 'var V=' . wp_json_encode('ir-' . $ver) . ',OFF=' . wp_json_encode($offline) . ',PRE=' . wp_json_encode($pre, JSON_UNESCAPED_SLASHES) . ";\n"
@@ -121,7 +134,7 @@ add_action('init', function () {
         header('Content-Type: text/html; charset=utf-8');
         $ic = ir_app_icons();
         echo '<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' . esc_html($s['app_name']) . '</title>'
-            . '<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:' . esc_attr($c['bg']) . ';color:#f6f3ff;font-family:system-ui,sans-serif;text-align:center;padding:24px}img{width:120px;height:120px;border-radius:24px;box-shadow:0 0 40px #ff2a8a}h1{font-size:26px;text-transform:uppercase;letter-spacing:.06em;margin:22px 0 8px}p{color:#b9b2cf;max-width:340px;margin:0 auto 22px;line-height:1.6}button{padding:14px 26px;border:2px solid #ff2a8a;background:#ff2a8a;color:#07050d;font-weight:900;letter-spacing:.14em;text-transform:uppercase;cursor:pointer}</style></head>'
+            . '<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:' . esc_attr($c['bg']) . ';color:#f6f3ff;font-family:system-ui,sans-serif;text-align:center;padding:24px}img{width:140px;height:140px;object-fit:contain}h1{font-size:26px;text-transform:uppercase;letter-spacing:.06em;margin:22px 0 8px}p{color:#b9b2cf;max-width:340px;margin:0 auto 22px;line-height:1.6}button{padding:14px 26px;border:2px solid #ff2a8a;background:#ff2a8a;color:#07050d;font-weight:900;letter-spacing:.14em;text-transform:uppercase;cursor:pointer}</style></head>'
             . '<body><div><img src="' . esc_url($ic['192']) . '" alt=""><h1>' . ir_t('app_off_t') . '</h1><p>' . ir_t('app_off_i') . '</p><button onclick="location.reload()">' . ir_t('app_off_btn') . '</button></div></body></html>';
         exit;
     }

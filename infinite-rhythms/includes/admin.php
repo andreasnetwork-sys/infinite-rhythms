@@ -1525,8 +1525,8 @@ function ir_settings_page() {
             <p><label>Nome dell’app<br><input type="text" class="regular-text" name="ir_settings[app_name]" value="<?php echo esc_attr($s['app_name']); ?>"></label></p>
             <p><label>Nome breve (sotto l’icona, max 12-15 lettere)<br><input type="text" class="regular-text" maxlength="15" name="ir_settings[app_short]" value="<?php echo esc_attr($s['app_short']); ?>"></label></p>
             <?php $ic = ir_app_icons(); ?>
-            <p><img id="irAppIconPrev" src="<?php echo esc_url($ic['512']); ?>" alt="" style="width:96px;height:96px;border-radius:20px;box-shadow:0 2px 10px rgba(0,0,0,.3)"></p>
-            <p><label>Icona personalizzata (facoltativa: va bene anche JPG o non quadrata, il sito prepara da solo tutte le misure; meglio se almeno 512×512 pixel)<br><input type="url" class="regular-text ir-any-field" name="ir_settings[app_icon]" value="<?php echo esc_attr($s['app_icon']); ?>" placeholder="Lascia vuoto per usare la cassetta “IR”"></label> <button type="button" class="button ir-media-any">Scegli dalla libreria</button></p>
+            <p><img id="irAppIconPrev" src="<?php echo esc_url($ic['512']); ?>" alt="" style="width:96px;height:96px;border-radius:20px;background:#070708;object-fit:contain"></p>
+            <p><label>Icona personalizzata (facoltativa: va bene anche JPG o non quadrata, il sito prepara da solo tutte le misure; meglio se almeno 512×512 pixel)<br><input type="url" class="regular-text ir-any-field" name="ir_settings[app_icon]" value="<?php echo esc_attr($s['app_icon']); ?>" placeholder="Lascia vuoto per usare il logo del sito, trasparente"></label> <button type="button" class="button ir-media-any">Scegli dalla libreria</button></p>
             <p class="description">Dopo aver scelto l’immagine premi <strong>Salva</strong> in fondo: l’anteprima qui sopra deve mostrare il nuovo logo.</p>
             <h2>Come la installano i tuoi amici</h2>
             <ul style="list-style:disc;padding-left:20px">

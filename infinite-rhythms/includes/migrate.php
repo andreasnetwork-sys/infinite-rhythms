@@ -1237,3 +1237,17 @@ add_action('init', function () {
     }
     if ($ch && function_exists('ir_flush_cache')) ir_flush_cache();
 }, 78);
+
+/* 4.26.197: logo della web app senza il riquadro grigio (richiesta di Andrea). L'immagine scelta dal pannello era un JPG con lo sfondo:
+   si passa al logo trasparente del plugin. L'indirizzo dell'immagine di prima resta in ir_app_icon_prima. */
+add_action('init', function () {
+    if (get_option('ir_v426197_logo_done')) return;
+    update_option('ir_v426197_logo_done', 1, true);
+    $s = get_option('ir_settings', []);
+    if (!is_array($s) || empty($s['app_icon'])) return;
+    update_option('ir_app_icon_prima', (string) $s['app_icon'], false);
+    $s['app_icon'] = '';
+    update_option('ir_settings', $s);
+    delete_option('ir_app_icons');
+    if (function_exists('ir_flush_cache')) ir_flush_cache();
+}, 79);
