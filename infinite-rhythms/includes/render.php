@@ -1289,7 +1289,7 @@ function ir_diz_extra_all() {
 function ir_diz_extra($w) {
     $e = ir_diz_extra_all()[ir_diz_key($w)] ?? [];
     $e = is_array($e) ? $e : [];
-    $o = ['t' => [], 'f' => '', 'fc' => '', 'r' => '', 'c' => '', 'v' => [], 'b' => '', 'y' => '', 'yk' => '', 'yq' => ''];
+    $o = ['t' => [], 'f' => '', 'fc' => '', 'r' => '', 'c' => '', 'v' => [], 'b' => '', 'y' => '', 'yk' => '', 'yq' => '', 'yt' => ''];
     foreach ($o as $k => $v) if (isset($e[$k])) $o[$k] = is_array($v) ? array_values(array_filter(array_map('strval', (array) $e[$k]), 'strlen')) : trim((string) $e[$k]);
     // 4.26.205 (Andrea): le scene stanno dentro la scheda dell'attore, quante se ne vuole:
     // [['t' => titolo, 'd' => descrizione, 'f' => frase, 'fc' => chi la dice, 'y' => id YouTube (anche vuoto), 'q' => cosa cercare, 'k' => vecchia scheda], …]
@@ -1377,23 +1377,31 @@ function ir_render_dizionario() {
         $btn = function ($id, $ico, $txt, $shl = '') use ($e) { return '<div class="ir-dz-row"><button type="button" class="ir-dz-btn" data-dzy="' . esc_attr($id) . '"><span aria-hidden="true">' . $ico . '</span>' . esc_html($txt) . '</button>'
             . '<button type="button" class="ir-dz-sh" data-dzsh="' . esc_attr($id) . '" data-dzst="' . esc_attr($e['w'] . ' – ' . ($shl !== '' ? $shl : $txt)) . '" aria-label="Condividi: ' . esc_attr($txt) . '" title="Condividi">' . ir_icon('share') . '</button></div>'; };
         $acts = ''; $seen = [];
-        if ($x['y'] !== '') { $seen[$x['y']] = 1; $acts .= $btn($x['y'], $x['yk'] === 'sketch' ? '🎬' : '▶', $x['yk'] === 'sigla' ? 'Guarda la sigla' : ($x['yk'] === 'sketch' ? 'Guarda la scena' : 'Guarda il video')); }
+        if ($x['y'] !== '') { $seen[$x['y']] = 1; $acts .= $btn($x['y'], $x['yk'] === 'sketch' ? '🎬' : '▶', $x['yt'] !== '' ? $x['yt'] : ($x['yk'] === 'sigla' ? 'Guarda la sigla' : ($x['yk'] === 'sketch' ? 'Guarda la scena' : 'Guarda il video'))); } // 4.26.215: il pulsante può avere un titolo suo (yt)
         // 4.26.205: le scene dell'attore, ognuna con titolo, racconto, frase e il suo pulsante
-        $scs = '';
+        // 4.26.215 (Andrea: "deve essere più chiaro veloce e intuitivo… guarda la scena non va bene"): il pulsante porta il titolo del video;
+        // il titolo sopra compare solo se c'è un racconto o una frase; le sigle aggiunte non si chiamano "scene"
+        $scs = ''; $nsig = 0;
         foreach ($x['sc'] as $n => $sc) {
             if ($sc['y'] !== '') $seen[$sc['y']] = 1;
-            $scs .= '<div class="ir-dz-scena" data-si="' . (int) $n . '"' . ($sc['q'] !== '' ? ' data-q="' . esc_attr($sc['q']) . '"' : '') . ($sc['y'] !== '' ? ' data-y="' . esc_attr($sc['y']) . '"' : '') . '>'
-                . '<h3 class="ir-dz-sct"><span aria-hidden="true">🎬</span>' . esc_html($sc['t'] !== '' ? $sc['t'] : 'La scena ' . ($n + 1)) . '</h3>'
+            $isg = (bool) preg_match('~^\s*sigl~iu', $sc['t']); if ($isg) $nsig++;
+            $lab = $sc['t'] !== '' ? $sc['t'] : ($isg ? 'La sigla' : 'La scena ' . ($n + 1));
+            $long = $sc['d'] !== '' || $sc['f'] !== '';
+            $scs .= '<div class="ir-dz-scena' . ($long ? '' : ' is-short') . '" data-si="' . (int) $n . '" data-t="' . esc_attr($sc['t']) . '"' . ($sc['q'] !== '' ? ' data-q="' . esc_attr($sc['q']) . '"' : '') . ($sc['y'] !== '' ? ' data-y="' . esc_attr($sc['y']) . '"' : '') . '>'
+                . ($long || $sc['y'] === '' ? '<h3 class="ir-dz-sct"><span aria-hidden="true">' . ($isg ? '📺' : '🎬') . '</span>' . esc_html($lab) . '</h3>' : '')
                 . ($sc['d'] !== '' ? '<p lang="it">' . esc_html($sc['d']) . '</p>' : '')
                 . ($sc['f'] !== '' ? '<blockquote class="ir-dz-q"><p lang="it">“' . esc_html(trim($sc['f'], '“”"')) . '”</p>' . ($sc['fc'] !== '' ? '<cite>' . esc_html($sc['fc']) . '</cite>' : '') . '</blockquote>' : '')
-                . ($sc['y'] !== '' ? '<div class="ir-dz-acts">' . $btn($sc['y'], '▶', 'Guarda la scena', $sc['t']) . '</div>' : '')
+                . ($sc['y'] !== '' ? '<div class="ir-dz-acts">' . $btn($sc['y'], '▶', $long ? 'Guarda' : $lab, $lab) . '</div>' : '')
                 . '</div>';
         }
         // 4.26.209 (Andrea: "deve esserci un pulsante che apre le scene perché se metto 10 scene poi diventa troppo lunga"): scene chiuse dietro un pulsante
         if ($scs !== '') { $nsc = count($x['sc']); $lid = 'dzsc-' . $id;
-            $more .= '<div class="ir-dz-scene"><b class="ir-dz-sck">' . ($nsc > 1 ? 'Le scene da ricordare' : 'La scena da ricordare') . '</b>'
-                . '<button type="button" class="ir-dz-btn ir-dz-scbtn" aria-expanded="false" aria-controls="' . esc_attr($lid) . '"><span aria-hidden="true">🎬</span>' . ($nsc > 1 ? 'Guarda le scene' : 'Guarda la scena') . '<i class="ir-dz-scn" aria-hidden="true"></i></button>'
-                . '<div class="ir-dz-scl" id="' . esc_attr($lid) . '" hidden>' . $scs . '<button type="button" class="ir-dz-scx">Chiudi le scene ▴</button></div></div>'; }
+            $all = $nsig === $nsc; $mix = $nsig > 0 && !$all;
+            $hd = $all ? ($nsc > 1 ? 'Le sigle' : ($x['y'] !== '' && $x['yk'] === 'sigla' ? 'Un’altra sigla' : 'La sigla')) : ($mix ? 'I video da ricordare' : ($nsc > 1 ? 'Le scene da ricordare' : 'La scena da ricordare'));
+            $more .= '<div class="ir-dz-scene' . ($nsc === 1 ? ' is-one is-open' : '') . '"><b class="ir-dz-sck">' . $hd . '</b>';
+            if ($nsc === 1) $more .= '<div class="ir-dz-scl" id="' . esc_attr($lid) . '">' . $scs . '</div></div>'; // un solo video: un tocco e parte
+            else $more .= '<button type="button" class="ir-dz-btn ir-dz-scbtn" aria-expanded="false" aria-controls="' . esc_attr($lid) . '"><span aria-hidden="true">' . ($all ? '📺' : '🎬') . '</span>' . ($all ? 'Guarda le sigle' : ($mix ? 'Guarda i video' : 'Guarda le scene')) . '<i class="ir-dz-scn" aria-hidden="true"></i></button>'
+                . '<div class="ir-dz-scl" id="' . esc_attr($lid) . '" hidden>' . $scs . '<button type="button" class="ir-dz-scx">Chiudi ▴</button></div></div>'; }
         // 4.26.214 (Andrea: "ho salvato la sigla di Furore in Furore e mi trovo anche sarabanda"): ogni scheda mostra solo la sua sigla e le sue scene, niente video delle voci collegate
         $song = $x['b'] !== '' ? ir_diz_song($x['b']) : null;
         if ($song && function_exists('ir_br_target') && !empty($song['p'])) $acts .= '<a class="ir-dz-btn ir-dz-song" href="' . esc_url(ir_br_target($song['p'])) . '"><span aria-hidden="true">🎵</span>Ascolta la canzone<small>' . esc_html($song['t']) . ($song['a'] !== '' ? ' · ' . esc_html($song['a']) : '') . '</small></a>';
@@ -1436,7 +1444,7 @@ function ir_render_dizionario() {
         . ($gens !== '' ? '<ul class="ir-dz-gens" aria-label="Le generazioni">' . $gens . '</ul>' : '')
         . $chips
         . $temi
-        . '<div class="ir-dz-filt" id="irDzFilt" hidden><span></span><button type="button" id="irDzAll">Mostra tutte le ' . (int) $i . ' voci</button></div><div class="ir-dz-list" id="irDzList">' . $items . '</div><p class="ir-dz-none" id="irDzNone" hidden>Nessuna voce per questa scelta.</p>'
+        . '<div class="ir-dz-list" id="irDzList">' . $items . '</div><p class="ir-dz-none" id="irDzNone" hidden>Nessuna voce per questa scelta.</p>'
         . '</section>'
         // 4.26.180: il racconto "C'era un tempo", in una finestra (fuori dalla sezione, come le altre finestre)
         . '<div class="ir-fixed ir-modal ir-dzst" id="irDzStory" hidden role="dialog" aria-modal="true" aria-labelledby="irDzStT"><div class="ir-modal-back" data-close></div><div class="ir-win">'
