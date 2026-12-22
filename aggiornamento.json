@@ -1,5 +1,5 @@
 {
-  "version": "4.26.194",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.194.zip",
-  "notes": "4.26.194: dopo aver salvato una modifica dal sito si torna esattamente sulla scheda o finestra modificata, anche quando sopra arrivano le foto e la pagina cambia altezza."
+  "version": "4.26.195",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.195.zip",
+  "notes": "4.26.195: il Dizionario diventa Enciclopop (tasto in basso, titolo, introduzione, titolo della pagina, racconto e pannello). L'indirizzo della pagina resta lo stesso, quindi i vecchi link funzionano."
 }

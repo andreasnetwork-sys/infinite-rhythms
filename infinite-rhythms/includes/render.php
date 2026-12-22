@@ -322,7 +322,7 @@ function ir_close($data) {
             ? '<span class="ir-bb is-soon" style="--c:' . $col . '" aria-disabled="true"><i>' . $ico . '</i><b>' . $name . '</b><small>presto</small></span>'
             : '<a class="ir-bb' . ($cur ? ' is-on' : '') . '" href="' . esc_url($url) . '" style="--c:' . $col . '"' . ($cur ? ' aria-current="page"' : '') . ' data-snd="play"><i>' . $ico . '</i><b>' . $name . '</b></a>';
     };
-    $o .= '<nav class="ir-bottombar" id="irBottomBar" aria-label="Giochi, Amarcord e Dizionario">'
+    $o .= '<nav class="ir-bottombar" id="irBottomBar" aria-label="Giochi, Amarcord e Enciclopop">'
         . $bb((string) ($s['giochi_url'] ?? ''), ir_icon('game'), ir_t('gq_menu'), '#ff2a8a')
         . $bb((string) $s['anni_url'], ir_icon('tape'), ir_t('an_menu'), '#00e5ff')
         . $bb((string) $s['diz_url'], ir_icon('book'), ir_t('dz_menu'), '#ffd600')
@@ -1278,7 +1278,7 @@ function ir_diz_decs($ep) {
 function ir_render_dizionario() {
     $s = ir_settings();
     $home = ir_home_page();
-    $page = array_merge(ir_page_fields(), ['key' => 'dizionario', 'nome' => 'Dizionario', 'color' => '#ffd600', 'bg' => ir_settings()['bg_diz'] ?: ($home ? $home['bg'] : ''), 'bg_m' => ir_settings()['bg_diz'] ? ir_settings()['bg_diz_m'] : '', 'bgpos' => ir_settings()['bg_diz'] ? ir_settings()['bg_diz_pos'] : '']);
+    $page = array_merge(ir_page_fields(), ['key' => 'dizionario', 'nome' => 'Enciclopop', 'color' => '#ffd600', 'bg' => ir_settings()['bg_diz'] ?: ($home ? $home['bg'] : ''), 'bg_m' => ir_settings()['bg_diz'] ? ir_settings()['bg_diz_m'] : '', 'bgpos' => ir_settings()['bg_diz'] ? ir_settings()['bg_diz_pos'] : '']);
     // 4.26.168: schede d'archivio con anni, spiegazione e "biglietto" della generazione; filtro per decennio
     $defs = ir_decade_defs(); $used = []; $items = ''; $i = 0;
     foreach (ir_diz_parse($s['dizionario']) as $e) {

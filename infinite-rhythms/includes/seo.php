@@ -41,7 +41,7 @@ function ir_seo_desc($ctx) {
             if ($ctx['anno'] && function_exists('ir_anni_info')) { $i = ir_anni_info($ctx['anno']); $d = $i['frase'] !== '' ? $i['frase'] : 'Com’era il ' . $ctx['anno'] . ': musica, numeri uno, cinema, TV e curiosità dell’anno.'; }
             else $d = 'Amarcord: anno per anno la musica, i numeri uno, il cinema, la TV e le curiosità del passato.';
             break;
-        case 'dizionario': $d = 'Il dizionario del passato: parole, oggetti e modi di dire degli anni che ci hanno cresciuti.'; break;
+        case 'dizionario': $d = 'Enciclopop: programmi TV, film, attori, campioni, oggetti e parole degli anni che ci hanno cresciuti.'; break;
         case 'chisono': $d = wp_strip_all_tags($s['cs_storia'] ?? $s['chi_sono']); break;
     }
     $d = trim(preg_replace('~\s+~', ' ', wp_strip_all_tags((string) $d)));

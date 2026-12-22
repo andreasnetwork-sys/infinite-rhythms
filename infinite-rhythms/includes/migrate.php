@@ -1214,3 +1214,26 @@ add_action('init', function () {
     update_option('ir_settings', $s);
     if (function_exists('ir_flush_cache')) ir_flush_cache();
 }, 77);
+
+/* 4.26.195: il Dizionario diventa "Enciclopop" (scelta di Andrea). L'indirizzo della pagina resta lo stesso, così i vecchi link funzionano.
+   Nei testi salvati: nome nel menu, titolo e link dalla Home cambiano se dicono ancora "dizionario"; l'introduzione cambia se è quella di prima.
+   Il titolo della pagina di WordPress cambia se è ancora quello di prima. Il racconto torna al testo del plugin se è uguale a quello della 4.26.193. */
+add_action('init', function () {
+    if (get_option('ir_v426195_enc_done')) return;
+    update_option('ir_v426195_enc_done', 1, true);
+    $tx = get_option('ir_texts', []); $ch = false;
+    if (is_array($tx)) {
+        foreach (['dz_menu', 'dz_t', 'dz_link'] as $k) if (isset($tx[$k]) && is_string($tx[$k]) && stripos($tx[$k], 'dizionario') !== false) { unset($tx[$k]); $ch = true; }
+        if (isset($tx['dz_i']) && is_string($tx['dz_i']) && strpos($tx['dz_i'], 'Juke-box, cassette, walkman, radio libere: le parole che chi c’era conosce a memoria') === 0) { unset($tx['dz_i']); $ch = true; }
+        if ($ch) update_option('ir_texts', $tx);
+    }
+    $s = get_option('ir_settings', []);
+    if (is_array($s)) {
+        $saved = trim((string) ($s['diz_storia'] ?? ''));
+        if ($saved !== '' && md5(trim(preg_replace('~\s+~u', ' ', html_entity_decode(wp_strip_all_tags($saved), ENT_QUOTES, 'UTF-8')))) === '3f912988bd8a0e6d268bcca01c593ffe') { $s['diz_storia'] = ''; update_option('ir_settings', $s); $ch = true; }
+        $pid = !empty($s['diz_url']) ? url_to_postid((string) $s['diz_url']) : 0;
+        if (!$pid) { $pg = get_page_by_path('dizionario-del-passato'); $pid = $pg ? $pg->ID : 0; }
+        if ($pid && stripos((string) get_the_title($pid), 'dizionario') !== false) { wp_update_post(['ID' => $pid, 'post_title' => 'Enciclopop']); $ch = true; }
+    }
+    if ($ch && function_exists('ir_flush_cache')) ir_flush_cache();
+}, 78);

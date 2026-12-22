@@ -1197,7 +1197,7 @@ function ir_settings_page() {
         <div class="ir-nav-row">
           <a href="#anni" class="nav-tab" data-tab="anni">📅 Amarcord</a>
           <a href="#giochi" class="nav-tab" data-tab="giochi">🎮 Giochi</a>
-          <a href="#diz" class="nav-tab" data-tab="diz">📖 Dizionario</a>
+          <a href="#diz" class="nav-tab" data-tab="diz">📖 Enciclopop</a>
         </div>
         <p class="ir-nav-h">Altro</p>
         <div class="ir-nav-row">
@@ -1214,7 +1214,7 @@ function ir_settings_page() {
         <div class="card">
           <h2>Come funziona</h2>
           <ol>
-            <li><strong>Una scheda per ogni pagina del sito:</strong> tocca il nome della pagina in alto (Home, Hit, Rock, Italiana…, Chi sono, Amarcord, Dizionario) e trovi tutto quello che la riguarda: sfondo, cassette dei decenni, colore, testi.</li>
+            <li><strong>Una scheda per ogni pagina del sito:</strong> tocca il nome della pagina in alto (Home, Hit, Rock, Italiana…, Chi sono, Amarcord, Enciclopop) e trovi tutto quello che la riguarda: sfondo, cassette dei decenni, colore, testi.</li>
             <li><strong>⚙️ Tutto il sito:</strong> grafica, caratteri, colori generali, ordine delle pagine nel menu, testi comuni a tutte le pagine, chiavi di Gemini e Discogs.</li>
             <li><strong>🔎 Cerca:</strong> scrivi una parola nella casella in alto e tocca il risultato: ti porta dritto al campo.</li>
             <li><strong>Brani:</strong> menu <em>Brani musicali</em> (non cambia niente).</li>
@@ -1458,15 +1458,15 @@ function ir_settings_page() {
         </div>
 
         <div class="ir-tab-panel" id="tab-diz">
-          <p class="ir-tab-intro">Tutto quello che riguarda il <strong>Dizionario</strong>.</p>
+          <p class="ir-tab-intro">Tutto quello che riguarda l’<strong>Enciclopop</strong> (la pagina che prima si chiamava Dizionario).</p>
 <div class="card">
-<h2>Piccolo dizionario del passato</h2>
+<h2>Enciclopop</h2>
             <p class="description">Una parola per riga, divisa in quattro parti dalla sbarra <code>|</code>:<br><code>Parola | anni | spiegazione | Generazione: nota</code><br>Esempio: <code>Walkman | 1979 – anni ’90 | Il lettore di cassette portatile… | Generazione X: lo ha avuto da ragazzino…</code><br>Gli anni servono anche per i pulsanti dei decenni sulla pagina. Va bene anche la forma corta <code>Parola: spiegazione</code>. La pagina si aggiorna da sola.</p>
             <textarea class="large-text" rows="18" name="ir_settings[dizionario]"><?php echo esc_textarea($s['dizionario']); ?></textarea>
             <p><label>Indirizzo della pagina<br><input type="url" class="regular-text" name="ir_settings[diz_url]" value="<?php echo esc_attr($s['diz_url']); ?>"></label><?php if ($s['diz_url']) echo ' <a class="button" target="_blank" href="' . esc_url($s['diz_url']) . '">Apri la pagina</a>'; ?></p>
 </div>
           <div class="card"><h2>📜 Il racconto “C’era un tempo”</h2>
-            <p class="description">Il testo che si apre con il pulsante in cima alla pagina del Dizionario. Usa “Titolo 2” per i titoletti. Il nome del pulsante si cambia più in basso, in “Testi del Dizionario”. Se svuoti tutto torna il racconto di partenza.</p>
+            <p class="description">Il testo che si apre con il pulsante in cima alla pagina dell’Enciclopop. Usa “Titolo 2” per i titoletti. Il nome del pulsante si cambia più in basso, in “Testi del Dizionario”. Se svuoti tutto torna il racconto di partenza.</p>
             <?php wp_editor($s['diz_storia'], 'ir_diz_storia', ['textarea_name' => 'ir_settings[diz_storia]', 'textarea_rows' => 16, 'media_buttons' => false, 'teeny' => false]); ?>
           </div>
           <div class="card ir-dzf-card"><h2>📷 Foto delle parole</h2>
@@ -1477,8 +1477,8 @@ function ir_settings_page() {
             <style>.ir-dzf-row{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid #eee}.ir-dzf-th{flex:none;width:56px;height:56px;border-radius:8px;background:#f0f0f1 center/cover no-repeat;border:1px solid #dcdcde}.ir-dzf-in{flex:1;min-width:0}.ir-dzf-in b{display:block;margin:0 0 4px}.ir-dzf-in input{max-width:100%}@media (max-width:760px){.ir-dzf-in input{width:100%;margin:0 0 6px}}</style>
             <script>jQuery(function($){$(document).on('input change','.ir-dzf-url',function(){var v=this.value.trim(),r=$(this).closest('.ir-dzf-row');if(v&&v!=='none')r.find('.ir-dzf-th').css('background-image','url("'+v.replace(/"/g,'')+'")');if(v==='none')r.find('.ir-dzf-th').css('background-image','none');});$(document).on('click','.ir-dzf-x',function(e){e.preventDefault();$(this).closest('.ir-dzf-row').find('.ir-dzf-url').val('none').trigger('change');});});</script>
           </div>
-          <div class="card"><h2>Foto di sfondo</h2><table class="form-table"><tr><th>Dizionario</th><td><input class="regular-text ir-bg-field" type="url" name="ir_settings[bg_diz]" value="<?php echo esc_attr($s['bg_diz']); ?>" placeholder="vuoto = come la Home"> <button type="button" class="button ir-media-btn">Scegli dalla libreria</button></td></tr><tr><th>📱 Foto per il telefono <small>(facoltativa)</small></th><td><input class="regular-text ir-bg-field" type="url" name="ir_settings[bg_diz_m]" value="<?php echo esc_attr($s['bg_diz_m']); ?>" placeholder="vuoto = la stessa foto, tagliata"> <button type="button" class="button ir-media-btn">Scegli dalla libreria</button></td></tr><tr><th>Punto da tenere</th><td><select name="ir_settings[bg_diz_pos]"><?php foreach (ir_bgpos_list() as $pk => $pl) printf('<option value="%s"%s>%s</option>', esc_attr($pk), selected($s['bg_diz_pos'], $pk, false), esc_html($pl)); ?></select></td></tr><tr><th>👀 Anteprima</th><td><?php echo ir_bgprev_html('ir_settings[bg_diz]', 'ir_settings[bg_diz_m]', 'ir_settings[bg_diz_pos]', '', 'Dizionario'); ?></td></tr></table></div>
-          <?php echo ir_admin_texts_card($texts, ['Dizionario del passato'], 'Testi del Dizionario'); ?>
+          <div class="card"><h2>Foto di sfondo</h2><table class="form-table"><tr><th>Enciclopop</th><td><input class="regular-text ir-bg-field" type="url" name="ir_settings[bg_diz]" value="<?php echo esc_attr($s['bg_diz']); ?>" placeholder="vuoto = come la Home"> <button type="button" class="button ir-media-btn">Scegli dalla libreria</button></td></tr><tr><th>📱 Foto per il telefono <small>(facoltativa)</small></th><td><input class="regular-text ir-bg-field" type="url" name="ir_settings[bg_diz_m]" value="<?php echo esc_attr($s['bg_diz_m']); ?>" placeholder="vuoto = la stessa foto, tagliata"> <button type="button" class="button ir-media-btn">Scegli dalla libreria</button></td></tr><tr><th>Punto da tenere</th><td><select name="ir_settings[bg_diz_pos]"><?php foreach (ir_bgpos_list() as $pk => $pl) printf('<option value="%s"%s>%s</option>', esc_attr($pk), selected($s['bg_diz_pos'], $pk, false), esc_html($pl)); ?></select></td></tr><tr><th>👀 Anteprima</th><td><?php echo ir_bgprev_html('ir_settings[bg_diz]', 'ir_settings[bg_diz_m]', 'ir_settings[bg_diz_pos]', '', 'Dizionario'); ?></td></tr></table></div>
+          <?php echo ir_admin_texts_card($texts, ['Dizionario del passato'], 'Testi dell’Enciclopop'); ?>
         </div>
 
         <div class="ir-tab-panel" id="tab-link">

@@ -629,7 +629,7 @@ function cardInfo(c){var all=[].slice.call(document.querySelectorAll('#irDzList 
 function open(kind,card){ui();cur={kind:kind};$('.irfe-ok').disabled=true;$('.irfe-ok').className='irfe-ok';msg('');box.hidden=false;
   if(kind==='add'){$('h3').textContent='＋ Nuova parola';form({w:'',ep:'',d:'',gl:'',gt:'',f:''});$('.irfe-ok').textContent='Aggiungi';$('.irfe-ok').disabled=false;$('#irDzW').focus();return;}
   var ci=cardInfo(card);cur.i=ci.i;cur.old=ci.old;
-  if(kind==='del'){$('h3').textContent='🗑 Cancellare «'+ci.old+'»?';$('.irfe-body').innerHTML='<p>La parola sparisce dal dizionario. Se cambi idea dovrai riscriverla.</p>';
+  if(kind==='del'){$('h3').textContent='🗑 Cancellare «'+ci.old+'»?';$('.irfe-body').innerHTML='<p>La voce sparisce dall’Enciclopop. Se cambi idea dovrai riscriverla.</p>';
     $('.irfe-ok').textContent='Sì, cancella';$('.irfe-ok').className='irfe-ok irfe-del';$('.irfe-ok').disabled=false;return;}
   $('h3').textContent='✏ Modifica la parola';$('.irfe-body').innerHTML='';$('.irfe-ok').textContent='Salva';msg('Carico…');
   ajax({op:'get',i:ci.i,old:ci.old}).then(function(r){if(!r||!r.success){msg((r&&r.data&&r.data.msg)||'Errore.',true);return;}form(r.data);$('.irfe-ok').disabled=false;msg('');})

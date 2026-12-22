@@ -99,7 +99,7 @@ function ir_dash_page() {
         [['Statistiche complete', admin_url('index.php#ir_stats_widget'), 1], ['Contatore e link', $set . '#link']]);
     echo $tile('⚙️', 'Impostazioni', '', 'Una scheda per ogni pagina del sito, più Tutto il sito',
         (function () use ($set) { $l = []; $first = 1; foreach (ir_pages() as $k => $p) { if (!empty($p['parent'])) continue; $l[] = [$p['nome'], $set . '#p-' . $k, $first]; $first = 0; }
-            return array_merge($l, [['Chi sono', $set . '#chisono'], ['Amarcord', $set . '#anni'], ['Dizionario', $set . '#diz'], ['Tutto il sito', $set . '#sito'], ['Privacy', $set . '#privacy'], ['Web app', $set . '#app']]); })());
+            return array_merge($l, [['Chi sono', $set . '#chisono'], ['Amarcord', $set . '#anni'], ['Enciclopop', $set . '#diz'], ['Tutto il sito', $set . '#sito'], ['Privacy', $set . '#privacy'], ['Web app', $set . '#app']]); })());
     echo '</div></div>';
     ?>
     <style>
