@@ -1263,13 +1263,14 @@ add_action('init', function () {
     $have = [];
     foreach (ir_diz_parse($saved) as $e) $have[ir_diz_key($e['w'])] = 1;
     $nuove = [
-        'domenicain','quellicheilcalcio','ladomenicasportiva','ilprocessodellunedi','pressing','milleluci','scommettiamoche','mauriziocostanzoshow',
-        'scherziaparte','lisoladeifamosi','cepostaperte','ilgiocodellecoppie','stranamore','okilprezzoegiusto','beatotraledonne','furore','colpodifu
-        lmine','target','blob','mixer','chivuolesseremilionario','superquark','ciaodarwin','emilio','ilbagaglino','macao','ilpappagallodiportobello'
-        ,'uan','cacaomeravigliao','ilpendolinodimauriziomosca','luomogattodisarabanda','ilsignorno','lauricolarediambra','iltelegattone','albertoman
-        zi','lasciaoraddoppia','indietrotutta','calimero','goldrake','heidi','candycandy','ladyoscar','hollyebenji','lupiniii','ipuffi','cristinadav
-        ena','laschedinadeltotocalcio','fiat500','fiatunoepanda','ciaopiaggio','barbieebigjim','pacman','tetris','nokia3310','mulinobianco','italia9
-        0','ilmurodiberlino','unmedicoinfamiglia','carrambachesorpresa'
+        'domenicain','quellicheilcalcio','ladomenicasportiva','ilprocessodellunedi','pressing','milleluci','scommettiamoche',
+        'mauriziocostanzoshow','scherziaparte','lisoladeifamosi','cepostaperte','ilgiocodellecoppie','stranamore','okilprezzoegiusto',
+        'beatotraledonne','furore','colpodifulmine','target','blob','mixer','chivuolesseremilionario','superquark','ciaodarwin','emilio',
+        'ilbagaglino','macao','ilpappagallodiportobello','uan','cacaomeravigliao','ilpendolinodimauriziomosca','luomogattodisarabanda',
+        'ilsignorno','lauricolarediambra','iltelegattone','albertomanzi','lasciaoraddoppia','indietrotutta','calimero','goldrake','heidi',
+        'candycandy','ladyoscar','hollyebenji','lupiniii','ipuffi','cristinadavena','laschedinadeltotocalcio','fiat500','fiatunoepanda',
+        'ciaopiaggio','barbieebigjim','pacman','tetris','nokia3310','mulinobianco','italia90','ilmurodiberlino','unmedicoinfamiglia',
+        'carrambachesorpresa'
     ];
     $add = [];
     foreach (preg_split('~\r?\n~', (string) @file_get_contents(IR_DIR . 'includes/dizionario.txt')) as $line) {
@@ -1283,3 +1284,44 @@ add_action('init', function () {
     else { remove_all_filters('sanitize_option_ir_settings'); update_option('ir_settings', $s); }
     if (function_exists('ir_flush_cache')) ir_flush_cache();
 }, 81);
+
+/* 4.26.204: Enciclopop, gli sketch e le scene da film (Totò, Fantozzi, Amici miei, Banfi, Troisi e Benigni…). Solo le voci che mancano. */
+add_action('init', function () {
+    if (get_option('ir_v426204_diz_done')) return;
+    update_option('ir_v426204_diz_done', 1, true);
+    $s = get_option('ir_settings', []); $s = is_array($s) ? $s : [];
+    $saved = trim((string) ($s['dizionario'] ?? ''));
+    if ($saved === '' || !function_exists('ir_diz_parse')) return;
+    $have = [];
+    foreach (ir_diz_parse($saved) as $e) $have[ir_diz_key($e['w'])] = 1;
+    $nuove = [
+        // 4.26.204: queste quattro nella 4.26.202 non entravano (nomi spezzati nell'elenco)
+        'colpodifulmine', 'albertomanzi', 'cristinadavena', 'italia90',
+        'laletteraditotoepeppino',
+        'totopeppinoeilvigile',
+        'eiopago',
+        'totoeilmilitareacuneo',
+        'ilpernacchiodieduardo',
+        'lasupercazzola',
+        'lacorazzatakotiomkin',
+        'ildottortomas',
+        'unfiorino',
+        'ricordatichedevimorire',
+        'ilcorodeipompieri',
+        'ifagioliditrinita',
+        'iltrafficodipalermo',
+        'lapubblicitadelwhisky',
+        'ipromessisposideltrio'
+    ];
+    $add = [];
+    foreach (preg_split('~\r?\n~', (string) @file_get_contents(IR_DIR . 'includes/dizionario.txt')) as $line) {
+        $p = ir_diz_parse($line); if (!$p) continue;
+        $k = ir_diz_key($p[0]['w']);
+        if (in_array($k, $nuove, true) && !isset($have[$k])) { $add[] = trim($line); $have[$k] = 1; }
+    }
+    if (!$add) return;
+    $s['dizionario'] = $saved . "\n" . implode("\n", $add);
+    if (function_exists('ir_update_option_safe')) { ir_update_option_safe('ir_settings', $s); }
+    else { remove_all_filters('sanitize_option_ir_settings'); update_option('ir_settings', $s); }
+    if (function_exists('ir_flush_cache')) ir_flush_cache();
+}, 82);

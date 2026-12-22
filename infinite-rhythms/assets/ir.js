@@ -2489,6 +2489,15 @@
       try { var qt = new URLSearchParams(location.search).get('tema'); if (qt && tb && tb.querySelector('button[data-dzt="' + qt.replace(/[^a-z]/g, '') + '"]') && !/^#diz-/.test(location.hash)) { F.t = qt.replace(/[^a-z]/g, ''); apply(); } } catch (e) {}
       /* 4.26.202: "Voci collegate": porta alla scheda e la illumina; se un filtro la nasconde, i filtri si spengono */
       list.addEventListener('click', function (e) {
+        /* 4.26.204: sigla o scena: il video parte dentro la scheda, la musica del sito va in pausa */
+        var pl = e.target.closest('button[data-dzy]');
+        if (pl) {
+          var id = pl.getAttribute('data-dzy'); if (!/^[A-Za-z0-9_-]{11}$/.test(id)) return;
+          try { P.pause(); } catch (er) {}
+          var w = pl.parentNode; w.classList.add('is-on');
+          w.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&playsinline=1&rel=0&modestbranding=1&fs=1" title="Video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
+          return;
+        }
         var a = e.target.closest('a[data-dzv]'); if (!a) return;
         var el = document.getElementById(a.getAttribute('href').slice(1)); if (!el) return;
         e.preventDefault();

@@ -1179,6 +1179,10 @@ function ir_diz_icon($w) {
     ];
     // l'ordine conta: le parole più precise prima di quelle generiche
     $map = [
+        // 4.26.204: sketch e scene da film
+        'supercazzola' => 'film', 'kotiomkin' => 'film', 'dottor tomas' => 'film', 'fiorino' => 'film', 'ricordati che devi' => 'film',
+        'coro dei pompieri' => 'film', 'fagioli' => 'film', 'traffico di palermo' => 'film', 'pubblicita del whisky' => 'film', 'promessi sposi' => 'tv',
+        'e io pago' => 'film', 'pernacchio' => 'film',
         // 4.26.202: TV, curiosità, cartoni, oggetti e giochi
         'domenica in' => 'tv', 'quelli che il calcio' => 'soccer', 'domenica sportiva' => 'soccer', 'processo del lunedi' => 'soccer',
         'pressing' => 'soccer', 'pendolino' => 'soccer', 'totocalcio' => 'soccer', 'italia ' => 'soccer', 'holly e benji' => 'soccer',
@@ -1269,7 +1273,8 @@ function ir_diz_parse($text) {
 function ir_diz_temi() {
     return ['musica' => 'Musica e radio', 'tv' => 'Quiz e varietà', 'serie' => 'Serie e sceneggiati', 'ragazzi' => 'TV dei ragazzi e cartoni',
         'cinema' => 'Cinema e attori', 'sport' => 'Sport', 'storia' => 'Personaggi e storia', 'giochi' => 'Giochi e giocattoli',
-        'oggetti' => 'Oggetti e vita quotidiana', 'tech' => 'Tecnologia', 'mode' => 'Mode e modi di dire', 'pub' => 'Pubblicità e tormentoni'];
+        'oggetti' => 'Oggetti e vita quotidiana', 'tech' => 'Tecnologia', 'mode' => 'Mode e modi di dire', 'pub' => 'Pubblicità e tormentoni',
+        'sigle' => 'Sigle', 'sketch' => 'Sketch e scene da film']; // 4.26.204: si accendono da soli quando la scheda ha il video
 }
 /** 4.26.202: il resto della scheda: temi (t), frase simbolo (f) e da dove viene (fc), il retroscena (r), come lo vedevamo (c),
  *  voci collegate (v, nomi delle voci) e una canzone del sito (b, titolo o artista). Di base includes/diz-extra.json;
@@ -1284,8 +1289,14 @@ function ir_diz_extra_all() {
 function ir_diz_extra($w) {
     $e = ir_diz_extra_all()[ir_diz_key($w)] ?? [];
     $e = is_array($e) ? $e : [];
-    $o = ['t' => [], 'f' => '', 'fc' => '', 'r' => '', 'c' => '', 'v' => [], 'b' => ''];
+    $o = ['t' => [], 'f' => '', 'fc' => '', 'r' => '', 'c' => '', 'v' => [], 'b' => '', 'y' => '', 'yk' => '', 'yq' => ''];
     foreach ($o as $k => $v) if (isset($e[$k])) $o[$k] = is_array($v) ? array_values(array_filter(array_map('strval', (array) $e[$k]), 'strlen')) : trim((string) $e[$k]);
+    // 4.26.204: il video YouTube della scheda (sigla, sketch o scena) e il suo tipo
+    $o['y'] = $o['y'] !== '' && function_exists('ir_youtube_id') ? (string) ir_youtube_id($o['y']) : (preg_match('~^[A-Za-z0-9_-]{11}$~', $o['y']) ? $o['y'] : '');
+    if (!in_array($o['yk'], ['sigla', 'sketch', 'video'], true)) $o['yk'] = $o['y'] !== '' ? 'video' : '';
+    $o['t'] = array_values(array_diff($o['t'], ['sigle', 'sketch']));
+    if ($o['y'] !== '' && $o['yk'] === 'sigla') $o['t'][] = 'sigle';
+    if ($o['yk'] === 'sketch') $o['t'][] = 'sketch'; // le schede degli sketch restano nel tema anche prima di avere il video
     $o['t'] = array_values(array_intersect($o['t'], array_keys(ir_diz_temi())));
     return $o;
 }
@@ -1349,13 +1360,16 @@ function ir_render_dizionario() {
         $more = ($x['f'] !== '' ? '<blockquote class="ir-dz-q"><p lang="it">“' . esc_html(trim($x['f'], '“”"')) . '”</p>' . ($x['fc'] !== '' ? '<cite>' . esc_html($x['fc']) . '</cite>' : '') . '</blockquote>' : '')
             . ($x['r'] !== '' ? '<div class="ir-dz-x ir-dz-retro"><b>Il retroscena</b><p lang="it">' . esc_html($x['r']) . '</p></div>' : '')
             . ($x['c'] !== '' ? '<div class="ir-dz-x ir-dz-come"><b>Come lo vedevamo</b><p lang="it">' . esc_html($x['c']) . '</p></div>' : '');
+        // 4.26.204: il video si apre dentro la scheda (YouTube senza cookie), la musica del sito va in pausa
+        if ($x['y'] !== '') $more .= '<div class="ir-dz-vid"><button type="button" class="ir-dz-play" data-dzy="' . esc_attr($x['y']) . '" aria-label="' . esc_attr(($x['yk'] === 'sigla' ? 'Guarda la sigla' : ($x['yk'] === 'sketch' ? 'Guarda la scena' : 'Guarda il video')) . ': ' . $e['w']) . '">'
+            . '<img src="https://i.ytimg.com/vi/' . esc_attr($x['y']) . '/hqdefault.jpg" alt="" loading="lazy" decoding="async"><span class="ir-dz-pl"><i aria-hidden="true">▶</i>' . ($x['yk'] === 'sigla' ? 'Guarda la sigla' : ($x['yk'] === 'sketch' ? 'Guarda la scena' : 'Guarda il video')) . '</span></button></div>';
         $song = $x['b'] !== '' ? ir_diz_song($x['b']) : null;
         $links = '';
         foreach ($x['v'] as $vn) { $vk = ir_diz_key($vn); if ($vk !== ir_diz_key($e['w'])) $links .= '<a href="#diz-@@' . $vk . '@@" data-dzv="' . esc_attr($vk) . '">' . esc_html($vn) . '</a>'; }
         $foot = ($song && function_exists('ir_br_target') && !empty($song['p']) ? '<a class="ir-dz-song" href="' . esc_url(ir_br_target($song['p'])) . '"><span aria-hidden="true">♪</span> Ascolta sul sito: <b>' . esc_html($song['t']) . '</b>' . ($song['a'] !== '' ? ' · ' . esc_html($song['a']) : '') . '</a>' : '')
             . ($links !== '' ? '<nav class="ir-dz-vedi" aria-label="Voci collegate"><b>Voci collegate</b>' . $links . '</nav>' : '');
         if ($foot !== '') $foot = '<div class="ir-dz-foot">' . $foot . '</div>';
-        $items .= '<article class="ir-dz-card' . ($ft ? ' has-ph' : '') . '" id="diz-' . esc_attr(sanitize_title($e['w'])) . '" data-k="' . esc_attr(ir_diz_key($e['w'])) . '" data-dec="' . esc_attr(implode(' ', $e['decs'])) . '" data-gen="' . esc_attr(mb_strtolower($e['gl'])) . '" data-tema="' . esc_attr(implode(' ', $x['t'])) . '" style="--dz-c:' . esc_attr($c) . '">'
+        $items .= '<article class="ir-dz-card' . ($ft ? ' has-ph' : '') . '" id="diz-' . esc_attr(sanitize_title($e['w'])) . '" data-k="' . esc_attr(ir_diz_key($e['w'])) . '" data-dec="' . esc_attr(implode(' ', $e['decs'])) . '" data-gen="' . esc_attr(mb_strtolower($e['gl'])) . '" data-tema="' . esc_attr(implode(' ', $x['t'])) . '"' . ($x['yk'] !== '' ? ' data-yk="' . esc_attr($x['yk']) . '" data-yq="' . esc_attr($x['yq'] !== '' ? $x['yq'] : $e['w']) . '"' . ($x['y'] !== '' ? ' data-y="' . esc_attr($x['y']) . '"' : '') : '') . ' style="--dz-c:' . esc_attr($c) . '">'
             . '<span class="ir-dz-wm" aria-hidden="true">' . $ic . '</span>'
             . '<div class="ir-dz-top"><span class="ir-dz-n">Nº ' . sprintf('%02d', $i) . '</span>' . ($e['ep'] !== '' ? '<span class="ir-dz-ep">' . esc_html($e['ep']) . '</span>' : '') . '</div>'
             . '<div class="ir-dz-head"><span class="ir-dz-ic" aria-hidden="true">' . $ic . '</span><h2 class="ir-dz-w">' . esc_html($e['w']) . '</h2></div>'
