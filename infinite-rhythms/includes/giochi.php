@@ -911,6 +911,7 @@ function ir_render_giochi() {
     $o = ir_open('giochi', $page);
     // 4.26.115: la pagina Giochi è una pagina di scelta (poi arriveranno altri giochi); il quiz si apre con ?gioco=jukebox
     $gBase = (string) ($s['giochi_url'] ?: get_permalink());
+    if (function_exists('ir_fuga_render') && ($_GET['gioco'] ?? '') === 'fuga') return ir_fuga_render($o, $gBase); // 4.26.196
     if (empty($_GET['gioco'])) {
         $soon = ir_t('gq_hub_soon');
         $art = '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M12 60V26a20 20 0 0 1 40 0v34z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>'
@@ -920,7 +921,7 @@ function ir_render_giochi() {
         $o .= '<section class="ir-wrap ir-section ir-gq-hub" id="irGqHub"><p class="ir-kicker">' . ir_t('gq_k') . '</p><h1 class="ir-h2">' . ir_title('gq_hub_t') . '</h1>'
             . '<div class="ir-gq-games"><a class="ir-gq-card" href="' . esc_url(add_query_arg('gioco', 'jukebox', $gBase)) . '" data-snd="play">'
             . '<span class="ir-gq-card-art">' . $art . '</span><span class="ir-gq-card-body"><span class="ir-gq-card-t">' . ir_title('gq_hub_quiz') . '</span>'
-            . '<span class="ir-gq-card-i">' . ir_t('gq_i') . '</span><span class="ir-btn ir-gq-card-go">' . ir_icon('play') . ir_t('gq_hub_go') . '</span></span></a></div>'
+            . '<span class="ir-gq-card-i">' . ir_t('gq_i') . '</span><span class="ir-btn ir-gq-card-go">' . ir_icon('play') . ir_t('gq_hub_go') . '</span></span></a>' . (function_exists('ir_fuga_card') ? ir_fuga_card($gBase) : '') . '</div>'
             . ($soon !== '' && $soon !== '-' ? '<p class="ir-gq-soon">' . $soon . '</p>' : '') . '</section>';
         return $o . ir_close(['mode' => 'giochi', 'tracks' => []]);
     }

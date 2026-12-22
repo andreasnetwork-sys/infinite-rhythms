@@ -381,6 +381,7 @@ function ir_text_defs() {
             'dz_all' => ['Pulsante di tutte le parole', 'Tutte'],
             'dz_link' => ['Link dalla Home', 'Enciclopop'],
         ],
+        'Fuga dagli anni 80' => function_exists('ir_fuga_text_defs') ? ir_fuga_text_defs() : [], // 4.26.196: i testi stanno in fuga.php
         'Giochi' => [
             'gq_menu' => ['Nome nella barra in basso', 'Giochi'],
             'gq_k' => ['Scritta sopra il titolo', 'Gioca con le canzoni'],

@@ -50,7 +50,7 @@ function ir_pul_page() {
         foreach ((array) ($_POST['post'] ?? []) as $id) { $id = (int) $id; if ($id && in_array(get_post_type($id), ['post', 'page'], true) && wp_trash_post($id)) $done[] = '🗑 ' . get_the_title($id); }
         foreach ((array) ($_POST['com'] ?? []) as $id) { $id = (int) $id; if ($id && wp_trash_comment($id)) $done[] = '🗑 commento n. ' . $id; }
         if (!empty($_POST['likes'])) { delete_option('ir_likes'); $done[] = '❤️ cuori azzerati'; }
-        if (!empty($_POST['quiz'])) { delete_option('ir_gq_board'); delete_option('ir_gq_players'); $done[] = '🎮 classifica e giocatori del quiz azzerati'; }
+        if (!empty($_POST['quiz'])) { delete_option('ir_gq_board'); delete_option('ir_gq_players'); delete_option('ir_fg_board'); $done[] = '🎮 classifica e giocatori del quiz azzerati'; }
         if (!empty($_POST['stats'])) { delete_option('ir_stats'); delete_option('ir_stats_pages'); update_option('ir_counter', ['total' => 0, 'views' => 0, 'day' => '', 'today' => 0], false); $done[] = '📈 visite e contatore azzerati'; }
         if (!empty($_POST['brani_cestino'])) { $n = 0; foreach (get_posts(['post_type' => 'ir_brano', 'post_status' => 'trash', 'posts_per_page' => -1, 'fields' => 'ids']) as $id) if (wp_delete_post($id, true)) $n++; $done[] = '🗑 svuotato il cestino dei brani (' . $n . ')'; }
         update_option('ir_cache_ver', (int) get_option('ir_cache_ver', 1) + 1);

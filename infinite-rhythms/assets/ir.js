@@ -2472,6 +2472,23 @@
       var no = $('irDzNone'); if (no) no.hidden = n > 0;
     });
   }
+  /* 4.26.196: gioco "Fuga dagli anni '80": il suo file si carica solo quando si apre la pagina del gioco */
+  var Fuga = (function () {
+    function start() {
+      if (D.mode !== 'fuga' || !window.IRFuga || !$('irFuga')) return;
+      window.IRFuga.start($('irFuga'), D.fuga, tracks, {
+        play: function (t) { P.setQueue([t].concat(tracks.filter(function (x) { return x !== t; })), false); P.play(t); },
+        busy: function () { return P.active(); },
+        send: sendLink
+      });
+    }
+    return { init: function () {
+      if (window.IRFuga) window.IRFuga.stop();
+      if (D.mode !== 'fuga') return;
+      if (window.IRFuga) return start();
+      var s = document.createElement('script'); s.src = D.fuga.js; s.onload = start; document.head.appendChild(s);
+    } };
+  })();
   function initPage() {
     fitRoot();
     each('body > .ir-artmodal', function (x) { x.remove(); }); openModal = null; document.documentElement.classList.remove('ir-menu-open'); // finestre della pagina precedente
@@ -2494,6 +2511,7 @@
     SecNum.init();
     CsStory.init();
     Game.stop(); if (D.mode === 'giochi') Game.init();
+    safe(Fuga.init);
     if (D.mode === 'home') Champs.init();
     if (D.mode === 'home') TapeRail.init();
     pageColor();
