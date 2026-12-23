@@ -2582,6 +2582,23 @@
       var s = document.createElement('script'); s.src = D.fuga.js; s.onload = start; document.head.appendChild(s);
     } };
   })();
+  /* 4.26.218: gioco "La festa in garage": come la Fuga, il file si carica solo nella sua pagina. A fine partita la scaletta si ascolta nel lettore */
+  var Festa = (function () {
+    function start() {
+      if (D.mode !== 'festa' || !window.IRFesta || !$('irFesta')) return;
+      window.IRFesta.start($('irFesta'), D.festa, tracks, {
+        play: function (t, list) { P.setQueue(list && list.length ? list : [t], false); P.play(t); },
+        busy: function () { return P.active(); },
+        send: sendLink
+      });
+    }
+    return { init: function () {
+      if (window.IRFesta) window.IRFesta.stop();
+      if (D.mode !== 'festa') return;
+      if (window.IRFesta) return start();
+      var s = document.createElement('script'); s.src = D.festa.js; s.onload = start; document.head.appendChild(s);
+    } };
+  })();
   function initPage() {
     fitRoot();
     each('body > .ir-artmodal', function (x) { x.remove(); }); openModal = null; document.documentElement.classList.remove('ir-menu-open'); // finestre della pagina precedente
@@ -2604,7 +2621,7 @@
     SecNum.init();
     CsStory.init();
     Game.stop(); if (D.mode === 'giochi') Game.init();
-    safe(Fuga.init);
+    safe(Fuga.init); safe(Festa.init);
     if (D.mode === 'home') Champs.init();
     if (D.mode === 'home') TapeRail.init();
     pageColor();
