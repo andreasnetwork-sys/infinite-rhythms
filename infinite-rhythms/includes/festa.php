@@ -1,11 +1,11 @@
 <?php
 /* =====================================================================
-   4.26.218 — GIOCO "LA FESTA IN GARAGE"  →  pagina Giochi con ?gioco=festa
+   4.26.219 — GIOCO "LA FESTA IN GARAGE"  →  pagina Giochi con ?gioco=festa
    Cinque feste in fila: garage 1985, salotto 1987, palestra 1989, spiaggia 1991, discoteca 1994. Chi gioca mette la musica:
    gli invitati chiedono, si sceglie la cassetta giusta (canzoni vere del sito), la pista si riempie. A mezzanotte devono ballare in tot.
    Qui: la scheda nella pagina Giochi, la pagina del gioco, i testi, le canzoni e la classifica (opzione ir_fs_board).
    Il gioco vero (regole, disegni, musica originale) sta in assets/ir-festa.js, foto e carattere in assets/festa/. Usa alcune funzioni di fuga.php (ir_fg_*).
-   Durante la festa NON si sentono le canzoni vere: la musica è originale. Le canzoni si ascoltano alla fine, nel lettore del sito.
+   Le canzoni si sentono da YouTube, nel televisore dentro la scena. Se il video non parte suona una base originale, fatta dal browser.
    Testi modificabili: Impostazioni → Giochi → "Testi della Festa in garage", oppure "✏ Testi" dal sito.
    ===================================================================== */
 if (!defined('ABSPATH')) exit;
@@ -16,29 +16,33 @@ function ir_festa_text_defs() {
     return [
         'fs_name' => ['Nome del gioco', 'La festa *in garage*'],
         'fs_card' => ['Pagina Giochi: presentazione', 'Stasera la musica la metti tu. Gli invitati chiedono, tu peschi la cassetta giusta prima che si stufino. Se la pista si riempie, la festa dopo è più grande.'],
-        'fs_five' => ['Titolo sopra le cinque feste', 'Un gioco, *cinque feste*'],
-        'fs_tapl' => ['Inizio: invito sotto il titolo', 'Tocca una festa per leggere la sua storia.'],
-        'fs_locked' => ['Inizio: festa ancora chiusa ({festa})', 'Si gioca dopo aver superato la festa {festa}.'],
+        'fs_five' => ['Titolo sopra le cinque feste', 'Un gioco, *cinque livelli*'],
+        'fs_tapl' => ['Inizio: invito sotto il titolo', 'Tocca un livello per leggere la sua storia.'],
+        'fs_locked' => ['Inizio: livello ancora chiuso ({livello})', 'Si gioca dopo aver superato il livello {livello}.'],
+        'fs_of' => ['Livello in corso ({livello})', 'Livello {livello} di 5'],
         'fs_how1' => ['Come si gioca: 1', 'Leggi cosa chiedono gli invitati.'],
         'fs_how2' => ['Come si gioca: 2', 'Tocca la cassetta giusta. Se ne accontenti due insieme, i punti raddoppiano.'],
         'fs_how3' => ['Come si gioca: 3', 'A mezzanotte la pista deve essere piena. Se sbagli, vanno tutti alle patatine.'],
         'fs_nick' => ['Inizio: etichetta del nome', 'Il tuo nome, per la classifica'],
         'fs_nick_ph' => ['Inizio: esempio dentro il campo del nome', 'Soprannome, non nome e cognome'],
         'fs_nick_need' => ['Inizio: se il nome manca', 'Scrivi un nome per giocare (da 2 a 16 lettere).'],
-        'fs_start' => ['Pulsante per iniziare', 'Comincia dalla festa 1'],
-        'fs_resume' => ['Pulsante per continuare ({festa})', 'Continua dalla festa {festa}'],
+        'fs_start' => ['Pulsante per iniziare', 'Comincia dal livello 1'],
+        'fs_resume' => ['Pulsante per continuare ({livello})', 'Continua dal livello {livello}'],
         'fs_new' => ['Pulsante per una partita nuova', 'Ricomincia da capo'],
         'fs_best' => ['Inizio: il tuo record ({punti})', 'Il tuo punteggio migliore: {punti}'],
         'fs_few' => ['Se sul sito ci sono poche canzoni', 'Per questa festa servono più canzoni sul sito. Torna presto.'],
         'fs_top' => ['Classifica: titolo', 'I migliori *dieci*'],
         'fs_top_none' => ['Classifica: ancora vuota', 'Nessuno ha ancora messo la musica. Il primo posto è libero.'],
         'fs_top_i' => ['Classifica: come si fanno i punti', 'Ogni invitato accontentato vale da 100 a 200 punti: più sei veloce, più ne fai. Due insieme valgono doppio, tre insieme triplo. A mezzanotte ogni persona in pista ne aggiunge 100.'],
-        'fs_lev' => ['Parola festa', 'Festa'],
+        'fs_lev' => ['Parola livello', 'Livello'],
         'fs_pts' => ['Parola punti', 'punti'],
         'fs_floor' => ['Contatore della pista', 'In pista'],
         'fs_goal' => ['Prima della festa: obiettivo ({persone})', 'A mezzanotte devono ballare almeno in {persone}.'],
         'fs_go' => ['Prima della festa: pulsante', 'Metti la prima cassetta'],
-        'fs_quit' => ['Pulsante per fermarsi', 'Termina'],
+        'fs_quit' => ['Pulsante per fermarsi (X in alto)', 'Termina'],
+        'fs_sure' => ['Dopo aver toccato la X', 'Vuoi fermarti? Tocca di nuovo la X.'],
+        'fs_nov' => ['Se non si accettano i video di YouTube', 'Gioca senza video'],
+        'fs_tap' => ['Se il video non parte da solo', 'Tocca il video per sentire la canzone'],
         'fs_l1_n' => ['Festa 1: nome', 'Il garage'], 'fs_l1_y' => ['Festa 1: data', '14 dicembre 1985'],
         'fs_l1_i' => ['Festa 1: la storia', 'Luca ha spostato la macchina, sua madre ha fatto le pizzette e lo stereo sta sul banco degli attrezzi. Manca solo chi mette la musica. Tocca a te.'],
         'fs_l2_n' => ['Festa 2: nome', 'Il salotto'], 'fs_l2_y' => ['Festa 2: data', 'Marzo 1987'],
@@ -75,32 +79,32 @@ function ir_festa_text_defs() {
         'fs_e_ok' => ['Guasto risolto', 'A posto. Si balla!'],
         'fs_e_no' => ['Guasto non risolto', 'Troppo tardi: qualcuno se n’è andato.'],
         'fs_e_b1' => ['Pulsante: leva', 'Leva'], 'fs_e_b2' => ['Pulsante: abbassa', 'Abbassa'], 'fs_e_b3' => ['Pulsante: gira', 'Gira'], 'fs_e_b4' => ['Pulsante: pila', 'Pila'], 'fs_e_b5' => ['Pulsante: fumo', 'Fumo'],
-        'fs_done' => ['Festa riuscita: titolo ({festa})', 'Festa {festa} *riuscita*'],
+        'fs_done' => ['Livello superato: titolo ({livello})', 'Livello {livello} *superato!*'],
         'fs_ok' => ['Festa riuscita: invitati accontentati', 'Accontentati'],
         'fs_tot' => ['Punti totali', 'Punti totali'],
-        'fs_next' => ['Pulsante per la festa dopo ({festa})', 'Vai alla festa {festa}'],
+        'fs_next' => ['Pulsante per il livello dopo ({livello})', 'Vai al livello {livello}'],
         'fs_stop' => ['Pulsante per fermarsi tra una festa e l’altra', 'Fermati qui'],
         'fs_saved' => ['Tra una festa e l’altra: nota', 'I punti fatti finora sono già in classifica. Se chiudi la pagina, riparti da qui.'],
         'fs_ko' => ['Festa finita male: titolo', 'La pista *è vuota*'],
         'fs_ko_i' => ['Festa finita male: pista a zero', 'Se ne sono andati tutti prima di mezzanotte. Succede anche ai migliori.'],
         'fs_ko_g' => ['Festa finita male: pochi in pista ({persone}, {obiettivo})', 'A mezzanotte ballavano in {persone}, ne servivano {obiettivo}. Ci sei andato vicino.'],
-        'fs_retry' => ['Festa finita male: riprova', 'Rifai questa festa'],
-        'fs_ko_n' => ['Festa finita male: nota', 'I punti delle feste già riuscite restano.'],
+        'fs_retry' => ['Festa finita male: riprova', 'Rifai questo livello'],
+        'fs_ko_n' => ['Festa finita male: nota', 'I punti dei livelli già superati restano.'],
         'fs_win' => ['Fine: titolo, cinque feste su cinque', 'Mezzanotte, *e ballano ancora*'],
         'fs_win_i' => ['Fine: testo, cinque feste su cinque', 'Dal garage di Luca alla discoteca, sempre con la stessa scatola di cassette. Il proprietario chiede se sei libero anche sabato prossimo.'],
         'fs_end' => ['Fine: titolo, se ti fermi prima', 'Si *spengono le luci*'],
-        'fs_end_i' => ['Fine: testo, se ti fermi prima ({feste})', 'Feste riuscite: {feste} su 5. Le cassette rimettile in ordine, che sabato servono di nuovo.'],
+        'fs_end_i' => ['Fine: testo, se ti fermi prima ({livelli})', 'Livelli superati: {livelli} su 5. Le cassette rimettile in ordine, che sabato servono di nuovo.'],
         'fs_list' => ['Fine: titolo della scaletta', 'La scaletta *della serata*'],
-        'fs_list_i' => ['Fine: sotto il titolo della scaletta', 'Le canzoni con cui hai fatto ballare gli invitati. Adesso ascoltale davvero.'],
+        'fs_list_i' => ['Fine: sotto il titolo della scaletta', 'Le canzoni con cui hai fatto ballare gli invitati. Adesso ascoltale per intero.'],
         'fs_listen' => ['Fine: ascolta una canzone', 'Ascolta'],
         'fs_share' => ['Fine: pulsante per condividere', 'Sfida un amico'],
-        'fs_share_m' => ['Fine: messaggio da condividere ({punti}, {feste})', 'Ho fatto {punti} punti alla Festa in garage, feste riuscite: {feste} su 5. Tu sai mettere la musica?'],
+        'fs_share_m' => ['Fine: messaggio da condividere ({punti}, {livelli})', 'Ho fatto {punti} punti alla Festa in garage, livelli superati: {livelli} su 5. Tu sai mettere la musica?'],
         'fs_again' => ['Fine: pulsante per rigiocare', 'Gioca ancora'],
         'fs_pos' => ['Fine: posizione in classifica ({posto})', 'Sei al posto {posto} della classifica.'],
         'fs_pos_no' => ['Fine: fuori dai primi dieci', 'Stavolta sei fuori dai primi dieci. Il tuo miglior punteggio resta salvato.'],
         'fs_offline' => ['Fine: se la classifica non risponde', 'Adesso non c’è connessione. I punti sono salvi sul telefono: partono da soli la prossima volta che apri il gioco.'],
         'fs_cred' => ['Autori delle foto: titolo', 'Autori delle foto'],
-        'fs_cred_i' => ['Autori delle foto: testo', 'Foto con licenza CC BY 2.0, ritagliate, montate e cambiate di luce. La musica che senti durante le feste è originale.'],
+        'fs_cred_i' => ['Autori delle foto: testo', 'Foto con licenza CC BY 2.0, ritagliate, montate e cambiate di luce. Le canzoni arrivano da YouTube. Se un video non parte, suona una base originale. Gli invitati sono persone inventate, create al computer.'],
     ];
 }
 
@@ -170,18 +174,6 @@ function ir_festa_credits() {
         ['Palestra', 'Jug Jones', $f . 'jughead_jones/522608705'],
         ['Falò', 'Shura', $f . 'shurav/4760244696'],
         ['Palco della discoteca', 'Azchael', $f . 'azchael/14915476585'],
-        ['Invitati (sagome)', 'Bratislavská župa', $f . 'fotopavolfreso/6110316630'],
-        ['Invitati (sagome)', 'Melanie Matchette', $f . 'mmatchettephotography/14478212648'],
-        ['Invitati (sagome)', 'Prefeitura Municipal Itanhaém', $f . 'governomunicipaldeitanhaem/6388549789'],
-        ['Invitati (sagome)', 'Aberdeen Proving Ground', $f . 'usagapg/5731136567'],
-        ['Invitati (sagome)', 'flippinyank', $f . '26326001@N08/10397811763'],
-        ['Invitati (sagome)', 'Max Bosio', $f . 'mbosio/3806896570'],
-        ['Invitati (sagome)', 'Kam Abbott', $f . 'kams_world/12515666995'],
-        ['Invitati (sagome)', 'Quincena Musical', $f . 'quincenamusical/15073725401'],
-        ['Invitati (sagome)', 'Mario Gonzalez', $f . 'gonzalemario/4209688728'],
-        ['Invitati (sagome)', 'Stephane Mignon', $f . 'topsteph53/9382103005'],
-        ['Invitati (sagome)', 'Stefano Bussolon', $f . 'sweetdreamer_it/2760204884/'],
-        ['Invitati (sagome)', '松林 Ｌ', $f . 'axio/3995837649'],
     ];
     foreach (ir_fuga_credits() as $c) if (in_array($c[0], ['Vespa', 'Spiaggia', 'Ombrellone', 'Televisore', 'Radio', 'Secchiello e paperella'], true)) $o[] = $c;
     return $o;
@@ -198,7 +190,7 @@ function ir_fs_board_put($b) {
 }
 function ir_fs_top() { $o = []; foreach (array_slice(ir_fs_board(), 0, 10) as $e) $o[] = ['n' => (string) $e['n'], 's' => (int) $e['s'], 'l' => (int) $e['l']]; return $o; }
 /** Durata di ogni festa in secondi: la stessa di ir-festa.js (LV). */
-function ir_fs_dur() { return [70, 75, 80, 85, 90]; }
+function ir_fs_dur() { return [100, 110, 120, 130, 140]; }
 /** Il massimo che può valere una festa con g invitati accontentati: 200 l'uno per tre, 50 di serie, più pista piena (14) e due guasti. */
 function ir_fs_max($g) { return $g * 650 + 14 * 100 + 200; }
 foreach (['top', 'start', 'lev'] as $irfs) { add_action('wp_ajax_ir_fs_' . $irfs, 'ir_fs_ajax_' . $irfs); add_action('wp_ajax_nopriv_ir_fs_' . $irfs, 'ir_fs_ajax_' . $irfs); }
