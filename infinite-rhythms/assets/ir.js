@@ -2588,10 +2588,10 @@
       if (D.mode !== 'festa' || !window.IRFesta || !$('irFesta')) return;
       window.IRFesta.start($('irFesta'), D.festa, tracks, {
         play: function (t, list) { P.setQueue(list && list.length ? list : [t], false); P.play(t); },
-        quiet: function () { P.pause(); }, // il lettore del sito si mette in pausa: alla festa suona il televisore
+        quiet: function () { P.pause(); }, // il lettore del sito si mette in pausa: alla festa suona il proiettore
         allowed: function () { return Consent.ok(); }, ask: function (f) { Consent.ask(f); },
         send: sendLink,
-        /* 4.26.219: il televisore della festa: un lettore di YouTube suo, creato solo dopo il consenso */
+        /* 4.26.219: il proiettore della festa: un lettore di YouTube suo, creato solo dopo il consenso */
         tv: function (box, id, ev) {
           function make() { if (box.isConnected) ev.made(new YT.Player(box.firstChild, { host: 'https://www.youtube-nocookie.com', width: '100%', height: '100%', videoId: id, playerVars: { autoplay: 0, rel: 0, playsinline: 1, fs: 0 }, events: { onReady: ev.ready, onStateChange: function (e) { ev.state(e.data); }, onError: ev.error } })); }
           if (window.YT && window.YT.Player) return make();

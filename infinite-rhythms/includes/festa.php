@@ -5,7 +5,7 @@
    gli invitati chiedono, si sceglie la cassetta giusta (canzoni vere del sito), la pista si riempie. A mezzanotte devono ballare in tot.
    Qui: la scheda nella pagina Giochi, la pagina del gioco, i testi, le canzoni e la classifica (opzione ir_fs_board).
    Il gioco vero (regole, disegni, musica originale) sta in assets/ir-festa.js, foto e carattere in assets/festa/. Usa alcune funzioni di fuga.php (ir_fg_*).
-   Le canzoni si sentono da YouTube, nel televisore dentro la scena. Se il video non parte suona una base originale, fatta dal browser.
+   Le canzoni si sentono da YouTube, sul telo del proiettore dentro la scena. Se il video non parte suona una base originale, fatta dal browser.
    Testi modificabili: Impostazioni → Giochi → "Testi della Festa in garage", oppure "✏ Testi" dal sito.
    ===================================================================== */
 if (!defined('ABSPATH')) exit;
