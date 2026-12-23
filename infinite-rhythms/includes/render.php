@@ -1183,6 +1183,10 @@ function ir_diz_icon($w) {
         'supercazzola' => 'film', 'kotiomkin' => 'film', 'dottor tomas' => 'film', 'fiorino' => 'film', 'ricordati che devi' => 'film',
         'coro dei pompieri' => 'film', 'fagioli' => 'film', 'traffico di palermo' => 'film', 'pubblicita del whisky' => 'film', 'promessi sposi' => 'tv',
         'e io pago' => 'film', 'pernacchio' => 'film',
+        // 4.26.222: altre sigle scelte da Andrea (serie, soap, telenovelas, quiz)
+        'dallas' => 'star', 'telemike' => 'mic', 'sei milioni' => 'bolt', 'classe di ferro' => 'medal', 'sentieri' => 'hearts', 'beautiful' => 'hearts',
+        'posto al sole' => 'sun', 'ricchi piangono' => 'hearts', 'topazio' => 'hearts', 'micaela' => 'hearts', 'manuela' => 'hearts',
+        'passaparola' => 'mic', 'addams' => 'tv', 'muppet' => 'star',
         // 4.26.221: serie e programmi con le sigle scelte da Andrea
         'magnum' => 'car', 'chips' => 'scooter', 'visitors' => 'star', 'jefferson' => 'tv', 'a-team' => 'car', 'prateria' => 'sun', 'star trek' => 'star',
         'baby sitter' => 'tv', 'almanacco' => 'book', 'hulk' => 'bolt', 'starsky' => 'car', 'lunedifilm' => 'film', 'domenica sprint' => 'soccer',

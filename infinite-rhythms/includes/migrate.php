@@ -1434,3 +1434,43 @@ add_action('init', function () {
     }
     if (function_exists('ir_flush_cache')) ir_flush_cache();
 }, 85);
+
+/* 4.26.222 (Andrea, 23/12): altre 14 serie, soap, telenovelas e quiz nell'Enciclopop, con la sigla scelta da lui (link incollati nel messaggio).
+   Si aggiungono solo le voci che mancano; per le schede già modificate dal sito si mette solo il video, il resto resta com'è. */
+add_action('init', function () {
+    if (get_option('ir_v426222_diz_done')) return;
+    update_option('ir_v426222_diz_done', 1, true);
+    if (!function_exists('ir_diz_parse') || !function_exists('ir_diz_key')) return;
+    $nuove = ['dallas', 'telemike', 'luomodaseimilionididollari', 'classediferro', 'sentieri', 'beautiful', 'unpostoalsole',
+        'ancheiricchipiangono', 'topazio', 'micaela', 'manuela', 'passaparola', 'lafamigliaaddams', 'muppetshow'];
+    $s = get_option('ir_settings', []); $s = is_array($s) ? $s : [];
+    $saved = trim((string) ($s['dizionario'] ?? ''));
+    if ($saved !== '') {
+        $have = [];
+        foreach (ir_diz_parse($saved) as $e) $have[ir_diz_key($e['w'])] = 1;
+        $add = [];
+        foreach (preg_split('~\r?\n~', (string) @file_get_contents(IR_DIR . 'includes/dizionario.txt')) as $line) {
+            $p = ir_diz_parse($line); if (!$p) continue;
+            $k = ir_diz_key($p[0]['w']);
+            if (in_array($k, $nuove, true) && !isset($have[$k])) { $add[] = trim($line); $have[$k] = 1; }
+        }
+        if ($add) {
+            $s['dizionario'] = $saved . "\n" . implode("\n", $add);
+            if (function_exists('ir_update_option_safe')) { ir_update_option_safe('ir_settings', $s); }
+            else { remove_all_filters('sanitize_option_ir_settings'); update_option('ir_settings', $s); }
+        }
+    }
+    $opt = get_option('ir_diz_extra', null);
+    if (is_array($opt)) {
+        $def = json_decode((string) @file_get_contents(IR_DIR . 'includes/diz-extra.json'), true); $def = is_array($def) ? $def : [];
+        $ch = false;
+        foreach ($nuove as $k) {
+            if (!isset($opt[$k]) || !is_array($opt[$k]) || empty($def[$k]['y'])) continue;
+            $opt[$k]['y'] = (string) $def[$k]['y'];
+            if (empty($opt[$k]['yk'])) $opt[$k]['yk'] = 'sigla';
+            $ch = true;
+        }
+        if ($ch) update_option('ir_diz_extra', $opt, false);
+    }
+    if (function_exists('ir_flush_cache')) ir_flush_cache();
+}, 86);
