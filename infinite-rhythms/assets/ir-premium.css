@@ -2470,3 +2470,7 @@ html body #irRoot .ir-dz .ir-dz-filt button { -webkit-appearance: none; appearan
 
 /* 4.26.211: «Tutte» primo e ben visibile */
 html body #irRoot .ir-dz .ir-dz-temi button.ir-dz-tall { border-color: var(--pm-gold) !important; font-weight: 700 !important; }
+
+/* 4.26.223 (Andrea: "togli i numeri solo io devo vederli da admin"): i conteggi accanto ai temi si vedono solo da amministratore */
+html body #irRoot .ir-dz .ir-dz-temi button small { display: none; }
+html.ir-fe-admin body #irRoot .ir-dz .ir-dz-temi button small { display: inline; }

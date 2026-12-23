@@ -890,7 +890,7 @@ function go(){var ok=$('.irfe-ok');if(ok.disabled||!cur)return;var data={op:cur.
     if(id){dzDone(cur&&cur.card,id);return;}
     msg('✅ Fatto, aggiorno la pagina…');setTimeout(function(){if(window.irFeReload)irFeReload({});else location.reload();},600);})
   .catch(function(){ok.disabled=false;msg('Connessione assente, riprova.',true);});}
-function tools(){var list=document.getElementById('irDzList');if(!list)return;
+function tools(){document.documentElement.classList.add('ir-fe-admin'); /* 4.26.223: i numeri dei temi li vede solo l'amministratore */ var list=document.getElementById('irDzList');if(!list)return;
   if(!document.querySelector('.ir-fe-dzadd')){var a=document.createElement('button');a.type='button';a.className='ir-fe-dzadd';a.textContent='＋ Aggiungi una parola';list.parentNode.insertBefore(a,list);}
   list.querySelectorAll('.ir-dz-card').forEach(function(c){if(c.querySelector('.ir-fe-dzbar'))return;var b=document.createElement('div');b.className='ir-fe-dzbar';
     b.innerHTML='<button type="button" class="ir-fe-dzsc" title="Aggiungi un video (sigla o scena)">＋ Video</button><button type="button" class="ir-fe-dzed" title="Modifica la voce">✏ Modifica</button><button type="button" class="ir-fe-dzdel" title="Cancella la voce">🗑</button>';c.appendChild(b);
