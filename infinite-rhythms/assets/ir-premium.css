@@ -2474,3 +2474,15 @@ html body #irRoot .ir-dz .ir-dz-temi button.ir-dz-tall { border-color: var(--pm-
 /* 4.26.223 (Andrea: "togli i numeri solo io devo vederli da admin"): i conteggi accanto ai temi si vedono solo da amministratore */
 html body #irRoot .ir-dz .ir-dz-temi button small { display: none; }
 html.ir-fe-admin body #irRoot .ir-dz .ir-dz-temi button small { display: inline; }
+
+/* ===== 4.26.224: Home sul telefono, si capisce che le cassette scorrono: frecce oro ai lati, cassette laterali più chiare ===== */
+@media (max-width: 760px) {
+  html body #irRoot #cassette > .ir-arr-wrap { position: relative; }
+  html body #irRoot #cassette .ir-arr { display: grid; place-items: center; position: absolute; top: 50%; z-index: 6; width: 44px; height: 64px; margin: -35px 0 0; padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; color: #f2cf7a !important; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  html body #irRoot #cassette .ir-arr svg { box-sizing: border-box; width: 32px; height: 32px; padding: 5px; border: 1px solid rgba(242, 207, 122, .55); border-radius: 50%; background: rgba(10, 8, 8, .78); }
+  html body #irRoot #cassette .ir-arr svg path { stroke-width: 1.8; }
+  html body #irRoot #cassette .ir-arr:active svg { transform: scale(.86); }
+  html body #irRoot #cassette .ir-arr-l { left: -16px; }
+  html body #irRoot #cassette .ir-arr-r { right: -16px; }
+  html body #irRoot.ir-club #cassette .ir-tapes.ir-tapes-rail > .ir-tape-wrap:not(.is-center) { opacity: .85; }
+}

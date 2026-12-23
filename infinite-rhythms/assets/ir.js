@@ -2270,6 +2270,29 @@
     var rail = null, items = [], n = 0, cur = -1, idle = 0, tk = false;
     function centerIdx() { var mid = rail.scrollLeft + rail.clientWidth / 2, best = 0, bd = 1e9; for (var i = 0; i < items.length; i++) { var it = items[i], c = it.offsetLeft + it.offsetWidth / 2, d = Math.abs(c - mid); if (d < bd) { bd = d; best = i; } } return best; }
     function paint() { tk = false; if (!rail) return; var i = centerIdx(); if (i === cur) return; if (items[cur]) items[cur].classList.remove('is-center'); cur = i; items[i].classList.add('is-center'); }
+    /* 4.26.224: sul telefono, una volta per visita, la cassetta scivola di lato e torna al suo posto: si capisce che si può scorrere. Si ferma appena la tocchi. */
+    var nud = 0, nudT = 0, nudIO = null;
+    function calm() { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
+    function stopNudge() { clearTimeout(nudT); if (nudIO) { nudIO.disconnect(); nudIO = null; } if (nud) { cancelAnimationFrame(nud); nud = 0; if (rail) rail.style.scrollSnapType = ''; } }
+    function nudge() {
+      if (!rail || !items[cur]) return;
+      try { sessionStorage.setItem('ir-nudge', '1'); } catch (e) {}
+      var x0 = rail.scrollLeft, amp = Math.min(90, rail.clientWidth * .2), t0 = 0, D1 = 520, D2 = 780;
+      rail.style.scrollSnapType = 'none';
+      var step = function (t) {
+        if (!t0) t0 = t; var d = t - t0, p;
+        if (d < D1) { p = d / D1; p = 1 - Math.pow(1 - p, 3); } else { p = Math.min(1, (d - D1) / D2); p = 1 - (p < .5 ? 4 * p * p * p : 1 - Math.pow(2 - 2 * p, 3) / 2); }
+        rail.scrollLeft = x0 + amp * p;
+        if (d < D1 + D2) nud = requestAnimationFrame(step); else { nud = 0; rail.scrollLeft = x0; rail.style.scrollSnapType = ''; }
+      };
+      nud = requestAnimationFrame(step);
+    }
+    function armNudge() {
+      stopNudge(); if (window.innerWidth > 760 || calm() || !window.IntersectionObserver) return;
+      try { if (sessionStorage.getItem('ir-nudge')) return; } catch (e) {}
+      nudIO = new IntersectionObserver(function (en) { clearTimeout(nudT); if (en[en.length - 1].isIntersecting) nudT = setTimeout(function () { if (nudIO) { nudIO.disconnect(); nudIO = null; } nudge(); }, 1100); }, { threshold: .6 });
+      nudIO.observe(rail);
+    }
     function jumpTo(i) { var it = items[i]; rail.style.scrollSnapType = 'none'; rail.scrollLeft = it.offsetLeft + it.offsetWidth / 2 - rail.clientWidth / 2; void rail.offsetWidth; rail.style.scrollSnapType = ''; if (items[cur]) items[cur].classList.remove('is-center'); cur = -1; paint(); }
     function settle() { var i = centerIdx(); if (i < n) jumpTo(i + n); else if (i >= 2 * n) jumpTo(i - n); }
     function init() {
@@ -2282,8 +2305,10 @@
       rail.insertBefore(first, rail.firstChild); rail.appendChild(last);
       items = [].slice.call(rail.children);
       jumpTo(n);
+      ['pointerdown', 'touchstart', 'wheel'].forEach(function (ev) { rail.addEventListener(ev, stopNudge, { passive: true }); });
+      armNudge();
       rail.addEventListener('scroll', function () { if (!tk) { tk = true; requestAnimationFrame(paint); } clearTimeout(idle); idle = setTimeout(settle, 140); }, { passive: true });
-      window.addEventListener('resize', function () { if (rail && items[cur]) jumpTo(cur); }, { passive: true });
+      window.addEventListener('resize', function () { if (rail && items[cur]) { if (nud) stopNudge(); jumpTo(cur); } }, { passive: true });
     }
     return { init: init };
   })();
