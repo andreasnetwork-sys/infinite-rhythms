@@ -1183,6 +1183,11 @@ function ir_diz_icon($w) {
         'supercazzola' => 'film', 'kotiomkin' => 'film', 'dottor tomas' => 'film', 'fiorino' => 'film', 'ricordati che devi' => 'film',
         'coro dei pompieri' => 'film', 'fagioli' => 'film', 'traffico di palermo' => 'film', 'pubblicita del whisky' => 'film', 'promessi sposi' => 'tv',
         'e io pago' => 'film', 'pernacchio' => 'film',
+        // 4.26.221: serie e programmi con le sigle scelte da Andrea
+        'magnum' => 'car', 'chips' => 'scooter', 'visitors' => 'star', 'jefferson' => 'tv', 'a-team' => 'car', 'prateria' => 'sun', 'star trek' => 'star',
+        'baby sitter' => 'tv', 'almanacco' => 'book', 'hulk' => 'bolt', 'starsky' => 'car', 'lunedifilm' => 'film', 'domenica sprint' => 'soccer',
+        'mork' => 'star', 'baywatch' => 'sun', 'friends' => 'hearts', 'maresciallo rocca' => 'tv', 'melrose' => 'hearts', 'mr. bean' => 'car',
+        'sabrina' => 'star', 'otto sotto' => 'tv', 'super vicky' => 'star', 'benny hill' => 'tv',
         // 4.26.202: TV, curiosità, cartoni, oggetti e giochi
         'domenica in' => 'tv', 'quelli che il calcio' => 'soccer', 'domenica sportiva' => 'soccer', 'processo del lunedi' => 'soccer',
         'pressing' => 'soccer', 'pendolino' => 'soccer', 'totocalcio' => 'soccer', 'italia ' => 'soccer', 'holly e benji' => 'soccer',
@@ -1400,7 +1405,7 @@ function ir_render_dizionario() {
                 . ($sc['y'] !== '' ? '<div class="ir-dz-acts">' . $btn($sc['y'], '▶', $long ? 'Guarda' : $lab, $lab) . '</div>' : '')
                 . '</div>';
         }
-        if ($scs !== '') { $nsc = count($vl); $lid = 'dzsc-' . $id;
+        if ($scs !== '') { $nsc = count($vl); $lid = 'dzsc-' . ir_diz_key($e['w']); // 4.26.221: id unico per scheda (prima mancava)
             $all = $nsig === $nsc; $mix = $nsig > 0 && !$all;
             $hd = $all ? ($nsc > 1 ? 'Le sigle' : 'La sigla') : ($mix ? 'I video da ricordare' : ($nsc > 1 ? 'Le scene da ricordare' : 'La scena da ricordare'));
             $more .= '<div class="ir-dz-scene' . ($nsc === 1 ? ' is-one is-open' : '') . '"><b class="ir-dz-sck">' . $hd . '</b>';
