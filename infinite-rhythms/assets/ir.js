@@ -2630,6 +2630,22 @@
       var s = document.createElement('script'); s.src = D.fuga.js; s.onload = start; document.head.appendChild(s);
     } };
   })();
+  /* 4.26.232: gioco "Quanti ne hai usati": come gli altri, il file si carica solo nella sua pagina */
+  var Usati = (function () {
+    function start() {
+      if (D.mode !== 'usati' || !window.IRUsati || !$('irUsati')) return;
+      window.IRUsati.start($('irUsati'), D.usati, tracks, {
+        play: function (t, list) { P.setQueue(list && list.length ? list : [t], false); P.play(t); },
+        send: sendLink
+      });
+    }
+    return { init: function () {
+      if (window.IRUsati) window.IRUsati.stop();
+      if (D.mode !== 'usati') return;
+      if (window.IRUsati) return start();
+      var s = document.createElement('script'); s.src = D.usati.js; s.onload = start; document.head.appendChild(s);
+    } };
+  })();
   /* 4.26.218: gioco "La festa in garage": come la Fuga, il file si carica solo nella sua pagina. A fine partita la scaletta si ascolta nel lettore */
   var Festa = (function () {
     function start() {
@@ -2677,7 +2693,7 @@
     SecNum.init();
     CsStory.init();
     Game.stop(); if (D.mode === 'giochi') Game.init();
-    safe(Fuga.init); safe(Festa.init);
+    safe(Fuga.init); safe(Festa.init); safe(Usati.init);
     if (D.mode === 'home') Champs.init();
     if (D.mode === 'home') TapeRail.init();
     pageColor();

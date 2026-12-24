@@ -1,5 +1,5 @@
 {
-  "version": "4.26.231",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.231.zip",
-  "notes": "4.26.231: nuovo pannello \"✅ Pulizia del controllo 24/12\" (in Sistema i brani): doppioni e bozze vuote già spuntati da mettere nel Cestino (si possono sempre ripristinare), con i link ai due video per confrontare; dei due Daltanius resta la sigla originale; le due schede Rock che erano album diventano Children of the Grave e Seek & Destroy. Contiene la 4.26.230 (anni da Discogs più sicuri)."
+  "version": "4.26.232",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.232.zip",
+  "notes": "4.26.232: nuovo gioco \"Quanti ne hai usati?\" nella pagina Giochi: 5 livelli, 30 oggetti di una volta a cui rispondere «Mai» o «Io sì!», domande a sorpresa a tempo, classifica dei migliori dieci e un profilo finale con immagine da condividere su WhatsApp e Facebook. Testi e classifica si modificano dal pannello."
 }

@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Infinite Rhythms
  * Description: Le pagine musicali di Infinite Rhythms in stile anni '80: le canzoni che hanno segnato ogni decennio, scelte una per una, player YouTube, curiosità e contatore visite. I brani si gestiscono dal menu "Brani musicali", senza toccare il codice.
- * Version: 4.26.231
+ * Version: 4.26.232
  * Author: Andrea
  * Requires at least: 5.8
  * Requires PHP: 7.4
@@ -11,7 +11,7 @@
 
 if (!defined('ABSPATH')) exit;
 
-define('IR_VER', '4.26.231');
+define('IR_VER', '4.26.232');
 define('IR_FILE', __FILE__);
 define('IR_DIR', plugin_dir_path(__FILE__));
 define('IR_URL', plugin_dir_url(__FILE__));
@@ -41,6 +41,7 @@ require_once IR_DIR . 'includes/controlla-video.php';
 require_once IR_DIR . 'includes/sfondi.php';
 require_once IR_DIR . 'includes/giochi.php';
 require_once IR_DIR . 'includes/fuga.php'; // 4.26.196: gioco "Fuga dagli anni '80"
+require_once IR_DIR . 'includes/usati.php'; // 4.26.232: gioco "Quanti ne hai usati" (usa funzioni di fuga.php)
 require_once IR_DIR . 'includes/festa.php'; // 4.26.218: gioco "La festa in garage" (usa funzioni di fuga.php)
 require_once IR_DIR . 'includes/quegli-anni.php'; // 4.26.199: Home, "Tutto di quegli anni"
 require_once IR_DIR . 'includes/correzioni.php';

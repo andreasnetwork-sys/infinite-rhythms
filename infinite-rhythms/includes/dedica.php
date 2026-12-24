@@ -29,6 +29,7 @@ function ir_dd_og() {
     static $memo = false;
     if ($memo !== false) return $memo;
     $memo = null;
+    if (function_exists('ir_usati_og') && ($ug = ir_usati_og())) return $memo = $ug; // 4.26.232: link del gioco "Quanti ne hai usati"
     if (is_admin() || empty($_GET['brano'])) return $memo;
     $vid = preg_replace('/[^A-Za-z0-9_-]/', '', (string) $_GET['brano']);
     if (strlen($vid) !== 11) return $memo;

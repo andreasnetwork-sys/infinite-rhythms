@@ -1454,11 +1454,13 @@ function ir_settings_page() {
             <?php echo function_exists('ir_gq_admin_board_html') ? ir_gq_admin_board_html() : ''; ?>
             <?php echo function_exists('ir_fg_admin_html') ? ir_fg_admin_html() : ''; ?>
             <?php echo function_exists('ir_fs_admin_html') ? ir_fs_admin_html() : ''; ?>
+            <?php echo function_exists('ir_us_admin_html') ? ir_us_admin_html() : ''; ?>
           </div>
           <div class="card"><h2>Foto di sfondo</h2><table class="form-table"><tr><th>Giochi</th><td><input class="regular-text ir-bg-field" type="url" name="ir_settings[bg_gq]" value="<?php echo esc_attr($s['bg_gq']); ?>" placeholder="vuoto = come la Home"> <button type="button" class="button ir-media-btn">Scegli dalla libreria</button></td></tr><tr><th>📱 Foto per il telefono <small>(facoltativa)</small></th><td><input class="regular-text ir-bg-field" type="url" name="ir_settings[bg_gq_m]" value="<?php echo esc_attr($s['bg_gq_m']); ?>" placeholder="vuoto = la stessa foto, tagliata"> <button type="button" class="button ir-media-btn">Scegli dalla libreria</button></td></tr><tr><th>Punto da tenere</th><td><select name="ir_settings[bg_gq_pos]"><?php foreach (ir_bgpos_list() as $pk => $pl) printf('<option value="%s"%s>%s</option>', esc_attr($pk), selected($s['bg_gq_pos'], $pk, false), esc_html($pl)); ?></select></td></tr><tr><th>👀 Anteprima</th><td><?php echo ir_bgprev_html('ir_settings[bg_gq]', 'ir_settings[bg_gq_m]', 'ir_settings[bg_gq_pos]', '', 'Giochi'); ?></td></tr></table></div>
           <?php echo ir_admin_texts_card($texts, ['Giochi'], 'Testi dei Giochi'); ?>
           <?php echo ir_admin_texts_card($texts, ['Fuga dagli anni 80'], 'Testi di Fuga dagli anni \'80'); ?>
           <?php echo ir_admin_texts_card($texts, ['Festa in garage'], 'Testi della Festa in garage'); ?>
+          <?php echo ir_admin_texts_card($texts, ['Quanti ne hai usati'], 'Testi di Quanti ne hai usati'); ?>
         </div>
 
         <div class="ir-tab-panel" id="tab-diz">
