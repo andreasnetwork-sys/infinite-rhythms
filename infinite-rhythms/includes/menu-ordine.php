@@ -36,8 +36,8 @@ function ir_mo_groups() {
         ]],
         'ir-contenuti' => ['icon' => '🌟', 'name' => 'Contenuti del sito', 'sub' => 'Le altre cose che si vedono sul sito oltre ai brani.', 'items' => [
             ['edit.php?post_type=ir_artista', '🎤', 'Artisti', 'Tutte le schede degli artisti.'],
-            ['ir-art-cal', '⭐', 'Artista del giorno', 'La scaletta degli artisti in Home, giorno per giorno.'],
-            ['ir-bdg', '🎧', 'Il brano del giorno', 'Il brano proposto ogni giorno in Home.'],
+            ['ir-art-cal', '⭐', 'Artista del giorno', 'La scaletta degli artisti in Home, giorno per giorno: solo quelli scelti da te.'],
+            ['ir-bdg', '🎧', 'Il brano del giorno', 'La scaletta dei brani scelti da te per la Home (uno al giorno, mai a caso) e le scelte per una data.'],
             ['edit.php?post_type=ir_pillola', '📼', 'Pillole del passato', 'Le pillole di Amarcord.'],
             ['ir-live-raccolte', '🎉', 'Raccolte Live Party', 'I pulsanti delle raccolte (nome, copertina, descrizione).'],
         ]],

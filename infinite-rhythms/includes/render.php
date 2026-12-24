@@ -562,12 +562,8 @@ function ir_render_home($page = null) {
 
     $qaSec = function () use ($sec) { $b = function_exists('ir_qa_section') ? ir_qa_section() : ''; return $b !== '' ? $sec('quegli-anni', 'h_qa', $b) : ''; };
 
-    // brano del giorno: scelto dal server, uguale per tutto il giorno
-    $with = [];
-    foreach ($tracks as $i => $t) if ($t['c'] !== '') $with[] = $i;
+    // brano del giorno: 4.26.227 (Andrea) solo brani scelti da lui (scelta per data o la sua scaletta, pannello → Il brano del giorno), mai a caso
     $feature = null;
-    if ($with) { mt_srand((int) current_time('Ymd')); $feature = $with[mt_rand(0, count($with) - 1)]; mt_srand(); }
-    // 4.26.93: se Andrea ha scelto il brano di oggi (pannello → Il brano del giorno), vale quello
     if (function_exists('ir_bdg_pick') && ($bp = ir_bdg_pick())) foreach ($tracks as $i => $t) if ((int) $t['p'] === $bp) { $feature = $i; break; }
 
     foreach (ir_home_sections() as $s => $on) {

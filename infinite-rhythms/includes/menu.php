@@ -85,7 +85,7 @@ function ir_dash_page() {
     echo '<h2 class="ir-dash-h2">📊 Il sito oggi</h2><div class="ir-dash-grid">';
     echo $tile('🎵', 'Brani musicali', number_format_i18n($brani), ($noCur ? '<b>' . $noCur . '</b> senza curiosità · ' : '') . ($noVid ? '<b>' . $noVid . '</b> senza video · ' : '') . ($dup ? '<b>' . $dup . '</b> doppioni' : ($noCur || $noVid ? '' : '✔ tutto completo')),
         [['➕ Aggiungi brano', admin_url('post-new.php?post_type=ir_brano'), 1], ['Tutti i brani', admin_url('edit.php?post_type=ir_brano')], ['Senza curiosità', admin_url('edit.php?post_type=ir_brano&ir_manca=cur')], ['Senza video', admin_url('edit.php?post_type=ir_brano&ir_manca=video')]], $noCur + $noVid + $dup > 0);
-    echo $tile('⭐', 'Artista del giorno', $today ? esc_html($today->post_title) : '—', count($rot['ids']) ? count($rot['ids']) . ' artisti in scaletta' : 'scaletta vuota: ogni giorno uno a caso',
+    echo $tile('⭐', 'Artista del giorno', $today ? esc_html($today->post_title) : '—', count($rot['ids']) ? count($rot['ids']) . ' artisti in scaletta' : 'scaletta vuota: in Home non compare nessun artista',
         [['Gestisci la scaletta', admin_url('admin.php?page=ir-art-cal'), 1], ['Tutti gli artisti (' . $art . ')', admin_url('edit.php?post_type=ir_artista')]]);
     echo $tile('📼', 'Amarcord', number_format_i18n($pill), 'pillole del passato',
         [['Pillole', admin_url('edit.php?post_type=ir_pillola')], ['Anni e numeri uno', $set . '#anni', 1]]);

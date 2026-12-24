@@ -1,5 +1,5 @@
 {
-  "version": "4.26.226",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.226.zip",
-  "notes": "4.26.226: scritte sotto gli Shorts in Home tutte uguali (etichetta, titolo e riga sotto, centrate, una misura per tutta la fila) e modificabili dal pannello \"🎬 Shorts sul sito\" con il tasto \"✏️ Scritte\" (vuoto = scritta automatica). In \"Compiono gli anni\" non compaiono più i brani di House Live Party."
+  "version": "4.26.227",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.227.zip",
+  "notes": "4.26.227: \"Il giorno in musica\" solo con le tue scelte, mai a caso. Artista del giorno: solo quelli della tua scaletta. Brano del giorno: nuova scaletta di brani a rotazione (uno al giorno) nella pagina \"Il brano del giorno\", che parte con i brani segnati ⭐ \"Tra le scelte di Andrea\" (senza Live Party); la scelta per una data precisa ha la precedenza. Scaletta vuota = quella parte non compare."
 }

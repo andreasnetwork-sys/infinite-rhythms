@@ -51,13 +51,8 @@ function ir_art_today() {
     // 1) la tua scaletta (Artisti → Artista del giorno): uno al giorno, finita la lista si riparte dal primo
     $rot = ir_art_rot();
     if ($rot['ids']) return get_post($rot['ids'][ir_art_rot_pos(current_time('Y-m-d'), $rot)]);
-    // 2) scaletta vuota: uno a caso tra quelli con la biografia
-    $ids = get_posts(['post_type' => 'ir_artista', 'post_status' => 'publish', 'numberposts' => -1, 'fields' => 'ids', 'orderby' => 'ID', 'order' => 'ASC']);
-    $ok = [];
-    foreach ($ids as $id) if (trim(wp_strip_all_tags(get_post_field('post_content', $id))) !== '') $ok[] = $id;
-    if (!$ok) return null;
-    mt_srand((int) current_time('Ymd') + 7); $id = $ok[mt_rand(0, count($ok) - 1)]; mt_srand();
-    return get_post($id);
+    // 2) 4.26.227 (Andrea): solo gli artisti scelti da lui. Scaletta vuota = niente artista del giorno (riquadro nascosto), mai uno a caso.
+    return null;
 }
 
 /** Sezione della Home. $tracks = brani della Home (per "Ascolta i suoi brani"). */
@@ -357,7 +352,7 @@ function ir_art_rot_page() {
         <?php if ($n): $tp = get_post($rot['ids'][$todayPos]); ?>
           <div class="ir-rot-now"><span>OGGI IN HOME</span><strong><?php echo esc_html($tp->post_title); ?></strong><em>n° <?php echo $todayPos + 1; ?> di <?php echo $n; ?> · domani: <?php echo esc_html(get_the_title($rot['ids'][($todayPos + 1) % $n])); ?></em></div>
         <?php else: ?>
-          <div class="ir-rot-now is-empty"><span>SCALETTA VUOTA</span><strong>Ogni giorno un artista a caso</strong><em>aggiungi gli artisti che vuoi tu</em></div>
+          <div class="ir-rot-now is-empty"><span>SCALETTA VUOTA</span><strong>Nessun artista del giorno in Home</strong><em>aggiungi gli artisti che vuoi tu: compaiono solo quelli scelti</em></div>
         <?php endif; ?>
         <div class="ir-rot-count"><b id="irRotBig"><?php echo $n; ?></b><span>artisti in scaletta</span><em><?php echo $n ? 'un giro completo dura ' . $n . ' giorni' : ''; ?></em></div>
       </div>
