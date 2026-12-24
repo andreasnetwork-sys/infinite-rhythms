@@ -1,5 +1,5 @@
 {
-  "version": "4.26.230",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.230.zip",
-  "notes": "4.26.230: anni più sicuri. Il controllo con Discogs prende l'anno solo dai dischi con quel titolo e non si fa più ingannare da un disco isolato molto più vecchio (ristampe datate male, omonimi): era la causa di anni come Californication 1977. In 🧹 Riordina, se IA e Discogs non sono d'accordo l'anno non si cambia."
+  "version": "4.26.231",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.231.zip",
+  "notes": "4.26.231: nuovo pannello \"✅ Pulizia del controllo 24/12\" (in Sistema i brani): doppioni e bozze vuote già spuntati da mettere nel Cestino (si possono sempre ripristinare), con i link ai due video per confrontare; dei due Daltanius resta la sigla originale; le due schede Rock che erano album diventano Children of the Grave e Seek & Destroy. Contiene la 4.26.230 (anni da Discogs più sicuri)."
 }
