@@ -43,7 +43,89 @@ function ir_sh_set($pid, $raw) {
     return '';
 }
 
-/** Gli ultimi Shorts (il più nuovo per primo): [ ['s','id','a','t','g','p'], … ]. */
+/* 4.26.225 (Andrea, 24/12/2026): "incollo il link e va sul sito". Lo Short va online subito; il sito legge titolo,
+   descrizione e tag da YouTube e, se riconosce con sicurezza un brano del sito (artista E titolo), lo collega da solo.
+   Se non lo riconosce lo Short resta "libero" (opzione ir_sh_free: id => ['t' titolo YouTube, 'd' quando]) e si collega dopo. */
+function ir_sh_free() { $f = get_option('ir_sh_free', []); return is_array($f) ? $f : []; }
+function ir_sh_free_save($f) { update_option('ir_sh_free', $f, false); ir_flush_cache(); }
+
+/** Titolo, descrizione e tag dello Short da YouTube (chiave YouTube del pannello; senza chiave solo il titolo, da oEmbed). */
+function ir_sh_yt_info($sid) {
+    $key = trim((string) (ir_settings()['yt_key'] ?? ''));
+    if ($key !== '') {
+        $r = wp_remote_get('https://www.googleapis.com/youtube/v3/videos?' . http_build_query(['part' => 'snippet', 'id' => $sid, 'key' => $key,
+            'fields' => 'items(snippet(title,description,tags,channelTitle))']), ['timeout' => 8, 'headers' => ['Referer' => home_url('/')]]);
+        if (!is_wp_error($r) && (int) wp_remote_retrieve_response_code($r) === 200) {
+            $j = json_decode((string) wp_remote_retrieve_body($r), true);
+            $sn = $j['items'][0]['snippet'] ?? null;
+            if (is_array($sn)) return ['t' => (string) ($sn['title'] ?? ''), 'd' => (string) ($sn['description'] ?? ''), 'g' => array_map('strval', (array) ($sn['tags'] ?? []))];
+            return null; // video inesistente o privato
+        }
+    }
+    $r = wp_remote_get('https://www.youtube.com/oembed?format=json&url=' . rawurlencode('https://www.youtube.com/shorts/' . $sid), ['timeout' => 8]);
+    if (is_wp_error($r) || (int) wp_remote_retrieve_response_code($r) !== 200) return ['t' => '', 'd' => '', 'g' => []];
+    $j = json_decode((string) wp_remote_retrieve_body($r), true);
+    return ['t' => (string) ($j['title'] ?? ''), 'd' => '', 'g' => []];
+}
+
+/** Testo semplificato per confrontare: minuscole, senza accenti né punteggiatura ("D.J." = "d j"). */
+function ir_sh_norm($s) {
+    $s = remove_accents(html_entity_decode(wp_strip_all_tags((string) $s), ENT_QUOTES, 'UTF-8'));
+    $s = strtolower(str_replace(['&', '’', "'"], [' and ', '', ''], $s));
+    return ' ' . trim(preg_replace('~[^a-z0-9]+~', ' ', $s)) . ' ';
+}
+/** Titolo dello Short da mostrare: senza #shorts e altri hashtag. */
+function ir_sh_clean_title($t) { $t = trim(preg_replace('~\s*#[\p{L}\p{N}_]+~u', '', (string) $t)); return $t; }
+
+/** Il brano del sito che lo Short racconta, solo se è sicuro: artista E titolo nel titolo, descrizione o tag. Restituisce l'ID o 0. */
+function ir_sh_guess($info) {
+    if (!$info) return 0;
+    $hay = ir_sh_norm($info['t'] . ' ' . $info['d'] . ' ' . implode(' ', $info['g']));
+    $found = [];
+    foreach (ir_get_tracks() as $t) {
+        if (empty($t['p'])) continue;
+        $a = trim(ir_sh_norm($t['a'])); $ti = trim(ir_sh_norm(ir_sh_short_title($t['t'])));
+        $a2 = trim(preg_replace('~^the ~', '', $a));
+        if (strlen($ti) < 3 || strlen($a2) < 2) continue;
+        if (strpos($hay, ' ' . $ti . ' ') === false) continue;
+        if (strpos($hay, ' ' . $a . ' ') === false && strpos($hay, ' ' . $a2 . ' ') === false) continue;
+        $found[$a2 . '|' . $ti][] = (int) $t['p'];
+    }
+    if (!$found) return 0;
+    if (count($found) > 1) { // più brani: vince solo se uno è chiaramente il più preciso (titolo più lungo, es. "Luna" dentro "Luna rossa")
+        uksort($found, function ($x, $y) { return strlen(explode('|', $y)[1]) - strlen(explode('|', $x)[1]); });
+        $k = array_keys($found);
+        if (strpos(' ' . explode('|', $k[0])[1] . ' ', ' ' . explode('|', $k[1])[1] . ' ') === false) return 0;
+    }
+    $ids = reset($found);
+    foreach ($ids as $pid) if ((string) get_post_meta($pid, '_ir_short', true) === '') return $pid; // lo stesso brano in più pagine: il primo senza Short
+    return $ids[0];
+}
+
+/** Mette uno Short sul sito dal solo link. Restituisce ['ok' => bool, 'msg' => testo]. */
+function ir_sh_add_link($raw) {
+    $sid = ir_youtube_id($raw);
+    if ($sid === '') return ['ok' => false, 'msg' => 'Il link non sembra di YouTube. Incolla il link dello Short (es. youtube.com/shorts/…).'];
+    foreach (ir_sh_latest(1000) as $x) if ($x['s'] === $sid) return ['ok' => false, 'msg' => 'Questo Short è già sul sito' . (!empty($x['p']) ? ' (collegato a «' . $x['t'] . '»).' : '.')];
+    $info = ir_sh_yt_info($sid);
+    if ($info === null) return ['ok' => false, 'msg' => 'YouTube non trova questo video: controlla che lo Short sia pubblico.'];
+    $pid = ir_sh_guess($info);
+    if ($pid) {
+        $old = (string) get_post_meta($pid, '_ir_short', true);
+        $err = ir_sh_set($pid, $sid);
+        if ($err === '') {
+            if ($old !== '' && $old !== $sid) { $f = ir_sh_free(); $f[$old] = ['t' => '', 'd' => time() - 1]; ir_sh_free_save($f); }
+            $a = (string) get_post_meta($pid, '_ir_artista', true);
+            return ['ok' => true, 'msg' => '✅ Fatto: lo Short è sul sito, collegato al brano «' . html_entity_decode(get_the_title($pid), ENT_QUOTES, 'UTF-8') . '»' . ($a !== '' ? ' di ' . $a : '') . '. Se il brano è sbagliato, tocca 🔗 Cambia brano qui sotto.'];
+        }
+    }
+    $f = ir_sh_free();
+    $f[$sid] = ['t' => ir_sh_clean_title($info['t']), 'd' => time()];
+    ir_sh_free_save($f);
+    return ['ok' => true, 'msg' => '✅ Fatto: lo Short è sul sito (in Home tra "Gli ultimi Shorts"). Non ho riconosciuto con sicurezza il brano: se vuoi, collegalo con 🔗 Collega a un brano qui sotto, così si vede anche nella scheda della canzone.'];
+}
+
+/** Gli ultimi Shorts (il più nuovo per primo): [ ['s','id','a','t','g','p','d'], … ]. Anche quelli non collegati (p = 0). */
 function ir_sh_latest($n = 10) {
     $ids = get_posts(['post_type' => 'ir_brano', 'post_status' => 'publish', 'numberposts' => (int) $n, 'fields' => 'ids', 'no_found_rows' => true,
         'meta_key' => '_ir_short_d', 'orderby' => 'meta_value_num', 'order' => 'DESC',
@@ -53,10 +135,16 @@ function ir_sh_latest($n = 10) {
         $s = (string) get_post_meta($pid, '_ir_short', true);
         if (!preg_match('~^[A-Za-z0-9_-]{11}$~', $s)) continue;
         $out[] = ['s' => $s, 'id' => (string) get_post_meta($pid, '_ir_youtube', true), 'a' => (string) get_post_meta($pid, '_ir_artista', true),
-            't' => html_entity_decode(get_the_title($pid), ENT_QUOTES, 'UTF-8'), 'g' => (string) get_post_meta($pid, '_ir_genere', true), 'p' => (int) $pid];
+            't' => html_entity_decode(get_the_title($pid), ENT_QUOTES, 'UTF-8'), 'g' => (string) get_post_meta($pid, '_ir_genere', true), 'p' => (int) $pid,
+            'd' => (int) get_post_meta($pid, '_ir_short_d', true)];
         if (function_exists('ir_case_show')) ir_case_show($out[count($out) - 1]); // 4.26.161
     }
-    return $out;
+    foreach (ir_sh_free() as $sid => $x) {
+        if (!preg_match('~^[A-Za-z0-9_-]{11}$~', (string) $sid)) continue;
+        $out[] = ['s' => (string) $sid, 'id' => '', 'a' => '', 't' => (string) ($x['t'] ?? '') !== '' ? (string) $x['t'] : 'Short del canale', 'g' => '', 'p' => 0, 'd' => (int) ($x['d'] ?? 0)];
+    }
+    usort($out, function ($x, $y) { return $y['d'] - $x['d']; });
+    return array_slice($out, 0, (int) $n);
 }
 
 /* ---------- sul sito ---------- */
@@ -68,7 +156,7 @@ function ir_sh_home_row() {
     foreach ($L as $x) {
         $g = ir_page($x['g']);
         $o .= '<button class="ir-short-tile" type="button" role="listitem" data-short="' . esc_attr($x['s']) . '" data-song="' . esc_attr($x['id']) . '" data-a="' . esc_attr($x['a']) . '" data-t="' . esc_attr($x['t']) . '" data-snd="open"'
-            . ($g ? ' style="--c:' . esc_attr($g['color']) . '"' : '') . ' aria-label="' . esc_attr('Guarda lo Short: ' . $x['t'] . ' – ' . $x['a']) . '">'
+            . ($g ? ' style="--c:' . esc_attr($g['color']) . '"' : '') . ' aria-label="' . esc_attr('Guarda lo Short: ' . $x['t'] . ($x['a'] !== '' ? ' – ' . $x['a'] : '')) . '">'
             . '<span class="ir-short-img">' . ir_sh_img($x['s']) 
             . '<span class="ir-short-play">' . ir_icon('play') . '</span></span>'
             . '<span class="ir-short-txt">' . ($g ? '<span class="ir-short-g">' . esc_html($g['nome']) . '</span>' : '') . '<b>' . esc_html(ir_sh_short_title($x['t'])) . '</b><span>' . esc_html($x['a']) . '</span></span></button>';
@@ -135,16 +223,35 @@ function ir_sh_page() {
     if (!current_user_can('edit_posts')) return;
     $msg = ''; $bad = '';
     if (isset($_POST['ir_sh_do']) && check_admin_referer('ir_sh_page')) {
+        $do = (string) $_POST['ir_sh_do'];
         $pid = (int) ($_POST['pid'] ?? 0);
-        if (!current_user_can('edit_post', $pid)) $bad = 'Non puoi modificare questo brano.';
-        elseif ($_POST['ir_sh_do'] === 'del') { ir_sh_set($pid, ''); $msg = '🗑️ Short tolto dal brano.'; }
-        else {
+        $sid = (string) ($_POST['sid'] ?? '');
+        if ($do === 'add') {
             $raw = wp_unslash((string) ($_POST['link'] ?? ''));
             if (trim($raw) === '') $bad = 'Incolla il link dello Short.';
-            else { $bad = ir_sh_set($pid, $raw); if ($bad === '') $msg = '✅ Fatto: lo Short ora si vede in «' . html_entity_decode(get_the_title($pid), ENT_QUOTES, 'UTF-8') . '» e in Home.'; }
+            else { $r = ir_sh_add_link($raw); if ($r['ok']) $msg = $r['msg']; else $bad = $r['msg']; }
+        } elseif ($do === 'delfree') {
+            $f = ir_sh_free(); unset($f[$sid]); ir_sh_free_save($f); $msg = '🗑️ Short tolto dal sito. Su YouTube resta.';
+        } elseif (!current_user_can('edit_post', $pid)) {
+            $bad = 'Non puoi modificare questo brano.';
+        } elseif ($do === 'del') {
+            ir_sh_set($pid, ''); $msg = '🗑️ Short tolto dal sito. Su YouTube resta.';
+        } elseif ($do === 'link' && preg_match('~^[A-Za-z0-9_-]{11}$~', $sid)) {
+            $from = (int) ($_POST['from'] ?? 0); $f = ir_sh_free();
+            $d = isset($f[$sid]) ? (int) $f[$sid]['d'] : ($from ? (int) get_post_meta($from, '_ir_short_d', true) : time());
+            $old = (string) get_post_meta($pid, '_ir_short', true);
+            $bad = ir_sh_set($pid, $sid);
+            if ($bad === '') {
+                update_post_meta($pid, '_ir_short_d', $d ?: time());
+                if ($from && $from !== $pid) { delete_post_meta($from, '_ir_short'); delete_post_meta($from, '_ir_short_d'); }
+                unset($f[$sid]);
+                if ($old !== '' && $old !== $sid) $f[$old] = ['t' => '', 'd' => time() - 1]; // lo Short che il brano aveva prima resta sul sito, libero
+                ir_sh_free_save($f);
+                $msg = '✅ Collegato: lo Short ora si vede anche nella scheda di «' . html_entity_decode(get_the_title($pid), ENT_QUOTES, 'UTF-8') . '».';
+            }
         }
     }
-    $all = ir_sh_latest(500);
+    $all = ir_sh_latest(1000);
     $pick = [];
     foreach (ir_get_tracks() as $t) {
         if (empty($t['p'])) continue;
@@ -158,59 +265,62 @@ function ir_sh_page() {
       .ir-shp table{width:100%;border-collapse:collapse}.ir-shp td{padding:8px 6px;border-top:1px solid #eee;vertical-align:middle}
       .ir-shp small{color:#646970}.ir-shp .th{width:54px}.ir-shp .th img{width:54px;height:96px;object-fit:cover;border-radius:6px;display:block;background:#111}
       .ir-shp .acts{white-space:nowrap;text-align:right}.ir-shp .acts form{display:inline}
-      .ir-shp input[type=text],.ir-shp input[type=search]{font-size:16px;min-height:42px;width:100%;box-sizing:border-box}
+      .ir-shp input[type=text],.ir-shp input[type=search],.ir-shp input[type=url]{font-size:16px;min-height:46px;width:100%;box-sizing:border-box}
+      .ir-shp .add .button-primary{margin-top:10px;min-height:46px;font-size:16px;padding:0 22px}
       .ir-shp .res{list-style:none;margin:8px 0 0;padding:0;max-height:360px;overflow:auto;border:1px solid #dcdcde;border-radius:6px}
       .ir-shp .res li{padding:8px 10px;border-top:1px solid #f0f0f1;cursor:pointer}.ir-shp .res li:first-child{border-top:0}
       .ir-shp .res li:hover{background:#f0f6fc}.ir-shp .res b{display:block}
       .ir-shp .tag{display:inline-block;background:#ff2a8a;color:#fff;border-radius:3px;padding:0 5px;font-size:11px;margin-left:4px}
-      .ir-shp .sel{background:#14111c;color:#fff;border-left:6px solid #ff2a8a;border-radius:6px;padding:10px 12px;margin:10px 0}
+      .ir-shp .free{display:inline-block;background:#fcf0e3;color:#8a4b0f;border-radius:4px;padding:1px 6px;font-size:12px;margin-top:4px}
+      .ir-shp .pick{background:#f6f7f7;border:1px solid #dcdcde;border-radius:8px;padding:10px 12px;margin:8px 0 0}
       @media(max-width:782px){.ir-shp td{border:0;padding:4px}.ir-shp tr{border-top:1px solid #ddd}
         .ir-shp td.info{width:auto}.ir-shp .acts{display:block;text-align:left;white-space:normal}.ir-shp .acts .button{margin:4px 4px 0 0;min-height:40px}
         .ir-shp tr{display:grid;grid-template-columns:62px minmax(0,1fr);padding:8px 0}.ir-shp td.acts{grid-column:1/-1}
-        .ir-shp .button-primary{width:100%;min-height:44px}}
+        .ir-shp .add .button-primary{width:100%}}
     </style>
     <?php if ($msg): ?><div class="notice notice-success"><p><?php echo esc_html($msg); ?></p></div><?php endif; ?>
     <?php if ($bad): ?><div class="notice notice-error"><p><?php echo esc_html($bad); ?></p></div><?php endif; ?>
-    <div class="card">
-      <p>Collega ogni Short del canale al suo brano. Sul sito lo Short si guarda nella scheda del brano (pulsante 🎬 e riquadro nel "Lo sapevi che…") e i più nuovi compaiono in Home nella fila <b>"Gli ultimi Shorts"</b>.</p>
-      <p><small>I video restano su YouTube: il sito mostra il player di YouTube, quindi ogni visione conta anche sul canale. La fila in Home si sposta o si spegne in Impostazioni → Home.</small></p>
-    </div>
-    <div class="card"><h2>➕ Aggiungi o cambia</h2>
-      <label for="irShQ"><b>1. Cerca il brano</b></label>
-      <input type="search" id="irShQ" placeholder="Titolo o artista (es. jaguar)" autocomplete="off">
-      <ul class="res" id="irShRes" hidden></ul>
-      <form method="post" id="irShForm" hidden><?php wp_nonce_field('ir_sh_page'); ?>
-        <div class="sel" id="irShSel"></div>
-        <input type="hidden" name="pid" id="irShPid">
-        <label for="irShLink"><b>2. Incolla il link dello Short</b></label>
-        <input type="text" name="link" id="irShLink" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://youtube.com/shorts/…">
-        <p><small>Nell'app YouTube: apri lo Short → Condividi → Copia link.</small></p>
-        <button class="button button-primary" name="ir_sh_do" value="set">💾 Salva lo Short</button>
+    <div class="card add"><h2>➕ Metti uno Short sul sito</h2>
+      <form method="post"><?php wp_nonce_field('ir_sh_page'); ?>
+        <label for="irShLink"><b>Incolla il link dello Short</b></label>
+        <input type="url" name="link" id="irShLink" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://youtube.com/shorts/…" inputmode="url">
+        <p><small>Nell'app YouTube: apri lo Short → Condividi → Copia link. Il sito legge titolo, descrizione e tag dello Short e lo collega da solo al brano giusto, se lo riconosce.</small></p>
+        <button class="button button-primary" name="ir_sh_do" value="add">💾 Metti sul sito</button>
       </form>
     </div>
     <div class="card"><h2>I tuoi Shorts sul sito (<?php echo count($all); ?>)</h2>
+      <p><small>Quelli collegati a un brano si vedono anche nella scheda della canzone (pulsante 🎬). Tutti compaiono in Home tra "Gli ultimi Shorts".</small></p>
       <?php if (!$all): ?><p>Nessuno per ora.</p><?php else: ?><table>
       <?php foreach ($all as $x): ?>
         <tr><td class="th"><img src="https://i.ytimg.com/vi/<?php echo esc_attr($x['s']); ?>/hqdefault.jpg" alt="" loading="lazy"></td>
-          <td class="info"><b><?php echo esc_html($x['t']); ?></b><br><small><?php echo esc_html($x['a']); ?></small></td>
+          <td class="info"><b><?php echo esc_html($x['t']); ?></b><br><?php if ($x['p']): ?><small><?php echo esc_html($x['a']); ?></small><?php else: ?><span class="free">Non collegato a un brano</span><?php endif; ?></td>
           <td class="acts"><a class="button" href="<?php echo esc_url('https://youtube.com/shorts/' . $x['s']); ?>" target="_blank" rel="noopener">↗ YouTube</a>
-            <a class="button" href="<?php echo esc_url(get_edit_post_link($x['p'])); ?>">✏️ Brano</a>
-            <form method="post"><?php wp_nonce_field('ir_sh_page'); ?><input type="hidden" name="pid" value="<?php echo (int) $x['p']; ?>"><button class="button" name="ir_sh_do" value="del" onclick="return confirm('Togliere lo Short da questo brano? Su YouTube resta.')">🗑️</button></form></td></tr>
+            <button type="button" class="button" data-link="<?php echo esc_attr($x['s']); ?>" data-from="<?php echo (int) $x['p']; ?>"><?php echo $x['p'] ? '🔗 Cambia brano' : '🔗 Collega a un brano'; ?></button>
+            <?php if ($x['p']): ?><a class="button" href="<?php echo esc_url(get_edit_post_link($x['p'])); ?>">✏️ Brano</a><?php endif; ?>
+            <form method="post"><?php wp_nonce_field('ir_sh_page'); ?><input type="hidden" name="pid" value="<?php echo (int) $x['p']; ?>"><input type="hidden" name="sid" value="<?php echo esc_attr($x['s']); ?>"><button class="button" name="ir_sh_do" value="<?php echo $x['p'] ? 'del' : 'delfree'; ?>" onclick="return confirm('Togliere questo Short dal sito? Su YouTube resta.')">🗑️</button></form></td></tr>
       <?php endforeach; ?></table><?php endif; ?>
     </div></div>
+    <div id="irShPickTpl" hidden><div class="pick"><label><b>Cerca il brano</b></label>
+      <input type="search" class="q" placeholder="Titolo o artista (es. last night)" autocomplete="off"><ul class="res" hidden></ul>
+      <form method="post" hidden><?php wp_nonce_field('ir_sh_page'); ?><input type="hidden" name="pid"><input type="hidden" name="sid"><input type="hidden" name="from">
+        <p class="sel"></p><button class="button button-primary" name="ir_sh_do" value="link">🔗 Collega a questo brano</button></form></div></div>
     <script>(function(){
-      var L=<?php echo wp_json_encode($pick); ?>,q=document.getElementById('irShQ'),ul=document.getElementById('irShRes'),fm=document.getElementById('irShForm');
+      var L=<?php echo wp_json_encode($pick); ?>,tpl=document.getElementById('irShPickTpl');
       var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
       var norm=function(s){return String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();};
-      var cur=[];
-      q.addEventListener('input',function(){var w=norm(q.value).split(/\s+/).filter(Boolean);
-        if(!w.length||q.value.trim().length<2){ul.hidden=true;return;}
-        cur=L.filter(function(x){var h=norm(x.t+' '+x.a+' '+x.y);return w.every(function(k){return h.indexOf(k)>=0;});}).slice(0,25);
-        ul.innerHTML=cur.length?cur.map(function(x,i){return '<li data-i="'+i+'"><b>'+esc(x.t)+(x.s?'<span class="tag">🎬 ha lo Short</span>':'')+'</b><small>'+esc(x.a)+(x.y?' · '+esc(x.y):'')+' · '+esc(x.g)+'</small></li>';}).join(''):'<li>Nessun brano trovato.</li>';
-        ul.hidden=false;});
-      ul.addEventListener('click',function(e){var li=e.target.closest('li[data-i]');if(!li)return;var x=cur[+li.getAttribute('data-i')];
-        document.getElementById('irShPid').value=x.p;document.getElementById('irShSel').innerHTML='🎵 <b>'+esc(x.t)+'</b> — '+esc(x.a);
-        var s=document.getElementById('irShLink');s.value=x.s?'https://youtube.com/shorts/'+x.s:'';fm.hidden=false;ul.hidden=true;s.focus();});
+      document.addEventListener('click',function(e){var b=e.target.closest('[data-link]');if(!b)return;
+        var td=b.closest('td'),old=td.querySelector('.pick');if(old){old.remove();return;}
+        var box=tpl.firstElementChild.cloneNode(true);td.appendChild(box);
+        var q=box.querySelector('.q'),ul=box.querySelector('.res'),fm=box.querySelector('form'),cur=[];
+        fm.sid.value=b.getAttribute('data-link');fm.from.value=b.getAttribute('data-from');q.focus();
+        q.addEventListener('input',function(){var w=norm(q.value).split(/\s+/).filter(Boolean);
+          if(!w.length||q.value.trim().length<2){ul.hidden=true;return;}
+          cur=L.filter(function(x){var h=norm(x.t+' '+x.a+' '+x.y);return w.every(function(k){return h.indexOf(k)>=0;});}).slice(0,25);
+          ul.innerHTML=cur.length?cur.map(function(x,i){return '<li data-i="'+i+'"><b>'+esc(x.t)+(x.s?'<span class="tag">🎬 ha già uno Short</span>':'')+'</b><small>'+esc(x.a)+(x.y?' · '+esc(x.y):'')+' · '+esc(x.g)+'</small></li>';}).join(''):'<li>Nessun brano trovato.</li>';
+          ul.hidden=false;});
+        ul.addEventListener('click',function(ev){var li=ev.target.closest('li[data-i]');if(!li)return;var x=cur[+li.getAttribute('data-i')];
+          fm.pid.value=x.p;fm.querySelector('.sel').innerHTML='🎵 <b>'+esc(x.t)+'</b> — '+esc(x.a);fm.hidden=false;ul.hidden=true;});
+      });
     })();</script>
     <?php
 }

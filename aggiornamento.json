@@ -1,5 +1,5 @@
 {
-  "version": "4.26.224",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.224.zip",
-  "notes": "4.26.224: Home sul telefono, si capisce che le cassette scorrono: piccolo movimento all'apertura (una volta per visita, si ferma al tocco), due frecce oro ai lati, cassette laterali più chiare."
+  "version": "4.26.225",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.225.zip",
+  "notes": "4.26.225: Shorts sul sito con il solo link. Nel pannello \"🎬 Shorts sul sito\" incolli il link e tocchi \"Metti sul sito\": lo Short va subito in Home. Il sito legge titolo, descrizione e tag da YouTube e, se riconosce con sicurezza il brano (artista e titolo), lo collega da solo alla sua scheda. Gli Shorts senza canzone del sito (es. musica fatta con l'IA) restano sul sito senza brano; il collegamento si può aggiungere o cambiare dopo con \"🔗 Collega a un brano\"."
 }
