@@ -1,5 +1,5 @@
 {
-  "version": "4.26.227",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.227.zip",
-  "notes": "4.26.227: \"Il giorno in musica\" solo con le tue scelte, mai a caso. Artista del giorno: solo quelli della tua scaletta. Brano del giorno: nuova scaletta di brani a rotazione (uno al giorno) nella pagina \"Il brano del giorno\", che parte con i brani segnati ⭐ \"Tra le scelte di Andrea\" (senza Live Party); la scelta per una data precisa ha la precedenza. Scaletta vuota = quella parte non compare."
+  "version": "4.26.228",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.228.zip",
+  "notes": "4.26.228: farsi trovare su Google. Nuovo pannello \"🔎 Farsi trovare su Google\" (cartella Contenuti del sito): casella per il codice di Search Console, mappa del sito da copiare e controllo che niente blocchi Google. Corretto: con Yoast acceso, i decenni di ogni genere e gli anni di Amarcord risultavano doppioni per Google; ora ognuno ha il suo indirizzo, titolo e descrizione ed è nella mappa del sito. Titoli più chiari per chi cerca (es. \"Canzoni rock anni ’80\")."
 }

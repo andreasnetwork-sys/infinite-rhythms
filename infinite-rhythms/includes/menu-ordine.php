@@ -35,6 +35,7 @@ function ir_mo_groups() {
             ['ir-pulizia', '🧽', 'Pulizia prima del lancio', 'Toglie le cose di prova (articoli, commenti, cuori, statistiche) prima di aprire il sito.'],
         ]],
         'ir-contenuti' => ['icon' => '🌟', 'name' => 'Contenuti del sito', 'sub' => 'Le altre cose che si vedono sul sito oltre ai brani.', 'items' => [
+            ['ir-google', '🔎', 'Farsi trovare su Google', 'Colleghi il sito a Google Search Console e controlli che Google possa leggere tutte le pagine.'],
             ['edit.php?post_type=ir_artista', '🎤', 'Artisti', 'Tutte le schede degli artisti.'],
             ['ir-art-cal', '⭐', 'Artista del giorno', 'La scaletta degli artisti in Home, giorno per giorno: solo quelli scelti da te.'],
             ['ir-bdg', '🎧', 'Il brano del giorno', 'La scaletta dei brani scelti da te per la Home (uno al giorno, mai a caso) e le scelte per una data.'],
