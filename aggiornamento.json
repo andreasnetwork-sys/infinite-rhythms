@@ -1,5 +1,5 @@
 {
-  "version": "4.26.228",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.228.zip",
-  "notes": "4.26.228: farsi trovare su Google. Nuovo pannello \"🔎 Farsi trovare su Google\" (cartella Contenuti del sito): casella per il codice di Search Console, mappa del sito da copiare e controllo che niente blocchi Google. Corretto: con Yoast acceso, i decenni di ogni genere e gli anni di Amarcord risultavano doppioni per Google; ora ognuno ha il suo indirizzo, titolo e descrizione ed è nella mappa del sito. Titoli più chiari per chi cerca (es. \"Canzoni rock anni ’80\")."
+  "version": "4.26.229",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.229.zip",
+  "notes": "4.26.229: nella pagina \"Il brano del giorno\" l'elenco di tutti i brani diviso per cassetta (Live Party escluso): spunti quelli che vuoi, anche tra cassette diverse e con la ricerca, e salvi una volta sola. I nuovi brani si mescolano tra i generi senza cambiare l'ordine di quelli già in scaletta. La scelta per un giorno preciso resta più in basso. Contiene anche la 4.26.228 (Google)."
 }
