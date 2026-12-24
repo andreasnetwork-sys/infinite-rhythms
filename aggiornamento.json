@@ -1,5 +1,5 @@
 {
-  "version": "4.26.234",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.234.zip",
-  "notes": "4.26.234: il pulsante \"Condividi il sito\", in fondo a ogni pagina, manda un messaggio nuovo che racconta tutto il sito: canzoni, TV, cinema, personaggi, oggetti e giochi. Contiene la 4.26.232 e la 4.26.233 (gioco \"Quanti ne hai usati?\" con le domande sempre diverse)."
+  "version": "4.26.235",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.235.zip",
+  "notes": "4.26.235: il pulsante \"Condividi il sito\", in fondo a ogni pagina, manda una frase nuova che racconta tutto il sito e la copia anche negli appunti, così su Facebook, Instagram e TikTok basta incollarla. Contiene dalla 4.26.232 alla 4.26.234 (gioco \"Quanti ne hai usati?\" con le domande sempre diverse)."
 }

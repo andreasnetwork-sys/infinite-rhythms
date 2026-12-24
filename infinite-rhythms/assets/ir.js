@@ -597,6 +597,8 @@
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-share-site]'); if (!b) return;
     e.preventDefault();
+    /* 4.26.235: Facebook, Instagram e TikTok non prendono il testo da "Condividi": si copia, così basta incollarlo */
+    try { navigator.clipboard.writeText((b.getAttribute('data-msg') || 'Infinite Rhythms') + ' ' + (b.getAttribute('data-url') || (location.origin + '/'))).then(function () { toast(b.getAttribute('data-cp') || 'Messaggio copiato'); }).catch(function () {}); } catch (x) {}
     sendLink(b.getAttribute('data-msg') || 'Infinite Rhythms', b.getAttribute('data-url') || (location.origin + '/'), 'Infinite Rhythms');
   });
   function shareLink(t) {
