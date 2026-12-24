@@ -1,6 +1,6 @@
 /* =====================================================================
    QUANTI NE HAI USATI — il gioco (caricato da ir.js solo in ?gioco=usati)
-   Cinque livelli: 6 oggetti da segnare ("Mai" / "Io sì!") con 4 domande a sorpresa in mezzo. Solo le domande danno punti.
+   Cinque livelli: 6 oggetti da segnare ("Mai" / "Io sì!") con 6 domande a sorpresa in mezzo (4 scritte, 1 con la foto, 1 su una canzone). Solo le domande danno punti.
    Alla fine: profilo, immagine da condividere (disegnata qui, in un canvas) e classifica.
    Tutto vive in uno Shadow DOM: gli stili del sito non toccano il gioco e viceversa.
    Ordine: aspetto → utilità → suoni → partita → immagine → pagine.
@@ -8,9 +8,9 @@
 window.IRUsati = (function () {
   'use strict';
   var C, host, root, box, api, songs = [], S = null, G = null, cleanup = [], perc = {}, pics = {};
-  var LS = 'irUsati1', TOP = 'irUsatiTop';
+  var LS = 'irUsati2', SEEN = 'irUsatiQ', TOP = 'irUsatiTop';
   var SEC = [20, 18, 16, 14, 12]; // secondi per rispondere, livello per livello
-  var FLOW = 'ooqooqoqoq'; // ordine dentro un livello: o = oggetto, q = domanda
+  var FLOW = 'ooqoqoqoqoqq'; // ordine dentro un livello: o = oggetto, q = domanda
   /* le pareti dei cinque livelli: colore di fondo, disegno della carta da parati, mensola (chiaro, scuro) */
   function svg(w, h, s) { return "url(\"data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '">' + s + '</svg>') + "\")"; }
   var WALL = [
@@ -49,6 +49,10 @@ window.IRUsati = (function () {
     '.pics{display:block;width:100%;max-width:430px;margin:0 auto;border-radius:12px;aspect-ratio:4/5;background:#d9862f;box-shadow:0 14px 34px rgba(0,0,0,.5)}.verdict{margin-top:14px;font-size:16px;line-height:1.45;text-align:center}',
     '.top,.list{margin-top:24px;padding:16px;border:1px solid #3a2c22;border-radius:12px;background:#151210}.top h3,.list h3{font-size:23px;text-align:center;margin-bottom:8px}.top li{display:flex;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px solid #2a211b;font-variant-numeric:tabular-nums}.top li b{width:24px;color:#e9b48a}.top li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.top li small{color:#b3aca0;font-size:14px}.top li i{font-style:normal;font-weight:700;min-width:58px;text-align:right}.top .me{background:#2b1d14}',
     '.list li{display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid #2a211b}.list li img{width:84px;border-radius:5px;flex:none}.list li div{flex:1;min-width:0;line-height:1.3}.list li b{display:block;font-size:15px}.list li span{font-size:14px;color:#bdb5a8}.list .play{flex:none;min-height:44px;padding:0 12px;border-radius:7px;border:1px solid #8c4f26;font-size:14px;font-weight:700;color:#f4e4d4}.cred{margin-top:20px;font-size:13px;color:#b3aca0;line-height:1.6}.cred summary{cursor:pointer;min-height:32px}',
+    /* domanda con la foto */
+    '.qp{position:relative;height:clamp(150px,31vh,290px);margin:12px 0 0;border-radius:10px;overflow:hidden;background:#2a1c13}.qp img{width:100%;height:100%;object-fit:contain}.qp small{position:absolute;left:0;right:0;bottom:0;padding:4px 8px;background:rgba(20,10,4,.78);color:#f3e8cf;font-size:12px;line-height:1.3;text-align:center}.qp small a{color:inherit}.qc.f p.d{margin:10px 0}.qc.f .an{grid-template-columns:1fr 1fr}.qc.f .an button{font-size:16px;padding:6px 10px}.say img{height:46px;width:82px;object-fit:contain;border-radius:5px;flex:none;background:#2a1c13}.say span{flex:1}',
+    '@media(min-width:761px){.qp{height:clamp(130px,19.5vh,260px)}}',
+    '@media(max-height:660px){.quiz{padding:8px 12px}.qc{padding:11px 14px 12px}.qc p.d{margin:8px 0 9px}.an{gap:7px}.an button{min-height:48px}.say{margin-top:8px}.qp{height:140px}}',
     /* telefono: durante la partita il gioco prende tutto lo schermo */
     '@media(max-width:760px){.game{position:fixed;inset:0;width:100%;height:100%;min-height:0;max-width:none;max-height:none;margin:0;z-index:9995;border:0;border-radius:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}.row .btn,.row .line{flex:1 1 auto}.ob{top:12px}}',
     '@media(prefers-reduced-motion:reduce){.ob img,.qc{animation-duration:.01s!important}}'
@@ -95,15 +99,38 @@ window.IRUsati = (function () {
   })();
 
   /* ---------- partita ---------- */
-  function quest(l, n) { // domande diverse da quelle già viste, finché ce ne sono
-    var seen = S.seen[l] || [], ids = []; for (var i = 1; i <= C.qn[l]; i++) ids.push(i);
-    var fresh = mix(ids.filter(function (i) { return seen.indexOf(i) < 0; })); if (fresh.length < n) { S.seen[l] = seen = []; fresh = fresh.concat(mix(ids.filter(function (i) { return fresh.indexOf(i) < 0; }))); }
-    fresh = fresh.slice(0, n); S.seen[l] = seen.concat(fresh);
-    return fresh.map(function (i) { var p = T('us_q' + (l + 1) + '_' + i).split('|').map(function (x) { return x.trim(); }); return { d: p[0], ok: p[1], a: mix(p.slice(1).filter(Boolean)) }; });
+  /* Le domande già viste restano segnate sul telefono anche tra una partita e l'altra: prima escono quelle nuove,
+     e quando sono finite tornano per prime quelle viste da più tempo. */
+  function hash(x) { var h = 5381; for (var i = 0; i < x.length; i++) h = (h * 33 ^ x.charCodeAt(i)) >>> 0; return h.toString(36); }
+  function seen() { var a = null; try { a = JSON.parse(get(SEEN)); } catch (e) {} return Array.isArray(a) ? a : []; }
+  function mark(id) { var a = seen().filter(function (x) { return x !== id; }); a.push(id); put(SEEN, JSON.stringify(a.slice(-1500))); }
+  function pick(list, n) { var a = seen(); return mix(list).map(function (d) { return [a.indexOf(d.id), d]; }).sort(function (x, y) { return x[0] - y[0]; }).slice(0, n).map(function (x) { return x[1]; }); }
+  function text(l) { return C.qs[l].map(function (s) { var p = s.split('|').map(function (x) { return x.trim(); }); return { id: 't' + hash(p[0]), d: p[0], ok: p[1], a: mix(p.slice(1).filter(Boolean)) }; }); }
+  var LIKE = [['tv', 'ita', 'donne'], ['musica'], ['storia', 'storiaf'], ['calc', 'sport'], ['usa', 'ita', 'donne']]; // che foto escono, livello per livello
+  function photo(l) {
+    var all = C.ph.filter(function (p) { return LIKE[l].indexOf(p[1]) > -1; }).map(function (p) { return { id: 'f' + hash(p[0]), p: p }; }), a = seen(), left = all.filter(function (x) { return a.indexOf(x.id) < 0; });
+    if (!left.length) all = C.ph.map(function (p) { return { id: 'f' + hash(p[0]), p: p }; }); // viste tutte quelle del livello: si pesca dalle altre
+    var x = pick(all, 1)[0]; if (!x) return null; var p = x.p, no = mix((C.pn[p[1]] || C.ph.filter(function (o) { return o[1] === p[1]; }).map(function (o) { return o[0]; })).filter(function (n) { return n !== p[0]; })).slice(0, 3); if (no.length < 3) return null;
+    var im = new Image(), d = { id: x.id, d: plain('us_ph_' + p[1]), ok: p[0], a: mix(no.concat(p[0])), im: im, c: p[3], src: p[4] };
+    im.referrerPolicy = 'no-referrer'; im.alt = ''; im.onload = function () { d.on = 1; }; im.onerror = function () { d.bad = 1; }; im.src = p[2]; return d;
   }
+  function low(x) { return String(x).toLowerCase(); }
+  function song() {
+    var x = pick(C.so.map(function (o) { return { id: 's' + o[0], o: o }; }), 1)[0]; if (!x) return null; var o = x.o, no = [], y = +o[3];
+    if (Math.random() < .6) { // chi canta: altri artisti dello stesso genere e di anni vicini, mai uno che ha inciso lo stesso titolo
+      mix(C.so).forEach(function (z) { if (no.length < 3 && z[4] === o[4] && Math.abs(z[3] - y) <= 12 && low(z[1]) !== low(o[1]) && low(z[2]).indexOf(low(o[2])) < 0 && low(o[2]).indexOf(low(z[2])) < 0 && no.indexOf(z[2]) < 0 && !C.so.some(function (k) { return low(k[2]) === low(z[2]) && low(k[1]) === low(o[1]); })) no.push(z[2]); });
+      if (no.length === 3) return { id: x.id, d: plain('us_so_who', { titolo: o[1] }), ok: o[2], a: mix(no.concat(o[2])), v: o[0] };
+    }
+    no = mix([-15, -11, -7, -4, 4, 7, 11, 15]).map(function (k) { return y + k; }).filter(function (k) { return k >= 1958 && k <= 2012; }).slice(0, 3).map(String);
+    return { id: x.id, d: plain('us_so_year', { titolo: o[1], artista: o[2] }), ok: String(y), a: no.concat(String(y)).sort(), v: o[0] };
+  }
+  function quest(l) { // sei domande: quattro scritte, una con la foto e una su una canzone (se mancano, altre scritte); una di scorta se la foto non arriva
+    var t = pick(text(l), 7), o = [photo(l), song()].filter(Boolean); G0 = t.pop(); while (o.length < 6 && t.length) o.push(t.pop()); return mix(o);
+  }
+  var G0 = null;
   function play(l) {
-    drop(); var only = !!(S.half && S.half.l === l), ob = mix(C.obj[l]), qs = quest(l, 4), st = [];
-    (only ? 'qqqq' : FLOW).split('').forEach(function (c) { st.push(c === 'o' ? { o: ob.pop() } : { q: qs.pop() }); });
+    drop(); var only = !!(S.half && S.half.l === l), ob = mix(C.obj[l]), qs = quest(l), st = [];
+    (only ? 'qqqqqq' : FLOW).split('').forEach(function (c) { st.push(c === 'o' ? { o: ob.pop() } : { q: qs.pop() }); });
     G = { l: l, st: st, i: -1, s: 0, r: 0, res: [] }; save();
     box.innerHTML = '<div class="game" id="gm"><div class="hud"><div class="nm"><small>' + TE('us_of', { livello: l + 1 }) + '</small><b>' + TE('us_l' + (l + 1) + '_n') + '</b></div><div class="n"><small>' + TE('us_used') + '</small><b id="hu"></b></div><div class="n"><small>' + TE('us_pts') + '</small><b id="hp"></b></div><div style="display:flex"><button type="button" class="ic' + (A.on() ? '' : ' off') + '" id="mu" aria-label="' + TE('us_mute') + '" aria-pressed="' + A.on() + '"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM17 9q2 3 0 6M19.500 6.500q4 5.500 0 11"/></svg></button><button type="button" class="ic" id="x" aria-label="' + TE('us_quit') + '"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div></div>'
       + '<div class="dots" aria-hidden="true">' + st.map(function (s) { return '<i' + (s.q ? ' class="q"' : '') + '></i>'; }).join('') + '</div><div class="room" id="rm" style="' + wall(l) + '"></div><div class="pan" id="pn" hidden></div></div>';
@@ -131,19 +158,25 @@ window.IRUsati = (function () {
     r.onpointerdown = function (e) { x0 = e.clientX; }; r.onpointerup = function (e) { if (x0 != null && Math.abs(e.clientX - x0) > 60) go(e.clientX > x0 ? 1 : 0); x0 = null; }; // si può anche trascinare: destra sì, sinistra mai
   }
   function ask(d) {
+    if (d.im && !d.on) { // il tempo parte solo a foto arrivata; se non arriva in 4 secondi, domanda di scorta
+      d.w = d.w || Date.now(); if ((d.bad || Date.now() - d.w > 4000) && G0) { d = G0; G0 = null; } else { q('#pn').hidden = true; q('#rm').innerHTML = ''; later(function () { ask(d); }, 80); return; }
+    }
+    mark(d.id);
     var r = q('#rm'), lim = SEC[G.l] * 1000, t0 = Date.now(), end = 0, beep = 0; q('#pn').hidden = true; r.onpointerdown = r.onpointerup = null; A.ask();
-    r.innerHTML = '<div class="quiz"><div class="qc"><div class="qh"><span class="k">' + TE('us_sur') + '</span><p class="d">' + esc(d.d) + '</p></div><div class="tm"><i id="ti"></i></div><div class="an">' + d.a.map(function (a) { return '<button type="button">' + esc(a) + '</button>'; }).join('') + '</div><div class="say" id="sy" role="status"><span></span></div></div></div>';
+    r.innerHTML = '<div class="quiz"><div class="qc' + (d.im ? ' f' : '') + '"><div class="qh"><span class="k">' + TE('us_sur') + '</span><p class="d">' + esc(d.d) + '</p></div>' + (d.im ? '<div class="qp"></div>' : '') + '<div class="tm"' + (d.im ? ' style="margin-top:10px"' : '') + '><i id="ti"></i></div><div class="an">' + d.a.map(function (a) { return '<button type="button">' + esc(a) + '</button>'; }).join('') + '</div><div class="say" id="sy" role="status"><span></span></div></div></div>';
+    if (d.im) q('.qp').appendChild(d.im);
     var bs = all('.an button'), iv = setInterval(function () { var f = 1 - (Date.now() - t0) / lim, ti = q('#ti'); if (!ti) return clearInterval(iv); ti.style.transform = 'scaleX(' + Math.max(0, f) + ')'; if (f * lim < 4000 && Math.ceil(f * lim / 1000) !== beep && f > 0) { beep = Math.ceil(f * lim / 1000); A.tick(); } if (f <= 0) done(-1); }, 100); cleanup.push(function () { clearInterval(iv); });
     function done(i) {
       if (end) return; end = 1; clearInterval(iv); var ok = i >= 0 && d.a[i] === d.ok, pt = ok ? 100 + Math.round(100 * Math.max(0, 1 - (Date.now() - t0) / lim)) : 0, sy = q('#sy');
       bs.forEach(function (b, n) { b.disabled = true; b.className = d.a[n] === d.ok ? 'ok' : n === i ? 'ko' : 'dim'; }); if (ok) { G.r++; G.s += pt; A.ok(); } else A.bad(); dot(ok ? 'g' : 'b'); hud();
-      sy.className = 'say ' + (ok ? 'y' : 'n'); sy.innerHTML = '<span>' + (ok ? TE('us_right', { punti: pt }) : TE(i < 0 ? 'us_time' : 'us_wrong')) + '</span><button type="button" class="btn">' + TE('us_next') + '</button>'; var nx = sy.querySelector('button'); nx.onclick = function () { A.tap(); step(); }; nx.focus({ preventScroll: true }); q('.quiz').scrollTop = 9999;
+      if (d.im && d.c) q('.qp').insertAdjacentHTML('beforeend', '<small>' + TE('us_photo') + ' ' + (/^https:/.test(d.src) ? '<a href="' + esc(d.src) + '" target="_blank" rel="noopener">' + esc(d.c) + '</a>' : esc(d.c)) + '</small>'); // l'autore si legge dopo la risposta, per non dare indizi
+      sy.className = 'say ' + (ok ? 'y' : 'n'); sy.innerHTML = (d.v ? '<img src="https://i.ytimg.com/vi/' + esc(d.v) + '/mqdefault.jpg" alt="">' : '') + '<span>' + (ok ? TE('us_right', { punti: pt }) : TE(i < 0 ? 'us_time' : 'us_wrong')) + '</span><button type="button" class="btn">' + TE('us_next') + '</button>'; var nx = sy.querySelector('button'); nx.onclick = function () { A.tap(); step(); }; nx.focus({ preventScroll: true }); q('.quiz').scrollTop = 9999;
     }
     bs.forEach(function (b, i) { b.onclick = function () { done(i); }; });
   }
   function finish() {
     var g = G; drop(); G = null; document.documentElement.classList.remove('ir-gq-fs');
-    if (g.r < 2) { S.half = { l: g.l }; save(); failed(g); view(); return; }
+    if (g.r < 3) { S.half = { l: g.l }; save(); failed(g); view(); return; }
     var d = { l: g.l, s: g.s, r: g.r, u: C.obj[g.l].map(function (k) { return S.u[k] ? 1 : 0; }).join('') }; S.half = null; S.done.push(d); S.q.push(d); S.lv = g.l + 1; if (S.lv > 4) S.over = 1; save(); A.win();
     var r = flush(S); if (S.lv > 4) finale(r); else between(d); view();
   }
@@ -192,7 +225,7 @@ window.IRUsati = (function () {
   function invite(l) { warm(l); box.innerHTML = '<div class="page">' + door(l, TE('us_go'), 'go2') + '</div>'; q('#go2').onclick = function () { A.tap(); play(l); }; view(); }
   function between(d) {
     var l = S.lv; warm(l);
-    box.innerHTML = '<div class="page"><h2 class="ti" style="margin-top:0">' + TE('us_done', { livello: l }) + '</h2><div class="score"><div><small>' + TE('us_ok') + '</small><b>' + d.r + '/4</b></div><div><small>' + TE('us_used') + '</small><b>' + used() + '/' + l * 6 + '</b></div><div><small>' + TE('us_tot') + '</small><b>' + num(total()) + '</b></div></div>' + door(l, TE('us_on', { livello: l + 1 }), 'on') + '<div class="row"><button type="button" class="line" id="stop">' + TE('us_stop') + '</button></div><p class="fine">' + TE('us_saved') + '</p></div>';
+    box.innerHTML = '<div class="page"><h2 class="ti" style="margin-top:0">' + TE('us_done', { livello: l }) + '</h2><div class="score"><div><small>' + TE('us_ok') + '</small><b>' + d.r + '/6</b></div><div><small>' + TE('us_used') + '</small><b>' + used() + '/' + l * 6 + '</b></div><div><small>' + TE('us_tot') + '</small><b>' + num(total()) + '</b></div></div>' + door(l, TE('us_on', { livello: l + 1 }), 'on') + '<div class="row"><button type="button" class="line" id="stop">' + TE('us_stop') + '</button></div><p class="fine">' + TE('us_saved') + '</p></div>';
     q('#on').onclick = function () { A.tap(); play(l); }; q('#stop').onclick = function () { A.tap(); finale(flush(S)); view(); };
   }
   function failed(g) {
@@ -204,7 +237,7 @@ window.IRUsati = (function () {
     var msg = plain('us_share_m', { n: n, totale: count(), profilo: p.n }), list = mix(songs).slice(0, 3);
     box.innerHTML = '<div class="page"><img class="pics" id="pi" alt="' + esc(plain('us_im_n') + ' ' + plain('us_res', { n: n, totale: count() }) + ', ' + p.n) + '"><p class="lead">' + esc(p.t) + '</p>' + (lv < 5 ? '<p class="fine">' + TE('us_part', { livelli: Math.min(5, D.lv + 1) }) + '</p>' : '')
       + '<div class="row"><button type="button" class="btn" id="sh">' + TE('us_share') + '</button><a class="line" id="sv" download="quanti-ne-hai-usati.jpg">' + TE('us_save') + '</a><a class="line" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(C.url) + '">' + TE('us_fb') + '</a></div>'
-      + '<div class="score" style="margin-top:22px"><div><small>' + TE('us_ok') + '</small><b>' + D.done.reduce(function (a, d) { return a + d.r; }, 0) + '/' + lv * 4 + '</b></div><div><small>' + TE('us_tot') + '</small><b>' + num(tot) + '</b></div><div><small>' + TE('us_lev') + '</small><b>' + lv + '/5</b></div></div><p class="verdict" id="ps"></p><div class="row"><button type="button" class="line" id="again">' + TE('us_again') + '</button></div>'
+      + '<div class="score" style="margin-top:22px"><div><small>' + TE('us_ok') + '</small><b>' + D.done.reduce(function (a, d) { return a + d.r; }, 0) + '/' + lv * 6 + '</b></div><div><small>' + TE('us_tot') + '</small><b>' + num(tot) + '</b></div><div><small>' + TE('us_lev') + '</small><b>' + lv + '/5</b></div></div><p class="verdict" id="ps"></p><div class="row"><button type="button" class="line" id="again">' + TE('us_again') + '</button></div>'
       + (list.length ? '<div class="list"><h3>' + TE('us_song') + '</h3><ol>' + list.map(function (t, i) { return '<li><img src="https://i.ytimg.com/vi/' + esc(t.id) + '/mqdefault.jpg" alt="" loading="lazy"><div><b>' + esc(t.t) + '</b><span>' + esc(t.a) + ', ' + esc(t.y) + '</span></div><button type="button" class="play" data-p="' + i + '">' + TE('us_listen') + '</button></li>'; }).join('') + '</ol></div>' : '') + '<div id="t10"></div></div>';
     poster(D.u, n, p.n).then(function (c) { try { c.toBlob(function (b) { if (!b || !q('#pi') || S !== D) return; url = URL.createObjectURL(b); cleanup.push(function () { URL.revokeObjectURL(url); }); q('#pi').src = q('#sv').href = url; try { file = new File([b], 'quanti-ne-hai-usati.jpg', { type: 'image/jpeg' }); } catch (e) {} }, 'image/jpeg', .9); } catch (e) { q('#sv').hidden = true; } });
     all('[data-p]').forEach(function (b) { b.onclick = function () { api.play(list[+b.getAttribute('data-p')], list); }; });
@@ -222,7 +255,7 @@ window.IRUsati = (function () {
     if (old) q('#resume').onclick = function () { S = old; flush(S); A.tap(); invite(S.lv); };
     q('#fnew').onsubmit = function (e) {
       e.preventDefault(); var n = q('#nick').value.trim().replace(/\s+/g, ' '), er = q('#nerr'), b = q('#go'); if (n.length < 2) { er.textContent = T('us_nick_need'); q('#nick').focus(); return; }
-      er.textContent = ''; b.disabled = true; A.tap(); function fresh(nk, gid) { S = { v: 1, nick: nk, gid: gid, lv: 0, done: [], q: [], u: {}, seen: [] }; invite(0); }
+      er.textContent = ''; b.disabled = true; A.tap(); function fresh(nk, gid) { S = { v: 2, nick: nk, gid: gid, lv: 0, done: [], q: [], u: {} }; invite(0); }
       post('ir_us_start', { nick: n, key: myKey() }).then(function (r) { if (!r.success) { b.disabled = false; er.textContent = (r.data && r.data.msg) || T('us_nick_need'); return; } put('irFugaNick', r.data.nick); fresh(r.data.nick, r.data.gid); }).catch(function () { fresh(n, ''); }); // senza rete si gioca lo stesso, ma il punteggio non va in classifica
     };
     post('ir_us_top').then(function (r) { if (!r.success) return; perc = r.data.perc || {}; var t = q('#t10'); if (t && !S) t.innerHTML = top10(r.data.top, get('irFugaNick')); }).catch(function () {});

@@ -31,7 +31,7 @@ function ir_ss_unfix($v) {
 add_filter('pre_update_option', function ($value, $option) {
     return strpos((string) $option, 'ir_') === 0 ? ir_ss_fix($value) : $value;
 }, 5, 2);
-foreach (['ir_settings', 'ir_texts', 'ir_pages', 'ir_home', 'ir_win_titles', 'ir_diz_foto', 'ir_diz_foto_cred', 'ir_colors', 'ir_live_grp', 'ir_bdg'] as $irss)
+foreach (['ir_settings', 'ir_texts', 'ir_pages', 'ir_home', 'ir_win_titles', 'ir_diz_foto', 'ir_diz_foto_cred', 'ir_colors', 'ir_live_grp', 'ir_bdg', 'ir_us_q'] as $irss)
     add_filter('option_' . $irss, 'ir_ss_unfix', 1);
 add_filter('sanitize_option_ir_diz_foto', 'ir_ss_fix', 99);
 add_filter('sanitize_option_ir_diz_foto_cred', 'ir_ss_fix', 99);

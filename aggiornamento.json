@@ -1,5 +1,5 @@
 {
-  "version": "4.26.232",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.232.zip",
-  "notes": "4.26.232: nuovo gioco \"Quanti ne hai usati?\" nella pagina Giochi: 5 livelli, 30 oggetti di una volta a cui rispondere «Mai» o «Io sì!», domande a sorpresa a tempo, classifica dei migliori dieci e un profilo finale con immagine da condividere su WhatsApp e Facebook. Testi e classifica si modificano dal pannello."
+  "version": "4.26.233",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.233.zip",
+  "notes": "4.26.233: in \"Quanti ne hai usati?\" 351 domande scritte su TV, cinema, calcio, giochi, canzoni e oggetti, più quelle con le foto (dall'Enciclopop e dalle biografie) e quelle sulle canzoni del sito. Le domande per livello passano da 4 a 6 e quelle già viste tornano solo dopo le altre. Dal pannello puoi aggiungere, correggere e togliere le domande, una per riga. Contiene la 4.26.232 (il gioco nuovo)."
 }

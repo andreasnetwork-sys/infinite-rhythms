@@ -1,0 +1,357 @@
+# Domande di "Quanti ne hai usati?": domanda|risposta giusta|tre sbagliate. [n] = livello. Dal pannello si aggiungono e si tolgono righe (opzione ir_us_q).
+[1]
+Telefono a disco: quale numero ci metteva di più a tornare indietro?|Lo 0|Il 9|L’1|Il 5
+A cosa serviva il lucchetto sul disco del telefono?|A non far telefonare di nascosto|A non far cadere la cornetta|A togliere la suoneria|A bloccare i numeri sbagliati
+Cos’era il duplex?|Una linea telefonica divisa con un’altra famiglia|Un telefono con due cornette|Un televisore con due schermi|Una segreteria telefonica
+Quando in TV non c’era niente in onda, cosa si vedeva?|Il monoscopio|Il Televideo|L’oroscopo|Il meteo
+In che anno sono cominciate le trasmissioni regolari della Rai a colori?|1977|1961|1969|1985
+Cosa vuol dire VHS?|Video Home System|Video High Sound|Very High Screen|Video Hand Set
+Qual era il grande rivale del VHS?|Il Betamax|Il Dolby|Il Laser Game|Il Minitel
+Perché si staccava la linguetta di plastica dalla videocassetta?|Per non registrarci sopra per sbaglio|Per farla girare più veloce|Per pulire il nastro|Per avere più minuti
+Cosa andava fatto prima di riportare un film in videoteca?|Riavvolgere il nastro|Smagnetizzare la cassetta|Tagliare la pubblicità|Togliere la linguetta
+Come si chiamava la compagnia telefonica prima di Telecom Italia?|SIP|ENEL|SEAT|OMSA
+In che anno è nata Telecom Italia?|1994|1974|1984|2004
+Quale numero si faceva per sentire l’ora esatta?|161|113|118|12
+Con quale numero si chiedeva il telefono di un abbonato?|12|113|115|161
+Cosa contenevano le Pagine Gialle?|I numeri di negozi e aziende|I numeri delle famiglie|Le ricette di casa|I programmi della TV
+Quando sono cominciate le trasmissioni regolari della TV in Italia?|1954|1934|1964|1977
+Quando è arrivato il secondo canale della Rai?|1961|1954|1979|1984
+Quando è nata Rai 3, allora Rete 3?|1979|1961|1954|1994
+Cos’era il Televideo?|Pagine di notizie da leggere in TV|Un videoregistratore|Un film da noleggiare|Un canale di cartoni
+Come si cambiava canale prima del telecomando?|Alzandosi a premere i tasti|Girando l’antenna|Spegnendo la luce|Chiamando la Rai
+Come si chiamava l’antenna da appoggiare sopra il televisore?|A baffo|A ombrello|A spirale|A padella
+Cosa si pagava ogni anno per avere il televisore in casa?|Il canone|Il bollo postale|Il pedaggio|Il gettone
+Dopo quale programma i bambini andavano a letto?|Carosello|Portobello|Rischiatutto|Mixer
+In che anno è finito Carosello?|1977|1961|1987|1994
+Chi era il pulcino nero di Carosello?|Calimero|Uan|Topo Gigio|Provolino
+Chi salutava il pubblico con «Allegria!»?|Mike Bongiorno|Corrado|Pippo Baudo|Enzo Tortora
+Chi era il «Signor No» dei quiz di Mike?|Ludovico Peregrini|Paolo Valenti|Nino Frassica|Marco Predolin
+Dove stavano chiusi i concorrenti di Rischiatutto?|In cabine di vetro|In una barca|Dentro un’auto|Dietro un muro
+Chi conduceva Portobello?|Enzo Tortora|Mike Bongiorno|Renzo Arbore|Corrado
+Quale animale doveva dire «Portobello»?|Un pappagallo|Un cane|Una scimmia|Un merlo
+Chi ha fatto parlare il pappagallo di Portobello, nel 1982?|Paola Borboni|Sophia Loren|Mina|Sandra Mondaini
+Di chi era il programma Quelli della notte?|Renzo Arbore|Maurizio Costanzo|Gianni Boncompagni|Antonio Ricci
+Cos’era il Cacao Meravigliao?|Uno sponsor finto|Una merendina vera|Un cartone animato|Un ballo di Carnevale
+Quale programma faceva la parodia della TV con le ragazze Coccodè?|Indietro tutta!|Drive In|Domenica In|Sarabanda
+Chi ha ideato Drive In e Striscia la notizia?|Antonio Ricci|Renzo Arbore|Maurizio Seymandi|Claudio Cecchetto
+Chi era il pupazzo rosa di Bim Bum Bam?|Uan|Calimero|Four|Topo Gigio
+Cosa bisognava indovinare a OK, il prezzo è giusto!?|Quanto costa un prodotto|Il titolo di un film|L’età dei concorrenti|Una canzone
+Chi ha condotto per molti anni OK, il prezzo è giusto!?|Iva Zanicchi|Raffaella Carrà|Loretta Goggi|Sandra Mondaini
+Cosa si doveva indovinare a Sarabanda?|Le canzoni|I prezzi|Le parole|Le capitali
+In Casa Vianello, cosa faceva Sandra nel letto a fine puntata?|Scalciava sotto le coperte|Leggeva il giornale|Suonava la tromba|Mangiava il gelato
+Con chi divideva il palco Mina a Milleluci, nel 1974?|Raffaella Carrà|Loretta Goggi|Heather Parisi|Ornella Vanoni
+Chi alzava sempre il pollice in Happy Days?|Fonzie|Richie|Ralph|Potsie
+In che città è ambientato Happy Days?|Milwaukee|New York|Dallas|Miami
+Come si chiama l’auto parlante di Supercar?|KITT|Generale Lee|Herbie|Mano
+Di che colore era il Generale Lee, l’auto di Hazzard?|Arancione|Nera|Verde|Bianca
+Cosa diceva sempre Arnold al fratello?|Che cavolo stai dicendo, Willis?|Nano nano|Che barba, che noia|Allegria!
+Come salutava Mork, l’alieno di Mork e Mindy?|Nano nano|Ciao ciao|Bip bip|Ehi!
+Cosa usava spesso MacGyver al posto delle armi?|Un coltellino svizzero|Una frusta|Un ombrello|Una chitarra
+Dove abitava Magnum, P.I.?|Alle Hawaii|In Texas|A Londra|In Alaska
+Quale domanda tenne in sospeso gli spettatori di Dallas?|Chi ha sparato a J.R.?|Chi ha rapito J.R.?|Dov’è finita Laura?|Chi è Ponch?
+Cosa si nascondeva sotto la pelle dei Visitors?|Dei rettili|Dei robot|Dei gatti|Niente
+Che mestiere facevano Ponch e Jon nei CHiPs?|Poliziotti in moto|Pompieri|Medici|Piloti d’aereo
+Di che colore era Hulk quando si arrabbiava?|Verde|Rosso|Blu|Viola
+Che lavoro aveva arricchito George Jefferson?|Le lavanderie|Il petrolio|I ristoranti|Le auto usate
+Come si chiama la moglie di Gomez Addams?|Morticia|Mercoledì|Samantha|Puffetta
+Chi era Super Vicky?|Una bambina robot|Una strega|Un’aliena|Una poliziotta
+Quale programma raccontava, ogni sera, il giorno successivo?|Almanacco del giorno dopo|Mixer|Domenica Sprint|Lunedìfilm
+Chi interpretava il commissario Cattani nella Piovra?|Michele Placido|Kabir Bedi|Gigi Proietti|Terence Hill
+Chi interpretava Sandokan nello sceneggiato del 1976?|Kabir Bedi|Tomas Milian|Franco Nero|Bud Spencer
+Quale videocassetta si poteva girare, come quella della musica?|Video 2000|VHS|Betamax|Video8
+Quale azienda ha creato il VHS?|JVC|Olivetti|Nokia|Fiat
+Quanti minuti si registravano su una cassetta VHS E-180?|180|18|60|360
+Cosa lampeggiava sul videoregistratore dopo un blackout?|L’orologio|Il titolo del film|Il numero di telefono|La scritta CIAO
+Come si chiamava l’effetto a puntini di un canale senza segnale?|Neve|Nebbia|Sabbia|Pioggia
+Quale azienda è famosa per la Moka Express?|Bialetti|Bic|Piaggio|Necchi
+In che anno è nata la Moka Express?|1933|1861|1965|1980
+In quale parte della moka si mette l’acqua?|Nella caldaia, in basso|Nel filtro|Nel bricco, in alto|Nel coperchio
+Cosa si fa con la caffettiera napoletana quando l’acqua bolle?|Si capovolge|Si scuote|Si mette in frigo|Si apre
+Dove finiva il caffè macinato nel macinino a manovella?|In un cassettino|In un sacchetto|Nel manico|In un tubo
+Cosa andava fatto ogni giorno a una sveglia meccanica?|Darle la carica|Cambiarle la pila|Metterla al sole|Smontarla
+Quante volte al giorno segna l’ora giusta un orologio fermo?|2|1|0|24
+Cosa si infilava al dito per non pungersi cucendo?|Il ditale|La spolina|L’anello di gomma|Il gessetto
+Come si muoveva una macchina da cucire senza corrente?|Con il pedale|Con una molla nascosta|Con il vapore|Con una pila
+Cosa si rammendava infilandoci dentro un uovo di legno?|I calzini|I cappelli|Le tende|Le cravatte
+In quale città è nata la Necchi, quella delle macchine da cucire?|Pavia|Ivrea|Modena|Palermo
+[2]
+Il nastro della cassetta è uscito. Con cosa lo riavvolgi?|Con una penna biro|Con un cucchiaio|Con un righello|Con una moneta
+Una cassetta C60: quanti minuti per lato?|30|60|15|45
+Come si registrava una canzone dalla radio?|Premendo REC e PLAY insieme|Premendo STOP due volte|Tenendo premuto EJECT|Girando il volume al massimo
+Quanti giri al minuto fa un LP, il disco grande?|33|45|78|60
+Cosa c’era sul retro di un 45 giri?|Il lato B, con un’altra canzone|Niente, era liscio|Il testo della canzone|La stessa canzone al contrario
+In che anno è uscito in Giappone il primo Walkman?|1979|1969|1989|1995
+Quale gioco si trovava nella confezione di tantissimi Game Boy?|Tetris|Pac-Man|Pong|Space Invaders
+Quanti quadratini ha una faccia del cubo di Rubik classico?|9|6|12|16
+Di che Paese era Ernő Rubik, l’inventore del cubo?|Ungheria|Giappone|Italia|Stati Uniti
+Quale azienda ha presentato la musicassetta?|Philips|Sony|Olivetti|Nintendo
+In che anno è stata presentata la musicassetta?|1963|1943|1979|1985
+Una cassetta C90: quanti minuti per lato?|45|90|30|60
+Cosa faceva l’autoreverse?|Passava da solo all’altro lato|Riavvolgeva più forte|Cancellava il nastro|Alzava il volume
+Come si tornava a registrare su una cassetta senza linguette?|Con lo scotch sopra i buchi|Con una goccia d’acqua|Mettendola in freezer|Con una calamita
+A cosa serviva lo stereo con due vani per le cassette?|A copiare un nastro sull’altro|A suonare più forte|Ad andare più veloce|A pulire i nastri
+Cosa fa il tasto REW?|Riavvolge il nastro|Registra|Alza i bassi|Apre lo sportello
+Cosa riduceva il Dolby sulle cassette?|Il fruscio|I bassi|Il prezzo|La durata
+Le cassette più pregiate erano «al»…|Cromo|Piombo|Carbone|Vetro
+Perché ce la prendevamo con lo speaker della radio?|Parlava sopra la canzone|Parlava in inglese|Non diceva l’ora|Cantava lui
+Quanti giri al minuto fa il disco piccolo, il singolo?|45|33|78|16
+Cosa vuol dire LP?|Long Playing|Little Piano|Loud Play|Lato Principale
+Cosa vuol dire EP?|Extended Play|Easy Piano|Euro Pop|Extra Price
+Di cosa è fatta la punta di una buona puntina?|Diamante|Vetro|Gomma|Legno
+Da dove parte la puntina su un LP?|Dal bordo esterno|Dal centro|Dal buco|Da metà disco
+Cos’era il mangiadischi?|Un giradischi con la fessura|Un mobile per i dischi|Un negozio di musica|Un ladro dei fumetti
+Quanto è largo più o meno un LP?|30 centimetri|12 centimetri|50 centimetri|18 centimetri
+Quale azienda ha inventato il Walkman?|Sony|Philips|Apple|Casio
+Perché il lettore CD portatile «saltava»?|Per gli scossoni|Per il freddo|Per il volume alto|Per le cuffie rotte
+Quale azienda ha creato il CD insieme alla Sony?|Philips|Commodore|Nintendo|Kodak
+In quale Paese è nato Tetris?|Unione Sovietica|Giappone|Stati Uniti|Francia
+Da quanti quadratini è formato ogni pezzo di Tetris?|4|3|5|6
+Quante righe si cancellano insieme al massimo a Tetris?|4|2|6|10
+Quante pile voleva il primo Game Boy?|4|1|2|8
+Quale azienda ha creato il Game Boy?|Nintendo|Sega|Sony|Atari
+Che mestiere fa Super Mario?|L’idraulico|Il cuoco|Il postino|Il pompiere
+Come si chiama il fratello di Super Mario?|Luigi|Toni|Franco|Gino
+Cosa si faceva quando una cartuccia non partiva?|Ci si soffiava dentro|Si bagnava|Si metteva al sole|Si limava
+Quante facce ha il cubo di Rubik?|6|4|8|9
+Cosa insegnava Ernő Rubik?|Architettura|Musica|Educazione fisica|Latino
+Quale rivista riempiva le camerette di poster?|Cioè|Quattroruote|Burda|L’Espresso
+Cosa succedeva se dimenticavi il Tamagotchi?|Moriva|Cantava|Diventava un drago|Ti telefonava
+Cosa si faceva con Crystal Ball?|Palloni con una cannuccia|Magie con le carte|Collane|Sculture di sabbia
+Da quale Paese arrivano i mattoncini LEGO?|Danimarca|Germania|Svezia|Olanda
+Che gioco era il Subbuteo?|Il calcio da tavolo|Un domino gigante|Una pista di macchinine|Un gioco di carte
+Come si muovono i giocatori del Subbuteo?|Con un colpo di dito|Con una stecca|Soffiando|Con il telecomando
+Chi presentava Superclassifica Show?|Maurizio Seymandi|Mike Bongiorno|Umberto Smaila|Enrico Papi
+Chi ha ideato Deejay Television?|Claudio Cecchetto|Pippo Baudo|Renzo Arbore|Red Ronnie
+Chi canta le sigle di tantissimi cartoni?|Cristina D’Avena|Loretta Goggi|Mina|Rita Pavone
+Quale canzone cantò la piccola Cristina D’Avena allo Zecchino d’Oro?|Il valzer del moscerino|44 gatti|Il coccodrillo come fa?|Popoff
+Con quale titolo arrivò Goldrake sulla Rai, nel 1978?|Atlas UFO Robot|Supercar|Megaloman|Star Blazers
+Dove vive Heidi con il nonno?|Sulle Alpi svizzere|In Norvegia|Sulle Dolomiti|In Scozia
+Alla corte di chi serve Lady Oscar?|Maria Antonietta|Regina Vittoria|Cleopatra|Sissi
+Di chi è nipote Lupin III?|Arsenio Lupin|Sherlock Holmes|Zorro|Fantomas
+Chi dà sempre la caccia a Lupin III?|Zenigata|Goemon|Jigen|Gargamella
+Che sport giocano Holly e Benji?|Calcio|Pallavolo|Tennis|Baseball
+Come si chiama il gatto di Gargamella?|Birba|Salem|Romeo|Silvestro
+Di che Paese era Peyo, il papà dei Puffi?|Belgio|Francia|Italia|Olanda
+Cosa portava al collo Mister T nell’A-Team?|Tante catene d’oro|Una cravatta|Una medaglia di legno|Un foulard
+Dove abita Dylan Dog?|A Londra|A Milano|A New York|A Parigi
+Come si chiama l’aiutante di Dylan Dog?|Groucho|Tiger Jack|Pippo|Watson
+Chi cavalca accanto a Tex?|Kit Carson|Zorro|Buffalo Bill|Bud Spencer
+Chi sono gli agenti di X-Files?|Mulder e Scully|Starsky e Hutch|Ponch e Jon|Bo e Luke
+Chi è stata uccisa in Twin Peaks?|Laura Palmer|Dana Scully|Donna Martin|Sue Ellen
+Come si chiama il caffè di Friends?|Central Perk|Peach Pit|Arnold’s|Bar Sport
+Di che specie è Salem, in Sabrina vita da strega?|Un gatto|Un corvo|Un cane|Un topo
+Come si chiama l’orsacchiotto di Mr. Bean?|Teddy|Bobo|Yoghi|Winnie
+Di che colore era il costume dei bagnini di Baywatch?|Rosso|Giallo|Blu|Nero
+[3]
+Quanto conteneva un floppy da 3 pollici e mezzo ad alta densità?|1,44 MB|1,44 GB|144 MB|14 KB
+Quale oggetto è rimasto come simbolo del tasto «Salva»?|Il floppy|La cassetta|Il fax|La calcolatrice
+In quale città è nata la Olivetti?|Ivrea|Milano|Torino|Bologna
+A cosa serviva la carta carbone?|A fare una copia mentre si scriveva|A cancellare gli errori|Ad asciugare l’inchiostro|A pulire i tasti
+Perché la macchina da scrivere faceva «din»?|La riga stava per finire|Era finito l’inchiostro|C’era un errore|Il foglio era storto
+Il 64 di Commodore 64 cosa indicava?|I kilobyte di memoria|L’anno di uscita|Il numero dei tasti|I giochi compresi
+Con quale comando si caricava un gioco sul Commodore 64?|LOAD|OPEN|START|ENTER
+Scrivi 0,7734 sulla calcolatrice e girala sottosopra. Cosa si legge?|hELLO|CIAO|SOLE|LOL
+Perché tanti vecchi fax oggi sono sbiaditi?|Erano stampati su carta termica|L’inchiostro era allungato|La carta era riciclata|La linea era disturbata
+Chi ha disegnato la Olivetti Lettera 22?|Marcello Nizzoli|Dante Giacosa|Corradino D’Ascanio|Giorgetto Giugiaro
+Di che colore era la Valentine, la portatile della Olivetti?|Rossa|Verde|Marrone|Viola
+Quale lettera sta accanto alla Q sulle vecchie macchine da scrivere italiane?|Z|W|A|E
+Cosa si usava per coprire un errore di battitura?|Il bianchetto|Il burro di cacao|La cera|Lo smalto rosso
+A cosa serviva la parte rossa del nastro della macchina da scrivere?|A evidenziare parole e numeri|A cancellare|A scrivere più piccolo|A pulire i tasti
+Cosa succedeva battendo due tasti insieme?|I martelletti si incastravano|Suonava il campanello|Usciva il foglio|Si apriva il coperchio
+Da dove viene il «CC» delle e-mail?|Da copia carbone|Da carta colorata|Da codice centrale|Da ciao ciao
+Cosa vuol dire «floppy» in inglese?|Floscio|Veloce|Quadrato|Piccolo
+Quale azienda ha inventato il floppy?|IBM|Olivetti|Fiat|Nokia
+Perché il disco del computer si chiama ancora «C»?|A e B erano dei floppy|C sta per computer|C sta per centrale|Era il terzo modello
+Cosa poteva rovinare un floppy?|Una calamita|Una candela spenta|Un foglio di carta|Una moneta di cioccolato
+Quanti floppy da 1,44 MB servono, circa, per riempire un CD?|Quasi 500|Circa 5|Circa 50|Più di 10.000
+Cos’era il pannellino scuro in cima a tante calcolatrici?|Una celletta solare|Uno specchio|Un altoparlante|Un sensore del dito
+Cosa usavano gli ingegneri prima della calcolatrice?|Il regolo calcolatore|Il sestante|Il metronomo|Il goniometro a vapore
+Quale marca è famosa per gli orologi con la calcolatrice?|Casio|Swatch|Rolex|Invicta
+Con cosa si asciugava l’inchiostro della stilografica?|Con la carta assorbente|Con il phon|Con il gesso|Con la gomma
+Cosa stava nel buco dei vecchi banchi di scuola?|Il calamaio|La merenda|Il temperino|Il bicchiere
+Da chi prende il nome la penna biro?|László Bíró|Marcel Bich|Ernő Rubik|Adriano Olivetti
+Che forma ha il fusto della classica Bic trasparente?|Esagonale|Triangolare|Quadrata|Piatta
+A cosa serviva la parte blu della gomma bicolore?|A cancellare la penna|A cancellare la matita|A lucidare|A niente
+Che profumo ha la colla Coccoina?|Mandorla|Fragola|Menta|Limone
+Cosa si puliva con la cimosa?|La lavagna|Il quaderno|Il banco|La pagella
+Cos’era il sussidiario?|Un libro con tutte le materie|Un bidello|Un aiuto in denaro|Un quaderno a righe
+Cos’era la Smemoranda?|Un diario|Un videogioco|Una merendina|Una calcolatrice
+Di quale marca era lo zaino colorato che avevano tutti?|Invicta|Bialetti|Commodore|Necchi
+Come si trasferivano le figure dei trasferelli?|Grattandoci sopra|Con l’acqua bollente|Con la colla|Con il ferro da stiro
+A cosa serviva il ciclostile?|A stampare tante copie|A fare ginnastica|A pedalare in ufficio|A incidere dischi
+Chi insegnava a leggere in TV con Non è mai troppo tardi?|Alberto Manzi|Mike Bongiorno|Piero Angela|Enzo Tortora
+In che anno è uscito il Commodore 64?|1982|1972|1990|1995
+A cosa si collegava il Commodore 64 per vedere l’immagine?|Al televisore|Al telefono|Allo stereo|Al proiettore
+Come si chiamava il registratore del Commodore 64?|Datassette|Walkman|Modem|Betamax
+Di che colore era lo schermo del Commodore 64 all’accensione?|Blu|Rosso|Bianco|Giallo
+Cosa scriveva il Commodore 64 per chiedere la cassetta?|PRESS PLAY ON TAPE|INSERT COIN|GAME OVER|HELLO WORLD
+Con quale comando partiva un programma già caricato?|RUN|STOP|GO HOME|PLAY
+In quale linguaggio si scrivevano i primi programmi a casa?|BASIC|Morse|Esperanto|Braille
+Quale computer inglese era il rivale del Commodore 64?|ZX Spectrum|Lettera 22|Game Boy|Minitel
+Di quale azienda era l’Amiga 500?|Commodore|Apple|Olivetti|Sega
+Di quale parola è figlio il nome «fax»?|Facsimile|Fascicolo|Faccenda|Fattura
+Cosa si sentiva rispondendo per sbaglio a un fax?|Un fischio|Una canzone|L’ora esatta|Un cane
+Attraverso cosa viaggiava un fax?|La linea del telefono|L’antenna della TV|La posta|La radio
+Cosa succedeva al telefono di casa navigando con il modem 56k?|Risultava occupato|Squillava sempre|Si spegneva la luce|Costava meno
+Quale gioco di carte c’era già dentro Windows?|Solitario|Scala 40|Briscola|Poker
+Cosa non andava toccato nel gioco Campo minato?|Le mine|I fiori|Le stelle|I numeri
+Quale gioco era famoso sul Nokia 3310?|Il serpente|Tetris|Pac-Man|Il flipper
+In che anno è uscito il Nokia 3310?|2000|1985|1992|2010
+A cosa serviva il cercapersone?|A dirti di richiamare|A trovare le chiavi|A misurare i passi|A prenotare il treno
+Cosa si faceva con gli squilli del cellulare?|Si mandava un pensiero gratis|Si pagava il bar|Si cambiava la suoneria|Si accendeva la TV
+Chi ha vinto il Nobel per la medicina nel 1986?|Rita Levi-Montalcini|Margherita Hack|Maria Montessori|Enrico Fermi
+Chi fu il primo uomo a camminare sulla Luna?|Neil Armstrong|Jurij Gagarin|Buzz Lightyear|John Glenn
+In che anno l’uomo è arrivato sulla Luna?|1969|1959|1975|1981
+In che anno è caduto il muro di Berlino?|1989|1979|1961|1999
+Di quale nazione era Gagarin, il primo uomo nello spazio?|Unione Sovietica|Stati Uniti|Polonia|Cina
+Chi era il presidente italiano durante il Mondiale del 1982?|Sandro Pertini|Francesco Cossiga|Aldo Moro|Giovanni Leone
+Quale artista dipinse i barattoli di zuppa?|Andy Warhol|Pablo Picasso|Salvador Dalí|Giorgio Morandi
+In che anno Bill Gates e Paul Allen fondarono la Microsoft?|1975|1955|1990|2001
+I ragazzi della 3ª C erano una classe di quale città?|Roma|Milano|Napoli|Torino
+Quale programma di Piero Angela spiegava la scienza?|Superquark|Drive In|Blob|Macao
+[4]
+Quanto valeva un gettone telefonico alla fine degli anni ’80?|200 lire|50 lire|1000 lire|10 lire
+Cosa si staccava da una scheda telefonica nuova prima di usarla?|L’angolino tratteggiato|La striscia nera|La pellicola dorata|Il numero di serie
+Hai scosso troppo il flipper. Cosa si accende?|TILT|STOP|OUT|HELP
+Quanti sono i fantasmi che inseguono Pac-Man?|4|3|5|6
+Da quale Paese arrivava Space Invaders?|Giappone|Stati Uniti|Inghilterra|Germania
+Come si sceglieva la canzone sul juke-box?|Con una lettera e un numero|Dicendo il titolo al microfono|Girando il disco a mano|Con il telecomando
+Di chi erano le foto nelle biglie di plastica da spiaggia?|Dei ciclisti|Dei cantanti|Degli astronauti|Dei presidenti
+Quanti omini ha una squadra di calcio balilla classico?|11|9|10|12
+Scambio di figurine nel cortile. Cosa si diceva sfogliandole?|Celo, celo, manca|Uno, due, tre, stella|Pari o dispari|Testa o croce
+Cosa voleva dire fare una telefonata «a carico del destinatario»?|Pagava chi rispondeva|Pagava chi chiamava|Era gratis per tutti|Pagava il barista
+Cosa ha preso il posto dei gettoni nelle cabine?|Le schede telefoniche|I francobolli|I biglietti del tram|Le figurine
+Cosa va a fare Superman nella cabina del telefono?|A cambiarsi|A telefonare a casa|A dormire|A ripararsi dalla pioggia
+Quali dischi c’erano dentro il juke-box?|I 45 giri|I 78 giri|I CD da computer|Le cassette
+In quale Paese sono nati i juke-box?|Stati Uniti|Italia|Giappone|Svezia
+Cosa costruiva la Wurlitzer, tra le altre cose?|Juke-box|Biciclette|Flipper da tavolo|Macchine da scrivere
+Quale gara musicale si vinceva grazie ai juke-box?|Il Festivalbar|Sanremo|Lo Zecchino d’Oro|Canzonissima
+Chi ha inventato il Festivalbar?|Vittorio Salvetti|Claudio Cecchetto|Pippo Baudo|Gianni Boncompagni
+Come si dice flipper in inglese?|Pinball|Football|Billiard|Bowling
+Cosa sono, di preciso, i «flipper»?|Le alette che colpiscono la pallina|Le luci sul vetro|Le gambe del mobile|I campanelli
+Di cosa è fatta la pallina del flipper?|Acciaio|Vetro|Legno|Gomma
+Cosa si vinceva al flipper con un punteggio alto?|Una partita gratis|Un gelato|Un gettone d’oro|Una bibita
+Come si lancia la pallina nel flipper?|Con una molla|Con le mani|Con un soffio|Con una calamita
+Di che colore è Pac-Man?|Giallo|Rosso|Verde|Blu
+Di che colore NON è nessuno dei fantasmi di Pac-Man?|Verde|Rosso|Rosa|Arancione
+Di che colore diventano i fantasmi quando Pac-Man può mangiarli?|Blu|Verdi|Neri|Marroni
+In che anno è uscito Pac-Man?|1980|1970|1990|1996
+A quale sport somigliava il videogioco Pong?|Ping pong|Calcio|Golf|Boxe
+Cosa lancia Donkey Kong?|Barili|Banane|Sassi|Palloni
+In quale gioco è apparso Mario per la prima volta?|Donkey Kong|Tetris|Pac-Man|Pong
+Chi sono i protagonisti di Bubble Bobble?|Due draghetti|Due cuochi|Due rane|Due robot
+Con che auto si corre in Out Run?|Una decappottabile rossa|Un camion|Una 500 gialla|Un taxi
+Quante lettere si mettevano di solito accanto al record?|3|1|8|12
+Cosa vuol dire INSERT COIN?|Inserire una moneta|Partita finita|Nuovo record|Premi il tasto
+Come si faceva la pista per le biglie in spiaggia?|Trascinando un amico seduto|Con il rastrello del bagnino|Con una tavola da surf|Con la bicicletta
+Come si lancia una biglia?|Con uno schiocco del dito|Con il piede|Con una fionda|Con la racchetta
+Dove stavano le ruote dei pattini classici?|Due davanti e due dietro|Quattro in fila|Tre in fila|Una sola al centro
+A cosa serve il tappo di gomma sulla punta dei pattini?|A frenare|A saltare|A fare luce|A fare rumore
+Quale mossa è vietata a calcio balilla?|Rullare le stecche|Parare|Tirare forte|Passare la palla
+Quanti omini ha la stecca di centrocampo del calcio balilla?|5|3|2|4
+Cosa si lanciava nel gioco della campana?|Un sasso|Un pallone|Una scarpa|Un aquilone
+Cosa si fa quando chi conta dice «stella» e si gira?|Si resta immobili|Si corre|Si canta|Ci si siede
+Cosa grida chi libera tutti a nascondino?|Tana libera tutti|Strega comanda color|Pace e bene|Un, due, tre
+Come si giocava all’elastico?|Saltando tra le gambe di due amici|Tirandolo ai passeri|Legandosi le mani|Con la fionda
+Di quale città sono le figurine Panini?|Modena|Milano|Bari|Genova
+Chi è il calciatore in rovesciata simbolo della Panini?|Carlo Parola|Gigi Riva|Dino Zoff|Paolo Rossi
+Quale portiere era sulla figurina introvabile?|Pizzaballa|Zoff|Albertosi|Zenga
+Di che colore è il pallone Super Santos?|Arancione|Bianco|Verde|Viola
+Cosa si metteva tra i raggi della bici per fare rumore?|Una cartolina con la molletta|Un campanello|Un barattolo|Una radiolina
+Cos’era la spuma al bar?|Una bibita gassata|Un gelato|Un caffè montato|Un sapone per i bicchieri
+Quanti risultati servivano per «fare tredici»?|13|3|10|31
+Cosa voleva dire X sulla schedina?|Pareggio|Vince chi gioca in casa|Partita annullata|Vince chi gioca fuori
+Chi vinse il Mondiale di calcio del 1982?|Italia|Brasile|Argentina|Germania Ovest
+Quanti gol fece Paolo Rossi al Brasile nel 1982?|3|1|2|5
+Chi allenava l’Italia al Mondiale del 1982?|Enzo Bearzot|Arrigo Sacchi|Azeglio Vicini|Giovanni Trapattoni
+Contro chi l’Italia vinse la finale del 1982?|Germania Ovest|Brasile|Francia|Polonia
+Chi fu il capocannoniere di Italia ’90?|Totò Schillaci|Roberto Baggio|Paolo Rossi|Gianluca Vialli
+Chi eliminò l’Italia nella semifinale del 1990?|Argentina|Germania Ovest|Inghilterra|Brasile
+Con quale squadra italiana giocò Maradona?|Napoli|Milan|Roma|Torino
+Quanti Mondiali ha vinto Pelé?|3|1|2|5
+Con quale squadra vinse lo scudetto Gigi Riva?|Cagliari|Inter|Fiorentina|Bologna
+Quale trasmissione radio collegava tutti i campi di Serie A?|Tutto il calcio minuto per minuto|90° minuto|Mai dire Gol|Domenica Sprint
+Chi condusse per anni 90° minuto?|Paolo Valenti|Sandro Ciotti|Maurizio Mosca|Bruno Pizzul
+Con quale oggetto Maurizio Mosca faceva i pronostici?|Un pendolino|Una sfera di vetro|Un mazzo di carte|Un dado
+Di chi erano le voci di Mai dire Gol?|Gialappa’s Band|Trio Marchesini, Lopez e Solenghi|Oliver Onions|Zuzzurro e Gaspare
+Quale campione di sci chiamavano «La Bomba»?|Alberto Tomba|Gustav Thöni|Marco Pantani|Pietro Mennea
+Quale ciclista chiamavano «Il Pirata»?|Marco Pantani|Gino Bartali|Francesco Moser|Mario Cipollini
+Chi fece il record dei 200 metri con 19”72?|Pietro Mennea|Livio Berruti|Usain Bolt|Alberto Tomba
+In quali giochi vinse l’oro Pietro Mennea?|Mosca 1980|Roma 1960|Seul 1988|Atene 2004
+Quale squadra di Chicago ha reso famoso Michael Jordan?|I Bulls|I Lakers|I Celtics|I Knicks
+[5]
+Quante foto si facevano, al massimo, con i rullini più comuni?|36|100|50|64
+Dove andava tenuto un rullino già usato, ma non sviluppato?|Al buio, nel suo barattolino|Al sole|In acqua|Incollato all’album
+Dov’era il motore della vecchia Fiat 500?|Dietro|Davanti|Sotto il sedile|Di lato
+Quale azienda costruisce la Vespa?|Piaggio|Ducati|Lancia|Innocenti
+Cosa si metteva nel serbatoio di una vecchia Vespa?|La miscela di benzina e olio|Il gasolio|L’acqua distillata|Solo olio
+Chi c’era sull’ultima banconota da 1000 lire?|Maria Montessori|Alessandro Volta|Caravaggio|Giuseppe Verdi
+Quante lire servivano per fare un euro?|1936,27|1000|2000|1500,50
+Cos’era il TuttoCittà?|Le mappe delle strade, con le Pagine Gialle|Un biglietto dell’autobus|Una guida ai ristoranti|Una rivista di moda
+Cosa c’era scritto in quattro lingue sotto i finestrini dei treni?|È pericoloso sporgersi|Vietato cantare|Chiudere la tenda|Tenersi forte
+Dove si portava il rullino per vedere le foto?|Dal fotografo|In banca|Dal meccanico|Alla posta
+Cosa succedeva aprendo la macchina con il rullino dentro?|Le foto prendevano luce|Le foto venivano a colori|Niente|Suonava l’allarme
+Come sono i colori in un negativo?|Al contrario|Più accesi|Uguali|Solo rossi
+Cosa c’è dentro una macchina fotografica reflex?|Uno specchio|Una lampadina rossa|Una pila di fogli|Un orologio
+Perché nelle foto gli occhi venivano rossi?|Per il flash|Per la stanchezza|Per il sole|Per il rullino scaduto
+Come si guardavano le diapositive?|Con il proiettore|Con il giradischi|Con il telefono|Con la radio
+Di che colore era la luce per stampare le foto in bianco e nero?|Rossa|Bianca|Viola|Azzurra
+Cosa faceva l’autoscatto?|Scattava dopo qualche secondo|Scattava da solo ogni ora|Cambiava il rullino|Puliva l’obiettivo
+Chi ha inventato la macchina Polaroid?|Edwin Land|Dante Giacosa|Thomas Edison|Ernő Rubik
+Cosa facevamo tutti con la Polaroid appena uscita?|La sventolavamo|La bagnavamo|La stiravamo|La piegavamo
+Cos’era il Super 8?|Una pellicola per filmini|Una benzina|Un treno veloce|Una bici da corsa
+In che anno è nata la Vespa?|1946|1926|1966|1980
+Chi ha progettato la Vespa?|Corradino D’Ascanio|Dante Giacosa|Enzo Ferrari|Marcello Nizzoli
+Quale scooter era il grande rivale della Vespa?|Lambretta|Graziella|Ciao|Panda
+In quale film Gregory Peck guida una Vespa per Roma?|Vacanze romane|La dolce vita|Sapore di mare|Febbre da cavallo
+Con quale mano si cambiavano le marce sulla vecchia Vespa?|La sinistra|La destra|Con il piede|Con nessuna, era automatica
+A che età si poteva guidare un cinquantino?|14 anni|10 anni|12 anni|21 anni
+Come partiva il Ciao della Piaggio?|Pedalando|Con una manovella|Con il telecomando|Spingendo un bottone rosso
+Da che anno il casco è obbligatorio per tutti, anche sopra i 18 anni?|2000|1960|1975|1986
+Quando sono diventate obbligatorie le cinture davanti?|Negli anni ’80|Negli anni ’50|Negli anni ’60|Nel 2005
+In che anno è uscita la Fiat Nuova 500?|1957|1936|1970|1982
+Chi ha progettato la Fiat 500?|Dante Giacosa|Enzo Ferrari|Ettore Sottsass|Edwin Land
+Quanti cilindri aveva il motore della vecchia 500?|2|4|6|8
+Com’era il tetto della vecchia 500?|Di tela, da aprire|Di vetro|Di legno|Di paglia
+Come si aprivano le portiere delle prime Nuova 500?|Al contrario, controvento|Verso l’alto|Scorrevano di lato|Con un pulsante
+Cos’era la «doppietta» in auto?|Due colpi di frizione per scalare|Due clacson|Due multe insieme|Due sorpassi
+Cosa si tirava per avviare l’auto con il freddo?|L’aria|La tenda|Il freno|Il portacenere
+Cos’era il deflettore?|Il vetrino triangolare da aprire|Il paraurti|Il cambio|Lo specchietto
+In che anno è uscita la prima Fiat Panda?|1980|1960|1970|1999
+Perché ci si portava dietro l’autoradio?|Per non farsela rubare|Per ascoltarla a tavola|Per caricarla|Per pagare meno tasse
+Che forma ha l’Arbre Magique?|Un alberello|Un fiore|Una mela|Un cuore
+Cosa diceva la targhetta sul cruscotto con la foto dei bambini?|Papà, non correre|Compra il gelato|Siamo arrivati?|Vietato fumare
+Quali città unisce l’Autostrada del Sole?|Milano e Napoli|Torino e Trieste|Roma e Bari|Genova e Venezia
+In che anno fu completata l’Autostrada del Sole?|1964|1944|1980|1992
+Perché alla fine del 1973 ci furono domeniche senza auto?|Per la crisi del petrolio|Per il Giro d’Italia|Per la neve|Per una festa nazionale
+Cosa si capiva dalle prime due lettere delle vecchie targhe?|La provincia|La marca|Il nome del padrone|L’anno
+Cosa c’era sulle 500 lire d’argento?|Tre caravelle|Tre delfini|Tre torri|Tre cavalli
+Cosa aveva di speciale la moneta da 500 lire del 1982?|Era fatta con due metalli|Era quadrata|Aveva un buco|Era di plastica
+Chi c’era sulle 1000 lire prima di Maria Montessori?|Marco Polo|Cristoforo Colombo|Dante Alighieri|Garibaldi
+Chi c’era sull’ultima banconota da 2000 lire?|Guglielmo Marconi|Galileo Galilei|Giuseppe Verdi|Raffaello
+Chi c’era sull’ultima banconota da 5000 lire?|Vincenzo Bellini|Alessandro Volta|Marco Polo|Caravaggio
+Chi c’era sull’ultima banconota da 10.000 lire?|Alessandro Volta|Guglielmo Marconi|Leonardo da Vinci|Bernini
+Chi c’era sull’ultima banconota da 100.000 lire?|Caravaggio|Raffaello|Michelangelo|Bellini
+Quale pittore c’era sulla banconota da 500.000 lire?|Raffaello|Caravaggio|Giotto|Tiziano
+Cosa davano al posto degli spiccioli negli anni ’70?|I miniassegni|I gettoni d’oro|I buoni benzina|Le figurine
+Quando sono arrivate in tasca le monete in euro?|1° gennaio 2002|1° gennaio 1992|1° gennaio 1999|1° gennaio 2005
+Cos’era l’Interrail?|Un biglietto dei treni per l’Europa|Un’autostrada|Un traghetto|Una valigia con le ruote
+A chi si chiedeva la strada prima del navigatore?|Al benzinaio|Alla radio|Al videoregistratore|Al notaio
+Quale coppia di attori faceva a botte nei film di Trinità?|Bud Spencer e Terence Hill|Franco e Ciccio|Totò e Peppino|Starsky e Hutch
+Come si chiama il ragioniere creato da Paolo Villaggio?|Ugo Fantozzi|Mario Rossi|Oreste Jacovacci|Alberto Nardi
+Chi interpreta Rocky?|Sylvester Stallone|Al Pacino|Arnold Schwarzenegger|Tom Cruise
+In che anno è uscito il primo Rocky?|1976|1966|1986|1992
+Chi ha diretto e interpretato Bianco, rosso e Verdone?|Carlo Verdone|Alberto Sordi|Nanni Moretti|Roberto Benigni
+Per quale film Roberto Benigni ha vinto l’Oscar?|La vita è bella|Johnny Stecchino|Il mostro|Non ci resta che piangere
+Con chi recita Troisi in Non ci resta che piangere?|Roberto Benigni|Carlo Verdone|Lino Banfi|Renato Pozzetto
+Dove è ambientato Sapore di mare?|In Versilia|A Rimini|A Capri|In Sardegna
+Su cosa scommettono gli amici di Febbre da cavallo?|Sui cavalli|Sul calcio|Sulla boxe|Sulla lotteria
+Chi interpretava Pierino al cinema?|Alvaro Vitali|Lino Banfi|Jerry Calà|Diego Abatantuono
+Quale auto diventa macchina del tempo in Ritorno al futuro?|La DeLorean|La Ferrari|Il Maggiolino|La Mini
+Chi interpreta Indiana Jones?|Harrison Ford|Sean Connery|Tom Hanks|Clint Eastwood
+Chi è stato il primo James Bond al cinema?|Sean Connery|Roger Moore|Paul Newman|Harrison Ford
+Quale attrice è protagonista di Il tempo delle mele?|Sophie Marceau|Ornella Muti|Julia Roberts|Meryl Streep
+Di che colore era la tuta della Ferrari di Michael Schumacher?|Rossa|Verde|Bianca|Gialla
+Quale numero portava sulla moto Valentino Rossi?|46|7|10|99
+Di quale Paese era Ayrton Senna?|Brasile|Argentina|Portogallo|Spagna
+Con quale squadra Niki Lauda vinse il mondiale del 1975?|Ferrari|McLaren|Lotus|Williams

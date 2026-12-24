@@ -1,7 +1,7 @@
 <?php
 /* =====================================================================
    GIOCO "QUANTI NE HAI USATI"  →  pagina Giochi con ?gioco=usati
-   Cinque livelli (casa, cameretta, scuola e ufficio, bar e cortile, viaggio). In ognuno: 6 oggetti ("Mai" / "Io sì!") e 4 domande a sorpresa.
+   Cinque livelli (casa, cameretta, scuola e ufficio, bar e cortile, viaggio). In ognuno: 6 oggetti ("Mai" / "Io sì!") e 6 domande a sorpresa: 4 scritte, 1 con la foto, 1 su una canzone.
    Gli oggetti fanno il profilo finale e l'immagine da condividere; i punti in classifica arrivano SOLO dalle domande.
    Qui: la scheda nella pagina Giochi, la pagina del gioco, testi e domande, la classifica (opzione ir_us_board), quanti hanno usato ogni oggetto (ir_us_stat).
    Il gioco vero sta in assets/ir-usati.js, le foto ritagliate in assets/usati/. Usa alcune funzioni di fuga.php (ir_fg_*).
@@ -21,75 +21,94 @@ function ir_usati_objects() {
 }
 
 /** Le domande a sorpresa: domanda | risposta giusta | tre sbagliate. Le risposte vengono mescolate. Solo fatti certi. */
+/** Le domande scritte, livello per livello: "domanda|giusta|sbagliata|sbagliata|sbagliata".
+ *  Quelle del plugin stanno in usati-domande.txt; Andrea le cambia dal pannello e qui si salvano solo le differenze
+ *  (righe tolte e righe aggiunte), così le domande nuove dei prossimi aggiornamenti arrivano lo stesso. */
+function ir_usati_questions_base() {
+    static $q = null;
+    if ($q !== null) return $q;
+    $q = [1 => [], 2 => [], 3 => [], 4 => [], 5 => []]; $l = 0;
+    foreach (preg_split('/\R/u', (string) @file_get_contents(IR_DIR . 'includes/usati-domande.txt')) as $r) {
+        $r = trim($r); if ($r === '' || $r[0] === '#') continue;
+        if (preg_match('/^\[([1-5])\]$/', $r, $m)) $l = (int) $m[1]; elseif ($l) $q[$l][] = $r;
+    }
+    return $q;
+}
 function ir_usati_questions() {
+    $d = get_option('ir_us_q', []); $o = [];
+    foreach (ir_usati_questions_base() as $l => $x) $o[$l] = array_values(array_merge(array_diff($x, (array) ($d[$l]['no'] ?? [])), (array) ($d[$l]['si'] ?? [])));
+    return $o;
+}
+/** Righe del pannello → [buone, da correggere]. */
+function ir_usati_parse($t) {
+    $ok = $ko = [];
+    foreach (preg_split('/\R/u', (string) $t) as $r) {
+        $r = trim(sanitize_text_field($r)); if ($r === '') continue;
+        $p = array_values(array_filter(array_map('trim', explode('|', $r)), 'strlen'));
+        if (count($p) >= 3 && count($p) <= 5 && count(array_unique(array_slice($p, 1))) === count($p) - 1) $ok[] = implode('|', $p); else $ko[] = $r;
+    }
+    return [array_values(array_unique($ok)), $ko];
+}
+function ir_usati_questions_put($l, $ok) {
+    $b = ir_usati_questions_base()[$l]; $d = get_option('ir_us_q', []); $d = is_array($d) ? $d : [];
+    $d[$l] = ['no' => array_values(array_diff($b, $ok)), 'si' => array_values(array_diff($ok, $b))];
+    if (!$d[$l]['no'] && !$d[$l]['si']) unset($d[$l]);
+    update_option('ir_us_q', $d, false);
+}
+
+/** Persone da riconoscere: voce dell'Enciclopop => gruppo. Le foto sono quelle dell'Enciclopop (anche quando le cambia Andrea). */
+function ir_usati_people() {
     return [
-        1 => [
-            'Telefono a disco: quale numero ci metteva di più a tornare indietro?|Lo 0|Il 9|L’1|Il 5',
-            'A cosa serviva il lucchetto sul disco del telefono?|A non far telefonare di nascosto|A non far cadere la cornetta|A togliere la suoneria|A bloccare i numeri sbagliati',
-            'Cos’era il duplex?|Una linea telefonica divisa con un’altra famiglia|Un telefono con due cornette|Un televisore con due schermi|Una segreteria telefonica',
-            'Quando in TV non c’era niente in onda, cosa si vedeva?|Il monoscopio|Il Televideo|L’oroscopo|Il meteo',
-            'In che anno sono cominciate le trasmissioni regolari della Rai a colori?|1977|1961|1969|1985',
-            'Cosa vuol dire VHS?|Video Home System|Video High Sound|Very High Screen|Video Hand Set',
-            'Qual era il grande rivale del VHS?|Il Betamax|Il Dolby|Il Laser Game|Il Minitel',
-            'Perché si staccava la linguetta di plastica dalla videocassetta?|Per non registrarci sopra per sbaglio|Per farla girare più veloce|Per pulire il nastro|Per avere più minuti',
-            'Cosa andava fatto prima di riportare un film in videoteca?|Riavvolgere il nastro|Smagnetizzare la cassetta|Tagliare la pubblicità|Togliere la linguetta',
-        ],
-        2 => [
-            'Il nastro della cassetta è uscito. Con cosa lo riavvolgi?|Con una penna biro|Con un cucchiaio|Con un righello|Con una moneta',
-            'Una cassetta C60: quanti minuti per lato?|30|60|15|45',
-            'Come si registrava una canzone dalla radio?|Premendo REC e PLAY insieme|Premendo STOP due volte|Tenendo premuto EJECT|Girando il volume al massimo',
-            'Quanti giri al minuto fa un LP, il disco grande?|33|45|78|60',
-            'Cosa c’era sul retro di un 45 giri?|Il lato B, con un’altra canzone|Niente, era liscio|Il testo della canzone|La stessa canzone al contrario',
-            'In che anno è uscito in Giappone il primo Walkman?|1979|1969|1989|1995',
-            'Quale gioco si trovava nella confezione di tantissimi Game Boy?|Tetris|Pac-Man|Pong|Space Invaders',
-            'Quanti quadratini ha una faccia del cubo di Rubik classico?|9|6|12|16',
-            'Di che Paese era Ernő Rubik, l’inventore del cubo?|Ungheria|Giappone|Italia|Stati Uniti',
-        ],
-        3 => [
-            'Quanto conteneva un floppy da 3 pollici e mezzo ad alta densità?|1,44 MB|1,44 GB|144 MB|14 KB',
-            'Quale oggetto è rimasto come simbolo del tasto «Salva»?|Il floppy|La cassetta|Il fax|La calcolatrice',
-            'In quale città è nata la Olivetti?|Ivrea|Milano|Torino|Bologna',
-            'A cosa serviva la carta carbone?|A fare una copia mentre si scriveva|A cancellare gli errori|Ad asciugare l’inchiostro|A pulire i tasti',
-            'Perché la macchina da scrivere faceva «din»?|La riga stava per finire|Era finito l’inchiostro|C’era un errore|Il foglio era storto',
-            'Il 64 di Commodore 64 cosa indicava?|I kilobyte di memoria|L’anno di uscita|Il numero dei tasti|I giochi compresi',
-            'Con quale comando si caricava un gioco sul Commodore 64?|LOAD|OPEN|START|ENTER',
-            'Scrivi 0,7734 sulla calcolatrice e girala sottosopra. Cosa si legge?|hELLO|CIAO|SOLE|LOL',
-            'Perché tanti vecchi fax oggi sono sbiaditi?|Erano stampati su carta termica|L’inchiostro era allungato|La carta era riciclata|La linea era disturbata',
-        ],
-        4 => [
-            'Quanto valeva un gettone telefonico alla fine degli anni ’80?|200 lire|50 lire|1000 lire|10 lire',
-            'Cosa si staccava da una scheda telefonica nuova prima di usarla?|L’angolino tratteggiato|La striscia nera|La pellicola dorata|Il numero di serie',
-            'Hai scosso troppo il flipper. Cosa si accende?|TILT|STOP|OUT|HELP',
-            'Quanti sono i fantasmi che inseguono Pac-Man?|4|3|5|6',
-            'Da quale Paese arrivava Space Invaders?|Giappone|Stati Uniti|Inghilterra|Germania',
-            'Come si sceglieva la canzone sul juke-box?|Con una lettera e un numero|Dicendo il titolo al microfono|Girando il disco a mano|Con il telecomando',
-            'Di chi erano le foto nelle biglie di plastica da spiaggia?|Dei ciclisti|Dei cantanti|Degli astronauti|Dei presidenti',
-            'Quanti omini ha una squadra di calcio balilla classico?|11|9|10|12',
-            'Scambio di figurine nel cortile. Cosa si diceva sfogliandole?|Celo, celo, manca|Uno, due, tre, stella|Pari o dispari|Testa o croce',
-        ],
-        5 => [
-            'Quante foto si facevano, al massimo, con i rullini più comuni?|36|100|50|64',
-            'Dove andava tenuto un rullino già usato, ma non sviluppato?|Al buio, nel suo barattolino|Al sole|In acqua|Incollato all’album',
-            'Dov’era il motore della vecchia Fiat 500?|Dietro|Davanti|Sotto il sedile|Di lato',
-            'Quale azienda costruisce la Vespa?|Piaggio|Ducati|Lancia|Innocenti',
-            'Cosa si metteva nel serbatoio di una vecchia Vespa?|La miscela di benzina e olio|Il gasolio|L’acqua distillata|Solo olio',
-            'Chi c’era sull’ultima banconota da 1000 lire?|Maria Montessori|Alessandro Volta|Caravaggio|Giuseppe Verdi',
-            'Quante lire servivano per fare un euro?|1936,27|1000|2000|1500,50',
-            'Cos’era il TuttoCittà?|Le mappe delle strade, con le Pagine Gialle|Un biglietto dell’autobus|Una guida ai ristoranti|Una rivista di moda',
-            'Cosa c’era scritto in quattro lingue sotto i finestrini dei treni?|È pericoloso sporgersi|Vietato cantare|Chiudere la tenda|Tenersi forte',
-        ],
+        'calc' => ['Diego Armando Maradona', 'Pelé', 'Gigi Riva', 'Roberto Baggio', 'Francesco Totti', 'Alessandro Del Piero', 'Johan Cruijff', 'Ronaldo il Fenomeno', 'Ronaldinho', 'Paolo Rossi'],
+        'sport' => ['Ayrton Senna', 'Niki Lauda', 'Michael Schumacher', 'Valentino Rossi', 'Giacomo Agostini', 'Muhammad Ali', 'Mike Tyson', 'Michael Jordan', 'Björn Borg', 'Adriano Panatta', 'Pietro Mennea', 'Alberto Tomba', 'Marco Pantani'],
+        'ita' => ['Totò', 'Eduardo De Filippo', 'Alberto Sordi', 'Massimo Troisi', 'Marcello Mastroianni', 'Nino Manfredi', 'Tomas Milian', 'Carlo Verdone', 'Roberto Benigni', 'Diego Abatantuono', 'Silvio Orlando', 'Kim Rossi Stuart', 'Aldo Fabrizi', 'Vittorio Gassman', 'Gian Maria Volonté', 'Gigi Proietti', 'Lino Banfi', 'Renato Pozzetto', 'Ugo Tognazzi'],
+        'donne' => ['Sophia Loren', 'Edwige Fenech', 'Ornella Muti', 'Anna Magnani', 'Meryl Streep', 'Julia Roberts'],
+        'usa' => ['Harrison Ford', 'Marlon Brando', 'Paul Newman', 'Clint Eastwood', 'Sean Connery', 'Robert De Niro', 'Al Pacino', 'Arnold Schwarzenegger', 'Tom Cruise', 'Michael J. Fox', 'Tom Hanks', 'Leonardo DiCaprio', 'Brad Pitt', 'Johnny Depp'],
+        'tv' => ['Mike Bongiorno', 'Corrado', 'Pippo Baudo', 'Claudio Cecchetto', 'Alberto Manzi'],
+        'storia' => ['Martin Luther King', 'John F. Kennedy', 'Nelson Mandela', 'Michail Gorbačëv', 'Giovanni Paolo II', 'Barack Obama', 'Sandro Pertini', 'Andy Warhol', 'Padre Pio'],
+        'storiaf' => ['Rita Levi-Montalcini', 'Lady Diana', 'Madre Teresa di Calcutta', 'Margaret Thatcher'],
     ];
+}
+/** Foto per le domande: [nome, gruppo, indirizzo, autore, pagina della foto]. Cantanti e gruppi arrivano dalle biografie del sito. */
+function ir_usati_photos() {
+    $ck = 'ir_us_ph_' . (int) get_option('ir_cache_ver', 1) . '_' . IR_VER; $o = get_transient($ck);
+    if (is_array($o)) return $o;
+    $o = [];
+    foreach (ir_usati_people() as $g => $l) foreach ($l as $n) { $f = ir_diz_foto($n); if ($f && $f['url'] !== '') $o[] = [$n, $g, preg_replace('~/960px-~', '/500px-', $f['url']), $f['cred'], $f['src']]; }
+    /* solo artisti con almeno due brani usciti tra il 1960 e il 1999: gli altri li riconoscerebbero in pochi */
+    $n = []; foreach (['hit', 'italiana', 'rock', 'dance'] as $g) foreach (ir_get_tracks($g) as $t) if ((int) $t['y'] >= 1960 && (int) $t['y'] <= 1999) { $k = ir_art_norm($t['a']); $n[$k] = ($n[$k] ?? 0) + 1; }
+    $a = [];
+    foreach (get_posts(['post_type' => 'ir_artista', 'post_status' => 'publish', 'numberposts' => -1, 'orderby' => 'ID', 'order' => 'ASC']) as $p) {
+        $c = $n[ir_art_norm($p->post_title)] ?? 0; $u = $c > 1 ? (string) get_post_meta($p->ID, '_ir_foto', true) : ''; if ($u === '' || mb_strlen($p->post_title) > 34) continue;
+        $a[] = [$c, [html_entity_decode($p->post_title, ENT_QUOTES, 'UTF-8'), 'musica', $u, (string) get_post_meta($p->ID, '_ir_foto_credit', true), '']];
+    }
+    usort($a, function ($x, $y) { return $y[0] - $x[0]; }); foreach (array_slice($a, 0, 150) as $x) $o[] = $x[1];
+    set_transient($ck, $o, 12 * HOUR_IN_SECONDS); return $o;
+}
+/** Canzoni per le domande "Chi canta…?" e "In che anno…?": [codice del video, titolo, artista, anno, genere], ogni volta un gruppo diverso. */
+function ir_usati_songs() {
+    $o = [];
+    foreach (['hit' => 45, 'italiana' => 45, 'rock' => 30, 'dance' => 30] as $g => $n) {
+        $l = [];
+        foreach (ir_get_tracks($g) as $t) {
+            $y = (int) $t['y']; $ti = trim(preg_replace('/\s*[\(\[].*$/u', '', $t['t'])); $a = trim($t['a']);
+            if ($y < 1960 || $y > 2009 || $ti === '' || $a === '' || mb_strlen($ti) > 34 || mb_strlen($a) > 34 || mb_stripos($ti, $a) !== false || mb_stripos($a, $ti) !== false) continue;
+            $l[] = [$t['id'], $ti, $a, $y, $g];
+        }
+        shuffle($l); $o = array_merge($o, array_slice($l, 0, $n));
+    }
+    return $o;
 }
 
 /** Tutti i testi del gioco. {parentesi} = pezzi che cambiano: vanno lasciati. */
 function ir_usati_text_defs() {
     $o = [
         'us_name' => ['Nome del gioco', 'Quanti ne hai *usati?*'],
-        'us_card' => ['Pagina Giochi: presentazione', 'Trenta oggetti di quegli anni, uno dopo l’altro. Dicci quali hai usato davvero e rispondi alle domande a sorpresa. Alla fine scopri chi sei e sfidi gli amici.'],
+        'us_card' => ['Pagina Giochi: presentazione', 'Trenta oggetti di quegli anni, uno dopo l’altro. Dicci quali hai usato davvero e rispondi a domande sempre diverse su TV, canzoni, cinema e calcio. Alla fine scopri chi sei e sfidi gli amici.'],
         'us_five' => ['Titolo sopra i cinque livelli', 'Un gioco, *cinque livelli*'],
         'us_how1' => ['Come si gioca: 1', 'Guarda l’oggetto e rispondi: «Mai» oppure «Io sì!».'],
         'us_how2' => ['Come si gioca: 2', 'Ogni tanto arriva una domanda a sorpresa. Solo le domande danno punti: più sei veloce, più ne fai.'],
-        'us_how3' => ['Come si gioca: 3', 'Per passare al livello dopo servono almeno 2 risposte giuste su 4.'],
+        'us_how3' => ['Come si gioca: 3', 'Per passare al livello dopo servono almeno 3 risposte giuste su 6.'],
         'us_nick' => ['Inizio: etichetta del nome', 'Il tuo nome, per la classifica'],
         'us_nick_ph' => ['Inizio: esempio dentro il campo del nome', 'Soprannome, non nome e cognome'],
         'us_nick_need' => ['Inizio: se il nome manca', 'Scrivi un nome per giocare (da 2 a 16 lettere).'],
@@ -103,6 +122,18 @@ function ir_usati_text_defs() {
         'us_yes' => ['Pulsante: usato', 'Io sì!'],
         'us_many' => ['Dopo la risposta: quanti l’hanno usato ({percento})', 'Come te o no? «Io sì!» l’ha detto il {percento}% di chi ha giocato.'],
         'us_sur' => ['Sopra la domanda', 'Domanda a sorpresa'],
+        'us_ph_calc' => ['Domanda con la foto: calciatori', 'Chi è questo calciatore?'],
+        'us_ph_sport' => ['Domanda con la foto: altri sportivi', 'Quale campione è?'],
+        'us_ph_ita' => ['Domanda con la foto: attori italiani', 'Chi è questo attore?'],
+        'us_ph_donne' => ['Domanda con la foto: attrici', 'Chi è questa attrice?'],
+        'us_ph_usa' => ['Domanda con la foto: attori stranieri', 'Quale divo del cinema è?'],
+        'us_ph_tv' => ['Domanda con la foto: volti della TV', 'Quale volto della TV è?'],
+        'us_ph_storia' => ['Domanda con la foto: uomini famosi', 'Chi è?'],
+        'us_ph_storiaf' => ['Domanda con la foto: donne famose', 'Chi è?'],
+        'us_ph_musica' => ['Domanda con la foto: cantanti e gruppi', 'Chi c’è in questa foto?'],
+        'us_so_who' => ['Domanda sulla canzone: artista ({titolo})', 'Chi canta «{titolo}»?'],
+        'us_so_year' => ['Domanda sulla canzone: anno ({titolo}, {artista})', 'In che anno è uscita «{titolo}» di {artista}?'],
+        'us_photo' => ['Credito della foto', 'Foto:'],
         'us_right' => ['Risposta giusta ({punti})', 'Giusto! +{punti}'],
         'us_wrong' => ['Risposta sbagliata', 'Era un’altra.'],
         'us_time' => ['Tempo finito', 'Tempo scaduto!'],
@@ -119,7 +150,7 @@ function ir_usati_text_defs() {
         'us_stop' => ['Pulsante per fermarsi', 'Fermati qui'],
         'us_saved' => ['Fine livello: nota', 'I punti fatti finora sono già in classifica. Se chiudi la pagina, riparti da qui.'],
         'us_ko' => ['Livello non superato: titolo', 'Ci sei *quasi*'],
-        'us_ko_i' => ['Livello non superato: testo ({giuste})', 'Risposte giuste: {giuste} su 4, ne servivano 2. Gli oggetti restano segnati: ti aspettano solo altre 4 domande.'],
+        'us_ko_i' => ['Livello non superato: testo ({giuste})', 'Risposte giuste: {giuste} su 6, ne servivano 3. Gli oggetti restano segnati: ti aspettano solo altre 6 domande.'],
         'us_retry' => ['Livello non superato: riprova', 'Riprova le domande'],
         'us_res' => ['Fine: quanti ne hai usati ({n}, {totale})', '{n} su {totale}'],
         'us_part' => ['Fine: se ti sei fermato prima ({livelli})', 'Partita ferma al livello {livelli}. Gioca gli altri e vediamo dove arrivi.'],
@@ -142,7 +173,7 @@ function ir_usati_text_defs() {
         'us_offline' => ['Fine: se la classifica non risponde', 'Adesso non c’è connessione. I punti sono salvi sul telefono: partono da soli la prossima volta che apri il gioco.'],
         'us_cred' => ['Autori delle foto: titolo', 'Autori delle foto'],
         'us_cred_i' => ['Autori delle foto: testo', 'Foto con licenza CC BY 2.0, ritagliate dallo sfondo; sul floppy abbiamo riscritto l’etichetta.'],
-        'us_og' => ['Anteprima del link su WhatsApp e Facebook', 'Trenta oggetti di quegli anni e venti domande a sorpresa. Scopri chi sei e sfida gli amici.'],
+        'us_og' => ['Anteprima del link su WhatsApp e Facebook', 'Trenta oggetti di quegli anni e trenta domande a sorpresa, sempre diverse. Scopri chi sei e sfida gli amici.'],
         'us_l1_n' => ['Livello 1: nome', 'In casa'], 'us_l1_i' => ['Livello 1: la storia', 'Il telefono sta in corridoio e lo sentono tutti. In TV c’è un film, e chi è più vicino fa il telecomando.'],
         'us_l2_n' => ['Livello 2: nome', 'In cameretta'], 'us_l2_i' => ['Livello 2: la storia', 'Porta chiusa e dito sul tasto REC, sperando che lo speaker non parli sopra la canzone.'],
         'us_l3_n' => ['Livello 3: nome', 'A scuola e in ufficio'], 'us_l3_i' => ['Livello 3: la storia', 'Inchiostro sulle dita, ricerche copiate dall’enciclopedia e un computer solo per tutta la classe.'],
@@ -155,7 +186,6 @@ function ir_usati_text_defs() {
         'us_p5' => ['Profilo da 26 a 30 oggetti (nome|testo)', 'La memoria storica|Li hai usati praticamente tutti. Quando si rompe qualcosa, in famiglia chiamano ancora te.'],
     ];
     foreach (ir_usati_objects() as $l => $x) foreach ($x as $k => $v) $o['us_o_' . $k] = ['Livello ' . $l . ', frase sotto la foto: ' . $k, $v];
-    foreach (ir_usati_questions() as $l => $x) foreach ($x as $i => $v) $o['us_q' . $l . '_' . ($i + 1)] = ['Livello ' . $l . ', domanda ' . ($i + 1) . ' (domanda|giusta|sbagliata|sbagliata|sbagliata)', $v];
     return $o;
 }
 
@@ -185,11 +215,11 @@ function ir_usati_tracks() {
 function ir_usati_render($open, $base) {
     $all = ir_texts(); $t = [];
     foreach (array_keys(ir_usati_text_defs()) as $k) { ir_t($k); $t[$k] = $all[$k]; } // ir_t() segna il testo come usato: così "✏ Testi" lo mostra
-    $obj = array_values(array_map('array_keys', ir_usati_objects())); $qn = array_values(array_map('count', ir_usati_questions()));
+    $obj = array_values(array_map('array_keys', ir_usati_objects())); $qs = array_values(ir_usati_questions());
     $o = $open . '<section class="ir-wrap ir-section" id="irUsatiSec"><p class="ir-gq-backrow"><a class="ir-line ir-gq-back" href="' . esc_url($base) . '">← ' . ir_t('gq_back') . '</a></p>'
         . '<h1 class="ir-sr">' . ir_t('us_name') . '</h1><div id="irUsati" style="min-height:560px"><noscript>' . ir_t('us_card') . '</noscript></div></section>';
     return $o . ir_close(['mode' => 'usati', 'tracks' => ir_usati_tracks(), 'usati' => [
-        'js' => IR_URL . 'assets/ir-usati.js?ver=' . IR_VER, 't' => $t, 'obj' => $obj, 'qn' => $qn, 'img' => IR_URL . 'assets/usati/', 'logo' => IR_URL . 'assets/img/logo-cassetta.webp?v=' . IR_VER, 'v' => IR_VER,
+        'js' => IR_URL . 'assets/ir-usati.js?ver=' . IR_VER, 't' => $t, 'obj' => $obj, 'qs' => $qs, 'ph' => ir_usati_photos(), 'pn' => ir_usati_people(), 'so' => ir_usati_songs(), 'img' => IR_URL . 'assets/usati/', 'logo' => IR_URL . 'assets/img/logo-cassetta.webp?v=' . IR_VER, 'v' => IR_VER,
         'ajax' => admin_url('admin-ajax.php'), 'cred' => ir_usati_credits(), 'url' => ir_usati_url($base)]]);
 }
 
@@ -261,7 +291,7 @@ function ir_us_ajax_start() {
     set_transient('ir_us_g_' . $gid, ['n' => $n, 'k' => $k, 't' => time(), 'l' => 0, 's' => 0, 'r' => 0, 'u' => 0], 7 * DAY_IN_SECONDS);
     ir_gq_send(true, ['gid' => $gid, 'nick' => $n]);
 }
-/** Livello superato: i livelli arrivano in fila, una volta sola; ogni risposta giusta vale da 100 a 200 punti e ne servono almeno 2 su 4. */
+/** Livello superato: i livelli arrivano in fila, una volta sola; ogni risposta giusta vale da 100 a 200 punti e ne servono almeno 3 su 6. */
 function ir_us_ajax_lev() {
     $gid = preg_replace('~[^A-Za-z0-9]~', '', (string) ($_POST['gid'] ?? ''));
     $g = $gid !== '' ? get_transient('ir_us_g_' . $gid) : false;
@@ -271,7 +301,7 @@ function ir_us_ajax_lev() {
     if ($l !== $done || $l > 4) ir_gq_send(false, ['msg' => 'Livello non valido.', 'top' => ir_us_top()]);
     $r = (int) ($_POST['r'] ?? 0); $s = (int) ($_POST['s'] ?? 0); $u = substr(preg_replace('~[^01]~', '', (string) ($_POST['u'] ?? '')), 0, 6);
     $obj = array_keys(ir_usati_objects()[$l + 1]);
-    if (time() - (int) $g['t'] < 3 * ($l + 1) || $r < 2 || $r > 4 || $s < $r * 100 || $s > $r * 200 || strlen($u) !== count($obj)) ir_gq_send(false, ['msg' => 'Punteggio non valido.', 'top' => ir_us_top()]);
+    if (time() - (int) $g['t'] < 3 * ($l + 1) || $r < 3 || $r > 6 || $s < $r * 100 || $s > $r * 200 || strlen($u) !== count($obj)) ir_gq_send(false, ['msg' => 'Punteggio non valido.', 'top' => ir_us_top()]);
     $g['l'] = $l + 1; $g['s'] += $s; $g['r'] += $r; $g['u'] += substr_count($u, '1');
     set_transient('ir_us_g_' . $gid, $g, 7 * DAY_IN_SECONDS);
     $st = get_option('ir_us_stat', []); if (!is_array($st)) $st = [];
@@ -291,9 +321,28 @@ function ir_us_lev_out($g) {
 }
 
 /* ---------- pannello: Impostazioni → Giochi ---------- */
+/** Pannello: le domande scritte, una per riga. Campi senza "name": non passano dal modulo delle impostazioni ma da ir_us_q. */
+function ir_us_admin_q() {
+    $q = ir_usati_questions(); $n = array_sum(array_map('count', $q));
+    $o = '<h3>☎️ Quanti ne hai usati: domande (' . $n . ')</h3><p class="description">Una per riga: <code>domanda|risposta giusta|sbagliata|sbagliata|sbagliata</code>. Aggiungi, correggi o togli righe e premi Salva. Le domande con le foto (dall’Enciclopop e dalle biografie) e quelle sulle canzoni si creano da sole.</p><div id="irUsQ">';
+    foreach ($q as $l => $x) $o .= '<details data-l="' . $l . '"><summary>Livello ' . $l . ': ' . esc_html(ir_t('us_l' . $l . '_n')) . ' (<span>' . count($x) . '</span>)</summary><textarea class="large-text" rows="14" aria-label="Domande del livello ' . $l . '">' . esc_textarea(implode("\n", $x)) . '</textarea><p><button type="button" class="button button-primary" data-a="save">Salva</button> <button type="button" class="button" data-a="reset">Rimetti quelle originali</button> <em role="status"></em></p></details>';
+    return $o . '</div><script>(function(){var r=document.getElementById("irUsQ");r.addEventListener("click",function(ev){var b=ev.target.closest("[data-a]");if(!b)return;var d=b.closest("details"),a=b.getAttribute("data-a"),e=d.querySelector("em"),x=d.querySelector("textarea");if(a==="reset"&&!confirm("Tornare alle domande originali di questo livello?"))return;var f=new FormData();f.append("action","ir_us_q");f.append("nonce","' . esc_js(wp_create_nonce('ir_us_q')) . '");f.append("l",d.getAttribute("data-l"));f.append("a",a);f.append("t",x.value);e.textContent="Salvo…";fetch(ajaxurl,{method:"POST",body:f,credentials:"same-origin"}).then(function(q){return q.json()}).then(function(j){if(j.data&&j.data.t!=null){x.value=j.data.t;d.querySelector("span").textContent=j.data.n}e.textContent=(j.data&&j.data.msg)||"Non salvato: ricarica la pagina e riprova."}).catch(function(){e.textContent="Non salvato: controlla la connessione."})})})()</script>';
+}
+add_action('wp_ajax_ir_us_q', function () {
+    if (!current_user_can('manage_options') || !check_ajax_referer('ir_us_q', 'nonce', false)) wp_send_json_error();
+    $l = (int) ($_POST['l'] ?? 0); if ($l < 1 || $l > 5) wp_send_json_error();
+    if (sanitize_key($_POST['a'] ?? '') === 'reset') { $ok = ir_usati_questions_base()[$l]; $ko = []; }
+    else list($ok, $ko) = ir_usati_parse(wp_unslash($_POST['t'] ?? ''));
+    if ($ko) wp_send_json_error(['msg' => 'Non salvato. Riga da correggere: «' . mb_substr($ko[0], 0, 90) . '». Servono la domanda, la risposta giusta e almeno una sbagliata, divise da |.']);
+    if (count($ok) < 8) wp_send_json_error(['msg' => 'Non salvato: servono almeno 8 domande per livello.']);
+    ir_usati_questions_put($l, $ok); if (function_exists('ir_flush_cache')) ir_flush_cache();
+    $n = ir_usati_questions()[$l]; wp_send_json_success(['t' => implode("\n", $n), 'n' => count($n), 'msg' => 'Salvato: ' . count($n) . ' domande.']);
+});
+
 function ir_us_admin_html() {
     $b = ir_us_board(); $nonce = esc_js(wp_create_nonce('ir_us_adm')); $st = get_option('ir_us_stat', []); $st = is_array($st) ? $st : [];
     $o = '<h3>☎️ Quanti ne hai usati: classifica (' . count($b) . ')</h3><p class="description">Sul sito si vedono i primi 10. Qui ci sono tutti: puoi correggere nome e punti o togliere una riga.</p>';
+    $o = ir_us_admin_q() . $o;
     if ($st) {
         $p = []; $tx = ir_texts(); foreach ($st as $k => $v) $p[$k] = (int) $v[1] ? 100 * $v[0] / $v[1] : 0; arsort($p);
         $o .= '<details><summary>Quanti hanno detto «Io sì!» per ogni oggetto</summary><ul>'; foreach ($p as $k => $v) $o .= '<li>' . esc_html(($tx['us_o_' . $k] ?? $k) . ': ' . round($v) . '% (' . (int) $st[$k][0] . ' su ' . (int) $st[$k][1] . ')') . '</li>'; $o .= '</ul></details>';
@@ -314,3 +363,9 @@ add_action('wp_ajax_ir_us_adm', function () {
 });
 /* l'informativa privacy cita il nuovo gioco: si aggiorna la data in alto */
 add_action('init', function () { if (get_option('ir_v426_usati_done')) return; update_option('ir_v426_usati_done', 1, true); update_option('ir_privacy_time', time(), false); }, 60);
+/* 4.26.233: le domande corrette con la 4.26.232 (testi us_q1_1…) passano nel nuovo elenco */
+add_action('init', function () {
+    if (get_option('ir_v426_usq_done')) return; update_option('ir_v426_usq_done', 1, true);
+    $t = get_option('ir_texts', []); if (!is_array($t)) return; $b = ir_usati_questions_base();
+    foreach ($b as $l => $x) { $n = $x; for ($i = 1; $i <= 9; $i++) { $v = trim((string) ($t['us_q' . $l . '_' . $i] ?? '')); if ($v !== '' && !ir_usati_parse($v)[1]) $n[$i - 1] = $v; } if ($n !== $x) ir_usati_questions_put($l, $n); }
+}, 61);
