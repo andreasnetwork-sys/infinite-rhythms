@@ -147,6 +147,31 @@ function ir_sh_latest($n = 10) {
     return array_slice($out, 0, (int) $n);
 }
 
+/* 4.26.226 (Andrea): le tre scritte sotto ogni Short in Home (etichetta in alto, titolo, riga sotto) si possono cambiare
+   dal pannello. Valgono solo per la fila degli Shorts, non per la scheda del brano. Vuoto = scritta automatica. Opzione ir_sh_lbl. */
+function ir_sh_lbl_all() { $l = get_option('ir_sh_lbl', []); return is_array($l) ? $l : []; }
+/** Scritte automatiche di uno Short: ['k' etichetta, 't' titolo, 'a' riga sotto]. */
+function ir_sh_lbl_auto($x) {
+    if (!empty($x['p'])) { $g = ir_page($x['g']); return ['k' => $g ? (string) $g['nome'] : '', 't' => ir_sh_short_title($x['t']), 'a' => (string) $x['a']]; }
+    $t = (string) $x['t']; $k = 'Dal canale'; $a = '';
+    if (preg_match('~^(.{2,40}?)\s*[:|–—-]\s+(.{3,})$~u', $t, $m)) { $t = trim($m[1]); $a = trim($m[2]); } // "Infinite Rhythms: la musica…" → titolo + riga sotto
+    return ['k' => $k, 't' => $t, 'a' => $a];
+}
+/** Scritte da mostrare: quelle scelte da Andrea, altrimenti quelle automatiche. */
+function ir_sh_lbl($x) {
+    $auto = ir_sh_lbl_auto($x); $own = ir_sh_lbl_all()[$x['s']] ?? [];
+    $o = [];
+    foreach (['k', 't', 'a'] as $f) $o[$f] = isset($own[$f]) && trim((string) $own[$f]) !== '' ? (string) $own[$f] : $auto[$f];
+    return $o;
+}
+/* il video di presentazione del canale parte con scritte già sistemate (Andrea può cambiarle) */
+add_action('admin_init', function () {
+    if (get_option('ir_sh_lbl_seed')) return;
+    update_option('ir_sh_lbl_seed', 1, false);
+    $l = ir_sh_lbl_all();
+    if (!isset($l['xa0IXcsshGI'])) { $l['xa0IXcsshGI'] = ['k' => 'Il sito', 't' => 'Infinite Rhythms', 'a' => 'La musica che non smette di girare']; update_option('ir_sh_lbl', $l, false); }
+});
+
 /* ---------- sul sito ---------- */
 /** Fila "Gli ultimi Shorts" della Home (solo le miniature: lo Short parte quando lo tocchi). */
 function ir_sh_home_row() {
@@ -154,12 +179,12 @@ function ir_sh_home_row() {
     if (!$L) return '';
     $o = '<div class="ir-shorts-row" role="list">';
     foreach ($L as $x) {
-        $g = ir_page($x['g']);
+        $g = ir_page($x['g']); $lb = ir_sh_lbl($x); // 4.26.226: sempre tre righe uguali
         $o .= '<button class="ir-short-tile" type="button" role="listitem" data-short="' . esc_attr($x['s']) . '" data-song="' . esc_attr($x['id']) . '" data-a="' . esc_attr($x['a']) . '" data-t="' . esc_attr($x['t']) . '" data-snd="open"'
             . ($g ? ' style="--c:' . esc_attr($g['color']) . '"' : '') . ' aria-label="' . esc_attr('Guarda lo Short: ' . $x['t'] . ($x['a'] !== '' ? ' – ' . $x['a'] : '')) . '">'
             . '<span class="ir-short-img">' . ir_sh_img($x['s']) 
             . '<span class="ir-short-play">' . ir_icon('play') . '</span></span>'
-            . '<span class="ir-short-txt">' . ($g ? '<span class="ir-short-g">' . esc_html($g['nome']) . '</span>' : '') . '<b>' . esc_html(ir_sh_short_title($x['t'])) . '</b><span>' . esc_html($x['a']) . '</span></span></button>';
+            . '<span class="ir-short-txt"><span class="ir-short-g">' . ($lb['k'] !== '' ? esc_html($lb['k']) : '&nbsp;') . '</span><b>' . ($lb['t'] !== '' ? esc_html($lb['t']) : '&nbsp;') . '</b><span class="ir-short-a">' . ($lb['a'] !== '' ? esc_html($lb['a']) : '&nbsp;') . '</span></span></button>';
     }
     return $o . '</div>';
 }
@@ -230,6 +255,12 @@ function ir_sh_page() {
             $raw = wp_unslash((string) ($_POST['link'] ?? ''));
             if (trim($raw) === '') $bad = 'Incolla il link dello Short.';
             else { $r = ir_sh_add_link($raw); if ($r['ok']) $msg = $r['msg']; else $bad = $r['msg']; }
+        } elseif ($do === 'lbl' && preg_match('~^[A-Za-z0-9_-]{11}$~', $sid)) {
+            $l = ir_sh_lbl_all(); $new = [];
+            foreach (['k', 't', 'a'] as $f) { $v = trim(sanitize_text_field(wp_unslash((string) ($_POST['lbl_' . $f] ?? '')))); if ($v !== '') $new[$f] = mb_substr($v, 0, 80); }
+            if ($new) $l[$sid] = $new; else unset($l[$sid]);
+            update_option('ir_sh_lbl', $l, false); ir_flush_cache();
+            $msg = '✅ Scritte salvate: in Home le vedi subito.';
         } elseif ($do === 'delfree') {
             $f = ir_sh_free(); unset($f[$sid]); ir_sh_free_save($f); $msg = '🗑️ Short tolto dal sito. Su YouTube resta.';
         } elseif (!current_user_can('edit_post', $pid)) {
@@ -272,6 +303,10 @@ function ir_sh_page() {
       .ir-shp .res li:hover{background:#f0f6fc}.ir-shp .res b{display:block}
       .ir-shp .tag{display:inline-block;background:#ff2a8a;color:#fff;border-radius:3px;padding:0 5px;font-size:11px;margin-left:4px}
       .ir-shp .free{display:inline-block;background:#fcf0e3;color:#8a4b0f;border-radius:4px;padding:1px 6px;font-size:12px;margin-top:4px}
+      .ir-shp .lk{text-transform:uppercase;letter-spacing:.06em;color:#b32d6b;font-weight:600}
+      .ir-shp form.lbl{display:block;background:#f6f7f7;border:1px solid #dcdcde;border-radius:8px;padding:10px 12px;margin:8px 0 0;white-space:normal;text-align:left}
+      .ir-shp form.lbl label{display:block;margin:0 0 8px;font-weight:600}.ir-shp form.lbl input{display:block;margin-top:3px;font-weight:400}
+      .ir-shp form.lbl input::placeholder{color:#8c8f94}
       .ir-shp .pick{background:#f6f7f7;border:1px solid #dcdcde;border-radius:8px;padding:10px 12px;margin:8px 0 0}
       @media(max-width:782px){.ir-shp td{border:0;padding:4px}.ir-shp tr{border-top:1px solid #ddd}
         .ir-shp td.info{width:auto}.ir-shp .acts{display:block;text-align:left;white-space:normal}.ir-shp .acts .button{margin:4px 4px 0 0;min-height:40px}
@@ -293,11 +328,19 @@ function ir_sh_page() {
       <?php if (!$all): ?><p>Nessuno per ora.</p><?php else: ?><table>
       <?php foreach ($all as $x): ?>
         <tr><td class="th"><img src="https://i.ytimg.com/vi/<?php echo esc_attr($x['s']); ?>/hqdefault.jpg" alt="" loading="lazy"></td>
-          <td class="info"><b><?php echo esc_html($x['t']); ?></b><br><?php if ($x['p']): ?><small><?php echo esc_html($x['a']); ?></small><?php else: ?><span class="free">Non collegato a un brano</span><?php endif; ?></td>
+          <?php $lb = ir_sh_lbl($x); $au = ir_sh_lbl_auto($x); ?>
+          <td class="info"><small class="lk"><?php echo esc_html($lb['k']); ?></small><br><b><?php echo esc_html($lb['t']); ?></b><br><small><?php echo esc_html($lb['a']); ?></small><?php if (!$x['p']): ?><br><span class="free">Non collegato a un brano</span><?php endif; ?></td>
           <td class="acts"><a class="button" href="<?php echo esc_url('https://youtube.com/shorts/' . $x['s']); ?>" target="_blank" rel="noopener">↗ YouTube</a>
+            <button type="button" class="button" data-lbl-open="<?php echo esc_attr($x['s']); ?>">✏️ Scritte</button>
             <button type="button" class="button" data-link="<?php echo esc_attr($x['s']); ?>" data-from="<?php echo (int) $x['p']; ?>"><?php echo $x['p'] ? '🔗 Cambia brano' : '🔗 Collega a un brano'; ?></button>
             <?php if ($x['p']): ?><a class="button" href="<?php echo esc_url(get_edit_post_link($x['p'])); ?>">✏️ Brano</a><?php endif; ?>
-            <form method="post"><?php wp_nonce_field('ir_sh_page'); ?><input type="hidden" name="pid" value="<?php echo (int) $x['p']; ?>"><input type="hidden" name="sid" value="<?php echo esc_attr($x['s']); ?>"><button class="button" name="ir_sh_do" value="<?php echo $x['p'] ? 'del' : 'delfree'; ?>" onclick="return confirm('Togliere questo Short dal sito? Su YouTube resta.')">🗑️</button></form></td></tr>
+            <form method="post"><?php wp_nonce_field('ir_sh_page'); ?><input type="hidden" name="pid" value="<?php echo (int) $x['p']; ?>"><input type="hidden" name="sid" value="<?php echo esc_attr($x['s']); ?>"><button class="button" name="ir_sh_do" value="<?php echo $x['p'] ? 'del' : 'delfree'; ?>" onclick="return confirm('Togliere questo Short dal sito? Su YouTube resta.')">🗑️</button></form>
+            <form method="post" class="lbl" id="irLbl-<?php echo esc_attr($x['s']); ?>" hidden><?php wp_nonce_field('ir_sh_page'); ?><input type="hidden" name="sid" value="<?php echo esc_attr($x['s']); ?>">
+              <p><small>Le tre scritte sotto lo Short in Home. Lascia vuoto per tornare a quella automatica (scritta in grigio).</small></p>
+              <label>Etichetta in alto<input type="text" name="lbl_k" value="<?php echo esc_attr($lb['k'] !== $au['k'] ? $lb['k'] : ''); ?>" placeholder="<?php echo esc_attr($au['k']); ?>" maxlength="80"></label>
+              <label>Titolo<input type="text" name="lbl_t" value="<?php echo esc_attr($lb['t'] !== $au['t'] ? $lb['t'] : ''); ?>" placeholder="<?php echo esc_attr($au['t']); ?>" maxlength="80"></label>
+              <label>Riga sotto<input type="text" name="lbl_a" value="<?php echo esc_attr($lb['a'] !== $au['a'] ? $lb['a'] : ''); ?>" placeholder="<?php echo esc_attr($au['a'] !== '' ? $au['a'] : '(vuota)'); ?>" maxlength="80"></label>
+              <button class="button button-primary" name="ir_sh_do" value="lbl">💾 Salva le scritte</button></form></td></tr>
       <?php endforeach; ?></table><?php endif; ?>
     </div></div>
     <div id="irShPickTpl" hidden><div class="pick"><label><b>Cerca il brano</b></label>
@@ -308,6 +351,7 @@ function ir_sh_page() {
       var L=<?php echo wp_json_encode($pick); ?>,tpl=document.getElementById('irShPickTpl');
       var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
       var norm=function(s){return String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();};
+      document.addEventListener('click',function(e){var o=e.target.closest('[data-lbl-open]');if(!o)return;var f=document.getElementById('irLbl-'+o.getAttribute('data-lbl-open'));if(f){f.hidden=!f.hidden;if(!f.hidden)f.querySelector('input[type=text]').focus();}});
       document.addEventListener('click',function(e){var b=e.target.closest('[data-link]');if(!b)return;
         var td=b.closest('td'),old=td.querySelector('.pick');if(old){old.remove();return;}
         var box=tpl.firstElementChild.cloneNode(true);td.appendChild(box);

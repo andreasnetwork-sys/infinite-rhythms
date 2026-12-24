@@ -338,6 +338,7 @@ function ir_close($data) {
     if ($sp === '' && is_array($cp) && !empty($cp['parent']) && ($pp = ir_page($cp['parent']))) $sp = (string) ($pp['spotify'] ?? ''); // altrimenti quella della raccolta
     $data['spotify'] = $sp;
     $data['ajax'] = admin_url('admin-ajax.php');
+    $data['live'] = function_exists('ir_full_title_pages') ? array_values(ir_full_title_pages()) : []; // 4.26.226: pagine Live Party (escluse da "Compiono gli anni")
     $data['shorts'] = function_exists('ir_sh_feed') ? ir_sh_feed() : []; // 4.26.152: Shorts da scorrere nella finestra
     $data['cmt'] = function_exists('ir_cmt_on') && ir_cmt_on() ? 1 : 0; // 4.26.143: commenti di YouTube
     $data['ver'] = IR_VER;

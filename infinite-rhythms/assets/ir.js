@@ -1015,6 +1015,29 @@
     return { open: open, close: close };
   })();
 
+  /* 4.26.226 (Andrea): scritte sotto gli Shorts in Home tutte uguali. Per ogni riga (etichetta, titolo, riga sotto) si sceglie
+     UNA misura per tutta la fila: la più grande con cui tutte le scritte stanno su una riga (fino a un minimo, poi i puntini). */
+  var ShortFit = (function () {
+    var ROWS = [['.ir-short-g', 9], ['.ir-short-txt b', 11], ['.ir-short-a', 10]], t = 0;
+    function fitRow(row) {
+      if (!row.clientWidth) return;
+      ROWS.forEach(function (r) {
+        var els = [].slice.call(row.querySelectorAll(r[0])); if (!els.length) return;
+        els.forEach(function (el) { el.style.removeProperty('font-size'); });
+        var fs = parseFloat(getComputedStyle(els[0]).fontSize) || 14, k = 1;
+        els.forEach(function (el) { if (el.clientWidth && el.scrollWidth > el.clientWidth + 1) k = Math.min(k, (el.clientWidth - 2) / el.scrollWidth); });
+        if (k < 1) { var n = Math.max(r[1], Math.floor(fs * k * 2) / 2); els.forEach(function (el) { el.style.setProperty('font-size', n + 'px', 'important'); }); }
+      });
+    }
+    function all() { each('.ir-shorts-row', fitRow); }
+    function later() { clearTimeout(t); t = setTimeout(all, 150); }
+    window.addEventListener('resize', later); window.addEventListener('load', later);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(later);
+    if (window.MutationObserver) new MutationObserver(function (ms) { for (var i = 0; i < ms.length; i++) if (ms[i].addedNodes.length) { later(); return; } }).observe(document.documentElement, { childList: true, subtree: true });
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', later); else later();
+    return { all: all };
+  })();
+
   /* ================= jingle della radio ================= */
   var Jingle = (function () {
     var ctx = null, audioEl = null, voices = [], unlocking = false;
@@ -1577,7 +1600,7 @@
       var now = new Date().getFullYear(), ages = [50, 40, 30, 25, 20, 10], list = [];
       // 4.26.47: un brano per età a turno (50, 40, 30, 25, 20, 10…), mescolati in modo diverso ogni giorno
       var seed = Math.floor(Date.now() / 864e5), srnd = function () { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
-      var seen = {}, buckets = ages.map(function (a) { var b = tracks.filter(function (t) { if (+t.y !== now - a || seen[t.id]) return false; seen[t.id] = 1; return true; }); for (var k = b.length - 1; k > 0; k--) { var j = Math.floor(srnd() * (k + 1)), x = b[k]; b[k] = b[j]; b[j] = x; } return b.map(function (t) { return { t: t, a: a }; }); });
+      var seen = {}, buckets = ages.map(function (a) { var b = tracks.filter(function (t) { if (+t.y !== now - a || seen[t.id] || t.f || (D.live || []).indexOf(t.g) > -1) return false; /* 4.26.226 (Andrea): niente Live Party */ seen[t.id] = 1; return true; }); for (var k = b.length - 1; k > 0; k--) { var j = Math.floor(srnd() * (k + 1)), x = b[k]; b[k] = b[j]; b[j] = x; } return b.map(function (t) { return { t: t, a: a }; }); });
       for (var more = true; more;) { more = false; buckets.forEach(function (b) { if (b.length) { list.push(b.shift()); more = true; } }); }
       if (list.length) {
         var shown = list.slice(0, 12);
@@ -2440,7 +2463,7 @@
   /* 4.26.149: le schede dei brani si sistemano solo quando stanno per comparire sullo schermo (prima si misuravano tutte
      insieme, anche 500, a ogni cambio di pagina: il telefono si bloccava per un attimo). */
   var FIT_CARD = '.ir-ttl:not(.ir-full), .ir-artist';
-  var FIT_NC = '#irRoot .ir-short-txt b, #irRoot .ir-short-txt > span:last-child, #irRoot .ir-feature .ir-ttl, #irRoot .ir-feature .ir-artist, #irModal #irMTitle, #irModal #irMArtist, .ir-artmodal .ir-art-name, #irRoot .ir-art-name';
+  var FIT_NC = '#irRoot .ir-feature .ir-ttl, #irRoot .ir-feature .ir-artist, #irModal #irMTitle, #irModal #irMArtist, .ir-artmodal .ir-art-name, #irRoot .ir-art-name';
   var fitIO = null;
   function fitEls(els) {
     els.forEach(function (el) {

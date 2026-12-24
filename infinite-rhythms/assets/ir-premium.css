@@ -2486,3 +2486,10 @@ html.ir-fe-admin body #irRoot .ir-dz .ir-dz-temi button small { display: inline;
   html body #irRoot #cassette .ir-arr-r { right: -16px; }
   html body #irRoot.ir-club #cassette .ir-tapes.ir-tapes-rail > .ir-tape-wrap:not(.is-center) { opacity: .85; }
 }
+
+/* 4.26.226 — scritte sotto gli Shorts tutte uguali: tre righe sempre presenti, centrate, una riga ciascuna (misura unica per la fila, da ir.js) */
+html body #irRoot .ir-short-txt { text-align: center !important; align-items: stretch; }
+html body #irRoot .ir-short-txt > * { display: block !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; min-width: 0; max-width: 100%; }
+html body #irRoot .ir-short-txt .ir-short-g { font: 700 11px/1.3 system-ui, -apple-system, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--c, #e9b48a); }
+html body #irRoot .ir-short-txt b { font: 700 14.5px/1.3 system-ui, -apple-system, sans-serif; color: #fff; }
+html body #irRoot .ir-short-txt .ir-short-a { font: 400 13px/1.3 system-ui, -apple-system, sans-serif; color: rgba(255, 255, 255, .7); }
