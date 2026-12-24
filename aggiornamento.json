@@ -1,5 +1,5 @@
 {
-  "version": "4.26.229",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.229.zip",
-  "notes": "4.26.229: nella pagina \"Il brano del giorno\" l'elenco di tutti i brani diviso per cassetta (Live Party escluso): spunti quelli che vuoi, anche tra cassette diverse e con la ricerca, e salvi una volta sola. I nuovi brani si mescolano tra i generi senza cambiare l'ordine di quelli già in scaletta. La scelta per un giorno preciso resta più in basso. Contiene anche la 4.26.228 (Google)."
+  "version": "4.26.230",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.230.zip",
+  "notes": "4.26.230: anni più sicuri. Il controllo con Discogs prende l'anno solo dai dischi con quel titolo e non si fa più ingannare da un disco isolato molto più vecchio (ristampe datate male, omonimi): era la causa di anni come Californication 1977. In 🧹 Riordina, se IA e Discogs non sono d'accordo l'anno non si cambia."
 }

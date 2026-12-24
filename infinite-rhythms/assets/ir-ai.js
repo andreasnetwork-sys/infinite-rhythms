@@ -145,7 +145,10 @@
     var sum = function (res) {
       if (!res.length) return null;
       var good = res.filter(function (x) { return norm(x.title).indexOf(tk) >= 0; }); if (good.length) res = good;
-      var ys = res.map(function (x) { return +x.year || 0; }).filter(function (y) { return y > 1900; });
+      // 4.26.230: l'anno solo dai dischi che hanno proprio quel titolo; un disco isolato molto più vecchio degli altri
+      // (ristampa datata male, omonimo, bootleg) non conta più: era la causa di anni sbagliati come Californication 1977
+      var ys = good.map(function (x) { return +x.year || 0; }).filter(function (y) { return y > 1900; }).sort(function (p, q) { return p - q; });
+      while (ys.length > 1 && ys[1] - ys[0] > 3) ys.shift();
       var cnt = function (k) { var c = {}; res.forEach(function (x) { (x[k] || []).forEach(function (v) { c[v] = (c[v] || 0) + 1; }); }); return Object.keys(c).sort(function (p, q) { return c[q] - c[p]; }).slice(0, 6); };
       var cs = {}; res.forEach(function (x) { if (x.country) cs[x.country] = (cs[x.country] || 0) + 1; });
       return { year: ys.length ? String(Math.min.apply(null, ys)) : '', genres: cnt('genre'), styles: cnt('style'), countries: Object.keys(cs).sort(function (p, q) { return cs[q] - cs[p]; }).slice(0, 3), n: res.length };

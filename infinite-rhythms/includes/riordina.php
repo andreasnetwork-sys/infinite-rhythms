@@ -340,7 +340,7 @@ function ir_ro_page() {
             var ay=String(a.anno||'').match(/\d{4}/); ay=ay?ay[0]:''; var dy=b.dc&&b.dc.year?b.dc.year:'';
             var ny='', yWarn='';
             if(ay&&dy&&ay!==dy) yWarn='l’IA dice '+ay+', Discogs dice '+dy;
-            var best=ay||dy; if(ay&&dy&&ay!==dy) best=dy; // in caso di dubbio vale la prima edizione di Discogs
+            var best=ay||dy; if(ay&&dy&&ay!==dy) best=''; // 4.26.230: se IA e Discogs non sono d'accordo l'anno non si cambia (resta l'avviso)
             if(best&&best!==String(b.y||'')) ny=best;
             var to=target(hub,ny||b.y,b.g);
             if(hub===b.hub&&!ny){ if(conf!=='bassa') okIds.push(b.id); return; }
