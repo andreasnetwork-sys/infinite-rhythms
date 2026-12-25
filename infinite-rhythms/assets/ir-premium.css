@@ -2493,3 +2493,25 @@ html body #irRoot .ir-short-txt > * { display: block !important; white-space: no
 html body #irRoot .ir-short-txt .ir-short-g { font: 700 11px/1.3 system-ui, -apple-system, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--c, #e9b48a); }
 html body #irRoot .ir-short-txt b { font: 700 14.5px/1.3 system-ui, -apple-system, sans-serif; color: #fff; }
 html body #irRoot .ir-short-txt .ir-short-a { font: 400 13px/1.3 system-ui, -apple-system, sans-serif; color: rgba(255, 255, 255, .7); }
+
+/* 4.26.236: Chi sono, "Perché l'ho fatto" e "Cosa ci trovi" */
+html body #irRoot .ir-cs-about { margin: 0 0 34px; }
+html body #irRoot .ir-cs-about-t { margin: 0 0 10px !important; font-family: var(--cam-display, var(--ir-display, inherit)); font-size: clamp(23px, 4vw, 30px) !important; font-weight: 600; line-height: 1.2; color: #fff; text-align: center !important; }
+html body #irRoot .ir-cs-about-t em { font-style: normal; color: var(--pm-gold2, var(--c)); }
+html body #irRoot .ir-cs-why { max-width: none !important; margin: 0 0 26px !important; font-size: 18px; line-height: 1.7; color: #ece7f5; text-align: justify !important; text-align-last: left !important; hyphens: auto; -webkit-hyphens: auto; }
+html body #irRoot .ir-cs-what { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+html body #irRoot .ir-cs-what li { margin: 0; padding: 0; min-width: 0; }
+html body #irRoot .ir-cs-go { display: grid !important; grid-template-columns: 38px minmax(0, 1fr) 14px; align-items: center; gap: 12px; height: 100%; box-sizing: border-box; padding: 14px; border: 1px solid color-mix(in srgb, var(--q) 38%, rgba(255, 255, 255, .06)); border-radius: 14px; background: #101013; color: #fff !important; text-align: left; text-decoration: none !important; transition: border-color .2s, transform .2s; }
+html body #irRoot .ir-cs-go-i { font-size: 27px; line-height: 1; text-align: center; }
+html body #irRoot .ir-cs-go-x { min-width: 0; text-align: left !important; }
+html body #irRoot .ir-cs-go-x b { display: block; font-size: 17px; font-weight: 700; line-height: 1.25; color: #fff; }
+html body #irRoot .ir-cs-go-x span { display: block; margin-top: 3px; font-size: 14.5px; line-height: 1.4; color: #c9c4d3; text-align: left !important; text-wrap: pretty; }
+html body #irRoot .ir-cs-go-f { font-size: 24px; line-height: 1; color: var(--q); }
+html body #irRoot .ir-cs-go:focus-visible { outline: 2px solid var(--q); outline-offset: 2px; }
+@media (hover: hover) { html body #irRoot .ir-cs-go:hover { border-color: var(--q); transform: translateY(-2px); } }
+@media (max-width: 760px) {
+  html body #irRoot .ir-cs-about { margin-bottom: 26px; }
+  html body #irRoot .ir-cs-why { font-size: 17px; line-height: 1.6; margin-bottom: 22px !important; }
+  html body #irRoot .ir-cs-what { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  html body #irRoot .ir-cs-go { padding: 11px 12px; }
+}

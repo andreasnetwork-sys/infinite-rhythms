@@ -1319,7 +1319,7 @@ function ir_settings_page() {
               <li><strong>Nuova traccia:</strong> scrivi il titolo così <code>A1 · Prima di noi</code> e dal menu “Paragrafo” scegli <strong>Titolo 2</strong>. La lettera decide il lato (A = Lato A, B = Lato B), il numero l’ordine nell’elenco.</li>
               <li><strong>Frase in grande:</strong> la prima <strong>citazione</strong> di una traccia (pulsante con le virgolette “ ”) diventa la frase grande che si vede scorrendo.</li>
             </ol>
-            <p class="description">L’elenco delle tracce e i minuti di lettura si aggiornano da soli. I nomi dei lati e del nastro delle generazioni sono più in basso in questa scheda. Se svuoti tutto e salvi, torna il testo di partenza.</p>
+            <p class="description">L’elenco delle tracce e i minuti di lettura si aggiornano da soli. I nomi dei lati, il nastro delle generazioni e i riquadri “Perché l’ho fatto” e “Cosa ci trovi” sono più in basso in questa scheda. Se svuoti tutto e salvi, torna il testo di partenza.</p>
             <?php wp_editor($s['cs_storia'], 'ir_cs_storia', ['textarea_name' => 'ir_settings[cs_storia]', 'textarea_rows' => 22, 'media_buttons' => false, 'teeny' => false]); ?>
             <h2>Pagina “Chi sono” — la tua generazione</h2>
             <p class="description">Testo di prima (dalla 4.26.7 la pagina Chi sono usa la storia a cassetta qui sopra). Lo tengo salvato nel caso ti serva.</p>

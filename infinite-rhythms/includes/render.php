@@ -1488,6 +1488,22 @@ function ir_cs_parse($html) {
     }
     return [$intro, $tracks];
 }
+/** 4.26.236: perché esiste il sito e cosa c'è dentro, prima delle tracce. Ogni riga porta alla sua sezione. */
+function ir_cs_about($s) {
+    $rows = '';
+    foreach ([
+        ['song', '🎵', home_url('/#cassette'), '#ff2a8a'],
+        ['diz', '📺', (string) ($s['diz_url'] ?? ''), '#ffd600'],
+        ['anni', '📅', (string) ($s['anni_url'] ?? ''), '#00e5ff'],
+        ['gio', '🕹️', (string) ($s['giochi_url'] ?? ''), '#8fbf8a'],
+    ] as $r) {
+        if ($r[2] === '') continue;
+        $rows .= '<li><a class="ir-cs-go" href="' . esc_url($r[2]) . '" style="--q:' . esc_attr($r[3]) . '" data-snd="click"><span class="ir-cs-go-i" aria-hidden="true">' . $r[1] . '</span>'
+            . '<span class="ir-cs-go-x"><b>' . ir_t('cs_wh_' . $r[0]) . '</b><span>' . ir_t('cs_wh_' . $r[0] . '_d') . '</span></span><span class="ir-cs-go-f" aria-hidden="true">›</span></a></li>';
+    }
+    return '<div class="ir-cs-about"><h2 class="ir-cs-about-t">' . ir_title('cs_why_t') . '</h2><p class="ir-cs-why" lang="it">' . ir_t('cs_why') . '</p>'
+        . '<h2 class="ir-cs-about-t">' . ir_title('cs_wh_t') . '</h2><ul class="ir-cs-what">' . $rows . '</ul></div>';
+}
 function ir_render_chisono() {
     $s = ir_settings();
     $home = ir_home_page();
@@ -1502,7 +1518,7 @@ function ir_render_chisono() {
     // il nastro delle generazioni: da una bobina all'altra, senza spezzarsi
     $o .= '<figure class="ir-cs-chain" aria-label="' . esc_attr(ir_t('cs_chain_t')) . '"><figcaption>' . ir_t('cs_chain_t') . '</figcaption><ol>';
     foreach (['cs_g1', 'cs_g2', 'cs_g3', 'cs_g4'] as $k => $g) $o .= '<li class="ir-cs-gen ir-cs-gen' . ($k + 1) . '"><span class="ir-cs-reel" aria-hidden="true"></span><span>' . ir_t($g) . '</span></li>';
-    $o .= '</ol></figure>';
+    $o .= '</ol></figure>' . ir_cs_about($s);
     if ($tracks) {
         $o .= '<nav class="ir-cs-idx" id="cs-tracce" aria-label="Tracce"><p class="ir-cs-idx-h">' . ir_t('cs_idx', ['n' => count($tracks), 'm' => $min]) . '</p>';
         $cur = null;

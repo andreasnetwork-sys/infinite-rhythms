@@ -1,5 +1,5 @@
 {
-  "version": "4.26.235",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.235.zip",
-  "notes": "4.26.235: il pulsante \"Condividi il sito\", in fondo a ogni pagina, manda una frase nuova che racconta tutto il sito e la copia anche negli appunti, così su Facebook, Instagram e TikTok basta incollarla. Contiene dalla 4.26.232 alla 4.26.234 (gioco \"Quanti ne hai usati?\" con le domande sempre diverse)."
+  "version": "4.26.236",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.236.zip",
+  "notes": "4.26.236: nella pagina Chi sono, prima delle 8 tracce, ci sono \"Perché l'ho fatto\" e \"Cosa ci trovi\", con quattro pulsanti che portano a canzoni, Enciclopop, Amarcord e giochi. I testi si cambiano dal pannello, scheda Chi sono."
 }
