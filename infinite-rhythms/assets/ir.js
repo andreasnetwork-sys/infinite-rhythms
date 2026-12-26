@@ -1764,7 +1764,7 @@
   })();
   /* 4.26.16 — Giochi: quiz del juke-box a 3 livelli. Domande, tempo e punti li decide il sito; qui grafica, suoni, gradi e collezione (salvati sul telefono). */
   var Game = (function () {
-    var keys = false, gid = '', q = null, timer = null, t0 = 0, secNow = 15, busy = false, last = null, score = 0, endData = null, board = null, bLv = 'facile', bTab = 'week', lv = 'facile', help = {}, fast = false, played = 0, cert = null;
+    var keys = false, gid = '', q = null, timer = null, t0 = 0, secNow = 15, busy = false, last = null, score = 0, endData = null, board = null, bLv = 'facile', bTab = 'week', lv = 'facile', help = {}, fast = false, played = 0, cert = null, cfg = null, ch = null;
     var RANKS = [0, 2000, 6000, 15000, 30000, 60000];
     var ACH = ['prima', 'tutto', 'combo5', 'combo10', 'diff', 'lampo', 'noaiuti', 'maratona', 'fedele', 'podio', 'd60', 'd70', 'd80', 'd90', 'd2000', 'cartoni'];
     var ACHC = ['#ff2a8a', '#2bff6e', '#ff7a1a', '#ff3b5c', '#b026ff', '#00e5ff', '#ffd600', '#2bff6e', '#ff2a8a', '#ffd600', '#3fb950', '#ff9f1a', '#ff2a8a', '#00e5ff', '#b026ff', '#ffd600'];
@@ -1924,7 +1924,8 @@
       busy = true; msg('irGqMsg', '');
       lss('audio', audioOn() ? 1 : 0);
       lv = chipVal('lv') || 'facile';
-      post('ir_gq_start', { lv: lv, g: chipVal('g'), d: chipVal('d'), n: chipVal('n') || 10 }).then(function (r) {
+      cfg = { lv: lv, g: chipVal('g'), d: chipVal('d'), n: +chipVal('n') || 10, gl: genLabel() };
+      post('ir_gq_start', { lv: cfg.lv, g: cfg.g, d: cfg.d, n: cfg.n }).then(function (r) {
         if (!r || !r.success) { busy = false; msg('irGqMsg', (r && r.data && r.data.msg) || tx('err')); return; }
         gid = r.data.gid; score = 0; endData = null; fast = false; cert = null; q = null; hud(r.data.n);
         $('irGqScore').textContent = '0'; $('irGqCombo').hidden = true;
@@ -2036,7 +2037,7 @@
       var rec = ls('rec', {}), isRec = d.tot > (rec[d.lv] || 0); if (isRec) { rec[d.lv] = d.tot; lss('rec', rec); }
       var tot0 = ls('tot', 0), tot1 = tot0 + d.tot; lss('tot', tot1); played = ls('games', 0) + 1; lss('games', played);
       var st = $('irGqStats'); st.innerHTML = '';
-      [tx('st_ok', { giuste: d.good, n: d.n }), d.maxc >= 2 ? tx('st_combo', { c: d.maxc }) : '', d.bonus ? tx('st_bonus', { punti: fmt(d.bonus) }) : '', isRec ? tx('st_rec') : ''].forEach(function (x) { if (x) st.appendChild(el('li', '', x)); });
+      [tx('st_ok', { giuste: d.good, n: d.n }), d.maxc >= 2 ? tx('st_combo', { c: d.maxc }) : '', d.bonus ? tx('st_bonus', { punti: fmt(d.bonus) }) : '', isRec ? tx('st_rec') : '', chResult(d.tot)].forEach(function (x) { if (x) st.appendChild(el('li', '', x)); });
       // cassette sbloccate
       var a = ['prima']; var big = d.n >= 10, ok80 = pc >= 0.8;
       if (big && pc >= 1) a.push('tutto'); if (d.maxc >= 5) a.push('combo5'); if (d.maxc >= 10) a.push('combo10'); if (d.lv === 'difficile') a.push('diff');
@@ -2129,8 +2130,49 @@
         a.href = u; a.download = 'attestato-infinite-rhythms.png'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 4000);
       });
     }
+    /* ----- 4.26.245: sfida un amico. La sfida NON si salva sul sito: punti, genere, anni, livello e numero di domande viaggiano nel link ----- */
+    function genLabel() {
+      var on = function (f) { var c = document.querySelector('#irGq [data-f="' + f + '"] .is-on'); return c && c.getAttribute('data-v') ? c.textContent.trim() : ''; };
+      return [on('g') || tx('sh_all'), on('d')].filter(Boolean).join(', ');
+    }
+    function lvLabel(k) { return ((G().lv || {})[k] || {}).l || k; }
+    function invite() {
+      var c = cfg || { lv: lv, g: '', d: '', n: 10, gl: tx('sh_all') }, u = new URL(G().url || location.href, location.href), p = u.searchParams;
+      u.hash = ''; p.set('gioco', 'jukebox');
+      if (score > 0) p.set('sfida', Math.round(score));
+      if (c.g) p.set('genere', c.g); if (c.d) p.set('anni', c.d);
+      p.set('livello', c.lv); p.set('domande', c.n);
+      return { m: tx('sh_msg', { punti: fmt(score), genere: c.gl, livello: lvLabel(c.lv) }), url: u.href };
+    }
+    function pick(f, v) {
+      var g = document.querySelector('#irGq [data-f="' + f + '"]'); if (!g || !v) return;
+      var b = [].filter.call(g.querySelectorAll('[data-v]'), function (x) { return x.getAttribute('data-v') === v; })[0]; if (!b) return;
+      each('[data-v]', function (x) { x.classList.toggle('is-on', x === b); x.setAttribute('aria-checked', x === b ? 'true' : 'false'); }, g);
+    }
+    function readCh() {
+      ch = null; var p = new URLSearchParams(location.search);
+      pick('g', p.get('genere')); pick('d', p.get('anni')); pick('lv', p.get('livello')); pick('n', p.get('domande'));
+      var pts = /^\d{1,5}$/.test(p.get('sfida') || '') ? +p.get('sfida') : 0, box = $('irGqCh'); if (!pts || !box) return;
+      ch = { p: pts, lv: chipVal('lv'), g: chipVal('g'), d: chipVal('d'), n: +chipVal('n') || 10 };
+      $('irGqChT').textContent = tx('ch_t', { punti: fmt(pts) });
+      var i = tx('ch_i', { genere: genLabel(), livello: lvLabel(ch.lv), n: ch.n }); $('irGqChI').textContent = i.charAt(0).toUpperCase() + i.slice(1);
+      box.hidden = false;
+    }
+    /* la sfida vale solo a parità di scelte: con un altro livello o un altro genere i punti non si possono confrontare */
+    function chResult(tot) {
+      if (!ch || !cfg || ch.lv !== cfg.lv || ch.g !== cfg.g || ch.d !== cfg.d || ch.n !== cfg.n) return '';
+      return tx(tot > ch.p ? 'ch_win' : tot === ch.p ? 'ch_tie' : 'ch_lose', { punti: fmt(ch.p), mancano: fmt(Math.abs(ch.p - tot)) });
+    }
+    function copyInvite() {
+      var v = invite(), s = v.m + ' ' + v.url, ok = function () { toast(tx('copied')); };
+      var old = function () {
+        var t = el('textarea'); t.value = s; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;top:0;left:0;opacity:0'; document.body.appendChild(t); t.select(); t.setSelectionRange(0, s.length);
+        var done = false; try { done = document.execCommand('copy'); } catch (e) {} t.remove(); if (done) ok(); else window.prompt(tx('copy'), s);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(s).then(ok, old); else old();
+    }
     function shareScore() {
-      var L = (G().lv || {})[lv] || {}, url = G().url || location.href.split('#')[0], m = tx('sh_msg', { punti: fmt(score), livello: L.l || lv });
+      var v = invite(), url = v.url, m = v.m;
       certBlob(function (b) {
         try {
           if (b && navigator.canShare && window.File) { var f = new File([b], 'attestato-infinite-rhythms.png', { type: 'image/png' }); if (navigator.canShare({ files: [f] })) { navigator.share({ files: [f], text: m + ' ' + url }).catch(function () {}); return; } }
@@ -2178,6 +2220,7 @@
       if (!$('irGq')) return;
       if (ls('audio', 1) === 0 && $('irGqAudio')) $('irGqAudio').checked = false;
       ['lv', 'g', 'd', 'n'].forEach(function (f) { radio(f); });
+      cfg = null; readCh();
       var nl = $('irGqNext').querySelector('span'); if (nl) nl.setAttribute('data-l', nl.textContent);
       $('irGqGo').addEventListener('click', function () { if (!$('irGqSetup').hidden) start(); });
       var p1 = $('irCab1P'); if (p1) p1.addEventListener('click', function () { sfx('click'); if (!$('irGqSetup').hidden) start(); });
@@ -2201,6 +2244,7 @@
       $('irGqListen').addEventListener('click', function () { if (last) P.play(last); });
       $('irGqAgain').addEventListener('click', function () { paintMe(); show('irGqSetup'); });
       $('irGqShare').addEventListener('click', shareScore);
+      $('irGqCopy').addEventListener('click', copyInvite);
       $('irGqCertSave').addEventListener('click', certSave);
       $('irGqSave').addEventListener('submit', save);
       $('irGqNick').addEventListener('input', function () { if (cert) drawCert(cert); });

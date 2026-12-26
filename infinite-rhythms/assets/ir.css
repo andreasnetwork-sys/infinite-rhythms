@@ -2026,3 +2026,9 @@ html.ir-gq-fs,html.ir-gq-fs body{overflow:hidden}
 #irRoot .ir-cz-txt .ir-m-text a { color: inherit !important; text-decoration: underline !important; }
 #irRoot .ir-cz-more { display: flex; flex-wrap: wrap; gap: 10px; margin: 34px 0 0; }
 @media (max-width: 760px) { #irRoot .ir-cz-act .ir-btn { flex: 1 1 100%; justify-content: center; } #irRoot .ir-cz-act .ir-line { flex: 1 1 auto; justify-content: center; } #irRoot .ir-cz-more .ir-line { flex: 1 1 100%; justify-content: center; } }
+
+/* ================= 4.26.245: sfida ricevuta con il link (quiz del juke-box) ================= */
+.ir .ir-gq-ch{display:grid;gap:6px;margin:14px 0 18px;padding:14px 16px;border:2px solid #ffd600;border-radius:8px;background:rgba(255,214,0,.08);text-align:left}
+.ir .ir-gq-ch[hidden]{display:none}
+.ir .ir-gq-ch b{color:#ffd600;font-size:18px;line-height:1.3}
+.ir .ir-gq-ch span{color:#f3ead2;font-size:15px;line-height:1.45}

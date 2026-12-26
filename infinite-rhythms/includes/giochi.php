@@ -385,8 +385,9 @@ function ir_gq_close_q($gid, &$st, $c, $skip = false) {
         $unused = array_sum($st['help']);
         $bonus = (int) round($unused * 50 * $st['x']);
         $st['pts'] += $bonus;
-        $out += ['end' => 1, 'bonus' => $bonus, 'unused' => $unused, 'tot' => $st['pts'], 'n' => count($st['q']), 'maxc' => (int) $st['maxc'], 'lv' => $st['lv'], 'f' => $st['f'], 'fg' => $st['fg'], 'fd' => $st['fd'],
-            'cart' => ($st['fg'] !== '' && ir_gq_is_cartoni($st['fg'])) ? 1 : 0, 'helps' => 3 - $unused];
+        // 4.26.245: con += restavano 'end' => 0 e i punti senza bonus: la partita non arrivava mai al punteggio finale
+        $out = ['end' => 1, 'bonus' => $bonus, 'unused' => $unused, 'tot' => $st['pts'], 'n' => count($st['q']), 'maxc' => (int) $st['maxc'], 'lv' => $st['lv'], 'f' => $st['f'], 'fg' => $st['fg'], 'fd' => $st['fd'],
+            'cart' => ($st['fg'] !== '' && ir_gq_is_cartoni($st['fg'])) ? 1 : 0, 'helps' => 3 - $unused] + $out;
     }
     ir_gq_put($gid, $st);
     return $out;
@@ -888,6 +889,17 @@ function ir_gq_js_texts() {
     return $out;
 }
 
+/** 4.26.245: anteprima (WhatsApp, Facebook) del link "Sfida un amico": ?gioco=jukebox&sfida=850&genere=rock&anni=80&livello=medio&domande=10 */
+function ir_gq_og() {
+    if (is_admin() || ($_GET['gioco'] ?? '') !== 'jukebox') return null;
+    $p = min(99999, absint($_GET['sfida'] ?? 0)); if (!$p) return null;
+    $args = ['gioco' => 'jukebox', 'sfida' => $p];
+    foreach (['genere', 'anni', 'livello', 'domande'] as $k) { $v = is_string($_GET[$k] ?? null) ? sanitize_key($_GET[$k]) : ''; if ($v !== '') $args[$k] = $v; }
+    $txt = function ($k, $r = []) { return wp_strip_all_tags(html_entity_decode(ir_t($k, $r), ENT_QUOTES)); };
+    return ['t' => $txt('gq_ch_og', ['punti' => number_format($p, 0, ',', '.')]), 'd' => $txt('gq_ch_og_d'),
+        'img' => IR_URL . 'assets/img/logo-condivisione.jpg?v=' . IR_VER, 'url' => add_query_arg($args, strtok((string) home_url(add_query_arg([])), '?'))];
+}
+
 /* ---------- pagina ---------- */
 function ir_render_giochi() {
     $s = ir_settings();
@@ -933,6 +945,7 @@ function ir_render_giochi() {
         . '<h1 class="ir-sr">' . ir_t('gq_t') . '</h1>'
         // scelta (fuori dal cabinato)
         . '<div class="ir-gq-box ir-gq-setup ir-gq-arcade" id="irGqSetup">'
+        . '<div class="ir-gq-ch" id="irGqCh" role="status" hidden><b id="irGqChT"></b><span id="irGqChI"></span></div>' // 4.26.245: sfida ricevuta con il link
         . '<p class="ir-gq-lab"><em>1</em>' . ir_t('gq_lev') . '</p><div class="ir-gq-lvs" role="radiogroup" data-f="lv">' . $lvh . '</div>'
         . '<p class="ir-gq-lab"><em>2</em>' . ir_t('gq_genre') . '</p>' . $chips('g', $f['g'])
         . '<p class="ir-gq-lab"><em>3</em>' . ir_t('gq_dec') . '</p>' . $chips('d', $f['d'])
@@ -971,7 +984,7 @@ function ir_render_giochi() {
         . '<div class="ir-gq-code" id="irGqCode" hidden><p><b>🔑 ' . ir_t('gq_rc_t') . '</b></p><p class="ir-gq-code-v" id="irGqCodeV"></p><p>' . ir_t('gq_rc_i') . '</p><button type="button" class="ir-arc" id="irGqCodeCopy">' . ir_t('gq_rc_copy') . '</button></div>'
         . '<div class="ir-gq-pick" id="irGqPick" hidden><p><b>' . ir_t('gq_pick_t') . '</b><br>' . ir_t('gq_pick_i') . '</p><div class="ir-gq-pick-list" id="irGqPickList"></div></div>'
         . '<div class="ir-gq-cert"><canvas id="irGqCert" width="1080" height="1350" aria-label="Attestato"></canvas>'
-        . '<div class="ir-gq-res-btns"><button type="button" class="ir-arc" id="irGqCertSave">⬇ ' . ir_t('gq_cert_save') . '</button><button type="button" class="ir-arc" id="irGqShare">' . ir_icon('share') . ir_t('gq_share') . '</button></div></div>'
+        . '<div class="ir-gq-res-btns"><button type="button" class="ir-arc" id="irGqCertSave">⬇ ' . ir_t('gq_cert_save') . '</button><button type="button" class="ir-arc" id="irGqShare">' . ir_icon('share') . ir_t('gq_share') . '</button><button type="button" class="ir-arc ir-arc-c" id="irGqCopy">' . ir_t('gq_copy') . '</button></div></div>'
         . '<div class="ir-gq-res-btns ir-gq-again"><button type="button" class="ir-arc ir-arc-y" id="irGqAgain">' . ir_t('gq_again') . '</button></div></div>'
         . '<div class="ir-gq-box ir-gq-me" id="irGqMe"><div class="ir-gq-rank"><span class="ir-gq-rank-ic" aria-hidden="true">📼</span><div><small>' . ir_t('gq_rank_k') . '</small><b id="irGqRank"></b><div class="ir-gq-bar"><i id="irGqRankBar"></i></div><small id="irGqRankNext"></small></div></div>'
         . '<p class="ir-gq-as" id="irGqAs" hidden></p>'
