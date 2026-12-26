@@ -46,6 +46,7 @@ function ir_gg_settings_checks() {
         if (defined('WPSEO_VERSION') && (string) get_post_meta($id, '_yoast_wpseo_meta-robots-noindex', true) === '1') { $bad++; $o[] = [false, 'In Yoast la pagina "' . $n . '" è nascosta a Google. Aprila, scendi al riquadro Yoast → Avanzate e scegli "Sì" a mostrarla nei risultati di ricerca.', (string) get_edit_post_link($id, 'raw'), 'Apri la pagina']; }
     }
     if (!$bad) $o[] = [true, 'Nessuna pagina musicale è nascosta a Google.', '', ''];
+    if ($n = count(ir_cz_map())) $o[] = [true, number_format_i18n($n) . ' canzoni hanno la loro pagina nella mappa per Google (solo quelle con un "Lo sapevi che…" completo).', '', '']; // 4.26.244
     return $o;
 }
 

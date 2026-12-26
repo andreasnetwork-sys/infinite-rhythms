@@ -1999,7 +1999,7 @@ html.ir-gq-fs,html.ir-gq-fs body{overflow:hidden}
 /* 4.26.122: brano trovato con la ricerca (o link condiviso): cornice luminosa ben visibile in tutte le grafiche, anche dove le animazioni sono spente */
 #irRoot .ir-card.is-flash{outline:3px solid var(--ir-accent,#ff2a8a)!important;outline-offset:4px!important;box-shadow:0 0 0 7px rgba(255,255,255,.08),0 0 28px 6px var(--ir-accent,#ff2a8a)!important;transition:outline-color .3s,box-shadow .3s;position:relative;z-index:2}
 
-/* ================= una pagina per ogni canzone (/canzone/…) ================= */
+/* ================= 4.26.244: una pagina per ogni canzone (/canzone/…) ================= */
 #irRoot .ir-card .ir-ttl a, #irRoot .ir-card .ir-artist.ir-swap a { color: inherit !important; text-decoration: none !important; font: inherit !important; letter-spacing: inherit !important; }
 #irRoot .ir-card .ir-ttl a:hover, #irRoot .ir-card .ir-ttl a:focus-visible, #irRoot .ir-card .ir-artist.ir-swap a:hover { text-decoration: underline !important; text-underline-offset: 4px; text-decoration-thickness: 1px !important; }
 #irRoot .ir-cz { max-width: 860px; padding-top: 18px; padding-bottom: 40px; text-align: left; }

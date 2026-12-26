@@ -1,6 +1,6 @@
 <?php
 if (!defined('ABSPATH')) exit;
-/* Una pagina per ogni canzone (Andrea, 26/12/2026): /canzone/napule-e-pino-daniele-2437/
+/* 4.26.244 — una pagina per ogni canzone (Andrea, 26/12/2026): /canzone/napule-e-pino-daniele-2437/
    Prima un brano si apriva solo dentro la pagina del suo decennio (?brano=…) e il "Lo sapevi che…" arrivava al tocco: Google non lo leggeva.
    - Il numero in fondo all'indirizzo è l'ID del brano: se Andrea corregge titolo o artista l'indirizzo vecchio porta da solo a quello nuovo (301).
    - Non si creano pagine in WordPress e non si scrive niente nel database: la pagina usa quella del genere (tema, menu, sfondo).

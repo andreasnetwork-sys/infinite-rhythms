@@ -1,5 +1,5 @@
 {
-  "version": "4.26.243",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.243.zip",
-  "notes": "4.26.243: altre 19 biografie brevi: in tutto sono 87 su 95. Le trovi in «Controlla le biografie»."
+  "version": "4.26.244",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.244.zip",
+  "notes": "4.26.244: ogni canzone ha la sua pagina, con il video e il «Lo sapevi che…» leggibile da Google. Negli elenchi si apre toccando il titolo. Le canzoni senza testo (come le House) non vanno su Google. Dopo l'aggiornamento premi «Cancella cache» di Aruba."
 }
