@@ -15,8 +15,10 @@
   function log(t, bad) { var d = document.createElement('div'); d.style.cssText = 'padding:2px 0;font-size:13px;' + (bad ? 'color:#b32d2e' : ''); d.textContent = t; var L = $('irBioLog'); L.insertBefore(d, L.firstChild); }
 
   /* foto libere dalla voce di Wikipedia (it, poi en): solo file di Commons con autore e licenza */
-  function gallery(title, mainSrc) {
+  /* T = { it: titolo, en: titolo }: solo le voci di quell'artista, mai una pagina con lo stesso titolo in un'altra lingua (4.26.238) */
+  function gallery(T, mainSrc) {
     function langPics(lang) {
+      var title = T[lang]; if (!title) return Promise.resolve([]);
       var A = 'https://' + lang + '.wikipedia.org/w/api.php?origin=*&format=json&';
       return jget(A + 'action=query&redirects=1&prop=images&imlimit=60&titles=' + encodeURIComponent(title)).then(function (r) {
         var pg = r.query && r.query.pages && r.query.pages[Object.keys(r.query.pages)[0]];
@@ -34,7 +36,7 @@
             Object.keys(pgs).forEach(function (k) {
               var ii = pgs[k].imageinfo && pgs[k].imageinfo[0]; if (!ii || !ii.thumburl || !ii.extmetadata) return;
               var m = ii.extmetadata, lic = m.LicenseShortName ? m.LicenseShortName.value : '';
-              if (!lic || /fair use|non.free/i.test(lic) || ii.width < 400 || ii.thumburl.indexOf('https://upload.wikimedia.org/') !== 0) return;
+              if (!lic || /fair use|non.free/i.test(lic) || ii.width < 400 || !/^https:\/\/(upload|thumb)\.wikimedia\.org\//.test(ii.thumburl)) return;
               if (mainSrc && ii.thumburl.split('/').slice(-2)[0] === mainSrc.split('/').slice(-2)[0]) return;
               var who = m.Artist ? plain(m.Artist.value) : 'Autore sconosciuto';
               out.push({ src: ii.thumburl, credit: 'Foto: ' + who.slice(0, 80) + ', ' + lic + ', via Wikimedia Commons' });
@@ -45,28 +47,40 @@
     });
   }
 
+  function none(t) { var e = new Error(t); e.none = true; return e; }
   /* l'IA riscrive la biografia dal testo di Wikipedia (niente fatti nuovi) */
   function rewrite(name, w) {
-    if (!C.hasKey || !window.IRAI) return Promise.resolve({ html: w.html, ai: 0 });
+    var foreign = w.lang && w.lang !== 'it';
+    function raw() { if (foreign) throw new Error('voce solo in inglese, l\'IA non l\'ha tradotta'); return { html: w.html, ai: 0 }; }
+    if (!C.hasKey || !window.IRAI) return foreign ? Promise.reject(none('voce solo in inglese: serve la chiave Gemini')) : Promise.resolve(raw());
     var src = plain(w.html).slice(0, 9000);
     var prompt = 'Sei l\'autore del sito italiano "Infinite Rhythms", musica degli anni \'60-2000, tono caldo e chiaro, scritto da un uomo della Generazione X.\n'
-      + 'Scrivi la biografia di "' + name + '" usando SOLO i fatti della FONTE (Wikipedia). Non inventare date, premi o aneddoti; niente testi di canzoni.\n'
+      + 'Scrivi la biografia di "' + name + '" usando SOLO i fatti della FONTE (Wikipedia). Non inventare date, premi o aneddoti; niente testi di canzoni; niente saluti ai lettori.\n'
+      + 'Se la FONTE non parla proprio di "' + name + '" come cantante, gruppo o DJ, rispondi {"no": 1} e basta.\n'
       + 'FONTE:\n<<<\n' + src + '\n>>>\n'
       + 'Rispondi SOLO con JSON: {"bio": "HTML con 3-5 paragrafi <p> (chi è, come ha iniziato, i successi più noti, l\'eredità), qualche <strong> sulle parole chiave, tra i paragrafi al massimo due <h4> brevi"}. Italiano semplice, frasi brevi, massimo 220 parole.';
     return window.IRAI.gAsk(prompt).then(function (g) {
+      if (g && g.no) throw none('la voce trovata non parla di questo artista');
       var h = String(g.bio || '').replace(/<(\/?)(script|style|iframe)[^>]*>/gi, '').trim();
-      return h.length > 200 ? { html: h, ai: 1 } : { html: w.html, ai: 0 };
+      return h.length > 200 ? { html: h, ai: 1 } : raw();
     });
+  }
+
+  function titles(w, wiki) {
+    var T = {}, m;
+    if (w) { T[w.lang || 'it'] = w.title; if (w.enTitle) T.en = w.enTitle; }
+    else if (wiki && (m = wiki.match(/\/\/(it|en)\.wikipedia\.org\/wiki\/([^#?]+)/))) { try { T[m[1]] = decodeURIComponent(m[2]).replace(/_/g, ' '); } catch (e) {} }
+    return T;
   }
 
   function one(a, pub) {
     var need = a.needBio ? 1 : 0;
-    return (a.needBio || !a.wiki ? irWiki(a.name) : Promise.resolve(null)).catch(function (e) { if (a.needBio) throw e; return null; }).then(function (w) {
-      var title = w ? w.title : (a.wiki ? decodeURIComponent(a.wiki.split('/wiki/')[1] || a.name).replace(/_/g, ' ') : a.name);
+    return (a.needBio || !a.wiki ? irWiki(a.name, { en: 1, songs: a.songs || [] }) : Promise.resolve(null)).catch(function (e) { if (a.needBio) throw e; return null; }).then(function (w) {
+      var T = titles(w, a.wiki);
       var steps = Promise.resolve({ html: w ? w.html : '', ai: 0 });
       if (need && w) steps = rewrite(a.name, w);
       return steps.then(function (b) {
-        return gallery(title, w && w.foto).then(function (gal) {
+        return gallery(T, w && w.foto).then(function (gal) {
           var d = { action: 'ir_art_save', _ajax_nonce: C.nonce, id: a.id, gallery: JSON.stringify(gal) };
           if (need && w) { d.html = b.html; d.url = w.url; d.ai = b.ai; if (pub) d.publish = 1; if (w.foto) { d.foto = w.foto; d.credit = w.credit; } }
           else d.gal_only = 1;
@@ -105,6 +119,8 @@
     }).catch(function (e) { msg.textContent = 'Errore: ' + (e && e.message ? e.message : e); finish(); });
   }
   function finish() { running = false; $('irBioGo').disabled = false; $('irBioStop').disabled = true; $('irBioBar').style.width = '100%'; }
+
+  window.IRBIO = { gallery: gallery, rewrite: rewrite, titles: titles, post: post, sleep: sleep }; // usati da "Controlla le biografie"
 
   document.addEventListener('DOMContentLoaded', function () {
     var g = $('irBioGo'); if (!g) return;

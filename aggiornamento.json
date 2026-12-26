@@ -1,5 +1,5 @@
 {
-  "version": "4.26.237",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.237.zip",
-  "notes": "4.26.237: il Muro dei ricordi non c'è più, né sul sito né nel pannello. I messaggi già scritti dai visitatori restano salvati e si possono togliere da \"Pulizia prima del lancio\"."
+  "version": "4.26.238",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.238.zip",
+  "notes": "4.26.238: nuova pagina \"Controlla le biografie\" (Sistema i brani) per correggere gli artisti che avevano testo o foto di un altro, come i Masterboy. La ricerca su Wikipedia ora accetta solo la pagina giusta."
 }

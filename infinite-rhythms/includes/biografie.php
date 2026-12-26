@@ -32,13 +32,16 @@ function ir_bio_id($artist) {
     return $k !== '' && isset($m[$k]) ? $m[$k] : 0;
 }
 
+/** 4.26.238: Wikimedia ora dà le miniature anche da thumb.wikimedia.org (prima quelle foto venivano scartate). */
+function ir_bio_wm($u) { return (bool) preg_match('~^https://(upload|thumb)\.wikimedia\.org/~', (string) $u); }
+
 /** Foto in più dell'artista (JSON salvato in _ir_gallery) come griglia con l'autore sotto ogni foto. */
 function ir_bio_gal_html($id) {
     $g = json_decode((string) get_post_meta($id, '_ir_gallery', true), true);
     if (!is_array($g) || !$g) return '';
     $o = '';
     foreach (array_slice($g, 0, 6) as $x) {
-        if (empty($x['src']) || strpos($x['src'], 'https://upload.wikimedia.org/') !== 0) continue;
+        if (empty($x['src']) || !ir_bio_wm($x['src'])) continue;
         $o .= '<figure><img src="' . esc_url($x['src']) . '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">'
             . (!empty($x['credit']) ? '<figcaption>' . esc_html($x['credit']) . '</figcaption>' : '') . '</figure>';
     }
@@ -73,7 +76,7 @@ function ir_bio_save_gallery($id, $json) {
     $g = json_decode($json, true); $out = [];
     if (is_array($g)) foreach (array_slice($g, 0, 6) as $x) {
         $src = (string) ($x['src'] ?? '');
-        if (strpos($src, 'https://upload.wikimedia.org/') !== 0) continue;
+        if (!ir_bio_wm($src)) continue;
         $out[] = ['src' => esc_url_raw($src), 'credit' => mb_substr(sanitize_text_field((string) ($x['credit'] ?? '')), 0, 220)];
     }
     update_post_meta($id, '_ir_gallery', wp_json_encode($out)); // anche vuota: così non si rifà la ricerca
@@ -85,6 +88,17 @@ function ir_bio_all_artists() {
     foreach (array_keys(ir_genres()) as $g) foreach (ir_get_tracks($g) as $t) {
         $name = ir_art_main($t['a']); $k = ir_art_norm($name);
         if ($k !== '' && !isset($o[$k])) $o[$k] = $name;
+    }
+    return $o;
+}
+
+/** 4.26.238: i titoli dei brani di ogni artista (norm => [titoli]), per controllare che la voce di Wikipedia sia proprio la sua. */
+function ir_bio_songs() {
+    static $o = null; if ($o !== null) return $o;
+    $o = [];
+    foreach (array_keys(ir_genres()) as $g) foreach (ir_get_tracks($g) as $t) {
+        $k = ir_art_norm(ir_art_main($t['a'])); if ($k === '' || count($o[$k] ?? []) >= 15) continue;
+        $o[$k][] = html_entity_decode((string) $t['t'], ENT_QUOTES, 'UTF-8');
     }
     return $o;
 }
@@ -119,14 +133,14 @@ add_action('wp_ajax_ir_bio_plan', function () {
         if (isset($have[$k])) continue;
         if (wp_insert_post(['post_type' => 'ir_artista', 'post_status' => 'draft', 'post_title' => $name, 'post_content' => ''])) $made++;
     }
-    $list = [];
+    $list = []; $songs = ir_bio_songs();
     foreach (get_posts(['post_type' => 'ir_artista', 'post_status' => ['publish', 'draft', 'pending'], 'numberposts' => -1, 'orderby' => 'title', 'order' => 'ASC']) as $p) {
         $has = trim(wp_strip_all_tags($p->post_content)) !== '';
         $ai = (bool) get_post_meta($p->ID, '_ir_bio_ai', true);
         $needBio = !$has || ($all && !$ai);
         $needGal = get_post_meta($p->ID, '_ir_gallery', true) === '';
         if (!$needBio && !$needGal) continue;
-        $list[] = ['id' => $p->ID, 'name' => $p->post_title, 'wiki' => (string) get_post_meta($p->ID, '_ir_wiki', true), 'needBio' => $needBio ? 1 : 0, 'needGal' => $needGal ? 1 : 0, 'has' => $has ? 1 : 0];
+        $list[] = ['id' => $p->ID, 'name' => $p->post_title, 'songs' => $songs[ir_art_norm($p->post_title)] ?? [], 'wiki' => (string) get_post_meta($p->ID, '_ir_wiki', true), 'needBio' => $needBio ? 1 : 0, 'needGal' => $needGal ? 1 : 0, 'has' => $has ? 1 : 0];
     }
     wp_send_json_success(['made' => $made, 'list' => $list]);
 });

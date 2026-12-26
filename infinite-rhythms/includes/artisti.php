@@ -96,8 +96,8 @@ add_action('add_meta_boxes', function () {
     add_meta_box('ir_art_extra', 'Foto e curiosità', 'ir_art_box_extra', 'ir_artista', 'normal', 'high');
 });
 function ir_art_box_wiki($post) {
-    echo '<p>Cerca l’artista su Wikipedia in italiano e riempie biografia, foto e autore della foto. Poi controlla e correggi.</p>'
-        . '<p><input type="text" id="ir_wq" class="widefat" placeholder="Nome da cercare (vuoto = titolo)"></p>'
+    echo '<p>Cerca l’artista su Wikipedia in italiano e riempie biografia, foto e autore della foto. Se non lo trova, incolla qui sotto il link della sua pagina Wikipedia. Poi controlla e correggi.</p>'
+        . '<p><input type="text" id="ir_wq" class="widefat" placeholder="Nome o link di Wikipedia (vuoto = titolo)"></p>'
         . '<p><button type="button" class="button button-primary" id="ir_wbtn">📖 Compila da Wikipedia</button></p><p id="ir_wst" class="description"></p>';
 }
 function ir_art_box_extra($post) {
@@ -132,40 +132,82 @@ add_action('save_post_ir_artista', function ($id) {
 /* script Wikipedia (gira nel browser di chi amministra: nessun dato dei visitatori) */
 function ir_art_wiki_js() { ?>
 <script>
-window.irWiki = function (q) {
-  q = String(q || '').trim();
-  var pm = q.match(/wikipedia\.org\/wiki\/([^#?]+)/i); if (pm) { try { q = decodeURIComponent(pm[1]); } catch (e) { q = pm[1]; } q = q.replace(/_/g, ' '); }
+/* 4.26.238: ricerca severa. Prima si accontentava della voce più vicina (Masterboy → Ice MC, Kansas → lo Stato americano, R.E.M. → Skrillex).
+   Ora accetta una voce solo se il titolo è proprio il nome dell'artista (o un suo rinvio), se l'inizio dice che è un artista o un gruppo
+   e, quando conosciamo i suoi brani (o.songs), se la voce ne nomina almeno uno. Altrimenti: errore, meglio niente che la persona sbagliata.
+   o = { en: 1 (prova anche Wikipedia in inglese), songs: [titoli], strict: 1 (senza brani riconosciuti non si fida) } */
+window.irWiki = function (q, o) {
+  o = o || {}; q = String(q || '').trim();
+  var link = null, pm = q.match(/(?:https?:\/\/)?([a-z]{2,3})(?:\.m)?\.wikipedia\.org\/wiki\/([^#?]+)/i);
+  if (pm) { link = pm[1].toLowerCase(); try { q = decodeURIComponent(pm[2]); } catch (e) { q = pm[2]; } q = q.replace(/_/g, ' '); }
   q = q.replace(/[\u2019\u2018`\u00b4]/g, "'");
-  var A = 'https://it.wikipedia.org/w/api.php?origin=*&format=json&';
-  function j(u) { return fetch(u).then(function (r) { return r.json(); }); }
-  var MUS = /(cantant|cantautor|cantautric|interpret|music|band|gruppo|rapper|disc jockey|\bdj\b|produttor|produttric|compositor|compositric|chitarrist|pianist|batterist|bassist|\bduo\b|trio|orchestra|tastierist|vocalist|polistrumentist|violinist|sassofonist|trombettist|attrice e cantante|soprano|tenore|mezzosoprano|paroliere|autore di canzoni)/i;
-  function norm(x) { return String(x).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim(); }
-  var words = norm(q).split(' ').filter(function (w) { return w.length > 1; }), key = words[0] || '';
-  function hasName(t) { var n = norm(t); return words.some(function (w) { return n.indexOf(w) >= 0; }); }
-  // 1) la voce con lo stesso nome, se parla di musica (evita omonimi e pagine sbagliate)
-  return j(A + 'action=query&redirects=1&prop=extracts|pageprops&exintro=1&explaintext=1&ppprop=disambiguation&titles=' + encodeURIComponent(q)).then(function (r) {
-    var pg = r.query && r.query.pages && r.query.pages[Object.keys(r.query.pages)[0]];
-    if (pg && !pg.missing && !(pg.pageprops && 'disambiguation' in pg.pageprops) && MUS.test(pg.extract || '')) return pg.title;
-    // 2) altrimenti la ricerca, preferendo un risultato che contiene il nome e parla di musica
-    return j(A + 'action=query&list=search&srlimit=8&srsearch=' + encodeURIComponent(q + ' cantante OR musicista OR gruppo OR disc jockey')).then(function (r) {
-      var res = (r.query && r.query.search) || []; if (!res.length) throw new Error('Nessuna voce trovata');
-      var best = res.filter(function (h) { return norm(h.title) === norm(q); })[0] || res.filter(function (h) { return hasName(h.title) && MUS.test(h.snippet); })[0] || res.filter(function (h) { return hasName(h.title); })[0];
-      if (!best) throw new Error('Nessuna voce sicura: controlla a mano');
-      return best.title;
+  function api(l) { return 'https://' + l + '.wikipedia.org/w/api.php?origin=*&format=json&'; }
+  function j(u) { return fetch(u).then(function (r) { if (!r.ok) throw net(r.status); return r.json(); }).then(function (r) { if (r && r.error) throw net(r.error.code); return r; }); }
+  function net(c) { var e = new Error('Wikipedia non risponde adesso (' + c + ')'); e.net = true; return e; }
+  function none(t) { var e = new Error(t); e.none = true; return e; } // nessuna voce giusta: diverso da un problema di rete
+  var MUS = {
+    it: /(progetto (?:euro ?dance|italo|dance|house)|cantant|cantautor|cantautric|interpret|musicist|musical|music|\bband\b|gruppo|rapper|disc jockey|\bdj\b|produttor|produttric|compositor|compositric|chitarrist|pianist|batterist|bassist|\bduo\b|\btrio\b|orchestra|\bcoro\b|tastierist|vocalist|polistrumentist|violinist|sassofonist|trombettist|soprano|tenore|paroliere|autore di canzoni)/i,
+    en: /(singer|songwriter|musician|\bband\b|\bgroup\b|\bduo\b|\btrio\b|rapper|disc jockey|\bdjs?\b|producer|composer|guitarist|pianist|drummer|bassist|orchestra|choir|vocalist|remixer|music(al)? (project|act))/i
+  };
+  // voci che parlano di un disco, un film, un luogo, un elenco… e non di chi canta
+  var BAD = {
+    it: /(può riferirsi|può indicare|lista di persone|(?:è|era|sono|fu|è stato|è stata|sono stati|sono state) (?:un|una|uno|il|la|lo|l|gli|i|le|un'|l') ?(?:(?!cantant|cantaut|gruppo|band|duo|trio|dj|disc|rapper|musicist|produttor|progetto|orchestra|coro)[^\s.,]+ ){0,3}?(?:singolo|album|ep|raccolta|compilation|film|brano|canzone|serie televisiva|programma|romanzo|racconto|videogioco|città|comune|stato federato|strada|festival|genere musicale|nightclub|locale|discoteca|azienda|etichetta)\b)/i,
+    en: /(may refer to|can refer to|(?:is|was|are|were) (?:a|an|the) (?:(?!singer|songwriter|group|band|duo|trio|dj|disc|rapper|musician|producer|project|orchestra|choir)[^\s.]+ ){0,6}?(?:single|album|ep|compilation|film|song|television series|novel|video game|city|town|state|street|festival|genre|nightclub|company|record label)\b)/i
+  };
+  function nm(x) { return String(x).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/&/g, ' and ').replace(/\+/g, ' plus ').replace(/[^a-z0-9]+/g, ' ').trim(); }
+  function key(x) { x = nm(String(x).replace(/\s*\([^)]*\)\s*$/, '')); var y = x.replace(/^(the|i|gli|le|il|lo|la|l) (?=.)/, '').replace(/\band\b/g, ' ').replace(/\be\b/g, ' '); return (y.replace(/ /g, '') || x.replace(/ /g, '')); }
+  var K = key(q), songs = (o.songs || []).map(function (s) { return nm(String(s).replace(/[([].*$/, '')); }).filter(function (s) { return s.length > 3 && s !== nm(q); });
+  function first(t) { return String(t).replace(/\s+/g, ' ').slice(0, 420); }
+  function good(pg, l, viaName) {
+    if (!pg || pg.missing !== undefined || !pg.extract || (pg.pageprops && 'disambiguation' in pg.pageprops)) return false;
+    var f = first(pg.extract), h = f.split(/\. (?=[A-ZÀ-Ú])/)[0], n = ' ' + nm(pg.extract) + ' ';
+    if (!(l === 'it' ? MUS.it : MUS.en).test(f) || (l === 'it' ? BAD.it : BAD.en).test(h)) return false;
+    if (key(pg.title) !== K) { // un rinvio (es. 2Pac → Tupac Shakur) vale solo se la voce chiama così proprio quell'artista, all'inizio
+      if (!viaName || (' ' + nm(f) + ' ').indexOf(' ' + nm(q) + ' ') < 0) return false;
+    }
+    if (songs.length) return songs.some(function (s) { return n.indexOf(' ' + s + ' ') >= 0; });
+    return !o.strict;
+  }
+  var P = 'action=query&redirects=1&prop=extracts|pageimages|info|pageprops|langlinks&lllang=en&ppprop=disambiguation&explaintext=1&exsectionformat=wiki&piprop=thumbnail|name&pithumbsize=600&inprop=url&titles=';
+  function page(l, t) { return j(api(l) + P + encodeURIComponent(t)).then(function (r) { var p = r.query && r.query.pages; return p ? p[Object.keys(p)[0]] : null; }); }
+  function tryList(l, list, via) {
+    var i = 0;
+    return (function next() {
+      if (i >= list.length) return Promise.resolve(null);
+      var t = list[i++]; return page(l, t).then(function (pg) { return good(pg, l, via) ? { pg: pg, l: l } : next(); });
+    })();
+  }
+  function find(l) {
+    var tail = l === 'it' ? ['gruppo musicale', 'cantante', 'disc jockey', 'musicista', 'rapper'] : ['band', 'group', 'musical group', 'duo', 'singer', 'musician', 'DJ', 'rapper'];
+    return tryList(l, [q], true).then(function (r) {
+      if (r) return r;
+      // quali di questi titoli esistono? una sola richiesta per tutti
+      return j(api(l) + 'action=query&titles=' + encodeURIComponent(tail.map(function (x) { return q + ' (' + x + ')'; }).join('|'))).then(function (r) {
+        var p = (r.query && r.query.pages) || {}, ex = Object.keys(p).filter(function (k) { return p[k].missing === undefined; }).map(function (k) { return p[k].title; });
+        return tryList(l, ex, false);
+      });
+    }).then(function (r) {
+      if (r) return r;
+      return j(api(l) + 'action=query&list=search&srlimit=8&srsearch=' + encodeURIComponent(q + (l === 'it' ? ' cantante OR musicista OR gruppo OR disc jockey' : ' singer OR musician OR band OR DJ'))).then(function (r) {
+        var res = ((r.query && r.query.search) || []).map(function (h) { return h.title; }).filter(function (t) { return key(t) === K; });
+        return tryList(l, res.slice(0, 4), false);
+      });
     });
-  }).then(function (title) {
-    return j(A + 'action=query&redirects=1&prop=extracts|pageimages|info&explaintext=1&exsectionformat=wiki&piprop=thumbnail|name&pithumbsize=600&inprop=url&titles=' + encodeURIComponent(title));
-  }).then(function (r) {
-    var pg = r.query.pages[Object.keys(r.query.pages)[0]];
-    var txt = (pg.extract || '').split(/\n== *(Note|Bibliografia|Voci correlate|Collegamenti esterni|Altri progetti|Discografia|Filmografia|Premi e riconoscimenti|Riconoscimenti|Formazione|Videografia|Tournée) *==[\s\S]*$/)[0];
-    var html = txt.split(/\n+/).map(function (l) { l = l.trim(); if (!l) return ''; var h = l.match(/^=+\s*(.*?)\s*=+$/); return h ? '<h4>' + h[1] + '</h4>' : '<p>' + l.replace(/[<>&]/g, function (c) { return { '<': '&lt;', '>': '&gt;', '&': '&amp;' }[c]; }) + '</p>'; }).join('\n');
+  }
+  var got = link ? page(link, q).then(function (pg) { if (!pg || pg.missing !== undefined || !pg.extract) throw none('Il link non porta a una voce'); return { pg: pg, l: link }; })
+    : find('it').then(function (r) { return r || (o.en ? find('en') : null); });
+  return got.then(function (r) {
+    if (!r) throw none(o.en ? 'nessuna voce sicura su Wikipedia' : 'Nessuna voce sicura in italiano: controlla a mano o incolla il link della pagina giusta');
+    var pg = r.pg, enT = r.l === 'en' ? pg.title : ((pg.langlinks && pg.langlinks[0] && (pg.langlinks[0]['*'] || pg.langlinks[0].title)) || '');
+    var txt = (pg.extract || '').split(/\n== *(Note|Bibliografia|Voci correlate|Collegamenti esterni|Altri progetti|Discografia|Filmografia|Premi e riconoscimenti|Riconoscimenti|Formazione|Videografia|Tournée|References|External links|See also|Discography|Further reading|Notes|Awards) *==[\s\S]*$/)[0];
     if (txt.length > 14000) txt = txt.slice(0, 14000).replace(/\n[^\n]*$/, '');
-    var out = { title: pg.title, url: pg.fullurl, html: html, foto: pg.thumbnail ? pg.thumbnail.source : '', credit: '' };
-    // niente foto su Wikipedia in italiano? la cerco nella voce inglese
-    var img = pg.pageimage ? Promise.resolve({ name: pg.pageimage, src: out.foto }) : j('https://en.wikipedia.org/w/api.php?origin=*&format=json&action=query&redirects=1&prop=pageimages&piprop=thumbnail|name&pithumbsize=600&titles=' + encodeURIComponent(pg.title)).then(function (e) {
+    var html = txt.split(/\n+/).map(function (l) { l = l.trim(); if (!l) return ''; var h = l.match(/^=+\s*(.*?)\s*=+$/); l = (h ? h[1] : l).replace(/[<>&]/g, function (c) { return { '<': '&lt;', '>': '&gt;', '&': '&amp;' }[c]; }); return h ? '<h4>' + l + '</h4>' : '<p>' + l + '</p>'; }).join('\n');
+    var out = { title: pg.title, url: pg.fullurl, lang: r.l, enTitle: enT, html: html, foto: pg.thumbnail ? pg.thumbnail.source : '', credit: '' };
+    // niente foto nella voce italiana? la cerco nella voce inglese collegata (non in una che ha solo lo stesso titolo)
+    var img = pg.pageimage ? Promise.resolve({ name: pg.pageimage, src: out.foto }) : (enT && r.l !== 'en' ? j(api('en') + 'action=query&redirects=1&prop=pageimages&piprop=thumbnail|name&pithumbsize=600&titles=' + encodeURIComponent(enT)).then(function (e) {
       var ep = e.query && e.query.pages && e.query.pages[Object.keys(e.query.pages)[0]];
       return ep && ep.pageimage && ep.thumbnail ? { name: ep.pageimage, src: ep.thumbnail.source } : null;
-    }, function () { return null; });
+    }, function () { return null; }) : Promise.resolve(null));
     return img.then(function (im) {
     if (!im) { out.foto = ''; return out; }
     out.foto = im.src;
@@ -199,7 +241,7 @@ jQuery(function ($) {
       if (window.tinymce && tinymce.get('content') && !tinymce.get('content').isHidden()) tinymce.get('content').setContent(r.html); else $('#content').val(r.html);
       if (!$('#title').val()) $('#title').val(r.title).trigger('input');
       $('#ir_wiki').val(r.url); if (r.foto) { $('#ir_foto').val(r.foto).trigger('input'); $('#ir_foto_credit').val(r.credit); }
-      st.html('Fatto: <a target="_blank" href="' + r.url + '">' + r.title + '</a>. ' + (r.foto ? 'Foto trovata con licenza libera.' : 'Nessuna foto con licenza libera.') + ' Controlla che sia l’artista giusto, poi premi Aggiorna/Pubblica.');
+      st.html('Fatto: <a target="_blank" href="' + r.url + '">' + r.title + '</a>. ' + (r.foto ? 'Foto trovata con licenza libera.' : 'Nessuna foto con licenza libera.') + (r.lang !== 'it' ? ' <strong>Attenzione: il testo non è in italiano, va tradotto.</strong>' : '') + ' Controlla che sia l’artista giusto, poi premi Aggiorna/Pubblica.');
     }).catch(function (e) { st.text('Non trovato: ' + e.message); });
   });
 });

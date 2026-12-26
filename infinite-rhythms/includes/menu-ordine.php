@@ -32,6 +32,7 @@ function ir_mo_groups() {
             ['ir-schede', '📝', 'Sistema le schede', 'L\'IA riordina i "Lo sapevi che…" già scritti, senza aggiungere fatti nuovi.'],
             ['ir-riordina', '🧹', 'Riordina i brani', 'Doppioni, genere, anno e decennio dei brani, con l\'ordine per anno.'],
             ['ir-bio', '🎤', 'Biografie degli artisti', 'Crea le schede degli artisti mancanti e ne scrive la biografia.'],
+            ['ir-controlla-artisti', '🩺', 'Controlla le biografie', 'Trova le biografie che parlano di un altro artista e le sistema (con tasto per annullare).'],
             ['ir-c2412', '✅', 'Pulizia del controllo 24/12', 'Doppioni e bozze vuote trovati nel controllo del 24/12 da mettere nel Cestino, e le due canzoni Rock al posto degli album.'],
             ['ir-pulizia', '🧽', 'Pulizia prima del lancio', 'Toglie le cose di prova (articoli, commenti, cuori, statistiche) prima di aprire il sito.'],
         ]],
