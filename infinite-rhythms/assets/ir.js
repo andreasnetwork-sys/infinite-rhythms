@@ -706,7 +706,10 @@
     // lo scorrimento finiva troppo in alto o troppo in basso. Prima si disegnano davvero, poi si scorre e si corregge.
     var cv = [].slice.call(document.querySelectorAll('#irRoot .ir-card, #irRoot .ir-section, #irRoot .ir-support'));
     cv.forEach(function (c) { c.style.contentVisibility = 'visible'; });
-    var mid = function () { var r = el.getBoundingClientRect(), top = 0; ['irTopbar', 'irSibs'].forEach(function (k) { var b = $(k), q = b && b.getBoundingClientRect(); if (q && q.height && q.top <= top + 4 && q.bottom > top) top = q.bottom; }); /* sotto la barra in alto (e le cassette, se restano ferme) */ return top + (window.innerHeight - top - r.height) / 2 - r.top; };
+    var mid = function () { var r = el.getBoundingClientRect(), top = 0; ['irTopbar', 'irSibs'].forEach(function (k) { var b = $(k), q = b && b.getBoundingClientRect(); if (q && q.height && q.top <= top + 4 && q.bottom > top) top = q.bottom; }); /* sotto la barra in alto (e le cassette, se restano ferme) */ 
+      // 4.26.249: chi arriva da uno Short vede per la prima volta l'avviso di YouTube, che copriva proprio il brano: si resta nello spazio sopra
+      var bot = window.innerHeight, cb = $('irConsent'), cr = cb && !cb.hidden && cb.getBoundingClientRect(); if (cr && cr.height && cr.top > top && cr.top < bot) bot = cr.top;
+      return top + Math.max(8, (bot - top - r.height) / 2) - r.top; };
     var place = function (smooth) { var d = mid(); if (Math.abs(d) > 8) window.scrollTo({ top: Math.max(0, window.pageYOffset - d), behavior: smooth ? 'smooth' : 'auto' }); };
     setTimeout(function () {
       place(true);

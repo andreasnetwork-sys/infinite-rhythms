@@ -1,5 +1,5 @@
 {
-  "version": "4.26.248",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.248.zip",
-  "notes": "4.26.248: quando condividi la Home, un genere, un decennio, un anno, i giochi o l'Enciclopop, ora l'anteprima ha l'immagine con il logo a cassetta. Brani e dediche restano uguali. Contiene anche la 4.26.247 («Compiono gli anni» più grande sul telefono), la 4.26.246 (testi per gli Shorts), la 4.26.245 (sfida un amico nel quiz) e la 4.26.244 (una pagina per ogni canzone). Dopo l'aggiornamento premi «Cancella cache» di Aruba."
+  "version": "4.26.249",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.249.zip",
+  "notes": "4.26.249: i link in «Testi per gli Shorts» ora portano al brano nell'elenco del genere, evidenziato, e non più alla pagina della canzone. Vale anche per l'indirizzo corto. Chi arriva per la prima volta vede il brano sopra l'avviso di YouTube, che prima lo copriva. Dopo l'aggiornamento premi «Cancella cache» di Aruba."
 }

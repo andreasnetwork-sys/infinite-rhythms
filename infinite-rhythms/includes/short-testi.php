@@ -2,8 +2,9 @@
 if (!defined('ABSPATH')) exit;
 /* 4.26.246 (Andrea, 26/12/2026) — testi pronti per gli Shorts: si sceglie un brano, si copiano descrizione e primo commento.
    - Solo dati già scritti nel brano: titolo, artista, anno, genere e frasi intere del "Lo sapevi che…". Niente IA, niente testi di canzoni.
-   - Il link è quello della pagina della canzone (canzone.php). Negli Shorts i link non si toccano: nel commento c'è anche un indirizzo
-     corto da scrivere a mano (quello breve di Andrea, se c'è, altrimenti /canzone/ID, che porta da solo alla stessa pagina).
+   - 4.26.249 (Andrea, 26/12/2026): il link porta all'elenco del genere, sul brano evidenziato (?brano=…, lo stesso di "Condividi"),
+     NON alla pagina /canzone/ (quella serve a Google). Nel commento c'è anche un indirizzo corto da scrivere a mano, che arriva
+     nello stesso posto: quello breve di Andrea, se c'è, altrimenti /brano/ID (brevi.php).
    - Se il brano è "Da verificare" il "Lo sapevi che…" resta fuori e la pagina lo dice.
    - I due modelli si cambiano dalla pagina (opzione ir_st_tpl); non si scrive niente nei brani. */
 
@@ -73,8 +74,8 @@ function ir_st_vars($t) {
         '{brano}' => '«' . $full . '» di ' . $t['a'] . ($t['y'] !== '' ? ' (' . $t['y'] . ')' : ''),
         '{titolo}' => $full, '{artista}' => $t['a'], '{anno}' => (string) $t['y'], '{genere}' => $pg ? $pg['nome'] : '',
         '{curiosita}' => $doubt ? '' : ir_st_facts($t['c']),
-        '{link}' => ir_cz_url($t),
-        '{link_corto}' => ir_br_label($br !== '' ? $br : 'canzone/' . (int) $t['p']),
+        '{link}' => ir_br_target($t['p']),
+        '{link_corto}' => ir_br_label($br !== '' ? $br : 'brano/' . (int) $t['p']),
         '{hashtag}' => ir_st_tags($t),
     ];
 }
@@ -136,13 +137,13 @@ function ir_st_page() {
       @media(max-width:782px){.ir-st .button{width:100%;margin:0 0 8px}}
     </style>
     <?php if ($msg): ?><div class="notice notice-success"><p><?php echo esc_html($msg); ?></p></div><?php endif; ?>
-    <?php if ($pid && !$t): ?><div class="notice notice-error"><p>Questo brano non ha una pagina sul sito (manca il video, non è pubblicato o è un Live Party): scegline un altro.</p></div><?php endif; ?>
+    <?php if ($pid && !$t): ?><div class="notice notice-error"><p>Questo brano non si può usare qui (manca il video, non è pubblicato o è un Live Party): scegline un altro.</p></div><?php endif; ?>
     <div class="card"><label for="irStQ"><b><?php echo $t ? 'Cerca un altro brano' : 'Cerca il brano dello Short'; ?></b></label>
       <input type="search" id="irStQ" placeholder="Titolo o artista (es. last night)" autocomplete="off">
       <ul class="res" id="irStRes" hidden></ul></div>
     <?php if ($t): $v = ir_st_vars($t); $doubt = (bool) array_filter((array) get_post_meta($t['p'], '_ir_ai_check', true)); ?>
       <div class="sel">🎵 <b><?php echo esc_html($v['{titolo}']); ?></b> — <?php echo esc_html($t['a'] . ($t['y'] !== '' ? ' · ' . $t['y'] : '') . ' · ' . $v['{genere}']); ?><br>
-        <a href="<?php echo esc_url($v['{link}']); ?>" target="_blank" rel="noopener">↗ Apri la pagina della canzone</a></div>
+        <a href="<?php echo esc_url($v['{link}']); ?>" target="_blank" rel="noopener">↗ Prova il link</a></div>
       <?php if ($doubt): ?><div class="notice notice-warning inline"><p>⚠ Il «Lo sapevi che…» di questo brano è ancora «Da verificare»: l'ho lasciato fuori dalla descrizione. <a href="<?php echo esc_url((string) get_edit_post_link($t['p'])); ?>">Apri il brano</a></p></div>
       <?php elseif ($v['{curiosita}'] === ''): ?><div class="notice notice-info inline"><p>Questo brano non ha un «Lo sapevi che…»: nella descrizione ci sono solo titolo, artista, anno e link. Se vuoi, aggiungi tu una frase.</p></div><?php endif; ?>
       <?php foreach (['d' => ['Descrizione', 'Copia la descrizione'], 'c' => ['Primo commento (da fissare in alto)', 'Copia il commento']] as $k => $l): ?>

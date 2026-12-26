@@ -22,7 +22,7 @@ function ir_mo_groups() {
             ['ir-video', '🎬', 'Trova i video in blocco', 'Cerca da solo il video ufficiale per i brani che non ce l\'hanno.'],
             ['ir-cv', '🩺', 'Controlla i video', 'Trova i video rotti o bloccati e propone un sostituto.'],
             ['ir-shorts', '🎬', 'Shorts sul sito', 'Colleghi ogni Short del canale al suo brano: si guarda nella scheda del brano e in Home tra "Gli ultimi Shorts".'],
-            ['ir-short-testi', '📋', 'Testi per gli Shorts', 'Scegli un brano e copi descrizione e primo commento per lo Short, con il link alla pagina della canzone.'],
+            ['ir-short-testi', '📋', 'Testi per gli Shorts', 'Scegli un brano e copi descrizione e primo commento per lo Short, con il link che porta al brano nell\'elenco.'],
             ['ir-brevi', '🔗', 'Indirizzi brevi', 'Indirizzi corti come infiniterhythms.it/jaguar che aprono subito un brano: da scrivere negli Shorts e nei commenti.'],
         ]],
         'ir-sistema' => ['icon' => '🛠️', 'name' => 'Sistema i brani', 'sub' => 'Correggere e completare le schede dei brani che sono già sul sito.', 'items' => [

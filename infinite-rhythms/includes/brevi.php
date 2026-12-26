@@ -93,8 +93,12 @@ add_action('template_redirect', function () {
     $home = (string) parse_url(home_url('/'), PHP_URL_PATH);
     if ($home !== '' && $home !== '/' && strpos($path, $home) === 0) $path = substr($path, strlen($home));
     $path = trim(rawurldecode($path), '/');
-    if ($path === '' || !preg_match('~^[A-Za-z0-9-]{1,40}$~', $path)) return;
-    $pid = ir_br_find(strtolower($path));
+    if (preg_match('~^brano/(\d+)$~i', $path, $m)) { // 4.26.249: /brano/ID, per i brani senza indirizzo breve (testi degli Shorts)
+        $pid = get_post_type((int) $m[1]) === 'ir_brano' && get_post_status((int) $m[1]) === 'publish' ? (int) $m[1] : 0;
+    } else {
+        if ($path === '' || !preg_match('~^[A-Za-z0-9-]{1,40}$~', $path)) return;
+        $pid = ir_br_find(strtolower($path));
+    }
     if (!$pid) return;
     nocache_headers();
     wp_safe_redirect(ir_br_target($pid), 302);
