@@ -23,15 +23,15 @@ function ir_bdg_pick($date = '') {
 }
 /** Scaletta dei brani (solo brani pubblicati, niente Live Party). */
 function ir_bdg_rot() {
-    $r = get_option('ir_bdg_rot', []); $ids = [];
-    foreach ((array) ($r['ids'] ?? []) as $id) {
-        $id = (int) $id;
+    $r = get_option('ir_bdg_rot', []); $ids = []; $raw = array_values(array_map('intval', (array) ($r['ids'] ?? [])));
+    foreach ($raw as $id) {
         if ($id && get_post_type($id) === 'ir_brano' && get_post_status($id) === 'publish' && !(function_exists('ir_is_live_page') && ir_is_live_page((string) get_post_meta($id, '_ir_genere', true)))) $ids[] = $id;
     }
-    return ['ids' => $ids, 'start' => (string) ($r['start'] ?? current_time('Y-m-d'))];
+    return ['ids' => $ids, 'raw' => $raw, 'start' => (string) ($r['start'] ?? current_time('Y-m-d')), 'day' => (string) ($r['day'] ?? ''), 'id' => (int) ($r['id'] ?? 0)];
 }
 function ir_bdg_rot_pos($date, $rot = null) {
     $rot = $rot ?: ir_bdg_rot(); $n = count($rot['ids']); if (!$n) return 0;
+    if (($p = ir_rot_from_day($date, $rot)) !== null) return $p; // 4.26.240 (artisti.php): il brano di oggi non salta se un altro viene nascosto
     $days = (int) floor((strtotime($date . ' 12:00') - strtotime($rot['start'] . ' 12:00')) / DAY_IN_SECONDS);
     return (($days % $n) + $n) % $n;
 }
@@ -40,7 +40,7 @@ function ir_bdg_rot_save($ids, $keepToday = 0) {
     $ids = array_values(array_unique(array_filter(array_map('intval', $ids))));
     $today = current_time('Y-m-d'); $pos = $keepToday ? array_search($keepToday, $ids, true) : false;
     $start = $pos === false ? $today : date('Y-m-d', strtotime($today . ' 12:00') - $pos * DAY_IN_SECONDS);
-    update_option('ir_bdg_rot', ['ids' => $ids, 'start' => $start], false);
+    update_option('ir_bdg_rot', ['ids' => ir_rot_keep_hidden($ids, ir_bdg_rot()), 'start' => $start, 'day' => $today, 'id' => (int) ($ids[$pos === false ? 0 : $pos] ?? 0)], false);
     if (function_exists('ir_flush_cache')) ir_flush_cache();
 }
 /* una volta sola: la scaletta parte con i brani già segnati ⭐ "Tra le scelte di Andrea" (senza Live Party). Poi la cambia lui. */

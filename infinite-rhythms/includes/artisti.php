@@ -35,17 +35,56 @@ function ir_art_main($a) {
 /** Scaletta dell'artista del giorno: ['ids' => [...], 'start' => 'Y-m-d' (giorno in cui tocca al primo)]. */
 function ir_art_rot() {
     $r = get_option('ir_art_rot', []);
-    $ids = [];
-    foreach ((array) ($r['ids'] ?? []) as $id) { $id = (int) $id; if ($id && get_post_status($id) === 'publish' && get_post_type($id) === 'ir_artista') $ids[] = $id; }
-    return ['ids' => $ids, 'start' => (string) ($r['start'] ?? current_time('Y-m-d'))];
+    $ids = []; $raw = array_values(array_map('intval', (array) ($r['ids'] ?? [])));
+    foreach ($raw as $id) if ($id && get_post_status($id) === 'publish' && get_post_type($id) === 'ir_artista') $ids[] = $id;
+    return ['ids' => $ids, 'raw' => $raw, 'start' => (string) ($r['start'] ?? current_time('Y-m-d')), 'day' => (string) ($r['day'] ?? ''), 'id' => (int) ($r['id'] ?? 0)];
 }
-/** Posizione (0..N-1) nella scaletta per una data. */
+/** Posizione (0..N-1) nella scaletta (solo pubblicati) per una data. */
 function ir_art_rot_pos($date, $rot = null) {
     $rot = $rot ?: ir_art_rot(); $n = count($rot['ids']);
     if (!$n) return -1;
+    if (($p = ir_rot_from_day($date, $rot)) !== null) return $p;
     $tz = wp_timezone();
     $d = (int) floor(((new DateTimeImmutable($date, $tz))->getTimestamp() - (new DateTimeImmutable($rot['start'], $tz))->getTimestamp() + 7200) / DAY_IN_SECONDS);
     return (($d % $n) + $n) % $n;
+}
+/* 4.26.240 — Le scalette (artista e brano del giorno) non cambiano più a metà giornata quando una scheda viene nascosta o ripubblicata.
+   Prima il posto di oggi si contava su quanti erano pubblicati: bastava nasconderne uno per far saltare tutto. Ora, subito prima che una
+   scheda cambi stato, si segna chi c'è oggi ('day' + 'id') e da lì si va avanti. 'ids' tiene anche i nascosti: non perdono il posto. */
+/** Posizione tra i pubblicati partendo dal giorno segnato; null = nessun giorno segnato (vale il conto da 'start'). */
+function ir_rot_from_day($date, $rot) {
+    if (empty($rot['day']) || empty($rot['id']) || !$rot['ids']) return null;
+    $k = array_search((int) $rot['id'], $rot['raw'], true); if ($k === false) return null;
+    $n = count($rot['ids']); $tot = count($rot['raw']); $base = 0;
+    for ($i = 0; $i < $tot; $i++) { $p = array_search($rot['raw'][($k + $i) % $tot], $rot['ids'], true); if ($p !== false) { $base = $p; break; } } // lui, o il primo pubblicato dopo di lui
+    $days = (int) round((strtotime($date . ' 12:00 UTC') - strtotime($rot['day'] . ' 12:00 UTC')) / DAY_IN_SECONDS);
+    return ((($base + $days) % $n) + $n) % $n;
+}
+/** Segna chi c'è oggi (una volta al giorno, e solo se serve). $opt = 'ir_art_rot' o 'ir_bdg_rot'. */
+function ir_rot_mark($opt) {
+    $r = get_option($opt, []); $today = current_time('Y-m-d');
+    if (empty($r['ids']) || ($r['day'] ?? '') === $today) return;
+    $rot = $opt === 'ir_art_rot' ? ir_art_rot() : ir_bdg_rot(); if (!$rot['ids']) return;
+    $r['id'] = $rot['ids'][$opt === 'ir_art_rot' ? ir_art_rot_pos($today, $rot) : ir_bdg_rot_pos($today, $rot)]; $r['day'] = $today;
+    update_option($opt, $r, false);
+}
+function ir_rot_before_change($id) {
+    $t = get_post_type($id);
+    if ($t === 'ir_artista') ir_rot_mark('ir_art_rot'); elseif ($t === 'ir_brano') ir_rot_mark('ir_bdg_rot');
+}
+add_action('pre_post_update', 'ir_rot_before_change', 1);
+add_action('before_delete_post', 'ir_rot_before_change', 1);
+/** I nascosti (bozze) di una scaletta. */
+function ir_rot_hidden($rot) { return array_values(array_filter($rot['raw'], function ($id) { return in_array(get_post_status($id), ['draft', 'pending', 'private', 'future'], true); })); }
+/** Rimette i nascosti nel nuovo ordine, subito dopo chi avevano davanti. */
+function ir_rot_keep_hidden($ids, $rot) {
+    $hid = ir_rot_hidden($rot);
+    foreach ($rot['raw'] as $k => $id) {
+        if (!in_array($id, $hid, true) || in_array($id, $ids, true)) continue;
+        $at = 0; for ($i = $k - 1; $i >= 0; $i--) if (($p = array_search($rot['raw'][$i], $ids, true)) !== false) { $at = $p + 1; break; }
+        array_splice($ids, $at, 0, [$id]);
+    }
+    return $ids;
 }
 function ir_art_today() {
     // 1) la tua scaletta (Artisti → Artista del giorno): uno al giorno, finita la lista si riparte dal primo
@@ -315,7 +354,11 @@ add_action('wp_ajax_ir_art_trash', function () {
     $id = (int) ($_POST['id'] ?? 0);
     if (!$id || get_post_type($id) !== 'ir_artista' || !current_user_can('delete_post', $id)) wp_send_json_error();
     $r = get_option('ir_art_rot', []);
-    if (!empty($r['ids'])) { $r['ids'] = array_values(array_diff(array_map('intval', $r['ids']), [$id])); update_option('ir_art_rot', $r, false); }
+    if (!empty($r['ids']) && in_array($id, array_map('intval', $r['ids']), true)) {
+        ir_rot_mark('ir_art_rot'); $r = get_option('ir_art_rot', []); $l = array_values(array_map('intval', $r['ids']));
+        if ((int) ($r['id'] ?? 0) === $id) $r['id'] = $l[(array_search($id, $l, true) + 1) % count($l)]; // eliminato quello di oggi: tocca al prossimo
+        $r['ids'] = array_values(array_diff($l, [$id])); update_option('ir_art_rot', $r, false);
+    }
     wp_trash_post($id);
     wp_send_json_success();
 });
@@ -355,14 +398,15 @@ function ir_art_rot_page() {
     $tz = wp_timezone(); $today = current_time('Y-m-d');
     if (isset($_POST['ir_rot_nonce']) && wp_verify_nonce($_POST['ir_rot_nonce'], 'ir_rot')) {
         $ids = array_values(array_unique(array_filter(array_map('intval', explode(',', (string) ($_POST['ir_rot_ids'] ?? ''))))));
-        foreach ($ids as $id) if (get_post_type($id) === 'ir_artista' && get_post_status($id) !== 'publish') wp_update_post(['ID' => $id, 'post_status' => 'publish']); // in scaletta = pubblicato
+        foreach ($ids as $id) if (get_post_type($id) === 'ir_artista' && get_post_status($id) !== 'publish' && get_post_meta($id, '_ir_bc_do', true) !== 'hide') wp_update_post(['ID' => $id, 'post_status' => 'publish']); // in scaletta = pubblicato
         $first = (int) ($_POST['ir_rot_today'] ?? 0);
         $pos = array_search($first, $ids, true); if ($pos === false) $pos = 0;
         $start = (new DateTimeImmutable($today, $tz))->modify('-' . $pos . ' days')->format('Y-m-d'); // oggi tocca all'artista scelto
-        update_option('ir_art_rot', ['ids' => $ids, 'start' => $start], false);
+        update_option('ir_art_rot', ['ids' => ir_rot_keep_hidden($ids, ir_art_rot()), 'start' => $start, 'day' => $today, 'id' => (int) ($ids[$pos] ?? 0)], false);
+        ir_flush_cache();
         echo '<div class="notice notice-success is-dismissible"><p>Scaletta salvata: <strong>' . count($ids) . '</strong> artisti in rotazione.</p></div>';
     }
-    $rot = ir_art_rot(); $n = count($rot['ids']);
+    $rot = ir_art_rot(); $n = count($rot['ids']); $hid = ir_rot_hidden($rot);
     $todayPos = ir_art_rot_pos($today, $rot);
     $all = get_posts(['post_type' => 'ir_artista', 'post_status' => ['publish', 'draft', 'pending'], 'numberposts' => -1, 'orderby' => 'title', 'order' => 'ASC']);
     $giorni = ['dom', 'lun', 'mar', 'mer', 'gio', 'ven', 'sab'];
@@ -408,6 +452,7 @@ function ir_art_rot_page() {
       <form method="post" id="irRotForm"><?php wp_nonce_field('ir_rot', 'ir_rot_nonce'); ?>
         <input type="hidden" name="ir_rot_ids" id="irRotIds" value="<?php echo esc_attr(implode(',', $rot['ids'])); ?>">
         <p class="ir-rot-note">Le modifiche alla scaletta valgono dopo il salvataggio. Eliminare un artista (🗑️) vale subito.</p>
+        <?php if ($hid) : ?><details style="margin:0 0 12px;max-width:1300px"><summary><?php echo count($hid) === 1 ? '1 artista nascosto tiene il posto in scaletta: ricompare' : count($hid) . ' artisti nascosti tengono il posto in scaletta: ricompaiono'; ?> quando la biografia torna visibile</summary><p><?php echo esc_html(implode(', ', array_map(function ($id) { return html_entity_decode(get_the_title($id), ENT_QUOTES, 'UTF-8'); }, $hid))); ?></p></details><?php endif; ?>
         <div class="ir-rot-cols">
           <div class="ir-rot-col">
             <h2>🎤 In scaletta <b id="irRotN"><?php echo $n; ?></b><input type="search" id="irRotQin" placeholder="Cerca per nome o cognome…"></h2>
@@ -416,7 +461,7 @@ function ir_art_rot_page() {
           </div>
           <div class="ir-rot-col is-out">
             <h2>Altri artisti <b class="is-grey" id="irRotOutN"></b><input type="search" id="irRotQ" placeholder="Cerca per nome o cognome…"></h2>
-            <ul class="ir-rot-list" id="irRotOut"><?php foreach ($all as $p) if (!in_array($p->ID, $rot['ids'], true)) echo $row($p, false); ?></ul>
+            <ul class="ir-rot-list" id="irRotOut"><?php foreach ($all as $p) if (!in_array($p->ID, $rot['ids'], true) && !in_array($p->ID, $hid, true)) echo $row($p, false); ?></ul>
           </div>
         </div>
         <p class="ir-rot-save"><button class="button button-primary button-hero">💾 Salva la scaletta</button> <span class="description" id="irRotDirty">Le modifiche alla scaletta valgono dopo il salvataggio. Eliminare un artista (🗑️) vale subito.</span></p>

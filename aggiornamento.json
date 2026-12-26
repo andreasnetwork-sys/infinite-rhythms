@@ -1,5 +1,5 @@
 {
-  "version": "4.26.239",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.239.zip",
-  "notes": "4.26.239: in \"Controlla le biografie\" sei piccole correzioni (foto sbagliate di Soulsearcher, R.E.M. e Black, testi di Ten City, Boris Dlugosch e Marco Masini), ognuna annullabile. Gli autori delle foto con lettere accentate si leggono giusti."
+  "version": "4.26.240",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.240.zip",
+  "notes": "4.26.240: l'artista del giorno e il brano del giorno non cambiano più a metà giornata quando una scheda viene nascosta o ripubblicata, e chi è nascosto non perde il posto in scaletta. Contiene anche le sei piccole correzioni alle biografie della 4.26.239."
 }
