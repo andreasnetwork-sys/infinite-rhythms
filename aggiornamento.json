@@ -1,5 +1,5 @@
 {
-  "version": "4.26.238",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.238.zip",
-  "notes": "4.26.238: nuova pagina \"Controlla le biografie\" (Sistema i brani) per correggere gli artisti che avevano testo o foto di un altro, come i Masterboy. La ricerca su Wikipedia ora accetta solo la pagina giusta."
+  "version": "4.26.239",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.239.zip",
+  "notes": "4.26.239: in \"Controlla le biografie\" sei piccole correzioni (foto sbagliate di Soulsearcher, R.E.M. e Black, testi di Ten City, Boris Dlugosch e Marco Masini), ognuna annullabile. Gli autori delle foto con lettere accentate si leggono giusti."
 }

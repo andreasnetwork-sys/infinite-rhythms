@@ -232,7 +232,60 @@ function ir_bc_restore($id) {
     if (!is_array($b)) return false;
     foreach (IR_BC_META as $k) { if (isset($b['m'][$k])) update_post_meta($id, $k, wp_slash($b['m'][$k])); else delete_post_meta($id, $k); }
     wp_update_post(['ID' => $id, 'post_content' => wp_slash($b['html']), 'post_status' => $b['st']]);
-    delete_post_meta($id, '_ir_bc_bak'); delete_post_meta($id, '_ir_bc_do');
+    foreach (['_ir_bc_bak', '_ir_bc_do', '_ir_bc_fix'] as $k) delete_post_meta($id, $k); // tornata la scheda di prima, la piccola correzione non vale più
+    return true;
+}
+
+/* 4.26.239 — "Piccole correzioni": una frase o una foto della galleria, senza toccare il resto della scheda.
+   Ognuna si annulla da sola (_ir_bc_fix ricorda cosa è cambiato), a parte da "Rimetti com'era" che riporta la biografia di prima. */
+/** id => [nome, spiegazione, 'testo', [testo da cercare => testo giusto]] oppure [nome, spiegazione, 'foto', nome del file su Wikimedia]. */
+function ir_bc_fixes() {
+    return [
+        1852 => ['Soulsearcher', 'tolgo la foto degli Slade, un altro gruppo', 'foto', 'Slade_18041977_01_400.jpg'],
+        2204 => ['R.E.M.', 'tolgo dalla galleria la foto dei Pavement, un altro gruppo', 'foto', 'Pavement,_the_band,_in_Tokyo.jpg'],
+        2172 => ['Black', 'tolgo dalla galleria la foto di una radio', 'foto', '2023022603_Elan_Connect_frontalseitlich_links_(2)_2023.jpg'],
+        5282 => ['Ten City', '«sonorità R&ouse ed» diventa «sonorità R&B e house ed»', 'testo', ['R&amp;ouse ed' => 'R&amp;B e house ed', 'R&ouse ed' => 'R&amp;B e house ed']],
+        1860 => ['Boris Dlugosch', '«nato ad Amburgo il 2 August 1968» diventa «di Amburgo, nato il 2 agosto 1968»', 'testo', ['nato ad Amburgo il 2 August 1968' => 'di Amburgo, nato il 2 agosto 1968']],
+        3616 => ['Marco Masini', '«nel 1864 (ops, pardon, nel 1964!)» diventa «nel 1964»', 'testo', ['nel 1864 (ops, pardon, nel 1964!)' => 'nel 1964']],
+    ];
+}
+/** Cosa c'è da cambiare adesso in questa scheda, o null se l'errore non c'è (già corretto anche a mano). */
+function ir_bc_fix_find($id) {
+    $f = ir_bc_fixes()[$id] ?? null; $p = $f ? get_post($id) : null;
+    if (!$p || $p->post_type !== 'ir_artista') return null;
+    if ($f[2] === 'testo') {
+        foreach ($f[3] as $old => $new) if (strpos($p->post_content, $old) !== false) return ['t' => 'testo', 'old' => $old, 'new' => $new];
+        return null;
+    }
+    $g = json_decode((string) get_post_meta($id, '_ir_gallery', true), true);
+    foreach (is_array($g) ? array_values($g) : [] as $i => $x) if (strpos(rawurldecode((string) ($x['src'] ?? '')), $f[3]) !== false) return ['t' => 'foto', 'i' => $i, 'x' => $x];
+    return null;
+}
+function ir_bc_fix_text($id, $from, $to) {
+    $h = (string) get_post_field('post_content', $id, 'raw'); $at = strpos($h, $from);
+    if ($at === false) return false;
+    $r = wp_update_post(['ID' => $id, 'post_content' => wp_slash(substr_replace($h, $to, $at, strlen($from)))]);
+    return $r && !is_wp_error($r);
+}
+function ir_bc_fix_do($id) {
+    $c = ir_bc_fix_find($id); if (!$c) return false;
+    if ($c['t'] === 'testo') { if (!ir_bc_fix_text($id, $c['old'], $c['new'])) return false; }
+    else {
+        $g = array_values(json_decode((string) get_post_meta($id, '_ir_gallery', true), true));
+        array_splice($g, $c['i'], 1); update_post_meta($id, '_ir_gallery', wp_slash(wp_json_encode($g)));
+    }
+    update_post_meta($id, '_ir_bc_fix', wp_slash($c));
+    return true;
+}
+/** Annulla solo quella correzione: quello che è stato modificato dopo resta. */
+function ir_bc_fix_undo($id) {
+    $c = get_post_meta($id, '_ir_bc_fix', true); if (!is_array($c)) return false;
+    if ($c['t'] === 'testo') { if (!ir_bc_fix_text($id, $c['new'], $c['old'])) return false; }
+    else {
+        $g = json_decode((string) get_post_meta($id, '_ir_gallery', true), true); $g = is_array($g) ? array_values($g) : [];
+        array_splice($g, (int) $c['i'], 0, [$c['x']]); update_post_meta($id, '_ir_gallery', wp_slash(wp_json_encode($g)));
+    }
+    delete_post_meta($id, '_ir_bc_fix');
     return true;
 }
 function ir_bc_check() {
@@ -245,6 +298,10 @@ add_action('wp_ajax_ir_bc_do', function () {
     $id = ir_bc_check(); $do = (string) ($_POST['do'] ?? '');
     if ($do === 'undo') { if (!ir_bc_restore($id)) wp_send_json_error(['msg' => 'niente da rimettere']); ir_flush_cache(); wp_send_json_success(); }
     if ($do === 'keep') { update_post_meta($id, '_ir_bc_keep', 1); wp_send_json_success(); }
+    if ($do === 'fix' || $do === 'unfix') {
+        if (!($do === 'fix' ? ir_bc_fix_do($id) : ir_bc_fix_undo($id))) wp_send_json_error(['msg' => $do === 'fix' ? 'l\'errore non c\'è più: niente da cambiare' : 'la frase è stata cambiata dopo: niente da rimettere']);
+        ir_flush_cache(); wp_send_json_success();
+    }
     if (!in_array($do, ['hide', 'foto', 'ready', 'save'], true)) wp_send_json_error(['msg' => 'azione sconosciuta']);
     $html = '';
     if ($do === 'ready') { $r = ir_bc_ready()[$id] ?? null; if (!$r) wp_send_json_error(['msg' => 'testo non trovato']); $html = $r[2]; $url = $r[0]; $ai = 1; }
@@ -296,6 +353,8 @@ function ir_bc_page() {
     if (!current_user_can('edit_posts')) return;
     $list = ir_bc_list(); $songs = ir_bio_songs(); $ready = ir_bc_ready();
     $done = get_posts(['post_type' => 'ir_artista', 'post_status' => ['publish', 'draft', 'pending'], 'numberposts' => -1, 'meta_key' => '_ir_bc_bak', 'orderby' => 'title', 'order' => 'ASC']);
+    $fix = array_filter(ir_bc_fixes(), function ($id) { return ir_bc_fix_find($id) !== null && !get_post_meta($id, '_ir_bc_fix', true); }, ARRAY_FILTER_USE_KEY);
+    $fixed = array_filter(ir_bc_fixes(), function ($id) { return is_array(get_post_meta($id, '_ir_bc_fix', true)); }, ARRAY_FILTER_USE_KEY);
     $row = function ($r) use ($songs, $ready) {
         $sg = array_values(array_unique($songs[ir_art_norm($r[1])] ?? []));
         $do = $r[4] === 'foto' ? 'foto' : (isset($ready[$r[0]]) ? 'ready' : '');
@@ -313,11 +372,15 @@ function ir_bc_page() {
       #irBcBar{position:sticky;bottom:0;background:#f0f0f1;padding:10px 0;z-index:5}#irBcMsg{font-weight:600;margin:6px 0 0}</style>
       <h1>🩺 Controlla le biografie</h1>
       <p>Questi artisti hanno il testo o la foto di <strong>qualcun altro</strong>. Il pulsante cerca la pagina giusta di ognuno. Se la trova, riscrive la biografia. Se non la trova, <strong>nasconde</strong> la scheda: sul sito il nome resta, ma non si apre più. Non si cancella niente, in fondo c'è «Rimetti com'era».</p>
-      <?php if (!$list) : ?><p><strong>Tutto a posto: nessuna biografia da controllare.</strong></p><?php endif; ?>
+      <?php if ($fix) { echo '<h2>Piccole correzioni (' . count($fix) . ')</h2><p>Qui cambia solo quello che leggi, il resto della biografia rimane com\'è.</p>'; foreach ($fix as $id => $f)
+          echo '<div class="ir-bc-r" data-id="' . (int) $id . '" data-name="' . esc_attr($f[0]) . '" data-do="fix"><label><input type="checkbox" checked> <strong>' . esc_html($f[0]) . '</strong></label><small>' . esc_html($f[1]) . '</small><em class="ir-bc-st"></em></div>'; } ?>
+      <?php if (!$list && !$fix) : ?><p><strong>Tutto a posto: nessuna biografia da controllare.</strong></p><?php endif; ?>
       <?php if ($sure) { echo '<h2>Sbagliate (' . count($sure) . ')</h2>'; foreach ($sure as $r) $row($r); } ?>
       <?php if ($dub) { echo '<h2>Da guardare (' . count($dub) . ')</h2><p>Qui decidi tu: spunta quelle da sistemare.</p>'; foreach ($dub as $r) $row($r); } ?>
-      <?php if ($list) : ?><div id="irBcBar"><button type="button" class="button button-primary button-hero" id="irBcGo">Sistema le spuntate</button> <button type="button" class="button" id="irBcStop" disabled>Ferma</button>
+      <?php if ($list || $fix) : ?><div id="irBcBar"><button type="button" class="button button-primary button-hero" id="irBcGo">Sistema le spuntate</button> <button type="button" class="button" id="irBcStop" disabled>Ferma</button>
         <p id="irBcMsg">Tieni questa pagina aperta e lo schermo acceso. Se ti fermi, dopo riparti da dove eri.</p></div><?php endif; ?>
+      <?php if ($fixed) { echo '<h2>Piccole correzioni fatte (' . count($fixed) . ')</h2>'; foreach ($fixed as $id => $f)
+          echo '<div class="ir-bc-r" data-id="' . (int) $id . '"><strong>' . esc_html($f[0]) . '</strong> <small>' . esc_html($f[1]) . '</small> <button type="button" class="button ir-bc-undo" data-un="unfix">Annulla la correzione</button><em class="ir-bc-st"></em></div>'; } ?>
       <?php if ($done) { echo '<h2>Già sistemate (' . count($done) . ')</h2>'; foreach ($done as $p) {
           $d = get_post_meta($p->ID, '_ir_bc_do', true);
           echo '<div class="ir-bc-r" data-id="' . (int) $p->ID . '"><strong>' . esc_html(html_entity_decode($p->post_title, ENT_QUOTES, 'UTF-8')) . '</strong> <span>' . ($p->post_status !== 'publish' ? 'nascosta' : ($d === 'foto' ? 'tolta la foto' : 'biografia nuova: ' . esc_html(ir_bc_title(get_post_meta($p->ID, '_ir_wiki', true)))))

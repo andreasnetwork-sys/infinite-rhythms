@@ -35,6 +35,14 @@ function ir_bio_id($artist) {
 /** 4.26.238: Wikimedia ora dà le miniature anche da thumb.wikimedia.org (prima quelle foto venivano scartate). */
 function ir_bio_wm($u) { return (bool) preg_match('~^https://(upload|thumb)\.wikimedia\.org/~', (string) $u); }
 
+/** 4.26.239: fino alla 4.26.238 il salvataggio rovinava le lettere accentate degli autori ("u00d8veru00e5s" invece di "Øverås"): qui si leggono giuste. */
+function ir_bio_credit($s) {
+    // u2… e u3… solo se non seguono una lettera: "Lulu2013" e "Hotsauce74" sono nomi veri
+    return preg_replace_callback('/(?:u0(?:0[a-f]|[1-9a-f][0-9a-f])[0-9a-f]|(?<![A-Za-z])u[23][0-9a-f]{3})(?:u[0-3][0-9a-f]{3})*/', function ($m) {
+        return html_entity_decode(preg_replace('/u([0-9a-f]{4})/', '&#x$1;', $m[0]), ENT_QUOTES, 'UTF-8');
+    }, (string) $s);
+}
+
 /** Foto in più dell'artista (JSON salvato in _ir_gallery) come griglia con l'autore sotto ogni foto. */
 function ir_bio_gal_html($id) {
     $g = json_decode((string) get_post_meta($id, '_ir_gallery', true), true);
@@ -43,7 +51,7 @@ function ir_bio_gal_html($id) {
     foreach (array_slice($g, 0, 6) as $x) {
         if (empty($x['src']) || !ir_bio_wm($x['src'])) continue;
         $o .= '<figure><img src="' . esc_url($x['src']) . '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">'
-            . (!empty($x['credit']) ? '<figcaption>' . esc_html($x['credit']) . '</figcaption>' : '') . '</figure>';
+            . (!empty($x['credit']) ? '<figcaption>' . esc_html(ir_bio_credit($x['credit'])) . '</figcaption>' : '') . '</figure>';
     }
     return $o !== '' ? '<div class="ir-bio-gal">' . $o . '</div>' : '';
 }
@@ -79,7 +87,7 @@ function ir_bio_save_gallery($id, $json) {
         if (!ir_bio_wm($src)) continue;
         $out[] = ['src' => esc_url_raw($src), 'credit' => mb_substr(sanitize_text_field((string) ($x['credit'] ?? '')), 0, 220)];
     }
-    update_post_meta($id, '_ir_gallery', wp_json_encode($out)); // anche vuota: così non si rifà la ricerca
+    update_post_meta($id, '_ir_gallery', wp_slash(wp_json_encode($out))); // anche vuota: così non si rifà la ricerca
 }
 
 /** Tutti gli artisti principali dei brani: norm => nome. */
