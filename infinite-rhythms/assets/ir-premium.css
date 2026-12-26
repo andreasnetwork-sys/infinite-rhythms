@@ -2500,3 +2500,9 @@ html body #irRoot .ir-cs-go:focus-visible { outline: 2px solid var(--q); outline
   html body #irRoot .ir-cs-what { grid-template-columns: minmax(0, 1fr); gap: 8px; }
   html body #irRoot .ir-cs-go { padding: 11px 12px; }
 }
+
+/* 4.26.247 (Andrea): "Compiono gli anni" sul telefono: una scheda grande (circa l'80% dello schermo) e un pezzetto della successiva, con spazio in fondo.
+   84% perché la percentuale si calcola tolto lo spazio finale; il massimo di 330px serve col telefono girato e sui tablet piccoli. */
+@media (max-width: 760px) {
+  html body #irRoot #irAnniv { grid-auto-columns: min(84%, 330px); gap: 16px; padding-inline-end: 16px; }
+}
