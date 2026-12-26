@@ -1632,7 +1632,7 @@ function ir_settings_page() {
 <div class="card">
 <h2>🖼 Il logo</h2>
             <p><label><input type="checkbox" name="ir_settings[logo_foot]" value="1" <?php checked(!empty($s['logo_foot'])); ?>> Metti il logo a cassetta <strong>in fondo a ogni pagina</strong> (al posto della scritta “Infinite Rhythms”)</label></p>
-            <p><label><input type="checkbox" name="ir_settings[logo_og]" value="1" <?php checked(!empty($s['logo_og'])); ?>> Usa il logo come <strong>immagine quando qualcuno condivide la Home</strong> (WhatsApp, Facebook…)</label></p>
+            <p><label><input type="checkbox" name="ir_settings[logo_og]" value="1" <?php checked(!empty($s['logo_og'])); ?>> Usa il logo come <strong>immagine quando qualcuno condivide la Home o una pagina senza immagine</strong> (WhatsApp, Facebook…)</label></p>
             <p><img src="<?php echo esc_url(IR_URL . 'assets/img/logo-cassetta.webp?v=' . IR_VER); ?>" alt="" style="width:160px;height:auto;border-radius:8px;background:#161a1d"></p>
 </div>
 <div class="card">

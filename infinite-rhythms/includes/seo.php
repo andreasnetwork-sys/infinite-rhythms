@@ -180,7 +180,8 @@ add_action('wp_head', function () {
     $url = wp_get_canonical_url() ?: home_url(add_query_arg([]));
     if (is_front_page()) $url = home_url('/');
     $bg = $ctx['page'] && $ctx['page']['bg'] ? ir_bg_src($ctx['page']['bg'], 1280) : '';
-    if (is_front_page() && ($lg = ir_logo_og_url())) $bg = $lg; // 4.26.98: in Home l'anteprima delle condivisioni è il logo
+    $lg = ir_logo_og_url();
+    if ($lg && (is_front_page() || !$bg)) $bg = $lg; // 4.26.98: in Home l'anteprima delle condivisioni è il logo; 4.26.248: anche dove manca un'immagine
     if (function_exists('ir_dd_og') && ($dd = ir_dd_og())) { $title = $dd['t']; $desc = $dd['d']; $url = $dd['url']; $bg = $dd['img']; } // 4.26.26: link di un brano o di una dedica
     echo "\n<!-- Infinite Rhythms: descrizione e anteprima -->\n";
     if ($desc !== '') echo '<meta name="description" content="' . esc_attr($desc) . '">' . "\n";
@@ -190,7 +191,7 @@ add_action('wp_head', function () {
     echo '<meta property="og:title" content="' . esc_attr($title) . '">' . "\n";
     if ($desc !== '') echo '<meta property="og:description" content="' . esc_attr($desc) . '">' . "\n";
     echo '<meta property="og:url" content="' . esc_url($url) . '">' . "\n";
-    if ($bg) echo '<meta property="og:image" content="' . esc_url($bg) . '">' . "\n" . '<meta name="twitter:card" content="summary_large_image">' . "\n";
+    if ($bg) echo '<meta property="og:image" content="' . esc_url($bg) . '">' . "\n" . ($bg === $lg ? '<meta property="og:image:width" content="1200">' . "\n" . '<meta property="og:image:height" content="630">' . "\n" : '') . '<meta name="twitter:card" content="summary_large_image">' . "\n";
     if (is_front_page()) {
         $ld = ['@context' => 'https://schema.org', '@type' => 'WebSite', 'name' => get_bloginfo('name'), 'url' => home_url('/'), 'inLanguage' => 'it-IT'];
         if ($desc !== '') $ld['description'] = $desc;
@@ -198,7 +199,7 @@ add_action('wp_head', function () {
     }
 }, 2);
 
-/* 4.26.98 — il logo a cassetta come immagine delle condivisioni della Home (WhatsApp, Facebook…).
+/* 4.26.98 — il logo a cassetta come immagine delle condivisioni della Home e delle pagine senza un'immagine (WhatsApp, Facebook…).
    Si spegne in Impostazioni → "Il logo". Funziona anche con Yoast SEO attivo. */
 function ir_logo_og_url() {
     $s = ir_settings();
@@ -206,8 +207,10 @@ function ir_logo_og_url() {
 }
 add_filter('wpseo_opengraph_image', function ($img) { return is_front_page() && ($lg = ir_logo_og_url()) ? $lg : $img; });
 add_filter('wpseo_twitter_image', function ($img) { return is_front_page() && ($lg = ir_logo_og_url()) ? $lg : $img; });
-add_action('wpseo_add_opengraph_images', function ($c) {
-    if (!is_front_page() || !($lg = ir_logo_og_url()) || !is_object($c) || !method_exists($c, 'add_image')) return;
-    if (method_exists($c, 'has_images') && $c->has_images()) return; // se Yoast ha già un'immagine, la cambia il filtro qui sopra
-    $c->add_image(['url' => $lg, 'width' => 1200, 'height' => 630, 'type' => 'image/jpeg', 'alt' => 'Infinite Rhythms – La musica che non smette di girare']);
+/* 4.26.248: il logo è l'immagine di tutte le pagine che non ne hanno una (Home, generi, decenni, anni, giochi, Enciclopop…).
+   Si aggancia al passaggio in cui Yoast ha già messo le sue immagini: un'immagine scelta in Yoast, un brano o una dedica vincono sempre. */
+add_filter('wpseo_add_opengraph_additional_images', function ($c) {
+    if (!is_object($c) || !method_exists($c, 'add_image') || !method_exists($c, 'has_images') || $c->has_images() || !($lg = ir_logo_og_url())) return $c;
+    $c->add_image(['url' => $lg, 'width' => 1200, 'height' => 630, 'type' => 'image/jpeg']);
+    return $c;
 });

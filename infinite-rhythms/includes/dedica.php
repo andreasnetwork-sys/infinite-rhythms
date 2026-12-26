@@ -56,7 +56,7 @@ add_filter('wpseo_opengraph_url', function ($v) { $o = ir_dd_og(); return $o ? $
 add_filter('wpseo_twitter_title', function ($v) { $o = ir_dd_og(); return $o ? $o['t'] : $v; }, 20);
 add_filter('wpseo_twitter_description', function ($v) { $o = ir_dd_og(); return $o ? $o['d'] : $v; }, 20);
 add_filter('wpseo_opengraph_image', function ($v) { $o = ir_dd_og(); return $o ? $o['img'] : $v; }, 20);
-add_action('wpseo_add_opengraph_images', function ($c) { $o = ir_dd_og(); if ($o && is_object($c) && method_exists($c, 'add_image_by_url')) $c->add_image_by_url($o['img']); }, 1);
+add_action('wpseo_add_opengraph_images', function ($c) { $o = ir_dd_og(); if ($o && is_object($c) && method_exists($c, 'add_image_by_url')) $c->add_image_by_url($o['img']); return $c; }, 1); // 4.26.248: è un filtro, senza "return" chi viene dopo riceve null
 add_filter('wpseo_twitter_image', function ($v) { $o = ir_dd_og(); return $o ? $o['img'] : $v; }, 20);
 /* i link con ?brano= non vanno su Google come pagine a sé */
 add_filter('wpseo_robots', function ($v) { return !empty($_GET['ded']) ? 'noindex, follow' : $v; }, 20);
