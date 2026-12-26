@@ -204,7 +204,7 @@ function ir_bc_list() {
     $o = []; $seen = [];
     foreach (ir_bc_known() as $r) {
         $seen[$r[0]] = 1; $p = get_post($r[0]);
-        if (!$p || $p->post_type !== 'ir_artista' || $p->post_status !== 'publish') continue;
+        if (!$p || $p->post_type !== 'ir_artista' || $p->post_status !== 'publish' || get_post_meta($r[0], '_ir_bc_do', true) === 'breve') continue;
         $foto = ($r[4] ?? '') === 'foto';
         if (ir_bc_title(get_post_meta($r[0], '_ir_wiki', true)) !== $r[2]) continue; // già cambiata: non si tocca
         if (get_post_meta($r[0], '_ir_bc_keep', true) || ($foto && !get_post_meta($r[0], '_ir_foto', true))) continue;
@@ -220,20 +220,28 @@ function ir_bc_list() {
 }
 const IR_BC_META = ['_ir_wiki', '_ir_foto', '_ir_foto_credit', '_ir_gallery', '_ir_bio_ai'];
 
-/** Salva com'era la scheda, una volta sola. */
-function ir_bc_backup($id) {
-    if (metadata_exists('post', $id, '_ir_bc_bak')) return;
+/** Salva com'era la scheda, una volta sola ('_ir_bc_br' = com'era da nascosta, prima della biografia breve). */
+function ir_bc_backup($id, $key = '_ir_bc_bak') {
+    if (metadata_exists('post', $id, $key)) return;
     $b = ['html' => (string) get_post_field('post_content', $id, 'raw'), 'st' => get_post_status($id), 'm' => []];
     foreach (IR_BC_META as $k) if (metadata_exists('post', $id, $k)) $b['m'][$k] = (string) get_post_meta($id, $k, true);
-    update_post_meta($id, '_ir_bc_bak', wp_slash($b));
+    update_post_meta($id, $key, wp_slash($b));
 }
-function ir_bc_restore($id) {
-    $b = get_post_meta($id, '_ir_bc_bak', true);
+function ir_bc_restore($id, $key = '_ir_bc_bak') {
+    $b = get_post_meta($id, $key, true);
     if (!is_array($b)) return false;
     foreach (IR_BC_META as $k) { if (isset($b['m'][$k])) update_post_meta($id, $k, wp_slash($b['m'][$k])); else delete_post_meta($id, $k); }
     wp_update_post(['ID' => $id, 'post_content' => wp_slash($b['html']), 'post_status' => $b['st']]);
-    foreach (['_ir_bc_bak', '_ir_bc_do', '_ir_bc_fix'] as $k) delete_post_meta($id, $k); // tornata la scheda di prima, la piccola correzione non vale più
+    if ($key === '_ir_bc_br') { delete_post_meta($id, $key); update_post_meta($id, '_ir_bc_do', 'hide'); return true; }
+    foreach (['_ir_bc_bak', '_ir_bc_br', '_ir_bc_do', '_ir_bc_fix'] as $k) delete_post_meta($id, $k); // tornata la scheda di prima, la piccola correzione non vale più
     return true;
+}
+
+/** Schede nascoste dal controllo per cui c'è una biografia breve pronta (bio-brevi.php): id => [fonte, voce per la foto, testo]. */
+function ir_bc_brevi_list() {
+    return array_filter(ir_bc_brevi(), function ($id) {
+        return get_post_type($id) === 'ir_artista' && get_post_status($id) === 'draft' && get_post_meta($id, '_ir_bc_do', true) === 'hide';
+    }, ARRAY_FILTER_USE_KEY);
 }
 
 /* 4.26.239 — "Piccole correzioni": una frase o una foto della galleria, senza toccare il resto della scheda.
@@ -302,9 +310,11 @@ add_action('wp_ajax_ir_bc_do', function () {
         if (!($do === 'fix' ? ir_bc_fix_do($id) : ir_bc_fix_undo($id))) wp_send_json_error(['msg' => $do === 'fix' ? 'l\'errore non c\'è più: niente da cambiare' : 'la frase è stata cambiata dopo: niente da rimettere']);
         ir_flush_cache(); wp_send_json_success();
     }
-    if (!in_array($do, ['hide', 'foto', 'ready', 'save'], true)) wp_send_json_error(['msg' => 'azione sconosciuta']);
+    if ($do === 'unbreve') { if (!ir_bc_restore($id, '_ir_bc_br')) wp_send_json_error(['msg' => 'niente da nascondere']); ir_flush_cache(); wp_send_json_success(); }
+    if (!in_array($do, ['hide', 'foto', 'ready', 'save', 'breve'], true)) wp_send_json_error(['msg' => 'azione sconosciuta']);
     $html = '';
     if ($do === 'ready') { $r = ir_bc_ready()[$id] ?? null; if (!$r) wp_send_json_error(['msg' => 'testo non trovato']); $html = $r[2]; $url = $r[0]; $ai = 1; }
+    if ($do === 'breve') { $r = ir_bc_brevi_list()[$id] ?? null; if (!$r) wp_send_json_error(['msg' => 'già fatta, o scheda non più nascosta']); $html = $r[2]; $url = $r[0]; $ai = 1; ir_bc_backup($id, '_ir_bc_br'); }
     if ($do === 'save') {
         $html = wp_kses_post(wp_unslash($_POST['html'] ?? '')); $url = esc_url_raw(wp_unslash($_POST['url'] ?? '')); $ai = empty($_POST['ai']) ? 0 : 1;
         if (trim(wp_strip_all_tags($html)) === '' || $url === '') wp_send_json_error(['msg' => 'testo vuoto']);
@@ -355,6 +365,7 @@ function ir_bc_page() {
     $done = get_posts(['post_type' => 'ir_artista', 'post_status' => ['publish', 'draft', 'pending'], 'numberposts' => -1, 'meta_key' => '_ir_bc_bak', 'orderby' => 'title', 'order' => 'ASC']);
     $fix = array_filter(ir_bc_fixes(), function ($id) { return ir_bc_fix_find($id) !== null && !get_post_meta($id, '_ir_bc_fix', true); }, ARRAY_FILTER_USE_KEY);
     $fixed = array_filter(ir_bc_fixes(), function ($id) { return is_array(get_post_meta($id, '_ir_bc_fix', true)); }, ARRAY_FILTER_USE_KEY);
+    $brevi = ir_bc_brevi_list();
     $row = function ($r) use ($songs, $ready) {
         $sg = array_values(array_unique($songs[ir_art_norm($r[1])] ?? []));
         $do = $r[4] === 'foto' ? 'foto' : (isset($ready[$r[0]]) ? 'ready' : '');
@@ -368,23 +379,26 @@ function ir_bc_page() {
     ?>
     <div class="wrap" id="irBc">
       <style>#irBc{max-width:46rem}#irBc .ir-bc-r{padding:9px 0;border-bottom:1px solid #dcdcde;line-height:1.45}#irBc .ir-bc-r label span{color:#646970}#irBc .ir-bc-r small{display:block;margin-left:26px;color:#646970}
+      #irBc details{margin:4px 0 0 26px}#irBc summary{cursor:pointer;color:#2271b1;padding:4px 0}
       #irBc .ir-bc-st{display:block;margin-left:26px;font-style:normal;font-weight:600}#irBc .is-ok{color:#007017}#irBc .is-hid{color:#8a5a00}#irBc .is-err{color:#b32d2e}
       #irBcBar{position:sticky;bottom:0;background:#f0f0f1;padding:10px 0;z-index:5}#irBcMsg{font-weight:600;margin:6px 0 0}</style>
       <h1>🩺 Controlla le biografie</h1>
       <p>Questi artisti hanno il testo o la foto di <strong>qualcun altro</strong>. Il pulsante cerca la pagina giusta di ognuno. Se la trova, riscrive la biografia. Se non la trova, <strong>nasconde</strong> la scheda: sul sito il nome resta, ma non si apre più. Non si cancella niente, in fondo c'è «Rimetti com'era».</p>
       <?php if ($fix) { echo '<h2>Piccole correzioni (' . count($fix) . ')</h2><p>Qui cambia solo quello che leggi, il resto della biografia rimane com\'è.</p>'; foreach ($fix as $id => $f)
           echo '<div class="ir-bc-r" data-id="' . (int) $id . '" data-name="' . esc_attr($f[0]) . '" data-do="fix"><label><input type="checkbox" checked> <strong>' . esc_html($f[0]) . '</strong></label><small>' . esc_html($f[1]) . '</small><em class="ir-bc-st"></em></div>'; } ?>
-      <?php if (!$list && !$fix) : ?><p><strong>Tutto a posto: nessuna biografia da controllare.</strong></p><?php endif; ?>
+      <?php if ($brevi) { echo '<h2>Biografie brevi pronte (' . count($brevi) . ')</h2><p>Questi artisti erano nascosti. Ora c\'è un testo corto, solo con cose certe. Tocca «Leggi» per vederlo. Quelli che lasci spuntati tornano sul sito.</p>'; foreach ($brevi as $id => $b) { $n = html_entity_decode(get_the_title($id), ENT_QUOTES, 'UTF-8');
+          echo '<div class="ir-bc-r" data-id="' . (int) $id . '" data-name="' . esc_attr($n) . '" data-do="breve" data-en="' . esc_attr($b[1]) . '"><label><input type="checkbox" checked> <strong>' . esc_html($n) . '</strong></label><details><summary>Leggi</summary>' . wp_kses_post($b[2]) . '<p>' . ir_bio_src($b[0], true) . '</p></details><em class="ir-bc-st"></em></div>'; } } ?>
+      <?php if (!$list && !$fix && !$brevi) : ?><p><strong>Tutto a posto: nessuna biografia da controllare.</strong></p><?php endif; ?>
       <?php if ($sure) { echo '<h2>Sbagliate (' . count($sure) . ')</h2>'; foreach ($sure as $r) $row($r); } ?>
       <?php if ($dub) { echo '<h2>Da guardare (' . count($dub) . ')</h2><p>Qui decidi tu: spunta quelle da sistemare.</p>'; foreach ($dub as $r) $row($r); } ?>
-      <?php if ($list || $fix) : ?><div id="irBcBar"><button type="button" class="button button-primary button-hero" id="irBcGo">Sistema le spuntate</button> <button type="button" class="button" id="irBcStop" disabled>Ferma</button>
+      <?php if ($list || $fix || $brevi) : ?><div id="irBcBar"><button type="button" class="button button-primary button-hero" id="irBcGo">Sistema le spuntate</button> <button type="button" class="button" id="irBcStop" disabled>Ferma</button>
         <p id="irBcMsg">Tieni questa pagina aperta e lo schermo acceso. Se ti fermi, dopo riparti da dove eri.</p></div><?php endif; ?>
       <?php if ($fixed) { echo '<h2>Piccole correzioni fatte (' . count($fixed) . ')</h2>'; foreach ($fixed as $id => $f)
           echo '<div class="ir-bc-r" data-id="' . (int) $id . '"><strong>' . esc_html($f[0]) . '</strong> <small>' . esc_html($f[1]) . '</small> <button type="button" class="button ir-bc-undo" data-un="unfix">Annulla la correzione</button><em class="ir-bc-st"></em></div>'; } ?>
       <?php if ($done) { echo '<h2>Già sistemate (' . count($done) . ')</h2>'; foreach ($done as $p) {
           $d = get_post_meta($p->ID, '_ir_bc_do', true);
-          echo '<div class="ir-bc-r" data-id="' . (int) $p->ID . '"><strong>' . esc_html(html_entity_decode($p->post_title, ENT_QUOTES, 'UTF-8')) . '</strong> <span>' . ($p->post_status !== 'publish' ? 'nascosta' : ($d === 'foto' ? 'tolta la foto' : 'biografia nuova: ' . esc_html(ir_bc_title(get_post_meta($p->ID, '_ir_wiki', true)))))
-              . '</span> <a class="button" href="' . esc_url(get_edit_post_link($p->ID, 'raw')) . '">Apri</a> <button type="button" class="button ir-bc-undo">Rimetti com\'era</button><em class="ir-bc-st"></em></div>'; } } ?>
+          echo '<div class="ir-bc-r" data-id="' . (int) $p->ID . '"><strong>' . esc_html(html_entity_decode($p->post_title, ENT_QUOTES, 'UTF-8')) . '</strong> <span>' . ($p->post_status !== 'publish' ? 'nascosta' : ($d === 'foto' ? 'tolta la foto' : ($d === 'breve' ? 'biografia breve' : 'biografia nuova: ' . esc_html(ir_bc_title(get_post_meta($p->ID, '_ir_wiki', true))))))
+              . '</span> <a class="button" href="' . esc_url(get_edit_post_link($p->ID, 'raw')) . '">Apri</a> ' . ($d === 'breve' ? '<button type="button" class="button ir-bc-undo" data-un="unbreve">Nascondi di nuovo</button>' : '<button type="button" class="button ir-bc-undo">Rimetti com\'era</button>') . '<em class="ir-bc-st"></em></div>'; } } ?>
     </div>
     <?php
 }

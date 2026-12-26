@@ -112,7 +112,7 @@ function ir_art_home_section($tracks) {
     $first = $paras ? array_shift($paras) : '';
     $more = implode("\n", $paras);
     if ($cur !== '') $more .= '<h3>' . ir_t('ad_cur') . '</h3>' . wpautop(wp_kses_post($cur));
-    if ($wiki) $more .= '<p class="ir-art-src">' . ir_t('ad_src') . ' <a href="' . esc_url($wiki) . '" target="_blank" rel="noopener">Wikipedia</a> · CC BY-SA 4.0</p>';
+    if ($wiki) $more .= '<p class="ir-art-src">' . ir_bio_src($wiki, (bool) get_post_meta($p->ID, '_ir_bio_ai', true)) . '</p>';
     $fotoHtml = $foto ? ir_wm_img($foto, $name) : '<span class="ir-art-ph">' . esc_html(mb_substr($name, 0, 1)) . '</span>';
     $o = '<div class="ir-art" data-queue="' . esc_attr(wp_json_encode($q)) . '">';
     $o .= '<div class="ir-art-side"><button type="button" class="ir-art-foto" data-art-open aria-haspopup="dialog" aria-label="' . esc_attr(ir_t('ad_open')) . ': ' . esc_attr($name) . '">' . $fotoHtml . '</button>'

@@ -77,6 +77,14 @@ function ir_bio_gal_html($id) {
     return $o !== '' ? '<div class="ir-bio-gal">' . $o . '</div>' : '';
 }
 
+/** Da dove viene il testo: Wikipedia con la sua licenza, oppure solo il nome del sito usato come fonte (biografie brevi). */
+function ir_bio_src($url, $ai = false) {
+    $host = preg_replace('/^www\./', '', strtolower((string) wp_parse_url($url, PHP_URL_HOST)));
+    $a = function ($n) use ($url) { return ' <a href="' . esc_url($url) . '" target="_blank" rel="noopener">' . esc_html($n) . '</a>'; };
+    if ($host === '' || preg_match('/(^|\.)wikipedia\.org$/', $host)) return ir_t('ad_src') . $a('Wikipedia') . ' · CC BY-SA 4.0' . ($ai ? ', testo rielaborato' : '');
+    $names = ['discogs.com' => 'Discogs', 'nts.live' => 'NTS', 'ra.co' => 'Resident Advisor', 'mixmag.net' => 'Mixmag', 'iheart.com' => 'iHeart', 'mixcloud.com' => 'Mixcloud', 'tds.sigletv.net' => 'Tana delle Sigle', 'amsterdam-dance-event.nl' => 'Amsterdam Dance Event', 'officialcharts.com' => 'Official Charts'];
+    return 'Fonte:' . $a($names[$host] ?? (substr($host, -13) === '.bandcamp.com' ? 'Bandcamp' : $host));
+}
 /** Dati della finestra (si carica quando si preme il nome: la pagina resta leggera). */
 function ir_art_get() {
     $id = (int) ($_REQUEST['id'] ?? 0);
@@ -90,7 +98,7 @@ function ir_art_get() {
     $fotoHtml = $foto ? ir_wm_img($foto, $name) : '<span class="ir-art-ph">' . esc_html(mb_substr($name, 0, 1)) . '</span>';
     $bio = trim(wpautop(wp_kses_post($p->post_content)));
     if ($cur !== '') $bio .= '<h3>' . ir_t('ad_cur') . '</h3>' . wpautop(wp_kses_post($cur));
-    if ($wiki) $bio .= '<p class="ir-art-src">' . ir_t('ad_src') . ' <a href="' . esc_url($wiki) . '" target="_blank" rel="noopener">Wikipedia</a> · CC BY-SA 4.0' . (get_post_meta($id, '_ir_bio_ai', true) ? ', testo rielaborato' : '') . '</p>';
+    if ($wiki) $bio .= '<p class="ir-art-src">' . ir_bio_src($wiki, (bool) get_post_meta($id, '_ir_bio_ai', true)) . '</p>';
     $html = '<div class="ir-artmodal-head"><figure>' . $fotoHtml . ($cred ? '<figcaption>' . esc_html($cred) . '</figcaption>' : '') . '</figure>'
         . '<div><p class="ir-art-today">Biografia</p><h3 class="ir-art-name" id="irArtTitle">' . esc_html($name) . '</h3><div class="ir-bio-play"></div></div></div>'
         . ir_bio_gal_html($id) . '<div class="ir-artmodal-text">' . $bio . '</div>';

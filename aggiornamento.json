@@ -1,5 +1,5 @@
 {
-  "version": "4.26.241",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.241.zip",
-  "notes": "4.26.241: le foto delle biografie si vedono di nuovo. Wikimedia blocca le foto originali: ora il sito chiede le miniature di misura giusta, anche nell'Enciclopop e in \"Quanti ne hai usati?\". Se una foto non arriva, non compare più l'icona rotta."
+  "version": "4.26.242",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.242.zip",
+  "notes": "4.26.242: biografie brevi per 68 artisti che erano nascosti. In «Controlla le biografie» puoi leggerle una per una e rimetterle sul sito con un pulsante. Sotto ogni testo c'è il nome giusto della fonte."
 }
