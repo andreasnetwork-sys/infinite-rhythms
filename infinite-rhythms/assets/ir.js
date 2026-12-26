@@ -251,26 +251,13 @@
   function onScroll() { tk = false; var y = window.scrollY, bar = $('irTopbar'), top = $('irTop'); if (bar) bar.classList.toggle('is-solid', y > 40); if (top) { var up = y < lastY - 6, dn = y > lastY + 6; if (up) { top.classList.add('is-up'); clearTimeout(upT); upT = setTimeout(function () { top.classList.remove('is-up'); }, 3500); /* 4.26.92: resta un po' di più, così si fa in tempo a premerla */ } else if (dn) { top.classList.remove('is-up'); } lastY = y; top.classList.toggle('is-on', y > 500); document.documentElement.classList.toggle('ir-scrolled', y > 500); /* 4.26.132: la freccia dentro il lettore */ var now = Date.now(); if (now - docHt > 1500) { docHt = now; docH = document.documentElement.scrollHeight; winH = window.innerHeight; } top.classList.toggle('is-end', winH + y > docH - 140); } }
   var docH = 1e9, winH = 800, docHt = 0; // 4.26.37: l'altezza della pagina si legge al massimo ogni 1,5 s (leggerla a ogni fotogramma rallentava lo scorrimento)
   window.addEventListener('resize', function () { docHt = 0; }, { passive: true });
-  // 4.26.38: pulsanti che aprono e chiudono un riquadro (Muro, pareri)
+  // 4.26.38: pulsanti che aprono e chiudono un riquadro (pareri)
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-fold]'); if (!b) return;
     var box = document.getElementById(b.getAttribute('data-fold')); if (!box) return;
     var open = box.style.display === 'none'; box.style.display = open ? '' : 'none'; b.setAttribute('aria-expanded', open ? 'true' : 'false');
     if (open) {
-      var f = box.querySelector('input:not([type=hidden]):not([tabindex="-1"]), textarea'), isMuro = b.getAttribute('data-fold') === 'irMuroFold';
-      var phone = window.matchMedia && window.matchMedia('(max-width: 760px)').matches;
-      if (isMuro && phone) {
-        // 4.26.114: sul telefono il modulo sale fin sotto la barra in alto, così con la tastiera aperta si vedono sia "Il tuo nome" sia "Il tuo ricordo"
-        var frm = box.querySelector('form') || box;
-        var align = function (smooth) { var tb = $('irTopbar'), off = (tb ? Math.max(0, tb.getBoundingClientRect().bottom) : 0) + 10; var y = frm.getBoundingClientRect().top + (window.pageYOffset || 0) - off; window.scrollTo({ top: Math.max(0, y), behavior: smooth ? 'smooth' : 'auto' }); };
-        align(true);
-        if (f) setTimeout(function () { try { f.focus({ preventScroll: true }); } catch (x) {} }, 350);
-        var vv = window.visualViewport, t0 = Date.now();
-        if (vv) { var onVv = function () { if (Date.now() - t0 > 2500) { vv.removeEventListener('resize', onVv); return; } align(false); }; vv.addEventListener('resize', onVv); setTimeout(function () { vv.removeEventListener('resize', onVv); }, 2600); }
-      } else {
-        if (f && isMuro) setTimeout(function () { try { f.focus({ preventScroll: true }); } catch (x) {} }, 50);
-        box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      }
+      box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
   });
   window.addEventListener('scroll', function () { if (!tk) { tk = true; requestAnimationFrame(onScroll); } }, { passive: true });
@@ -449,19 +436,6 @@
     if (b) { e.preventDefault(); e.stopPropagation(); Likes.toggle(b.getAttribute('data-like')); return; }
     if (e.target.closest && e.target.closest('#irPLike')) { var c = P.current && P.current(); if (c) Likes.toggle(c.id); }
   }, true);
-  /* muro dei ricordi: invio del messaggio */
-  document.addEventListener('submit', function (e) {
-    var f = e.target.closest && e.target.closest('#irMuroForm'); if (!f) return;
-    e.preventDefault();
-    var m = $('irMuroMsg'), btn = f.querySelector('button[type=submit]'), fd = new FormData(f); fd.append('action', 'ir_ricordo_add');
-    btn.disabled = true; m.textContent = '…'; m.className = 'ir-muro-msg';
-    fetch(D.ajax, { method: 'POST', body: fd, credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (r) {
-      btn.disabled = false;
-      if (r && r.success) { m.textContent = (r.data && r.data.msg) || 'Grazie!'; m.className = 'ir-muro-msg is-ok'; f.reset(); }
-      else { m.textContent = (r && r.data && r.data.msg) || 'Errore, riprova.'; m.className = 'ir-muro-msg is-err'; }
-    }).catch(function () { btn.disabled = false; m.textContent = 'Errore di rete, riprova.'; m.className = 'ir-muro-msg is-err'; });
-  });
-
   /* 4.26.0: voto al sito (stelle + parere) */
   var STAR_T = { 1: 'Non mi è piaciuto', 2: 'Così così', 3: 'Buono', 4: 'Molto bello', 5: 'Bellissimo!' };
   document.addEventListener('change', function (e) {
@@ -480,8 +454,8 @@
       else { m.textContent = (r && r.data && r.data.msg) || 'Errore, riprova.'; m.className = 'ir-muro-msg is-err'; }
     }).catch(function () { btn.disabled = false; m.textContent = 'Errore di rete, riprova.'; m.className = 'ir-muro-msg is-err'; });
   });
-  /* archivi (ricordi e pareri): finestra con "Carica altri" */
-  var ARK = { muro: { f: 'archivio-ricordi.txt', t: 'L’archivio dei ricordi' }, voti: { f: 'pareri.txt', t: 'I pareri dei visitatori' } };
+  /* archivio dei pareri: finestra con "Carica altri" */
+  var ARK = { voti: { f: 'pareri.txt', t: 'I pareri dei visitatori' } };
   function arkLoad(m, kind) {
     var more = m.querySelector('.ir-ark-more'), list = m.querySelector('.ir-ark-list'), page = +(m.getAttribute('data-page') || 0);
     more.disabled = true;
@@ -499,7 +473,7 @@
       m = document.createElement('div'); m.id = id; m.className = 'ir-fixed ir-artmodal'; m.hidden = true; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('data-page', '0');
       m.innerHTML = '<div class="ir-artmodal-bg" data-art-close></div><div class="ir-win ir-artmodal-win"><div class="ir-win-bar"><span class="ir-win-dots"><i></i><i></i><i></i></span><span>' + k.f + '</span>' +
         '<button type="button" class="ir-artmodal-x" data-art-close aria-label="Chiudi">' + ICON.close + '</button></div><div class="ir-win-body ir-artmodal-body"><h3 class="ir-voto-h">' + k.t + '</h3>' +
-        '<div class="ir-ark-list ' + (kind === 'muro' ? 'ir-notes' : 'ir-pareri') + '"></div><p class="ir-ark-wrap"><button type="button" class="ir-btn ir-btn-sm ir-ark-more" data-ark-more="' + kind + '">Carica altri</button></p></div></div>';
+        '<div class="ir-ark-list ir-pareri"></div><p class="ir-ark-wrap"><button type="button" class="ir-btn ir-btn-sm ir-ark-more" data-ark-more="' + kind + '">Carica altri</button></p></div></div>';
       document.body.appendChild(m); arkLoad(m, kind);
     }
     modal(id);

@@ -417,11 +417,6 @@ html body .ir-bottombar .ir-bb.is-on::before { background: var(--cl-gold) !impor
 .ir.ir-club .ir-foot-nav a:hover { background: var(--cl-btn); border-color: var(--cl-gold); color: #fff !important; }
 .ir.ir-club .ir-footer .ir-copy { padding-top: 14px; border-top: 1px dashed rgba(255, 255, 255, .18); width: min(100%, 420px); }
 
-/* ---- Muro dei ricordi: corto, il modulo si apre con un tasto e i ricordi vecchi stanno in una tendina ---- */
-.ir.ir-club .ir-muro { display: block !important; }
-.ir.ir-club .ir-muro-det > summary { list-style: none; cursor: pointer; display: flex; justify-content: center; margin: 0 auto 14px; width: fit-content; }
-.ir.ir-club .ir-muro-det > summary::-webkit-details-marker { display: none; }
-.ir.ir-club .ir-muro-det[open] > summary { margin-bottom: 12px; }
 .ir.ir-club .ir-notes { grid-template-columns: 1fr !important; gap: 12px; }
 .ir.ir-club .ir-notes-more { margin-top: 12px; }
 .ir.ir-club .ir-notes-more > summary { list-style: none; cursor: pointer; width: fit-content; margin: 0 auto; display: flex; }
@@ -699,8 +694,6 @@ html body .ir-bg { filter: saturate(1.1) brightness(.85) !important; }
 html body .ir-bg-shade { background: linear-gradient(180deg, rgba(7, 5, 13, .12) 0%, rgba(7, 5, 13, .4) 55%, rgba(7, 5, 13, .85) 100%),
   radial-gradient(900px 560px at 12% -6%, color-mix(in srgb, var(--ir-accent) 22%, transparent), transparent 70%) !important; }
 html body .ir-scan { opacity: .25 !important; background: none !important; }
-/* muro: il modulo è sempre visibile */
-.ir.ir-club .ir-muro-det > summary { display: none !important; }
 .ir.ir-club .ir-muro-form { display: flex !important; margin: 0 0 14px; }
 
 /* ===== 4.25.16: visibilità della foto di sfondo scelta dal pannello ===== */

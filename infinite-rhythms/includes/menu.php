@@ -9,14 +9,13 @@ function ir_menu_icon() {
     return 'data:image/svg+xml;base64,' . base64_encode($svg);
 }
 
-/* 4.26.112: avvisi nel menu (pallino rosso con il numero, come i Commenti di WordPress) per ricordi e voti da approvare */
+/* 4.26.112: avvisi nel menu (pallino rosso con il numero, come i Commenti di WordPress) per i voti da approvare */
 function ir_pending_counts() {
     static $c = null; if ($c !== null) return $c;
-    $muro = (int) get_option('ir_muro_id'); $voti = (int) get_option('ir_voti_id');
-    $c = ['muro' => $muro ? (int) get_comments(['post_id' => $muro, 'status' => 'hold', 'count' => true]) : 0,
-          'voti' => $voti ? (int) get_comments(['post_id' => $voti, 'status' => 'hold', 'count' => true]) : 0,
-          'muro_id' => $muro, 'voti_id' => $voti];
-    $c['tot'] = $c['muro'] + $c['voti'];
+    $voti = (int) get_option('ir_voti_id');
+    $c = ['voti' => $voti ? (int) get_comments(['post_id' => $voti, 'status' => 'hold', 'count' => true]) : 0,
+          'voti_id' => $voti];
+    $c['tot'] = $c['voti'];
     return $c;
 }
 function ir_bubble($n) { $n = (int) $n; return $n > 0 ? ' <span class="awaiting-mod count-' . $n . '"><span class="pending-count">' . number_format_i18n($n) . '</span></span>' : ''; }
@@ -27,8 +26,7 @@ add_action('admin_menu', function () {
 }, 9);
 add_action('admin_menu', function () {
     add_submenu_page('infinite-rhythms', 'Aggiungi brano', '➕ Aggiungi brano', 'edit_posts', 'post-new.php?post_type=ir_brano');
-    $pc = ir_pending_counts(); $muro = $pc['muro_id'];
-    if ($muro) add_submenu_page('infinite-rhythms', 'Il muro dei ricordi', '💬 Muro dei ricordi' . ir_bubble($pc['muro']), 'moderate_comments', 'edit-comments.php?p=' . $muro . ($pc['muro'] ? '&comment_status=moderated' : ''));
+    $pc = ir_pending_counts();
     if ($pc['voti_id']) add_submenu_page('infinite-rhythms', 'Voti al sito', '⭐ Voti al sito' . ir_bubble($pc['voti']), 'moderate_comments', 'edit-comments.php?p=' . $pc['voti_id'] . ($pc['voti'] ? '&comment_status=moderated' : '')); // 4.26.112
 }, 11);
 /* ordine delle voci */
@@ -51,10 +49,10 @@ add_action('admin_init', function () {
         wp_safe_redirect(add_query_arg($q, admin_url('admin.php'))); exit;
     }
 });
-/* "Commenti del muro": tieni aperto il menu Infinite Rhythms */
+/* "Voti al sito": tieni aperto il menu Infinite Rhythms */
 add_filter('parent_file', function ($pf) {
     global $submenu_file;
-    if (($GLOBALS['pagenow'] ?? '') === 'edit-comments.php' && isset($_GET['p']) && in_array((int) $_GET['p'], [(int) get_option('ir_muro_id'), (int) get_option('ir_voti_id')], true)) { $submenu_file = 'edit-comments.php?p=' . (int) $_GET['p']; return 'infinite-rhythms'; }
+    if (($GLOBALS['pagenow'] ?? '') === 'edit-comments.php' && isset($_GET['p']) && (int) $_GET['p'] === (int) get_option('ir_voti_id')) { $submenu_file = 'edit-comments.php?p=' . (int) $_GET['p']; return 'infinite-rhythms'; }
     return $pf;
 });
 
@@ -67,8 +65,6 @@ function ir_dash_page() {
     $dup = function_exists('ir_dupes') ? count(ir_dupes()) : 0;
     $rot = function_exists('ir_art_rot') ? ir_art_rot() : ['ids' => []];
     $today = function_exists('ir_art_today') ? ir_art_today() : null;
-    $muro = (int) get_option('ir_muro_id');
-    $wait = $muro ? (int) get_comments(['post_id' => $muro, 'status' => 'hold', 'count' => true]) : 0;
     $c = get_option('ir_counter', []);
     $home = function_exists('ir_home_page') ? ir_home_page() : null;
     $set = admin_url('admin.php?page=ir-impostazioni');
@@ -89,8 +85,6 @@ function ir_dash_page() {
         [['Gestisci la scaletta', admin_url('admin.php?page=ir-art-cal'), 1], ['Tutti gli artisti (' . $art . ')', admin_url('edit.php?post_type=ir_artista')]]);
     echo $tile('📼', 'Amarcord', number_format_i18n($pill), 'pillole del passato',
         [['Pillole', admin_url('edit.php?post_type=ir_pillola')], ['Anni e numeri uno', $set . '#anni', 1]]);
-    echo $tile('💬', 'Muro dei ricordi', $wait ? $wait : '0', $wait ? 'ricordi da approvare' : 'nessun ricordo in attesa',
-        $muro ? [['Modera i ricordi', admin_url('edit-comments.php?p=' . $muro . ($wait ? '&comment_status=moderated' : '')), $wait > 0]] : [], $wait > 0);
     $pcv = ir_pending_counts(); // 4.26.112: voti al sito
     if ($pcv['voti_id']) echo $tile('⭐', 'Voti al sito', $pcv['voti'] ? $pcv['voti'] : '0', $pcv['voti'] ? 'voti da approvare' : 'nessun voto in attesa',
         [['Modera i voti', admin_url('edit-comments.php?p=' . $pcv['voti_id'] . ($pcv['voti'] ? '&comment_status=moderated' : '')), $pcv['voti'] > 0]], $pcv['voti'] > 0);
@@ -147,13 +141,12 @@ function ir_stats_widget() {
     echo '<p class="description">Contano solo le visite vere: niente robot dei motori di ricerca e niente le tue visite da amministratore. Non si salva nessun indirizzo IP. Lo storico giorno per giorno parte dall\'aggiornamento 4.25.4.</p>';
 }
 
-/* 4.26.112: nella barra nera in alto (si vede anche dal telefono, sul sito e in Bacheca) un avviso quando ci sono ricordi o voti da approvare */
+/* 4.26.112: nella barra nera in alto (si vede anche dal telefono, sul sito e in Bacheca) un avviso quando ci sono voti da approvare */
 add_action('admin_bar_menu', function ($bar) {
     if (!is_user_logged_in() || !current_user_can('moderate_comments') || !function_exists('ir_pending_counts')) return;
     $pc = ir_pending_counts(); if ($pc['tot'] < 1) return;
-    $go = $pc['muro'] ? 'edit-comments.php?p=' . $pc['muro_id'] . '&comment_status=moderated' : 'edit-comments.php?p=' . $pc['voti_id'] . '&comment_status=moderated';
-    $bar->add_node(['id' => 'ir-attesa', 'title' => '<span class="ab-icon dashicons dashicons-format-chat" style="top:2px"></span><span class="ab-label">' . (int) $pc['tot'] . ' da approvare</span>', 'href' => admin_url($go), 'meta' => ['title' => 'Infinite Rhythms: ricordi e voti in attesa']]);
-    if ($pc['muro']) $bar->add_node(['parent' => 'ir-attesa', 'id' => 'ir-attesa-muro', 'title' => '💬 Ricordi: ' . (int) $pc['muro'], 'href' => admin_url('edit-comments.php?p=' . $pc['muro_id'] . '&comment_status=moderated')]);
+    $go = 'edit-comments.php?p=' . $pc['voti_id'] . '&comment_status=moderated';
+    $bar->add_node(['id' => 'ir-attesa', 'title' => '<span class="ab-icon dashicons dashicons-format-chat" style="top:2px"></span><span class="ab-label">' . (int) $pc['tot'] . ' da approvare</span>', 'href' => admin_url($go), 'meta' => ['title' => 'Infinite Rhythms: voti in attesa']]);
     if ($pc['voti']) $bar->add_node(['parent' => 'ir-attesa', 'id' => 'ir-attesa-voti', 'title' => '⭐ Voti: ' . (int) $pc['voti'], 'href' => admin_url('edit-comments.php?p=' . $pc['voti_id'] . '&comment_status=moderated')]);
 }, 80);
 add_action('admin_head', function () { echo '<style>#wpadminbar #wp-admin-bar-ir-attesa > .ab-item{background:#d63638!important;color:#fff!important}#wpadminbar #wp-admin-bar-ir-attesa .ab-icon:before{color:#fff!important}@media screen and (max-width:782px){#wpadminbar li#wp-admin-bar-ir-attesa{display:block!important}#wpadminbar #wp-admin-bar-ir-attesa .ab-label{display:none}}</style>'; });

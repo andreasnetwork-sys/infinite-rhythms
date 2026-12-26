@@ -318,7 +318,7 @@ function ir_text_defs() {
             'sr_t' => ['Cerca: titolo della finestra', 'Cerca una canzone'],
             'sr_ph' => ['Cerca: esempio nella casella', 'Titolo, artista o anno…'],
             'sr_i' => ['Cerca: spiegazione', 'Scrivi almeno 2 lettere: cerco in tutte le pagine del sito.'],
-            'sr_none' => ['Cerca: nessun risultato', 'Non l’ho trovata. Prova con un’altra parola, o scrivila nel Muro dei ricordi: magari la aggiungo!'],
+            'sr_none' => ['Cerca: nessun risultato', 'Non l’ho trovata. Prova con un’altra parola.'],
             'sr_wait' => ['Cerca: sto cercando', 'Cerco…'],
             'sr_n' => ['Cerca: quante trovate ({n})', '{n} canzoni trovate'],
             'lv_all' => ['I più amati: filtro tutti', 'Tutti'],
@@ -607,24 +607,8 @@ function ir_text_defs() {
             'h_shorts_t' => ['Ultimi Shorts: titolo', 'Gli ultimi *Shorts*'],
             'h_shorts_i' => ['Ultimi Shorts: introduzione', 'Storie e curiosità in meno di un minuto, dal canale di Infinite Rhythms. Tocca uno Short per guardarlo qui.'],
             'lk_btn' => ['Cuore: descrizione per chi usa lettori vocali', 'Mi piace'],
-            'h_muro_k' => ['Muro dei ricordi: scritta sopra', 'Lasciate un segno'],
-            'h_muro_t' => ['Muro dei ricordi: titolo', 'Il muro *dei ricordi*'],
-            'h_muro_i' => ['Muro dei ricordi: domanda', 'Che ricordo ti lega a una di queste canzoni? Dov’eri, con chi eri, cosa provavi? Raccontalo in poche righe.'],
-            'mu_nome' => ['Muro: campo nome', 'Il tuo nome (o soprannome)'],
-            'mu_testo' => ['Muro: campo messaggio', 'Il tuo ricordo'],
-            'mu_ph' => ['Muro: esempio nel messaggio', 'Estate 1996, la radio in spiaggia e…'],
-            'mu_consenso' => ['Muro: casella privacy', 'Accetto che nome e messaggio vengano pubblicati sul sito dopo l’approvazione.'],
-            'mu_invia' => ['Muro: pulsante', 'Appendi il ricordo'],
-            'mu_write' => ['Muro: pulsante che apre il modulo', 'Scrivi il tuo ricordo'],
-            'mu_mod' => ['Muro: nota sotto il modulo', 'I messaggi vengono letti e approvati prima di comparire. Niente link, niente pubblicità.'],
-            'mu_ok' => ['Muro: messaggio inviato', 'Grazie! Il tuo ricordo comparirà dopo l’approvazione.'],
-            'mu_empty' => ['Muro: ancora nessun messaggio', 'Il muro è ancora vuoto: lascia tu il primo ricordo!'],
-            'mu_err_ok' => ['Muro: manca la casella privacy', 'Per inviare devi accettare la pubblicazione.'],
-            'mu_err_nome' => ['Muro: nome non valido', 'Scrivi un nome (massimo 40 caratteri).'],
-            'mu_err_testo' => ['Muro: messaggio non valido', 'Il messaggio deve avere tra 10 e 600 caratteri.'],
-            'mu_err_link' => ['Muro: link non ammessi', 'Per favore niente link o indirizzi di siti.'],
-            'mu_arch' => ['Muro: pulsante archivio', 'Apri l’archivio dei ricordi'],
-            'mu_arch_t' => ['Muro: titolo dell’archivio', 'L’archivio dei ricordi'],
+            'mu_err_ok' => ['Voto: manca la casella privacy', 'Per inviare devi accettare la pubblicazione.'],
+            'mu_err_link' => ['Voto: link non ammessi', 'Per favore niente link o indirizzi di siti.'],
             'ar_more' => ['Archivi: carica altri', 'Carica altri'],
             'ar_end' => ['Archivi: fine elenco', 'Questi sono tutti.'],
             'h_voti_k' => ['Voto al sito: scritta sopra', 'Il tuo parere'],
@@ -648,7 +632,7 @@ function ir_text_defs() {
             'v_err_testo' => ['Voto: parere non valido', 'Il parere deve avere tra 10 e 600 caratteri.'],
             'v_votes' => ['Voto: parola voti', 'voti'],
             'v_none_text' => ['Voto: nessun parere scritto', 'Ancora nessun parere scritto: scrivi tu il primo!'],
-            'mu_err_wait' => ['Muro: troppi messaggi', 'Hai appena scritto: aspetta un minuto prima di inviarne un altro.'],
+            'mu_err_wait' => ['Voto: troppi messaggi', 'Hai appena scritto: aspetta un minuto prima di inviarne un altro.'],
             'h_art_k' => ['Artista del giorno: scritta sopra', 'Ogni giorno un nuovo volto'],
             'h_art_t' => ['Artista del giorno: titolo', 'L’artista *del giorno*'],
             'ad_today' => ['Artista del giorno: etichetta', 'Oggi ti racconto'],
@@ -785,7 +769,7 @@ function ir_colors() {
    ===================================================================== */
 function ir_home_defs() {
     return ['cassette' => 'Le cassette', 'quegli' => 'Tutto di quegli anni (TV, cinema, personaggi, oggetti, giochi, anni)', 'resume' => 'Riprendi da dove eri (solo per chi torna)', 'feature' => 'Il brano del giorno', 'shorts' => 'Gli ultimi Shorts del canale (se ce ne sono)', 'artist' => 'L’artista del giorno', 'decades' => 'Radio per decennio',
-        'anniv' => 'Compiono gli anni', 'picks' => 'Le scelte di Andrea', 'loved' => 'I più amati dagli ascoltatori (cuori ❤️)', 'muro' => 'Il muro dei ricordi (commenti)', 'voti' => 'Il voto al sito (stelline e pareri)', 'campioni' => 'I campioni del quiz (Giochi)', 'ricordo' => 'Chi c’è dietro Infinite Rhythms (racconto)'];
+        'anniv' => 'Compiono gli anni', 'picks' => 'Le scelte di Andrea', 'loved' => 'I più amati dagli ascoltatori (cuori ❤️)', 'voti' => 'Il voto al sito (stelline e pareri)', 'campioni' => 'I campioni del quiz (Giochi)', 'ricordo' => 'Chi c’è dietro Infinite Rhythms (racconto)'];
 }
 function ir_home_sections() {
     $saved = (int) get_option('ir_home_ver', 1) >= 2 ? get_option('ir_home', []) : []; // Home 2026: nuovo ordine

@@ -1,5 +1,5 @@
 {
-  "version": "4.26.236",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.236.zip",
-  "notes": "4.26.236: nella pagina Chi sono, prima delle 8 tracce, ci sono \"Perché l'ho fatto\" e \"Cosa ci trovi\", con quattro pulsanti che portano a canzoni, Enciclopop, Amarcord e giochi. I testi si cambiano dal pannello, scheda Chi sono."
+  "version": "4.26.237",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.237.zip",
+  "notes": "4.26.237: il Muro dei ricordi non c'è più, né sul sito né nel pannello. I messaggi già scritti dai visitatori restano salvati e si possono togliere da \"Pulizia prima del lancio\"."
 }

@@ -1,7 +1,7 @@
 <?php
 if (!defined('ABSPATH')) exit;
 /* 4.26.26 — 🧹 Pulizia prima del lancio (Infinite Rhythms → Pulizia prima del lancio).
-   Elenca le cose di prova (articoli e pagine di WordPress, commenti, ricordi del Muro, voti al sito, cuori, quiz, statistiche):
+   Elenca le cose di prova (articoli e pagine di WordPress, commenti, ricordi del vecchio Muro, voti al sito, cuori, quiz, statistiche):
    Andrea spunta quello che vuole togliere e preme un pulsante. Articoli, pagine e commenti vanno nel CESTINO (recuperabili);
    cuori, quiz e statistiche si azzerano (non si recuperano: per questo non sono mai spuntati in partenza). */
 
@@ -79,7 +79,7 @@ function ir_pul_page() {
     $box('📄 Pagine di WordPress non usate dal sito', 'Le pagine del sito (generi, Amarcord, Dizionario, Chi sono, Giochi, Privacy, Home) non compaiono qui.', $it['pages'], 'post', function ($r) { return '<strong>' . esc_html($r['t']) . '</strong> <small>(' . esc_html($r['d']) . ') · <a href="' . esc_url($r['url']) . '" target="_blank">guarda</a></small>'; });
     $c = function ($r) { return '<strong>' . esc_html($r['a']) . '</strong> <small>' . esc_html($r['d']) . ' · ' . esc_html($r['st']) . '</small><br>' . esc_html($r['t']); };
     $box('💬 Commenti di WordPress', 'Commenti agli articoli e alle pagine (per esempio il commento di prova arrivato con il trasloco da Altervista).', $it['comments'], 'com', $c);
-    $box('📌 Ricordi del Muro', 'Tutti i messaggi del Muro dei ricordi, anche quelli da approvare. Togli solo quelli di prova.', $it['muro'], 'com', $c);
+    if ($it['muro']) $box('📌 Vecchio Muro dei ricordi', 'Il Muro non c’è più sul sito: questi sono i messaggi rimasti salvati. Se non ti servono, spuntali e toglili.', $it['muro'], 'com', $c);
     $box('⭐ Voti al sito', 'Tutti i voti e i pareri. Togli quelli che hai lasciato tu per provare.', $it['voti'], 'com', $c);
     ?>
     <div class="card"><h2>🔄 Da azzerare</h2><p><small class="warn">Questi non vanno nel cestino: una volta azzerati non si recuperano. Per questo non sono spuntati.</small></p>

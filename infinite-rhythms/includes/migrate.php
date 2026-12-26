@@ -1474,3 +1474,16 @@ add_action('init', function () {
     }
     if (function_exists('ir_flush_cache')) ir_flush_cache();
 }, 86);
+
+/* 4.26.237 (Andrea, 26/12): tolto il Muro dei ricordi. I vecchi messaggi restano salvati; il contenitore non accetta più commenti,
+   la scritta "nessun risultato" della ricerca non rimanda più al Muro (se era stata salvata dal pannello) e la data della Privacy si aggiorna. */
+add_action('init', function () {
+    if (get_option('ir_v426237_muro_done')) return;
+    update_option('ir_v426237_muro_done', 1, true);
+    $id = (int) get_option('ir_muro_id');
+    if ($id && get_post_type($id) === 'ir_muro') wp_update_post(['ID' => $id, 'comment_status' => 'closed', 'ping_status' => 'closed']);
+    $tx = get_option('ir_texts', []);
+    if (is_array($tx) && isset($tx['sr_none']) && stripos((string) $tx['sr_none'], 'muro') !== false) { unset($tx['sr_none']); update_option('ir_texts', $tx); }
+    update_option('ir_privacy_time', time());
+    if (function_exists('ir_flush_cache')) ir_flush_cache();
+}, 87);
