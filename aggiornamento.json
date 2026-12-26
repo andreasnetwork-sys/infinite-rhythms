@@ -1,5 +1,5 @@
 {
-  "version": "4.26.245",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.245.zip",
-  "notes": "4.26.245: quiz del juke-box, «Sfida un amico» e «Copia invito» con punti e genere: chi apre il link trova il quiz già pronto e i punti da battere. Corretta anche la fine della partita, che non mostrava il punteggio finale. Dopo l'aggiornamento premi «Cancella cache» di Aruba."
+  "version": "4.26.246",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.246.zip",
+  "notes": "4.26.246: nuova pagina «📋 Testi per gli Shorts» (cartella YouTube e importa): scegli un brano e copi descrizione e primo commento, con il link alla pagina della canzone. Contiene anche la 4.26.245 (sfida un amico nel quiz) e la 4.26.244 (una pagina per ogni canzone). Dopo l'aggiornamento premi «Cancella cache» di Aruba."
 }
