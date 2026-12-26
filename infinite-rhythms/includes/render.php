@@ -307,7 +307,7 @@ function ir_close($data) {
             : '<div id="irCounter" hidden></div>') // nascosto: le visite si contano lo stesso
         . '<div class="ir-copy">' . ir_t('copy', ['anno' => date_i18n('Y')]) . '</div>'
         . ($s['app_on'] ? '<div class="ir-app-install"><button type="button" class="ir-btn ir-btn-sm" data-app-install hidden>' . ir_icon('phone') . ir_t('app_btn') . '</button></div>' : '')
-        . '<div class="ir-legal-links">' . ($s['privacy_url'] ? '<a href="' . esc_url($s['privacy_url']) . '">' . ir_t('ck_link') . '</a>' : '') . ($s['privacy_on'] ? '<button type="button" data-consent-manage>' . ir_t('ck_manage') . '</button>' : '') . '</div>'
+        . '<div class="ir-legal-links">' . ($s['app_on'] ? '<button type="button" data-share-site data-url="' . esc_url(ir_ap_url()) . '" data-msg="' . esc_attr(ir_t('ap_sh_msg')) . '" data-cp="' . esc_attr(ir_t('sh_site_cp')) . '">' . ir_t('ap_sh') . '</button>' : '') . ($s['privacy_url'] ? '<a href="' . esc_url($s['privacy_url']) . '">' . ir_t('ck_link') . '</a>' : '') . ($s['privacy_on'] ? '<button type="button" data-consent-manage>' . ir_t('ck_manage') . '</button>' : '') . '</div>'
         . '</div></footer>';
     if (function_exists('ir_fe_marker')) $o .= ir_fe_marker(); // 4.26.163: elenco dei testi di questa pagina per ✏ Testi (solo amministratore)
     $o .= '</div>'; // .ir

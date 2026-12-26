@@ -11,6 +11,9 @@ if (!defined('ABSPATH')) exit;
 
 function ir_app_on() { $s = ir_settings(); return !empty($s['app_on']); }
 
+/** Indirizzo del manifesto (cambia quando cambia l'icona). Lo stesso su tutte le pagine, /app compresa. */
+function ir_app_manifest_url() { return add_query_arg(['ir_app' => 'manifest', 'i' => substr(md5(wp_json_encode(ir_app_icons())), 0, 6)], home_url('/')); }
+
 function ir_app_icons() {
     $s = ir_settings();
     $base = IR_URL . 'assets/app/';
@@ -154,7 +157,7 @@ add_action('login_head', 'ir_favicon_tags', 1);
 add_action('wp_head', function () {
     if (!ir_app_on()) return;
     $s = ir_settings(); $c = ir_colors(); $ic = ir_app_icons();
-    echo "\n" . '<link rel="manifest" href="' . esc_url(add_query_arg(['ir_app' => 'manifest', 'i' => substr(md5(wp_json_encode(ir_app_icons())), 0, 6)], home_url('/'))) . '">'
+    echo "\n" . '<link rel="manifest" href="' . esc_url(ir_app_manifest_url()) . '">'
         . '<meta name="theme-color" content="' . esc_attr(ir_stile() === 'club' ? '#070708' : $c['bg']) . '">'
         . '<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">'
         . '<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">'

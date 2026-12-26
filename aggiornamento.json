@@ -1,5 +1,5 @@
 {
-  "version": "4.26.249",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.249.zip",
-  "notes": "4.26.249: i link in «Testi per gli Shorts» ora portano al brano nell'elenco del genere, evidenziato, e non più alla pagina della canzone. Vale anche per l'indirizzo corto. Chi arriva per la prima volta vede il brano sopra l'avviso di YouTube, che prima lo copriva. Dopo l'aggiornamento premi «Cancella cache» di Aruba."
+  "version": "4.26.250",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.250.zip",
+  "notes": "4.26.250: nuova pagina infiniterhythms.it/app da mandare a chi vuole installare l'app. Mostra il pulsante «Installa l'app», su iPhone i passaggi da seguire, e a chi arriva da Instagram, TikTok o altre app spiega come aprirla nel browser. In fondo a ogni pagina c'è «Condividi l'app», con il messaggio già scritto. Testi in Impostazioni, Web app. Dopo l'aggiornamento premi «Cancella cache» di Aruba."
 }

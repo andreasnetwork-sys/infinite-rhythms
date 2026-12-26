@@ -1532,6 +1532,8 @@ function ir_settings_page() {
             <p><img id="irAppIconPrev" src="<?php echo esc_url($ic['512']); ?>" alt="" style="width:96px;height:96px;border-radius:20px;background:#070708;object-fit:contain"></p>
             <p><label>Icona personalizzata (facoltativa: va bene anche JPG o non quadrata, il sito prepara da solo tutte le misure; meglio se almeno 512×512 pixel)<br><input type="url" class="regular-text ir-any-field" name="ir_settings[app_icon]" value="<?php echo esc_attr($s['app_icon']); ?>" placeholder="Lascia vuoto per usare il logo del sito, trasparente"></label> <button type="button" class="button ir-media-any">Scegli dalla libreria</button></p>
             <p class="description">Dopo aver scelto l’immagine premi <strong>Salva</strong> in fondo: l’anteprima qui sopra deve mostrare il nuovo logo.</p>
+            <h2>Il link da mandare</h2>
+            <p>Chi lo apre trova il pulsante “Installa l’app” o, su iPhone, i passaggi da seguire.<br><a href="<?php echo esc_url(ir_ap_url()); ?>" target="_blank" rel="noopener" style="font-size:16px;font-weight:700"><?php echo esc_html(ir_br_label('app')); ?></a> <button type="button" class="button" onclick="var b=this;navigator.clipboard.writeText('<?php echo esc_js(ir_ap_url()); ?>').then(function(){b.textContent='✅ Copiato'})">📋 Copia il link</button></p>
             <h2>Come la installano i tuoi amici</h2>
             <ul style="list-style:disc;padding-left:20px">
               <li><strong>Android (Chrome):</strong> in fondo a ogni pagina compare il pulsante “Installa l’app”. In alternativa: menu ⋮ → “Installa app” (o “Aggiungi a schermata Home”).</li>
