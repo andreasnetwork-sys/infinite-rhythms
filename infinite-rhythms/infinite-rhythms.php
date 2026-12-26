@@ -29,6 +29,7 @@ require_once IR_DIR . 'includes/biografie.php';
 require_once IR_DIR . 'includes/social.php';
 require_once IR_DIR . 'includes/seo.php';
 require_once IR_DIR . 'includes/google.php'; // 4.26.228: codice di Search Console e controllo per Google
+require_once IR_DIR . 'includes/canzone.php'; // una pagina per ogni canzone
 require_once IR_DIR . 'includes/editor.php';
 require_once IR_DIR . 'includes/menu.php';
 require_once IR_DIR . 'includes/ai-bulk.php';
@@ -90,6 +91,7 @@ add_shortcode('infinite_rhythms_dizionario', function () { return ir_render_dizi
 add_shortcode('infinite_rhythms_anni', function () { return ir_render_anni(); });
 add_shortcode('infinite_rhythms_chisono', function () { return ir_render_chisono(); });
 function ir_shortcode($atts) {
+    if ($cz = ir_cz_cur()) return ir_render_canzone($cz); // /canzone/…: la pagina di una canzone dentro quella del genere
     $a = shortcode_atts(['pagina' => '', 'genere' => ''], $atts, 'infinite_rhythms');
     $key = sanitize_key($a['genere'] ? $a['genere'] : ($a['pagina'] ? $a['pagina'] : 'home'));
     $page = ir_page($key);

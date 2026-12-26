@@ -15,6 +15,7 @@ function ir_seo_context() {
     static $ctx = false;
     if ($ctx !== false) return $ctx;
     $ctx = null;
+    if ($cz = ir_cz_cur()) return $ctx = ['tipo' => 'canzone', 'page' => ir_page($cz['g']), 'anno' => 0, 'brano' => $cz];
     $p = get_queried_object();
     $home = ir_home_page();
     if (is_front_page() && $home) return $ctx = ['tipo' => 'home', 'page' => $home, 'anno' => 0];
@@ -41,6 +42,7 @@ function ir_seo_desc($ctx) {
             if ($ctx['anno'] && function_exists('ir_anni_info')) { $i = ir_anni_info($ctx['anno']); $d = $i['frase'] !== '' ? $i['frase'] : 'Com’era il ' . $ctx['anno'] . ': musica, numeri uno, cinema, TV e curiosità dell’anno.'; }
             else $d = 'Amarcord: anno per anno la musica, i numeri uno, il cinema, la TV e le curiosità del passato.';
             break;
+        case 'canzone': $d = ir_cz_desc($ctx['brano']); break;
         case 'dizionario': $d = 'Enciclopop: programmi TV, film, attori, campioni, oggetti e parole degli anni che ci hanno cresciuti.'; break;
         case 'giochi': $d = 'Giochi musicali gratis da fare dal telefono: quiz sulle canzoni, fughe dal passato e sfide sugli anni che ci hanno cresciuti.'; break;
         case 'chisono': $d = wp_strip_all_tags($s['cs_storia'] ?? $s['chi_sono']); break;
@@ -67,6 +69,7 @@ function ir_seo_title($ctx) {
     switch ($ctx['tipo']) {
         case 'home': return 'Le canzoni degli anni ’60, ’70, ’80, ’90 e 2000';
         case 'anni': return $ctx['anno'] ? $ctx['anno'] . ': musica, film, TV e ricordi dell’anno' : 'Amarcord: musica, film e TV anno per anno';
+        case 'canzone': return ir_cz_title($ctx['brano']);
         case 'dizionario': return 'Enciclopop: TV, film, oggetti e personaggi di quegli anni';
         case 'giochi': return 'Giochi musicali: quiz e sfide sulle canzoni di ieri';
         case 'pagina':
@@ -80,11 +83,12 @@ function ir_seo_title($ctx) {
 }
 
 /** Pagina con un indirizzo suo dentro la stessa pagina di WordPress (un decennio o un anno): qui i testi scritti in Yoast non valgono. */
-function ir_seo_is_sub($ctx) { return $ctx && (!empty($ctx['dec']) || ($ctx['tipo'] === 'anni' && $ctx['anno'])); }
+function ir_seo_is_sub($ctx) { return $ctx && ($ctx['tipo'] === 'canzone' || !empty($ctx['dec']) || ($ctx['tipo'] === 'anni' && $ctx['anno'])); }
 
 /** Indirizzo giusto della pagina aperta. */
 function ir_seo_canonical($url) {
     $ctx = ir_seo_context();
+    if ($url && $ctx && $ctx['tipo'] === 'canzone') return ir_cz_url($ctx['brano']);
     if (!$url || !ir_seo_is_sub($ctx)) return $url;
     return !empty($ctx['dec']) ? add_query_arg('dec', $ctx['dec'], $url) : add_query_arg('anno', $ctx['anno'], $url);
 }

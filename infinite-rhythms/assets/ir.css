@@ -1998,3 +1998,31 @@ html.ir-gq-fs,html.ir-gq-fs body{overflow:hidden}
 
 /* 4.26.122: brano trovato con la ricerca (o link condiviso): cornice luminosa ben visibile in tutte le grafiche, anche dove le animazioni sono spente */
 #irRoot .ir-card.is-flash{outline:3px solid var(--ir-accent,#ff2a8a)!important;outline-offset:4px!important;box-shadow:0 0 0 7px rgba(255,255,255,.08),0 0 28px 6px var(--ir-accent,#ff2a8a)!important;transition:outline-color .3s,box-shadow .3s;position:relative;z-index:2}
+
+/* ================= una pagina per ogni canzone (/canzone/…) ================= */
+#irRoot .ir-card .ir-ttl a, #irRoot .ir-card .ir-artist.ir-swap a { color: inherit !important; text-decoration: none !important; font: inherit !important; letter-spacing: inherit !important; }
+#irRoot .ir-card .ir-ttl a:hover, #irRoot .ir-card .ir-ttl a:focus-visible, #irRoot .ir-card .ir-artist.ir-swap a:hover { text-decoration: underline !important; text-underline-offset: 4px; text-decoration-thickness: 1px !important; }
+#irRoot .ir-cz { max-width: 860px; padding-top: 18px; padding-bottom: 40px; text-align: left; }
+#irRoot .ir-cz-path { display: flex; align-items: center; gap: 8px; margin: 0 0 14px; font-size: 14px; color: rgba(255,255,255,.6); }
+#irRoot .ir-cz-path a { display: inline-flex; align-items: center; min-height: 32px; color: rgba(255,255,255,.82) !important; text-decoration: none !important; }
+#irRoot .ir-cz-path a:hover { text-decoration: underline !important; }
+#irRoot .ir-cz-path i { font-style: normal; }
+#irRoot .ir-cz-media { display: block; position: relative; width: 100%; aspect-ratio: 16 / 9; padding: 0; border: 0; border-radius: 12px; overflow: hidden; background: #000; cursor: pointer; }
+#irRoot .ir-cz-media img { display: block; width: 100%; height: 100%; object-fit: cover; }
+#irRoot .ir-cz-media .ir-pbtn { opacity: 1 !important; }
+#irRoot .ir-cz-head { margin: 20px 0 0; }
+#irRoot .ir-cz-t { margin: 0 !important; font-size: clamp(30px, 8.4vw, 52px) !important; line-height: 1.1 !important; text-align: left !important; overflow-wrap: anywhere; text-wrap: balance; color: #fff; }
+#irRoot .ir-cz-a { margin: 8px 0 0 !important; font-size: 18px !important; line-height: 1.4; color: rgba(255,255,255,.88); }
+#irRoot .ir-cz-a .ir-artist-btn { font-size: inherit !important; }
+#irRoot .ir-cz-v { margin: 4px 0 0 !important; font-size: 15px !important; color: rgba(255,255,255,.66); }
+#irRoot .ir-cz-act { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 18px 0 0; }
+#irRoot .ir-cz-act .ir-btn, #irRoot .ir-cz-act .ir-line, #irRoot .ir-cz-act .ir-like, #irRoot .ir-cz-more .ir-line { min-height: 46px !important; }
+#irRoot .ir-cz-act .ir-like { min-width: 46px !important; justify-content: center; }
+#irRoot .ir-cz-txt { margin: 34px 0 0; }
+#irRoot .ir-cz-txt h2 { margin: 0 0 12px !important; font-size: 24px !important; line-height: 1.2 !important; text-align: left !important; color: #fff; }
+#irRoot .ir-cz-txt .ir-m-text { font-size: 17px !important; line-height: 1.65 !important; color: rgba(255,255,255,.88) !important; }
+#irRoot .ir-cz-txt .ir-m-text h3 { margin: 22px 0 8px !important; font-size: 18px !important; line-height: 1.3 !important; text-align: left !important; color: #fff !important; }
+#irRoot .ir-cz-txt .ir-m-text h3:first-child { margin-top: 0 !important; }
+#irRoot .ir-cz-txt .ir-m-text a { color: inherit !important; text-decoration: underline !important; }
+#irRoot .ir-cz-more { display: flex; flex-wrap: wrap; gap: 10px; margin: 34px 0 0; }
+@media (max-width: 760px) { #irRoot .ir-cz-act .ir-btn { flex: 1 1 100%; justify-content: center; } #irRoot .ir-cz-act .ir-line { flex: 1 1 auto; justify-content: center; } #irRoot .ir-cz-more .ir-line { flex: 1 1 100%; justify-content: center; } }

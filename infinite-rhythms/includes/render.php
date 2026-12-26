@@ -342,6 +342,7 @@ function ir_close($data) {
     $data['shorts'] = function_exists('ir_sh_feed') ? ir_sh_feed() : []; // 4.26.152: Shorts da scorrere nella finestra
     $data['cmt'] = function_exists('ir_cmt_on') && ir_cmt_on() ? 1 : 0; // 4.26.143: commenti di YouTube
     $data['ver'] = IR_VER;
+    $data['cz'] = home_url('/canzone/');
     $data['verurl'] = add_query_arg('ir_app', 'ver', home_url('/'));
     $data['radio'] = ['file' => $s['jingle_file'], 'every' => (int) $s['jingle_every'], 'on' => $s['jingle_on'], 'dec' => $s['jingle_dec'], 'mid' => $s['jingle_mid']];
     $data['genres'] = ir_genres();
@@ -371,6 +372,7 @@ function ir_close($data) {
             if ($i === $feat) continue;
             $c = (string) ($t['c'] ?? ''); $e = (string) ($t['e'] ?? ''); $ob = (string) ($t['o'] ?? '');
             if (($data['mode'] ?? '') === 'chart') {
+                if ($c !== '' && empty($t['f'])) $t['u'] = ir_cz_slug($t); // il titolo porta alla pagina della canzone
                 if ($c === '') $t['p'] = 0;
                 if (false && ($c !== '' || $e !== '' || $ob !== '') && !empty($t['p'])) { // 4.26.29: i testi non stanno più tutti nella pagina (troppo pesante), arrivano al clic con ir_cur
                     $curs .= '<div id="irCur-' . (int) $t['p'] . '"><h3>' . esc_html($t['t'] . ' · ' . $t['a']) . '</h3>'
@@ -840,7 +842,7 @@ function ir_card_html($t, $i, $likes) {
         . '<button class="ir-media" type="button" data-play="' . $i . '" data-snd="play" aria-label="Riproduci ' . esc_attr($full) . ' di ' . esc_attr($t['a']) . '">'
         . '<img src="https://i.ytimg.com/vi/' . esc_attr($t['id']) . '/hqdefault.jpg" alt="' . esc_attr($full . ' – ' . $t['a']) . '" loading="lazy" decoding="async" width="480" height="360">'
         . '<span class="ir-num">' . esc_html(mb_strtoupper(ir_t('track'))) . ' <b>' . sprintf(ir_stile_cam() ? '%03d' : '%02d', $n) . '</b></span><span class="ir-pbtn">' . ir_icon('play') . '</span><span class="ir-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button>'
-        . '<div class="ir-body"><div class="ir-artist">' . (($bid = ir_bio_id($t['a'])) ? '<button type="button" class="ir-artist-btn" data-bio="' . $bid . '" data-snd="open">' . esc_html($t['a']) . '</button>' : esc_html($t['a'])) . '</div><h3 class="ir-ttl">' . esc_html($t['t']) . '</h3>'
+        . '<div class="ir-body"><div class="ir-artist">' . (($bid = ir_bio_id($t['a'])) ? '<button type="button" class="ir-artist-btn" data-bio="' . $bid . '" data-snd="open">' . esc_html($t['a']) . '</button>' : esc_html($t['a'])) . '</div><h3 class="ir-ttl">' . ($t['c'] !== '' ? '<a href="' . esc_url(ir_cz_url($t)) . '">' . esc_html($t['t']) . '</a>' : esc_html($t['t'])) . '</h3>'
         . ($t['v'] !== '' ? '<div class="ir-ver">' . esc_html($t['v']) . '</div>' : '')
         . '<div class="ir-foot">' . ($t['y'] !== '' ? '<span class="ir-year">' . esc_html($t['y']) . '</span>' : '<span></span>')
         . '<span class="ir-foot-r">' . ($t['c'] !== '' ? '<button class="ir-mini" type="button" data-info="' . $i . '" data-snd="open">' . ir_icon('star') . ir_t('c_btn') . '</button>' : '')

@@ -550,6 +550,7 @@
 
   /* ================= condividi un brano (WhatsApp / condivisione del telefono) ================= */
   function shareUrl(t, extra) {
+    if (D.mode === 'canzone' && D.canon && !extra && tracks[0] === t) return D.canon; // pagina di una canzone: il suo indirizzo
     var g = gen(t), base = g.url || location.href.split('#')[0].replace(/([?&])(brano|ded)=[^&]*/g, '$1').replace(/&&+/g, '&').replace(/[?&]+$/, ''); // numeri uno: resta l'anno (?anno=…)
     return base + (base.indexOf('?') < 0 ? '?' : '&') + 'brano=' + encodeURIComponent(t.id) + (extra || '');
   }
@@ -1250,6 +1251,7 @@
   function rnd(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
 
   /* ================= schede ================= */
+  function ttl(t) { return t.u && D.cz ? '<a href="' + esc(D.cz + t.u + '/') + '">' + esc(t.t) + '</a>' : esc(t.t); } // il titolo porta alla pagina della canzone
   function card(t, opt) {
     opt = opt || {};
     var g = gen(t);
@@ -1261,7 +1263,7 @@
       (t.n ? '<span class="ir-num">' + esc(T('track')).toUpperCase() + ' <b>' + (document.querySelector('.ir-cam') ? ('00' + t.n).slice(-3) : pad(t.n)) + '</b></span>' : '') +
       '<span class="ir-pbtn">' + ICON.play + '</span><span class="ir-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button>' +
       (opt.genre ? '<span class="ir-chipg" style="--c:' + g.color + '">' + esc(g.label) + '</span>' : '') +
-      '<div class="ir-body">' + (t.f ? '<h3 class="ir-ttl ir-full">' + esc(t.f) + '</h3>' : sw ? '<div class="ir-artist ir-swap">' + esc(t.t) + '</div><h3 class="ir-ttl ir-swap">' + artBtn(t) + '</h3>' : '<div class="ir-artist">' + artBtn(t) + '</div><h3 class="ir-ttl">' + esc(t.t) + '</h3>') +
+      '<div class="ir-body">' + (t.f ? '<h3 class="ir-ttl ir-full">' + esc(t.f) + '</h3>' : sw ? '<div class="ir-artist ir-swap">' + ttl(t) + '</div><h3 class="ir-ttl ir-swap">' + artBtn(t) + '</h3>' : '<div class="ir-artist">' + artBtn(t) + '</div><h3 class="ir-ttl">' + ttl(t) + '</h3>') +
       (t.v && !t.f ? '<div class="ir-ver">' + esc(t.v) + '</div>' : '') +
       '<div class="ir-foot">' + (t.y ? '<span class="ir-year">' + esc(t.y) + '</span>' : '<span></span>') +
       '<span class="ir-foot-r">' + ((t.c || t.p) && !t.f && !t.nc ? '<button class="ir-mini" type="button" data-info="' + t.i + '" data-snd="open">' + ICON.star + '<span class="ir-mini-t">' + esc(T('c_btn')) + '</span></button>' : '') +
