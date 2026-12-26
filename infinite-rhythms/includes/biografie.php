@@ -35,6 +35,27 @@ function ir_bio_id($artist) {
 /** 4.26.238: Wikimedia ora dà le miniature anche da thumb.wikimedia.org (prima quelle foto venivano scartate). */
 function ir_bio_wm($u) { return (bool) preg_match('~^https://(upload|thumb)\.wikimedia\.org/~', (string) $u); }
 
+/** 4.26.241: Wikimedia blocca (errore 429) le foto originali caricate da altri siti e vuole le miniature di misura standard (330, 500, 960…).
+ *  Qui l'indirizzo di una foto originale, o di una miniatura di misura non standard, diventa quello di una miniatura giusta. Le altre foto restano com'erano. */
+function ir_wm_thumb($u, $w = 500, $host = 'thumb') {
+    $u = (string) $u;
+    if (!ir_bio_wm($u)) return $u;
+    $p = preg_replace('~[?#].*$~', '', $u);
+    if (preg_match('~^https://[a-z]+\.wikimedia\.org/wikipedia/([a-z-]+)/(?:thumb/)?([0-9a-f]/[0-9a-f]{2})/([^/]+\.(?:jpe?g|png|gif|webp))(?:/(\d+)px-[^/]+)?$~i', $p, $m)) {
+        if (!empty($m[4]) && in_array((int) $m[4], [250, 330, 500, 960, 1280, 1920], true) && $w === 500) return $u;
+        return 'https://' . $host . '.wikimedia.org/wikipedia/' . $m[1] . '/thumb/' . $m[2] . '/' . $m[3] . '/' . (int) $w . 'px-' . $m[3];
+    }
+    return $u;
+}
+/** 4.26.241: <img> di una foto con le riserve: se la prima non arriva prova la misura piccola e poi l'originale; se non arriva niente sparisce, senza icona rotta. */
+function ir_wm_img($u, $alt = '') {
+    $src = ir_wm_thumb($u);
+    $fb = ir_bio_wm($u) ? array_values(array_diff(array_unique([ir_wm_thumb($u, 330, 'upload'), (string) $u]), [$src])) : [];
+    return '<img src="' . esc_url($src) . '" alt="' . esc_attr($alt) . '" loading="lazy" decoding="async" referrerpolicy="no-referrer"'
+        . ' data-fb="' . esc_attr(implode(' ', array_map('esc_url_raw', $fb))) . '"'
+        . ' onerror="var f=(this.dataset.fb||\'\').split(\' \');if(f[0]){this.dataset.fb=f.slice(1).join(\' \');this.src=f[0]}else{this.onerror=null;(this.closest(\'.ir-bio-gal figure\')||this).style.setProperty(\'display\',\'none\',\'important\')}">';
+}
+
 /** 4.26.239: fino alla 4.26.238 il salvataggio rovinava le lettere accentate degli autori ("u00d8veru00e5s" invece di "Øverås"): qui si leggono giuste. */
 function ir_bio_credit($s) {
     // u2… e u3… solo se non seguono una lettera: "Lulu2013" e "Hotsauce74" sono nomi veri
@@ -50,7 +71,7 @@ function ir_bio_gal_html($id) {
     $o = '';
     foreach (array_slice($g, 0, 6) as $x) {
         if (empty($x['src']) || !ir_bio_wm($x['src'])) continue;
-        $o .= '<figure><img src="' . esc_url($x['src']) . '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">'
+        $o .= '<figure>' . ir_wm_img($x['src'])
             . (!empty($x['credit']) ? '<figcaption>' . esc_html(ir_bio_credit($x['credit'])) . '</figcaption>' : '') . '</figure>';
     }
     return $o !== '' ? '<div class="ir-bio-gal">' . $o . '</div>' : '';
@@ -66,7 +87,7 @@ function ir_art_get() {
     $cred = get_post_meta($id, '_ir_foto_credit', true);
     $cur = get_post_meta($id, '_ir_art_cur', true);
     $wiki = get_post_meta($id, '_ir_wiki', true);
-    $fotoHtml = $foto ? '<img src="' . esc_url($foto) . '" alt="' . esc_attr($name) . '" loading="lazy" decoding="async" referrerpolicy="no-referrer">' : '<span class="ir-art-ph">' . esc_html(mb_substr($name, 0, 1)) . '</span>';
+    $fotoHtml = $foto ? ir_wm_img($foto, $name) : '<span class="ir-art-ph">' . esc_html(mb_substr($name, 0, 1)) . '</span>';
     $bio = trim(wpautop(wp_kses_post($p->post_content)));
     if ($cur !== '') $bio .= '<h3>' . ir_t('ad_cur') . '</h3>' . wpautop(wp_kses_post($cur));
     if ($wiki) $bio .= '<p class="ir-art-src">' . ir_t('ad_src') . ' <a href="' . esc_url($wiki) . '" target="_blank" rel="noopener">Wikipedia</a> · CC BY-SA 4.0' . (get_post_meta($id, '_ir_bio_ai', true) ? ', testo rielaborato' : '') . '</p>';

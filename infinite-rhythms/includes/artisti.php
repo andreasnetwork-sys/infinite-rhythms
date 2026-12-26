@@ -113,7 +113,7 @@ function ir_art_home_section($tracks) {
     $more = implode("\n", $paras);
     if ($cur !== '') $more .= '<h3>' . ir_t('ad_cur') . '</h3>' . wpautop(wp_kses_post($cur));
     if ($wiki) $more .= '<p class="ir-art-src">' . ir_t('ad_src') . ' <a href="' . esc_url($wiki) . '" target="_blank" rel="noopener">Wikipedia</a> · CC BY-SA 4.0</p>';
-    $fotoHtml = $foto ? '<img src="' . esc_url($foto) . '" alt="' . esc_attr($name) . '" loading="lazy" decoding="async" referrerpolicy="no-referrer">' : '<span class="ir-art-ph">' . esc_html(mb_substr($name, 0, 1)) . '</span>';
+    $fotoHtml = $foto ? ir_wm_img($foto, $name) : '<span class="ir-art-ph">' . esc_html(mb_substr($name, 0, 1)) . '</span>';
     $o = '<div class="ir-art" data-queue="' . esc_attr(wp_json_encode($q)) . '">';
     $o .= '<div class="ir-art-side"><button type="button" class="ir-art-foto" data-art-open aria-haspopup="dialog" aria-label="' . esc_attr(ir_t('ad_open')) . ': ' . esc_attr($name) . '">' . $fotoHtml . '</button>'
         . '<button class="ir-btn ir-btn-sm ir-art-read" type="button" data-art-open data-snd="open">' . ir_t('ad_open') . '</button></div>';
@@ -417,7 +417,7 @@ function ir_art_rot_page() {
         if ($inRot) { $dd = (($k - $todayPos) % $n + $n) % $n; $d = (new DateTimeImmutable($today, $tz))->modify('+' . $dd . ' days'); $date = $dd === 0 ? '<b>OGGI</b>' : esc_html($giorni[(int) $d->format('w')] . ' ' . $d->format('d/m')); }
         return '<li data-id="' . $p->ID . '" data-name="' . esc_attr($p->post_title) . '" data-bio="' . ($bio ? 1 : 0) . '" data-foto="' . ($foto ? 1 : 0) . '"' . ($inRot && $k === $todayPos ? ' class="is-today"' : '') . '>'
             . '<span class="ir-rot-n"></span>'
-            . '<span class="ir-rot-ph">' . ($foto ? '<img src="' . esc_url($foto) . '" alt="" referrerpolicy="no-referrer">' : '<i>' . esc_html(mb_substr($p->post_title, 0, 1)) . '</i>') . '</span>'
+            . '<span class="ir-rot-ph">' . ($foto ? ir_wm_img($foto) : '<i>' . esc_html(mb_substr($p->post_title, 0, 1)) . '</i>') . '</span>'
             . '<span class="ir-rot-name"><a href="' . esc_url(get_edit_post_link($p->ID, 'raw')) . '">' . esc_html($p->post_title) . '</a> <span class="ir-rot-tags">' . ($bio ? '' : '<span class="ir-rot-warn">senza biografia</span>') . ($p->post_status !== 'publish' ? '<span class="ir-rot-draft">bozza</span>' : '') . '</span><span class="ir-rot-st"></span></span>'
             . '<span class="ir-rot-date">' . $date . '</span>'
             . '<span class="ir-rot-btns">'

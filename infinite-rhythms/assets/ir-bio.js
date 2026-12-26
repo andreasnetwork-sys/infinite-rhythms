@@ -31,13 +31,13 @@
       var chunks = []; for (var i = 0; i < all.length; i += 12) chunks.push(all.slice(i, i + 12));
       return chunks.reduce(function (p, ch) {
         return p.then(function () {
-          return jget('https://commons.wikimedia.org/w/api.php?origin=*&format=json&action=query&prop=imageinfo&iiprop=extmetadata|url|size&iiurlwidth=640&titles=' + encodeURIComponent(ch.join('|'))).then(function (c) {
+          return jget('https://commons.wikimedia.org/w/api.php?origin=*&format=json&action=query&prop=imageinfo&iiprop=extmetadata|url|size&iiurlwidth=500&titles=' + encodeURIComponent(ch.join('|'))).then(function (c) {
             var pgs = (c.query && c.query.pages) || {};
             Object.keys(pgs).forEach(function (k) {
               var ii = pgs[k].imageinfo && pgs[k].imageinfo[0]; if (!ii || !ii.thumburl || !ii.extmetadata) return;
               var m = ii.extmetadata, lic = m.LicenseShortName ? m.LicenseShortName.value : '';
               if (!lic || /fair use|non.free/i.test(lic) || ii.width < 400 || !/^https:\/\/(upload|thumb)\.wikimedia\.org\//.test(ii.thumburl)) return;
-              if (mainSrc && ii.thumburl.split('/').slice(-2)[0] === mainSrc.split('/').slice(-2)[0]) return;
+              if (mainSrc && fname(ii.thumburl) === fname(mainSrc)) return;
               var who = m.Artist ? plain(m.Artist.value) : 'Autore sconosciuto';
               out.push({ src: ii.thumburl, credit: 'Foto: ' + who.slice(0, 80) + ', ' + lic + ', via Wikimedia Commons' });
             });
@@ -47,6 +47,8 @@
     });
   }
 
+  /* 4.26.241: il nome del file, sia dalla miniatura sia dalla foto originale */
+  function fname(u) { var p = String(u).split(/[?#]/)[0].split('/'); return p.indexOf('thumb') > 0 ? p[p.length - 2] : p[p.length - 1]; }
   function none(t) { var e = new Error(t); e.none = true; return e; }
   /* l'IA riscrive la biografia dal testo di Wikipedia (niente fatti nuovi) */
   function rewrite(name, w) {

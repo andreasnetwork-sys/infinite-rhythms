@@ -1419,7 +1419,7 @@ function ir_render_dizionario() {
             . '<div class="ir-dz-top"><span class="ir-dz-n">Nº ' . sprintf('%02d', $i) . '</span><span class="ir-dz-topr">' . ($e['ep'] !== '' ? '<span class="ir-dz-ep">' . esc_html($e['ep']) . '</span>' : '')
             . '<button type="button" class="ir-dz-sh" data-dzsh="" data-dzst="' . esc_attr($e['w']) . '" aria-label="Condividi questa scheda" title="Condividi">' . ir_icon('share') . '</button></span></div>'
             . '<div class="ir-dz-head"><span class="ir-dz-ic" aria-hidden="true">' . $ic . '</span><h2 class="ir-dz-w">' . esc_html($e['w']) . '</h2></div>'
-            . ($ft ? '<figure class="ir-dz-ph"><img src="' . esc_url($ft['url']) . '" alt="' . esc_attr($e['w']) . '" loading="lazy" decoding="async" referrerpolicy="no-referrer"></figure>'
+            . ($ft ? '<figure class="ir-dz-ph">' . ir_wm_img($ft['url'], $e['w']) . '</figure>'
                 . ($ft['cred'] !== '' ? '<small class="ir-dz-cr">Foto: ' . ($ft['src'] !== '' ? '<a href="' . esc_url($ft['src']) . '" target="_blank" rel="noopener nofollow">' . esc_html($ft['cred']) . '</a>' : esc_html($ft['cred'])) . '</small>' : '') : '')
             . '<p class="ir-dz-d" lang="it">' . esc_html($e['d']) . '</p>'
             . $more

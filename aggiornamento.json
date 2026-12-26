@@ -1,5 +1,5 @@
 {
-  "version": "4.26.240",
-  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.240.zip",
-  "notes": "4.26.240: l'artista del giorno e il brano del giorno non cambiano più a metà giornata quando una scheda viene nascosta o ripubblicata, e chi è nascosto non perde il posto in scaletta. Contiene anche le sei piccole correzioni alle biografie della 4.26.239."
+  "version": "4.26.241",
+  "package": "https://raw.githubusercontent.com/andreasnetwork-sys/infinite-rhythms/main/rilasci/infinite-rhythms-4.26.241.zip",
+  "notes": "4.26.241: le foto delle biografie si vedono di nuovo. Wikimedia blocca le foto originali: ora il sito chiede le miniature di misura giusta, anche nell'Enciclopop e in \"Quanti ne hai usati?\". Se una foto non arriva, non compare più l'icona rotta."
 }

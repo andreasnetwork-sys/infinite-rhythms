@@ -80,7 +80,7 @@ function ir_usati_photos() {
     $a = [];
     foreach (get_posts(['post_type' => 'ir_artista', 'post_status' => 'publish', 'numberposts' => -1, 'orderby' => 'ID', 'order' => 'ASC']) as $p) {
         $c = $n[ir_art_norm($p->post_title)] ?? 0; $u = $c > 1 ? (string) get_post_meta($p->ID, '_ir_foto', true) : ''; if ($u === '' || mb_strlen($p->post_title) > 34) continue;
-        $a[] = [$c, [html_entity_decode($p->post_title, ENT_QUOTES, 'UTF-8'), 'musica', $u, (string) get_post_meta($p->ID, '_ir_foto_credit', true), '']];
+        $a[] = [$c, [html_entity_decode($p->post_title, ENT_QUOTES, 'UTF-8'), 'musica', ir_wm_thumb($u), (string) get_post_meta($p->ID, '_ir_foto_credit', true), '']];
     }
     usort($a, function ($x, $y) { return $y[0] - $x[0]; }); foreach (array_slice($a, 0, 150) as $x) $o[] = $x[1];
     set_transient($ck, $o, 12 * HOUR_IN_SECONDS); return $o;
